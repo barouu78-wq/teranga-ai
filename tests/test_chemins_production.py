@@ -24,6 +24,8 @@ from services.click_stats import ClickStats  # noqa: E402
 def _service(openai_calls):
     def openai_stub(client, payload, **kw):
         openai_calls.append(kw.get("stream"))
+        if kw.get("stream"):
+            return iter([SimpleNamespace(type="response.output_text.delta", delta="Réponse OpenAI de relais.")])
         return SimpleNamespace(output_text="Réponse OpenAI de relais.", sources=[])
 
     return chat_service_module.build_chat_service(
@@ -68,6 +70,69 @@ def test_hors_flux_une_photo_n_est_jamais_envoyee_a_openai(monkeypatch, claude_p
         _service(calls)["create_response"]({"message": "Q", "input_text": "Q", "fichier": {"bloc": {"type": "image"}}},
                                            False)
     assert calls == []  # OpenAI répondrait sans avoir vu la photo
+
+
+def _fin(kind, texte=""):
+    return SimpleNamespace(type=kind, response=SimpleNamespace(output_text=texte, sources=[], status="completed"))
+
+
+@pytest.mark.parametrize("fin", ["response.completed", "response.incomplete"])
+def test_flux_claude_vide_openai_prend_le_relais(monkeypatch, claude_principal, fin):
+    """Audit du 27 novembre 2026 : Claude finit sans texte (limite atteinte pendant la recherche) ; OpenAI répond au
+    lieu d'un second appel payé à Claude suivi de « IA indisponible »."""
+    monkeypatch.setattr(chat_service_module, "claude_events", lambda prompt, **kw: iter([_fin(fin)]))
+    calls = []
+    service = _service(calls)
+    events = list(service["create_response"]({"message": "Q", "input_text": "Q"}, True))
+    assert calls == [True]  # OpenAI en flux
+    assert not [e for e in events if getattr(e, "type", "") == fin]  # la fin vide de Claude n'est pas transmise
+
+
+def test_flux_claude_qui_ecrit_n_appelle_pas_openai(monkeypatch, claude_principal):
+    delta = SimpleNamespace(type="response.output_text.delta", delta="Salam")
+    monkeypatch.setattr(chat_service_module, "claude_events",
+                        lambda prompt, **kw: iter([delta, _fin("response.completed", "Salam")]))
+    calls = []
+    events = list(_service(calls)["create_response"]({"message": "Q", "input_text": "Q"}, True))
+    assert calls == [] and events[-1].type == "response.completed"
+
+
+def test_flux_photo_et_claude_vide_ne_part_pas_a_openai(monkeypatch, claude_principal):
+    monkeypatch.setattr(chat_service_module, "claude_events", lambda prompt, **kw: iter([_fin("response.completed")]))
+    calls = []
+    payload = {"message": "Q", "input_text": "Q", "fichier": {"bloc": {"type": "image"}}}
+    list(_service(calls)["create_response"](payload, True))
+    assert calls == []
+
+
+def test_hors_flux_claude_vide_openai_prend_le_relais(monkeypatch, claude_principal):
+    monkeypatch.setattr(chat_service_module, "claude_response",
+                        lambda prompt, **kw: SimpleNamespace(output_text="  ", sources=[]))
+    calls = []
+    response = _service(calls)["create_response"]({"message": "Q", "input_text": "Q"}, False)
+    assert response.output_text == "Réponse OpenAI de relais." and calls == [False]
+
+
+def test_claude_interrompu_par_la_recherche_est_incomplet():
+    """« pause_turn » encore là après les relances : réponse incomplète, donc jamais mise en cache."""
+    from services.backup_ai import claude_events
+
+    class Flux:
+        def __enter__(self):
+            return self
+
+        def __exit__(self, *a):
+            return False
+
+        def __iter__(self):
+            yield SimpleNamespace(type="content_block_delta", delta=SimpleNamespace(type="text_delta", text="Je cherche"))
+
+        def get_final_message(self):
+            return SimpleNamespace(stop_reason="pause_turn", usage=None, content=[])
+
+    client = SimpleNamespace(beta=SimpleNamespace(messages=SimpleNamespace(stream=lambda **kw: Flux())))
+    fin = list(claude_events("q", client=client))[-1]
+    assert fin.type == "response.incomplete" and fin.response.status == "incomplete"
 
 
 # --- 2. Clics partenaires dans Redis ------------------------------------------------------------------------------

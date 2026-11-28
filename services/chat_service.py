@@ -87,12 +87,21 @@ def build_chat_service(
         return (payload.get("fichier") or {}).get("bloc")
 
     def claude_stream(payload):
-        """Flux Claude ; si Claude échoue avant d'écrire, OpenAI prend le relais."""
+        """Flux Claude ; si Claude échoue ou finit sans rien écrire, OpenAI prend le relais."""
         wrote = False
         try:
             for event in claude_events(payload.get("input_text") or payload.get("message", ""), **claude_kwargs(payload)):
                 if event.type == "response.output_text.delta":
                     wrote = True
+                elif event.type in ("response.completed", "response.incomplete") and not wrote \
+                        and not piece_pour_claude(payload):
+                    # Réponse vide (limite atteinte pendant la recherche, tour sans texte) : sans ce relais, la route
+                    # redemandait la même chose à Claude (appel payé en double) puis annonçait l'IA indisponible,
+                    # alors qu'OpenAI fonctionne (audit du 27 novembre 2026).
+                    if hasattr(logger, "warning"):
+                        logger.warning("chat_claude_primary_empty")
+                    yield from openai_response(payload, True)
+                    return
                 yield event
         except Exception:
             if wrote or piece_pour_claude(payload):
@@ -111,7 +120,12 @@ def build_chat_service(
             if stream:
                 return claude_stream(payload)
             try:
-                return claude_response(payload.get("input_text") or payload.get("message", ""), **claude_kwargs(payload))
+                response = claude_response(payload.get("input_text") or payload.get("message", ""), **claude_kwargs(payload))
+                if str(getattr(response, "output_text", "") or "").strip() or piece_pour_claude(payload):
+                    return response
+                # Réponse vide : OpenAI prend le relais, comme pour une erreur.
+                if hasattr(logger, "warning"):
+                    logger.warning("chat_claude_primary_empty")
             except Exception:
                 if piece_pour_claude(payload):
                     raise
