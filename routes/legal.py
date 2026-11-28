@@ -102,7 +102,25 @@ def _section_text(lang: str, title: str, text: str) -> str:
     return text + "".join(_OPTIONAL_PROVIDERS[lang][name] for name in enabled)
 
 
-def render_privacy(lang: str, contact_email: str = "", ads: bool = False, google_ads: bool = False) -> str:
+# Pages légales (audit SEO du 27 novembre 2026) : description et adresse canonique, comme les autres pages ; la
+# politique de confidentialité relie ses deux langues (hreflang), sans quoi Google les voit comme deux pages sans lien.
+_PRIVACY_PATHS = {"fr": "/confidentialite", "en": "/privacy"}
+_MENTIONS_DESCRIPTION = ("Mentions légales de Teranga AI, assistant gratuit sur le Sénégal : éditeur, contact, "
+                         "hébergement et propriété du contenu.")
+
+
+def _legal_head(description: str, site_url: str, path: str, languages: dict | None = None) -> str:
+    base = str(site_url or "https://teranga-ai.fr").rstrip("/")
+    head = f'<meta name="description" content="{escape(description)}"><link rel="canonical" href="{escape(base + path)}">'
+    for lang, lang_path in (languages or {}).items():
+        head += f'<link rel="alternate" hreflang="{lang}" href="{escape(base + lang_path)}">'
+    if languages:
+        head += f'<link rel="alternate" hreflang="x-default" href="{escape(base + languages["fr"])}">'
+    return head
+
+
+def render_privacy(lang: str, contact_email: str = "", ads: bool = False, google_ads: bool = False,
+                   site_url: str = "https://teranga-ai.fr") -> str:
     copy = _PRIVACY[lang]
     entries = list(copy["sections"])
     if ads:
@@ -122,7 +140,7 @@ def render_privacy(lang: str, contact_email: str = "", ads: bool = False, google
     )
     return f"""<!doctype html>
 <html lang="{lang}"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
-<title>{escape(copy['title'])} | Teranga AI</title><meta name="robots" content="index,follow">{HEAD_ASSETS}</head>
+<title>{escape(copy['title'])} | Teranga AI</title><meta name="robots" content="index,follow">{_legal_head(copy['intro'], site_url, _PRIVACY_PATHS[lang], _PRIVACY_PATHS)}{HEAD_ASSETS}</head>
 <body>{site_header(lang=lang)}<main><article><div class="kicker">Teranga AI</div><h1>{escape(copy['title'])}</h1>
 <p class="intro">{escape(copy['intro'])}</p>{sections}<p><small>{escape(copy['updated'])} : {_UPDATED}</small></p></article></main>{site_footer(lang)}</body></html>"""
 
@@ -151,12 +169,12 @@ _MENTIONS = (
 _MENTIONS_UPDATED = "23 novembre 2026"
 
 
-def render_mentions() -> str:
+def render_mentions(site_url: str = "https://teranga-ai.fr") -> str:
     # Textes fixes écrits ici (aucune donnée de visiteur) : le HTML des liens est voulu.
     sections = "".join(f"<section><h2>{escape(title)}</h2><p>{text}</p></section>" for title, text in _MENTIONS)
     return f"""<!doctype html>
 <html lang="fr"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
-<title>Mentions légales | Teranga AI</title><meta name="robots" content="index,follow">{HEAD_ASSETS}</head>
+<title>Mentions légales | Teranga AI</title><meta name="robots" content="index,follow">{_legal_head(_MENTIONS_DESCRIPTION, site_url, "/mentions-legales")}{HEAD_ASSETS}</head>
 <body>{site_header(lang="fr")}<main><article><div class="kicker">Teranga AI</div><h1>Mentions légales</h1>
 {sections}<p><small>Dernière mise à jour : {_MENTIONS_UPDATED}</small></p></article></main>{site_footer("fr")}</body></html>"""
 
@@ -196,18 +214,19 @@ def register_legal_routes(app, deps):
     require_json_post = deps["require_json_post"]
     rate_guard = deps.get("rate_guard")
     sanitize = deps["sanitize_text"]
+    site_url = deps.get("site_url", "https://teranga-ai.fr")
 
     @app.get("/confidentialite")
     def privacy_fr():
-        return Response(render_privacy("fr", os.getenv("CONTACT_EMAIL", "").strip(), ads=bool((current_app.config.get("ADSENSE") or {}).get("slot")), google_ads=bool(current_app.config.get("GOOGLE_ADS"))), mimetype="text/html", headers={"Cache-Control": "public, max-age=3600"})
+        return Response(render_privacy("fr", os.getenv("CONTACT_EMAIL", "").strip(), ads=bool((current_app.config.get("ADSENSE") or {}).get("slot")), google_ads=bool(current_app.config.get("GOOGLE_ADS")), site_url=site_url), mimetype="text/html", headers={"Cache-Control": "public, max-age=3600"})
 
     @app.get("/privacy")
     def privacy_en():
-        return Response(render_privacy("en", os.getenv("CONTACT_EMAIL", "").strip(), ads=bool((current_app.config.get("ADSENSE") or {}).get("slot")), google_ads=bool(current_app.config.get("GOOGLE_ADS"))), mimetype="text/html", headers={"Cache-Control": "public, max-age=3600"})
+        return Response(render_privacy("en", os.getenv("CONTACT_EMAIL", "").strip(), ads=bool((current_app.config.get("ADSENSE") or {}).get("slot")), google_ads=bool(current_app.config.get("GOOGLE_ADS")), site_url=site_url), mimetype="text/html", headers={"Cache-Control": "public, max-age=3600"})
 
     @app.get("/mentions-legales")
     def mentions_legales():
-        return Response(render_mentions(), mimetype="text/html", headers={"Cache-Control": "public, max-age=3600"})
+        return Response(render_mentions(site_url), mimetype="text/html", headers={"Cache-Control": "public, max-age=3600"})
 
     @app.get("/legal")
     def legal_redirect():

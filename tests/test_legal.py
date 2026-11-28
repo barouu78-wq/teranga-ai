@@ -165,3 +165,22 @@ def test_privacy_does_not_contradict_itself_when_firecrawl_is_enabled(monkeypatc
         assert sentence in _privacy(lang, monkeypatch, TAVILY_API_KEY="k", EXA_API_KEY="k")
         page = _privacy(lang, monkeypatch, FIRECRAWL_API_KEY="k")
         assert sentence not in page and "Firecrawl" in page, lang
+
+
+def test_les_pages_legales_ont_description_canonique_et_langues():
+    """Audit SEO du 27 novembre 2026 : pas de description ni de canonique sur les pages légales, et pas de lien entre
+    /confidentialite et /privacy, qui sont la même page en deux langues."""
+    import re
+
+    from app import SITE_URL, app
+
+    client = app.test_client()
+    pages = {path: client.get(path).get_data(as_text=True) for path in ("/confidentialite", "/privacy", "/mentions-legales")}
+    for path, page in pages.items():
+        description = re.search(r'<meta name="description" content="([^"]+)"', page)
+        assert description and 50 <= len(description.group(1)) <= 160, path
+        assert f'<link rel="canonical" href="{SITE_URL}{path}">' in page, path
+    for path in ("/confidentialite", "/privacy"):
+        assert f'hreflang="fr" href="{SITE_URL}/confidentialite"' in pages[path]
+        assert f'hreflang="en" href="{SITE_URL}/privacy"' in pages[path]
+    assert "hreflang" not in pages["/mentions-legales"]
