@@ -22,11 +22,11 @@ TOPICS = {
         "fr": ("Guide voyage Dakar", "Guide voyage Dakar : que voir, manger et faire", "Guide pratique de Dakar : quartiers, cuisine, transports, Gorée et itinéraires.", "Créez votre itinéraire à Dakar avec Teranga AI."),
     },
     "things-to-do-in-dakar": {
-        "en": ("Things to Do in Dakar", "15 Things to Do in Dakar", "Ideas for Dakar: Gorée, markets, monuments, beaches, food and neighborhoods.", "Tell Teranga AI your dates and interests to build a Dakar plan."),
-        "es": ("Qué hacer en Dakar", "15 cosas que hacer en Dakar", "Ideas para Dakar: Gorée, mercados, monumentos, playas, gastronomía y barrios.", "Indica tus fechas e intereses a Teranga AI para crear tu plan."),
-        "de": ("Was kann man in Dakar machen?", "15 Aktivitäten in Dakar", "Ideen für Dakar: Gorée, Märkte, Monumente, Strände, Essen und Viertel.", "Nenne Teranga AI deine Reisedaten und Interessen."),
-        "it": ("Cosa fare a Dakar", "15 cose da fare a Dakar", "Idee per Dakar: Gorée, mercati, monumenti, spiagge, cucina e quartieri.", "Indica date e interessi a Teranga AI per creare il tuo piano."),
-        "fr": ("Que faire à Dakar", "15 choses à faire à Dakar", "Idées à Dakar : Gorée, marchés, monuments, plages, cuisine et quartiers.", "Indiquez vos dates et centres d’intérêt à Teranga AI."),
+        "en": ("Things to Do in Dakar", "Things to Do in Dakar: Gorée, Markets & Beaches", "Ideas for Dakar: Gorée, markets, monuments, beaches, food and neighborhoods.", "Tell Teranga AI your dates and interests to build a Dakar plan."),
+        "es": ("Qué hacer en Dakar", "Qué hacer en Dakar: Gorée, mercados y playas", "Ideas para Dakar: Gorée, mercados, monumentos, playas, gastronomía y barrios.", "Indica tus fechas e intereses a Teranga AI para crear tu plan."),
+        "de": ("Was kann man in Dakar machen?", "Aktivitäten in Dakar: Gorée, Märkte und Strände", "Ideen für Dakar: Gorée, Märkte, Monumente, Strände, Essen und Viertel.", "Nenne Teranga AI deine Reisedaten und Interessen."),
+        "it": ("Cosa fare a Dakar", "Cosa fare a Dakar: Gorée, mercati e spiagge", "Idee per Dakar: Gorée, mercati, monumenti, spiagge, cucina e quartieri.", "Indica date e interessi a Teranga AI per creare il tuo piano."),
+        "fr": ("Que faire à Dakar", "Que faire à Dakar : Gorée, marchés et plages", "Idées à Dakar : Gorée, marchés, monuments, plages, cuisine et quartiers.", "Indiquez vos dates et centres d’intérêt à Teranga AI."),
     },
     "things-to-do-in-senegal": {
         "en": ("Things to Do in Senegal", "Things to Do in Senegal: Places & Experiences", "Ideas across Senegal: Dakar, Gorée, Saint-Louis, Sine-Saloum, Casamance and Kédougou.", "Create a Senegal itinerary with Teranga AI."),
@@ -133,7 +133,20 @@ LANG_NAMES = {"en":"English","es":"Español","de":"Deutsch","it":"Italiano","fr"
 
 # Guides dont la version française est une page française existante : /fr/<sujet> y redirige (301), sort du
 # sitemap, et le hreflang « fr » des autres langues pointe vers elle. Une seule page française par sujet.
-FR_EQUIVALENTS = {"goree-island": "/visiter-goree", "senegal-visa": "/visa-senegal"}
+# Sujet traduit → page française qui traite le même sujet, plus complète : la version /fr/ redirige vers elle (301),
+# sort du plan du site, et les liens hreflang pointent dans les deux sens (audit SEO du 27 novembre 2026 : les copies
+# /fr/ faisaient concurrence aux vraies pages françaises). Une page française ne sert qu'un sujet. La météo (saisons)
+# et « que faire au Sénégal » n'ont pas d'équivalent exact : leur page /fr/ reste.
+FR_EQUIVALENTS = {
+    "goree-island": "/visiter-goree",
+    "senegal-visa": "/visa-senegal",
+    "senegal-travel-guide": "/voyage-senegal",
+    "dakar-travel-guide": "/dakar",
+    "things-to-do-in-dakar": "/visiter-dakar",
+    "dakar-airport-to-city": "/aibd-dakar",
+    "where-to-eat-in-dakar": "/restaurants-dakar",
+    "senegal-transport": "/transport-senegal",
+}
 
 
 def international_topic_for_fr_path(path):
