@@ -967,7 +967,8 @@ register_exchange_rates_route(app, {
 
 # Avis des utilisateurs (/avis) : gardés comme les demandes de partenariat, lus dans /stats-partenaires.
 AVIS = PartnerRequests(redis_client, app.logger, key=AVIS_KEY)
-register_legal_routes(app, {"require_json_post": require_json_post, "rate_guard": rate_guard, "sanitize_text": sanitize_text})
+register_legal_routes(app, {"require_json_post": require_json_post, "rate_guard": rate_guard, "sanitize_text": sanitize_text,
+                            "site_url": SITE_URL})
 register_monetization_routes(
     app, redis_client=redis_client, rate_guard=rate_guard,
     known_sources=[p.get("id") for p in SENEGAL_KNOWLEDGE.get("places", []) if isinstance(p, dict)],
