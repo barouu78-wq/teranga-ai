@@ -39,6 +39,10 @@ def render_events_page(site_url: str, today: _dt.date | None = None) -> str:
             f'<p class="reminder-row"><a class="cta reminder" href="/calendrier-fetes-senegal/{escape(event_slug(event))}.ics" download>Me le rappeler</a>'
             f' <a href="/?q={question}">Demander à Teranga AI</a></p></div>'
         )
+    # Données structurées « Event » : seulement les événements à date CONFIRMÉE et à lieu précis (audit SEO du
+    # 27 novembre 2026). Une date lunaire estimée n'est pas un événement « programmé », et un jour férié « dans tout le
+    # pays » (même « Dakar et tout le pays », relecture Codex) n'est pas un lieu où se rendre : ils restent sur la page, sans être déclarés à Google comme événements.
+    marked = [event for event in events if event["confirmed"] and "tout le pays" not in event["place"].lower()]
     ld = {
         "@context": "https://schema.org",
         "@type": "ItemList",
@@ -58,9 +62,10 @@ def render_events_page(site_url: str, today: _dt.date | None = None) -> str:
                     "description": event["tips"],
                 },
             }
-            for i, event in enumerate(events)
+            for i, event in enumerate(marked)
         ],
     }
+    ld_script = f'<script type="application/ld+json">{json.dumps(ld, ensure_ascii=False)}</script>' if marked else ""
     body = "".join(cards) or '<p class="muted">Le calendrier sera bientôt mis à jour.</p>'
     return f"""<!doctype html>
 <html lang="fr"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
@@ -69,7 +74,7 @@ def render_events_page(site_url: str, today: _dt.date | None = None) -> str:
 <link rel="canonical" href="{escape(site_url.rstrip('/'))}/calendrier-fetes-senegal">
 <meta name="robots" content="index,follow">{social_meta(TITLE, DESCRIPTION, site_url.rstrip('/') + '/calendrier-fetes-senegal', site_url)}{HEAD_ASSETS}
 <style>.reminder-row{{display:flex;flex-wrap:wrap;align-items:center;gap:10px 16px}}.reminder-row a{{min-height:44px;display:inline-flex;align-items:center}}</style>
-<script type="application/ld+json">{json.dumps(ld, ensure_ascii=False)}</script></head>
+{ld_script}</head>
 <body>{site_header()}<main><article><div class="kicker">Calendrier</div>
 <h1>Fêtes et événements au Sénégal</h1>
 <p class="intro">Les grandes fêtes changent le rythme du pays : transports pleins, villes qui se vident ou se remplissent, bureaux fermés. Voici les prochaines dates et les bons réflexes.</p>
