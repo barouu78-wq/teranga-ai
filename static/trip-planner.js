@@ -20,15 +20,15 @@ function dateMessage(){const n=tripDayCount();if(n===null)return '';if(n<=0)retu
 function showDateMessage(m){status.innerHTML=m;dateMessageShown=!!m}
 function syncDateHints(){[arrivalInput,departureInput].forEach(i=>{if(i&&i.parentElement)i.parentElement.classList.toggle('has-value',!!i.value)});if(arrivalInput&&departureInput)departureInput.min=arrivalInput.value||'';const n=tripDayCount(),m=dateMessage();if(tripDaysBox)tripDaysBox.innerHTML=n&&!m?n+' '+(n>1?CFG.trip_days:CFG.trip_day):'';if(tripEventsLine){const list=m?[]:tripEventsFor(arrivalInput?.value,departureInput?.value);tripEventsLine.innerHTML=list.length?CFG.during_trip+(CFG.lang==='en'?': ':' : ')+list.map(e=>escapeHtml(e.name)).join(', '):''}if(current===0&&(m||dateMessageShown))showDateMessage(m)}
 (function(){[arrivalInput,departureInput].forEach(i=>{if(!i)return;i.addEventListener('input',syncDateHints);i.addEventListener('change',syncDateHints)});syncDateHints()})();
-function show(i){current=Math.max(0,Math.min(i,steps.length-1));steps.forEach((s,n)=>s.classList.toggle('active',n===current));window.scrollTo({top:0,behavior:'smooth'})}
+// Le titre de l'étape affichée reçoit le focus : sinon le bouton cliqué, caché, le perd et le clavier ou le lecteur
+// d'écran ne savent plus où ils sont (audit du 27 novembre 2026).
+function show(i){current=Math.max(0,Math.min(i,steps.length-1));steps.forEach((s,n)=>s.classList.toggle('active',n===current));window.scrollTo({top:0,behavior:'smooth'});const title=steps[current]?.querySelector('h2');if(title){if(!title.hasAttribute('tabindex'))title.setAttribute('tabindex','-1');title.focus({preventScroll:true})}}
 function validDateStep(){const arrival=String(arrivalInput?.value||'');const departure=String(departureInput?.value||'');if(!arrival||!departure){showDateMessage(CFG.date_required);if(!arrival)arrivalInput?.focus();else departureInput?.focus();return false}const m=dateMessage();if(m){showDateMessage(m);departureInput?.focus();return false}showDateMessage('');return true}
 // Nouveau départ : un retour vide ou plus tôt passe une semaine après, visible et modifiable. Un retour que la personne
 // vient de choisir n'est jamais changé en douce : le message ci-dessus lui dit pourquoi il ne va pas.
 arrivalInput?.addEventListener('change',()=>{const a=Date.parse(arrivalInput.value||'');if(isNaN(a)||!departureInput)return;const n=tripDayCount();if(n===null||n<=0){departureInput.value=new Date(a+7*864e5).toISOString().slice(0,10);syncDateHints()}});
-document.querySelectorAll('[data-next]').forEach(b=>b.addEventListener('click',()=>{
-  if(current===0){if(!validDateStep())return}else if(!form.reportValidity())return;
-  show(current+1);
-}));
+function goNext(){if(current===0){if(!validDateStep())return}else if(!form.reportValidity())return;show(current+1)}
+document.querySelectorAll('[data-next]').forEach(b=>b.addEventListener('click',goNext));
 document.querySelectorAll('[data-prev]').forEach(b=>b.addEventListener('click',()=>show(current-1)));
 let currentPlan=null;
 const AUDIENCE_VALUES=["general","tourist","resident","diaspora","merchant"]; const contextPlaceQuery=new URL(window.location.href).searchParams.get('context_place')||''; if(contextPlaceQuery){try{SS.setItem('teranga-place-name',contextPlaceQuery.slice(0,120))}catch(_){}} const audienceStored=LS.getItem('teranga-audience'); const audienceQuery=new URL(window.location.href).searchParams.get('audience'); const audience=AUDIENCE_VALUES.includes(audienceStored)?audienceStored:(AUDIENCE_VALUES.includes(audienceQuery)?audienceQuery:'general'); if(audience!==audienceStored){try{LS.setItem('teranga-audience',audience)}catch(_){}}
@@ -119,7 +119,9 @@ document.getElementById('cancel-trip-edit').onclick=()=>{box.hidden=true;try{SS.
 }
 restoreTripEditProposal();
 async function readPlanStream(r,onChunk){const reader=r.body.getReader();const dec=new TextDecoder();let buf='',result=null;const handle=line=>{if(!line.trim())return;let ev;try{ev=JSON.parse(line)}catch(_){return}if(ev.error)throw new Error(ev.error);if(ev.progress&&ev.progress.day>0){const p=document.createElement('p');p.className='loading';p.textContent=''+CFG.loading+' · '+CFG.day+' '+ev.progress.day+' / '+ev.progress.total;status.replaceChildren(p);}if(ev.result)result=ev.result;};while(true){const {value,done}=await reader.read();if(done)break;onChunk();buf+=dec.decode(value,{stream:true});const lines=buf.split('\n');buf=lines.pop();lines.forEach(handle);}handle(buf);if(!result)throw new Error('');return result;}
-form.onsubmit=async e=>{e.preventDefault(); if(!form.reportValidity())return;
+// Entrée (ou « OK » du clavier Android) avant la dernière étape : on avance d'une étape au lieu d'envoyer en sautant
+// centres d'intérêt, budget, rythme et régions (audit du 27 novembre 2026).
+form.onsubmit=async e=>{e.preventDefault(); if(current<steps.length-1){goNext();return} if(!form.reportValidity())return;
 const payload={lang:''+CFG.lang+'',arrival:form.arrival.value,departure:form.departure.value,adults:+form.adults.value,children:+form.children.value,
 interests:[...document.querySelectorAll('input[name="interests"]:checked')].map(x=>x.value),budget:document.querySelector('input[name="budget"]:checked')?.value||'Confort',
 pace:document.querySelector('input[name="pace"]:checked')?.value||'Équilibré',
