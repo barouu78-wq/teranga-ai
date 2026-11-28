@@ -89,6 +89,7 @@ def build_chat_service(
     def claude_stream(payload):
         """Flux Claude ; si Claude échoue ou finit sans rien écrire, OpenAI prend le relais."""
         wrote = False
+        relais = False
         try:
             for event in claude_events(payload.get("input_text") or payload.get("message", ""), **claude_kwargs(payload)):
                 if event.type == "response.output_text.delta":
@@ -100,14 +101,18 @@ def build_chat_service(
                     # alors qu'OpenAI fonctionne (audit du 27 novembre 2026).
                     if hasattr(logger, "warning"):
                         logger.warning("chat_claude_primary_empty")
-                    yield from openai_response(payload, True)
-                    return
+                    relais = True
+                    break
                 yield event
         except Exception:
             if wrote or piece_pour_claude(payload):
                 raise  # une photo ou un PDF n'est jamais envoyé sans lui à une autre IA, qui répondrait sans l'avoir vu
             if hasattr(logger, "exception"):
                 logger.exception("chat_claude_primary_failed")
+            relais = True
+        # Hors du bloc ci-dessus : une erreur d'OpenAI n'est pas prise pour une erreur de Claude, et OpenAI n'est
+        # jamais appelé deux fois (relecture Codex de la PR #687).
+        if relais:
             yield from openai_response(payload, True)
 
     def create_response(payload, stream):

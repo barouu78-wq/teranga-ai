@@ -88,6 +88,31 @@ def test_flux_claude_vide_openai_prend_le_relais(monkeypatch, claude_principal, 
     assert not [e for e in events if getattr(e, "type", "") == fin]  # la fin vide de Claude n'est pas transmise
 
 
+def test_flux_une_panne_d_openai_en_relais_n_est_pas_prise_pour_claude(monkeypatch, claude_principal):
+    """Relecture Codex de la PR #687 : si OpenAI échoue pendant le relais, son erreur remonte ; OpenAI n'est pas
+    rappelé une seconde fois (requête payée en double, texte en double)."""
+    monkeypatch.setattr(chat_service_module, "claude_events", lambda prompt, **kw: iter([_fin("response.completed")]))
+    appels = []
+
+    def openai_en_panne(client, payload, **kw):
+        appels.append(kw.get("stream"))
+
+        def flux():
+            yield SimpleNamespace(type="response.output_text.delta", delta="Début")
+            raise RuntimeError("OpenAI coupé")
+        return flux()
+
+    service = chat_service_module.build_chat_service(
+        client=None, model="m", logger=logging.getLogger("test"), build_model_kwargs=lambda *a, **k: {},
+        reasoning_effort=None, search_context_size=None, preferred_domains=None,
+        create_openai_response=openai_en_panne, clean_answer=lambda t: t, extract_sources=lambda *a: [],
+        fetch_topic_images=None, lookup_map=None, should_fetch_map=None,
+    )
+    with pytest.raises(RuntimeError, match="OpenAI coupé"):
+        list(service["create_response"]({"message": "Q", "input_text": "Q"}, True))
+    assert appels == [True]
+
+
 def test_flux_claude_qui_ecrit_n_appelle_pas_openai(monkeypatch, claude_principal):
     delta = SimpleNamespace(type="response.output_text.delta", delta="Salam")
     monkeypatch.setattr(chat_service_module, "claude_events",
