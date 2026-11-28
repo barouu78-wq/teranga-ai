@@ -99,7 +99,9 @@ def lire_fichier(brut) -> dict:
     if not isinstance(brut, dict):
         raise FichierInvalide("illisible")
     media_type = brut.get("type")
-    if media_type not in GENRES:
+    # Une liste ou un dictionnaire (« type » non hachable) levait TypeError : erreur 500 au lieu d'un refus clair,
+    # sur /chat comme sur /api/cv (audit du 27 novembre 2026).
+    if not isinstance(media_type, str) or media_type not in GENRES:
         raise FichierInvalide("type")
     donnees = brut.get("donnees")
     if not isinstance(donnees, str) or not donnees or len(donnees) > (MAX_OCTETS // 3 + 1) * 4:

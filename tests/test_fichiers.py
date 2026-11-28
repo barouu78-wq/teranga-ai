@@ -79,6 +79,10 @@ def test_le_texte_d_un_fichier_word_est_extrait():
     fichier(docx(""), DOCX, "vide.docx"),  # aucun texte
     fichier(b"PK\x03\x04" + b"\x00" * 50, DOCX, "casse.docx"),
     fichier(docx("<w:p><w:r><w:t>x</w:t></w:r></w:p>", taille_xml=11 * 1024 * 1024), DOCX, "bombe.docx"),
+    # Audit du 27 novembre 2026 : un « type » liste ou dictionnaire donnait une erreur 500 (TypeError).
+    {"nom": "x.png", "type": ["image/png"], "donnees": b64(PNG)},
+    {"nom": "x.png", "type": {"a": 1}, "donnees": b64(PNG)},
+    {"nom": "x.png", "type": None, "donnees": b64(PNG)},
 ])
 def test_un_fichier_refuse_leve_une_erreur_claire(brut):
     with pytest.raises(FichierInvalide) as erreur:
@@ -144,6 +148,12 @@ def test_sans_fichier_rien_ne_change():
     payload, _ = payload_avec(None)
     assert "fichier" not in payload and "fichier_nom" not in payload
     assert "FICHIER JOINT" not in payload["instructions"]
+
+
+def test_un_type_non_texte_donne_un_400_et_pas_une_erreur_500():
+    _, erreur = payload_avec({"nom": "x.png", "type": {"a": 1}, "donnees": b64(PNG)})
+    reponse, statut = erreur
+    assert statut == 400 and reponse.get_json()["error"] == ERREURS["type"]
 
 
 def test_un_fichier_refuse_donne_une_erreur_400_lisible():
