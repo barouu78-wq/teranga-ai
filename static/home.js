@@ -1447,6 +1447,9 @@ async function ask(preset,fromVoice=false,isRetry=false,retryPiece=null){
   const arm=()=>{clearTimeout(kill);kill=setTimeout(()=>{timedOut=true;ctrl.abort();},40000);};
   arm();
   let reply='', sources=[], image=null, map=null, itineraryEdit=null, shareToken='', places=[], ux=null;
+  // État du flux, hors du try : en cas d'erreur, le catch arrête l'affichage prévu, garde le texte déjà reçu et
+  // retire le curseur (sinon la bulle restait « en train d'écrire » et l'erreur était écrasée : audit du 27/11/2026).
+  let live='', pending='', shown=false, paint=0, reader=null;
   try{
   // Préparé dans le try : une erreur imprévue libère toujours le bouton (finally).
   const body=JSON.stringify({message:text,history:history.slice(-12),language:lang,audience,hote:SS.getItem('teranga-hote')||'',fichier:sending?{nom:sending.nom,type:sending.type,donnees:sending.donnees}:undefined,context_place:SS.getItem('teranga-place-name')||'',trip_context:SS.getItem('teranga-trip-context')||'',trip_edit_request:((SS.getItem('teranga-trip-context')||'').trim()?text:'')});
@@ -1466,7 +1469,6 @@ async function ask(preset,fromVoice=false,isRetry=false,retryPiece=null){
       error.retryAfter=res.headers.get('Retry-After')||'';
       throw error;
     }
-    let live='', pending='', shown=false, paint=0;
     const flush=()=>{
       paint=0;
       if(!pending)return;
@@ -1506,7 +1508,7 @@ async function ask(preset,fromVoice=false,isRetry=false,retryPiece=null){
       if(Array.isArray(ev.places))places=ev.places;
       if(ev.ux&&typeof ev.ux==='object')ux=ev.ux;
     };
-    const reader=res.body.getReader();
+    reader=res.body.getReader();
     const dec=new TextDecoder();
     let buf='';
     while(true){
@@ -1585,9 +1587,15 @@ async function ask(preset,fromVoice=false,isRetry=false,retryPiece=null){
         ?T[lang].rateLimit
         :raw;
     dropSearching();
+    if(paint){cancelAnimationFrame(paint);paint=0;}
+    if(reader)reader.cancel().catch(()=>{});  // flux du serveur fermé : plus rien n'arrive après l'erreur
     if(dots.parentNode)dots.replaceWith(wait.b);
     wait.row.classList.remove('thinking');
-    node.nodeValue=msg;
+    if(cursor.parentNode)cursor.remove();
+    wait.b.classList.remove('live');
+    // Le texte déjà reçu (et lu) reste ; l'erreur s'ajoute dessous au lieu de le remplacer.
+    const partial=cleanReply(live+pending).trim();
+    node.nodeValue=partial?partial+'\n\n'+msg:msg;
     if(offline){
       const link=document.createElement('a');link.href='/offline';link.className='speak';
       link.textContent=lang==='en'?'Saved guides':'Guides hors ligne';
