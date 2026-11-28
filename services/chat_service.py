@@ -87,18 +87,32 @@ def build_chat_service(
         return (payload.get("fichier") or {}).get("bloc")
 
     def claude_stream(payload):
-        """Flux Claude ; si Claude échoue avant d'écrire, OpenAI prend le relais."""
+        """Flux Claude ; si Claude échoue ou finit sans rien écrire, OpenAI prend le relais."""
         wrote = False
+        relais = False
         try:
             for event in claude_events(payload.get("input_text") or payload.get("message", ""), **claude_kwargs(payload)):
                 if event.type == "response.output_text.delta":
                     wrote = True
+                elif event.type in ("response.completed", "response.incomplete") and not wrote \
+                        and not piece_pour_claude(payload):
+                    # Réponse vide (limite atteinte pendant la recherche, tour sans texte) : sans ce relais, la route
+                    # redemandait la même chose à Claude (appel payé en double) puis annonçait l'IA indisponible,
+                    # alors qu'OpenAI fonctionne (audit du 27 novembre 2026).
+                    if hasattr(logger, "warning"):
+                        logger.warning("chat_claude_primary_empty")
+                    relais = True
+                    break
                 yield event
         except Exception:
             if wrote or piece_pour_claude(payload):
                 raise  # une photo ou un PDF n'est jamais envoyé sans lui à une autre IA, qui répondrait sans l'avoir vu
             if hasattr(logger, "exception"):
                 logger.exception("chat_claude_primary_failed")
+            relais = True
+        # Hors du bloc ci-dessus : une erreur d'OpenAI n'est pas prise pour une erreur de Claude, et OpenAI n'est
+        # jamais appelé deux fois (relecture Codex de la PR #687).
+        if relais:
             yield from openai_response(payload, True)
 
     def create_response(payload, stream):
@@ -111,7 +125,12 @@ def build_chat_service(
             if stream:
                 return claude_stream(payload)
             try:
-                return claude_response(payload.get("input_text") or payload.get("message", ""), **claude_kwargs(payload))
+                response = claude_response(payload.get("input_text") or payload.get("message", ""), **claude_kwargs(payload))
+                if str(getattr(response, "output_text", "") or "").strip() or piece_pour_claude(payload):
+                    return response
+                # Réponse vide : OpenAI prend le relais, comme pour une erreur.
+                if hasattr(logger, "warning"):
+                    logger.warning("chat_claude_primary_empty")
             except Exception:
                 if piece_pour_claude(payload):
                     raise

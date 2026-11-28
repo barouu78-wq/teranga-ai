@@ -138,7 +138,9 @@ def claude_events(
     if stop_reason == "refusal" and not parts:
         raise RuntimeError("Claude refusal")
     text = "".join(parts)
-    kind = "response.incomplete" if stop_reason == "max_tokens" else "response.completed"
+    # « pause_turn » encore là après les relances : la recherche web n'a pas laissé finir la réponse. Incomplète, elle
+    # n'est jamais mise en cache (sinon servie toute la journée à la même question : audit du 27 novembre 2026).
+    kind = "response.incomplete" if stop_reason in ("max_tokens", "pause_turn") else "response.completed"
     status = "incomplete" if kind == "response.incomplete" else "completed"
     yield SimpleNamespace(type=kind, response=SimpleNamespace(output_text=text, sources=sources, usage=SimpleNamespace(**usage), status=status))
 
