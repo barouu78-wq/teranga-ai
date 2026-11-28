@@ -41,8 +41,8 @@ def render_events_page(site_url: str, today: _dt.date | None = None) -> str:
         )
     # Données structurées « Event » : seulement les événements à date CONFIRMÉE et à lieu précis (audit SEO du
     # 27 novembre 2026). Une date lunaire estimée n'est pas un événement « programmé », et un jour férié « dans tout le
-    # pays » n'est pas un lieu où se rendre : ils restent sur la page, sans être déclarés à Google comme événements.
-    marked = [event for event in events if event["confirmed"] and event["place"] != "Tout le pays"]
+    # pays » (même « Dakar et tout le pays », relecture Codex) n'est pas un lieu où se rendre : ils restent sur la page, sans être déclarés à Google comme événements.
+    marked = [event for event in events if event["confirmed"] and "tout le pays" not in event["place"].lower()]
     ld = {
         "@context": "https://schema.org",
         "@type": "ItemList",

@@ -6,6 +6,8 @@ import os
 import re
 from html import escape
 
+import pytest
+
 os.environ.setdefault("OPENAI_API_KEY", "test-key")
 
 from routes.events import render_events_page  # noqa: E402
@@ -30,10 +32,10 @@ def test_lunar_dates_are_marked_as_estimates():
     assert "[estimée, à confirmer]" in events_context(dt.date(2027, 1, 2))
 
 
-def test_only_confirmed_events_with_a_real_place_are_marked_for_google():
+@pytest.mark.parametrize("today", [dt.date(2026, 11, 28), dt.date(2027, 3, 1)])
+def test_only_confirmed_events_with_a_real_place_are_marked_for_google(today):
     """Audit SEO du 27 novembre 2026 : les dates lunaires estimées et les jours fériés « Tout le pays » étaient
     déclarés à Google comme événements programmés. Ils restent sur la page, sans données « Event »."""
-    today = dt.date(2026, 11, 28)
     page = render_events_page(B, today)
     events = upcoming_events(today)
     marques = []
@@ -42,12 +44,14 @@ def test_only_confirmed_events_with_a_real_place_are_marked_for_google():
         if data.get("@type") == "ItemList":
             marques += [item["item"]["name"] for item in data["itemListElement"]]
     estimees = [e["name"] for e in events if not e["confirmed"]]
-    partout = [e["name"] for e in events if e["place"] == "Tout le pays"]
+    partout = [e["name"] for e in events if "tout le pays" in e["place"].lower()]
     assert estimees and partout  # le test vérifie bien quelque chose
     for name in estimees + partout:
         assert name not in marques, name
         assert escape(name) in page  # toujours affichée pour le visiteur (apostrophe encodée dans le HTML)
-    assert set(marques) == {e["name"] for e in events if e["confirmed"] and e["place"] != "Tout le pays"}
+    assert set(marques) == {e["name"] for e in events if e["confirmed"] and "tout le pays" not in e["place"].lower()}
+    if today == dt.date(2027, 3, 1):  # relecture Codex : « Dakar et tout le pays » n'est pas un lieu précis
+        assert "Fête de l'Indépendance" in partout and "Fête de l'Indépendance" not in marques
 
 
 def test_every_event_has_tips_and_a_valid_range():
