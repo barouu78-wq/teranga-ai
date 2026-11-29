@@ -463,3 +463,12 @@ a.cv-bouton{display:inline-flex;align-items:center;justify-content:center;text-d
   body.imprime-cv #cvFeuille :is(.cv-quand,.cv-poste,.cv-rubrique){break-after:avoid;page-break-after:avoid}
   body.imprime-cv #cvFeuille .cv-bloc{page-break-inside:avoid}
 }
+.emploi-recherche,.emploi-plan,.emploi-bonne-offre{margin:16px 0;padding:14px 16px;border-radius:14px;border:1px solid var(--line-strong);background:var(--surface)}
+.emploi-recherche p{margin:0 0 10px}
+.emploi-recherche label{display:block;font-weight:700;margin:10px 0 4px}
+.emploi-recherche input{width:100%;box-sizing:border-box;min-height:44px;padding:10px 12px;border-radius:10px;border:1px solid var(--line-strong);background:var(--bg);color:var(--ink);font:inherit}
+.emploi-recherche button{margin-top:12px;min-height:44px}
+.emploi-plan h2,.emploi-bonne-offre h2{margin:0 0 8px;font-size:19px}
+.emploi-plan ol{margin:0;padding-left:20px;display:grid;gap:12px}
+.emploi-plan li p,.emploi-bonne-offre p{margin:0 0 8px}
+.emploi-bonne-offre ul{margin:0 0 10px;padding-left:20px}

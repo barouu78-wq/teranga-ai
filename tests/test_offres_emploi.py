@@ -65,3 +65,33 @@ def test_le_cv_pret_et_la_page_emploi_menent_aux_offres():
     assert 'href="/offres-emploi"' in html[html.index('id="cvResultat"'):]
     _, guide = page("/emploi-senegal")
     assert 'href="/offres-emploi"' in guide
+
+
+def test_recherche_par_metier_prepare_la_candidature():
+    """29 novembre 2026 : un métier (et une ville) donne un plan de candidature, CV pour ce poste et conseil de Teranga,
+    sans recopier d'offre ; la page de recherche n'entre pas dans Google (la canonique reste /offres-emploi)."""
+    statut, html = page("/offres-emploi?metier=Comptable&ville=Thi%C3%A8s")
+    assert statut == 200
+    assert "Ta candidature : Comptable à Thiès" in html
+    assert 'href="/cv?poste=Comptable"' in html
+    assert 'href="/?q=Je%20cherche%20un%20emploi%20de%20Comptable%20%C3%A0%20Thi%C3%A8s' in html
+    assert '<meta name="robots" content="noindex,follow">' in html
+    assert f'<link rel="canonical" href="{B}/offres-emploi">' in html
+    assert 'value="Comptable"' in html and 'value="Thiès"' in html
+
+
+def test_page_sans_recherche_reste_indexable_avec_les_conseils():
+    statut, html = page("/offres-emploi")
+    assert statut == 200 and "noindex" not in html
+    assert 'action="/offres-emploi" method="get"' in html and "Ta candidature" not in html
+    assert "Reconnaître une bonne offre" in html
+
+
+def test_recherche_echappee_et_bornee():
+    statut, html = page("/offres-emploi?metier=%3Cscript%3Ealert(1)%3C/script%3E" + "x" * 200)
+    assert statut == 200
+    assert "<script>alert(1)" not in html and "&lt;script&gt;" in html
+    from services.offres_emploi import MAX_METIER, nettoyer
+
+    assert len(nettoyer("a" * 500, MAX_METIER)) == MAX_METIER
+    assert nettoyer("  comptable \n\t junior ", MAX_METIER) == "comptable junior"
