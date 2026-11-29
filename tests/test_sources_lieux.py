@@ -19,7 +19,7 @@ def test_lot_4_wikipedia_francais():
     400 km ; jardin de Richard dès 1816 ; Rufisque commune mixte en 1880 ; Notre-Dame de la Délivrande à Popenguine."""
     places = _places()
     for pid in ("rufisque", "popenguine", "richard-toll", "bakel", "oussouye", "tambacounda", "kedougou", "fatick"):
-        assert any("fr.wikipedia.org" in s for s in places[pid].get("sources", [])), pid
+        assert any(s.startswith("https://fr.wikipedia.org/") for s in places[pid].get("sources", [])), pid
     assert "Née autour de la ligne" not in places["tambacounda"]["history"] and "1913" in places["tambacounda"]["history"]
     assert "400 km" in places["tambacounda"]["access"]
     assert "1816" in places["richard-toll"]["history"] and "riz" not in places["richard-toll"]["history"]
