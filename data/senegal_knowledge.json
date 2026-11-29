@@ -1759,7 +1759,11 @@
         "House of Slaves",
         "Slave House"
       ],
-      "access": "Chaloupe depuis la gare maritime du port de Dakar (Plateau) : environ 20 minutes de traversée, départs réguliers dans la journée ; billet aller-retour, tarif différent pour résidents et non-résidents (à vérifier sur place). L'île se visite à pied."
+      "access": "Chaloupe depuis la gare maritime du port de Dakar (Plateau) : environ 20 minutes de traversée, départs réguliers dans la journée ; billet aller-retour, tarif différent pour résidents et non-résidents (à vérifier sur place). L'île se visite à pied.",
+      "sources": [
+        "https://en.wikipedia.org/wiki/List_of_World_Heritage_Sites_in_Senegal",
+        "https://en.wikipedia.org/wiki/Gor%C3%A9e"
+      ]
     },
     {
       "id": "saint-louis",
@@ -1784,7 +1788,11 @@
         "Pont Faidherbe",
         "Faidherbe Bridge"
       ],
-      "access": "À environ 260 km au nord de Dakar, 4 à 5 heures de route ; minibus et « 7 places » depuis la gare routière des Baux maraîchers (Pikine). Sur place, l'île se découvre à pied ou en calèche."
+      "access": "À environ 260 km au nord de Dakar, 4 à 5 heures de route ; minibus et « 7 places » depuis la gare routière des Baux maraîchers (Pikine). Sur place, l'île se découvre à pied ou en calèche.",
+      "sources": [
+        "https://en.wikipedia.org/wiki/List_of_World_Heritage_Sites_in_Senegal",
+        "https://en.wikipedia.org/wiki/Saint-Louis,_Senegal"
+      ]
     },
     {
       "id": "djoudj",
@@ -1805,7 +1813,11 @@
         "Djoudj",
         "Djoudj bird sanctuary"
       ],
-      "access": "À environ 60 km au nord de Saint-Louis ; visite en pirogue sur place. Meilleure période : de novembre à avril, quand les oiseaux migrateurs sont là."
+      "access": "À environ 60 km au nord de Saint-Louis ; visite en pirogue sur place. Meilleure période : de novembre à avril, quand les oiseaux migrateurs sont là.",
+      "sources": [
+        "https://en.wikipedia.org/wiki/List_of_World_Heritage_Sites_in_Senegal",
+        "https://en.wikipedia.org/wiki/Djoudj_National_Bird_Sanctuary"
+      ]
     },
     {
       "id": "niokolo-koba",
@@ -1829,7 +1841,11 @@
         "Niokolo",
         "Niokolo-Koba National Park"
       ],
-      "access": "Accès par Tambacounda, dans l'est du pays ; mieux vaut un guide et un véhicule adapté. Visite en saison sèche : pendant l'hivernage, une grande partie des pistes est impraticable."
+      "access": "Accès par Tambacounda, dans l'est du pays ; mieux vaut un guide et un véhicule adapté. Visite en saison sèche : pendant l'hivernage, une grande partie des pistes est impraticable.",
+      "sources": [
+        "https://en.wikipedia.org/wiki/List_of_World_Heritage_Sites_in_Senegal",
+        "https://en.wikipedia.org/wiki/Niokolo-Koba_National_Park"
+      ]
     },
     {
       "id": "saloum",
@@ -1837,7 +1853,7 @@
       "type": "heritage",
       "region": "Fatick",
       "locality": "Foundiougne",
-      "summary": "Paysage culturel et naturel du delta, inscrit au patrimoine mondial en 2011.",
+      "summary": "Delta de mangroves et d'îles, inscrit au patrimoine mondial en 2011 comme bien culturel.",
       "history": "Inscrit au patrimoine mondial en 2011, le delta mêle mangroves, bolongs (bras de mer) et îles. Les amas coquilliers, accumulés pendant des siècles par les habitants, servent parfois de tumulus funéraires. On le découvre en pirogue, entre villages de pêcheurs sérères et oiseaux.",
       "what_to_see": "Mangroves; bolongs; îles; pêche; paysages",
       "latitude": 13.75,
@@ -1853,7 +1869,11 @@
         "Saloum Delta",
         "Siné Saloum"
       ],
-      "access": "À environ 3 heures de route au sud-est de Dakar ; on rejoint les bolongs depuis Ndangane, Palmarin, Foundiougne ou Toubacouta, puis en pirogue."
+      "access": "À environ 3 heures de route au sud-est de Dakar ; on rejoint les bolongs depuis Ndangane, Palmarin, Foundiougne ou Toubacouta, puis en pirogue.",
+      "sources": [
+        "https://en.wikipedia.org/wiki/List_of_World_Heritage_Sites_in_Senegal",
+        "https://en.wikipedia.org/wiki/Saloum_Delta_National_Park"
+      ]
     },
     {
       "id": "bassari",
@@ -1875,6 +1895,10 @@
       "aliases": [
         "Bassari Country",
         "Pays bassari"
+      ],
+      "sources": [
+        "https://en.wikipedia.org/wiki/List_of_World_Heritage_Sites_in_Senegal",
+        "https://en.wikipedia.org/wiki/Bassari_Country"
       ]
     },
     {
@@ -2369,13 +2393,17 @@
       "region": "Fatick",
       "locality": "Sine Ngayène",
       "summary": "Ensemble de cercles mégalithiques de Sénégambie.",
-      "history": "Fait partie des Cercles mégalithiques de Sénégambie, inscrits au patrimoine mondial en 2006 : des centaines de pierres dressées, taillées en latérite et élevées il y a plus d'un millénaire, souvent associées à des sépultures.",
+      "history": "Fait partie des Cercles mégalithiques de Sénégambie, inscrits au patrimoine mondial en 2006 : environ 29 000 pierres réparties sur près de 2 000 sites en Gambie et au Sénégal, taillées surtout en latérite et élevées entre le IIIᵉ siècle avant notre ère et le XVIᵉ siècle, souvent associées à des sépultures.",
       "what_to_see": "mégalithes; archéologie; paysage",
       "latitude": 14.51,
       "longitude": -15.45,
       "image_queries": [
         "Sine Ngayène Sénégal",
         "cercles mégalithiques Sénégal"
+      ],
+      "sources": [
+        "https://en.wikipedia.org/wiki/List_of_World_Heritage_Sites_in_Senegal",
+        "https://en.wikipedia.org/wiki/Senegambian_stone_circles"
       ]
     },
     {
@@ -2392,6 +2420,10 @@
       "image_queries": [
         "Wanar Sénégal",
         "cercles mégalithiques Wanar"
+      ],
+      "sources": [
+        "https://en.wikipedia.org/wiki/List_of_World_Heritage_Sites_in_Senegal",
+        "https://en.wikipedia.org/wiki/Senegambian_stone_circles"
       ]
     },
     {
