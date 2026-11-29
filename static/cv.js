@@ -314,11 +314,15 @@
     cv=null;piece=null;oublier();
     $('cvResultat').hidden=true;$('cvForm').hidden=false;$('cvExemple').hidden=false;$('cvAller').hidden=false;$('cvForm').reset();
     $('cvBlocFichier').hidden=true;$('cvBlocParcours').hidden=false;$('cvFichierEtat').textContent='';
+    preremplirPoste();  // reset() vient de vider le poste venu de la page des offres (relecture Codex de #710)
     $('cvCreer').focus();
   });
 
   // ?poste=… (page des offres d'emploi, 29/11/2026) : le poste visé est prérempli, la personne peut le changer.
-  try{const p=(new URLSearchParams(location.search).get('poste')||'').trim().slice(0,120);if(p&&!$('cvPoste').value)$('cvPoste').value=p;}catch(_){}
+  function preremplirPoste(){
+    try{const p=(new URLSearchParams(location.search).get('poste')||'').trim().slice(0,120);if(p&&!$('cvPoste').value)$('cvPoste').value=p;}catch(_){}
+  }
+  preremplirPoste();
   dessiner($('cvExempleFeuille'),EXEMPLE,'teranga',false);
   // Un CV déjà créé sur ce téléphone revient tel quel.
   const garde=relire();
