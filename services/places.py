@@ -165,6 +165,12 @@ def render_place_page(place: dict, places, site_url: str, nonce: str = "", extra
     }
     if coords:
         attraction["geo"] = {"@type": "GeoCoordinates", "latitude": coords[0], "longitude": coords[1]}
+    photo = place.get("photo") or {}
+    if str(photo.get("url", "")).startswith("https://upload.wikimedia.org/") and photo.get("source"):
+        # Photo principale de l'article Wikipédia du lieu (Wikimedia Commons), vérifiée par sa distance au lieu :
+        # jamais d'adresse inventée (visual_policy de la base).
+        attraction["image"] = {"@type": "ImageObject", "contentUrl": str(photo["url"]),
+                               "acquireLicensePage": str(photo["source"]), "caption": name}
     ld = {
         "@context": "https://schema.org",
         "@graph": [

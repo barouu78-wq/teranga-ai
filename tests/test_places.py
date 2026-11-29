@@ -86,3 +86,30 @@ def test_place_aliases_find_the_place_and_its_photos(monkeypatch):
     )
     assert app_module.fetch_topic_images("Show me photos of Pink Lake")
     assert calls and all("Lac Rose" in title or "Retba" in title for title in calls)
+
+
+def test_photo_verifiee_dans_les_donnees_structurees():
+    """Proposition 7 du 28 novembre 2026 : la photo Wikimedia Commons de la fiche (vérifiée) entre dans TouristAttraction."""
+    import json
+    import re
+
+    from app import SENEGAL_KNOWLEDGE, app
+
+    client = app.test_client()
+    avec = [p for p in SENEGAL_KNOWLEDGE["places"] if p.get("photo")]
+    assert len(avec) >= 30
+    for place in avec:
+        photo = place["photo"]
+        assert photo["url"].startswith("https://upload.wikimedia.org/wikipedia/commons/"), place["id"]
+        assert "?" not in photo["url"], place["id"]  # pas de paramètres de suivi (utm_…)
+        assert photo["source"].startswith("https://commons.wikimedia.org/wiki/File:"), place["id"]
+    html = client.get("/lieux/djoudj").get_data(as_text=True)
+    ld = json.loads(re.search(r'<script type="application/ld\+json"[^>]*>(.*?)</script>', html, re.S).group(1))
+    lieu = next(node for node in ld["@graph"] if node["@type"] == "TouristAttraction")
+    djoudj = next(p for p in avec if p["id"] == "djoudj")
+    assert lieu["image"] == {"@type": "ImageObject", "contentUrl": djoudj["photo"]["url"],
+                             "acquireLicensePage": djoudj["photo"]["source"], "caption": djoudj["name"]}
+    # Sans photo vérifiée, aucune image n'est inventée.
+    sans = next(p for p in SENEGAL_KNOWLEDGE["places"] if not p.get("photo"))
+    html = client.get(f"/lieux/{sans['id']}").get_data(as_text=True)
+    assert '"ImageObject"' not in html

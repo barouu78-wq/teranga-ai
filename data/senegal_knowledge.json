@@ -1759,7 +1759,11 @@
         "House of Slaves",
         "Slave House"
       ],
-      "access": "Chaloupe depuis la gare maritime du port de Dakar (Plateau) : environ 20 minutes de traversée, départs réguliers dans la journée ; billet aller-retour, tarif différent pour résidents et non-résidents (à vérifier sur place). L'île se visite à pied."
+      "access": "Chaloupe depuis la gare maritime du port de Dakar (Plateau) : environ 20 minutes de traversée, départs réguliers dans la journée ; billet aller-retour, tarif différent pour résidents et non-résidents (à vérifier sur place). L'île se visite à pied.",
+      "photo": {
+        "url": "https://upload.wikimedia.org/wikipedia/commons/4/48/Ile_gor%C3%A9e.jpg",
+        "source": "https://commons.wikimedia.org/wiki/File:Ile_gor%C3%A9e.jpg"
+      }
     },
     {
       "id": "saint-louis",
@@ -1784,7 +1788,11 @@
         "Pont Faidherbe",
         "Faidherbe Bridge"
       ],
-      "access": "À environ 260 km au nord de Dakar, 4 à 5 heures de route ; minibus et « 7 places » depuis la gare routière des Baux maraîchers (Pikine). Sur place, l'île se découvre à pied ou en calèche."
+      "access": "À environ 260 km au nord de Dakar, 4 à 5 heures de route ; minibus et « 7 places » depuis la gare routière des Baux maraîchers (Pikine). Sur place, l'île se découvre à pied ou en calèche.",
+      "photo": {
+        "url": "https://upload.wikimedia.org/wikipedia/commons/4/42/Island_of_Saint-Louis-113799.jpg",
+        "source": "https://commons.wikimedia.org/wiki/File:Island_of_Saint-Louis-113799.jpg"
+      }
     },
     {
       "id": "djoudj",
@@ -1805,7 +1813,11 @@
         "Djoudj",
         "Djoudj bird sanctuary"
       ],
-      "access": "À environ 60 km au nord de Saint-Louis ; visite en pirogue sur place. Meilleure période : de novembre à avril, quand les oiseaux migrateurs sont là."
+      "access": "À environ 60 km au nord de Saint-Louis ; visite en pirogue sur place. Meilleure période : de novembre à avril, quand les oiseaux migrateurs sont là.",
+      "photo": {
+        "url": "https://upload.wikimedia.org/wikipedia/commons/e/e3/Djoudj_ile_pelican.jpg",
+        "source": "https://commons.wikimedia.org/wiki/File:Djoudj_ile_pelican.jpg"
+      }
     },
     {
       "id": "niokolo-koba",
@@ -1951,7 +1963,11 @@
         "Cap Skirring Sénégal",
         "plage Cap Skirring Sénégal"
       ],
-      "access": "Par avion (vols intérieurs selon la saison) ou par le ferry Dakar–Ziguinchor, puis environ 70 km de route depuis Ziguinchor."
+      "access": "Par avion (vols intérieurs selon la saison) ou par le ferry Dakar–Ziguinchor, puis environ 70 km de route depuis Ziguinchor.",
+      "photo": {
+        "url": "https://upload.wikimedia.org/wikipedia/commons/c/c3/Cap-Skirring-Beach-2007.jpg",
+        "source": "https://commons.wikimedia.org/wiki/File:Cap-Skirring-Beach-2007.jpg"
+      }
     },
     {
       "id": "dakar-corniche",
@@ -1989,7 +2005,11 @@
         "Renaissance africaine",
         "African Renaissance Monument"
       ],
-      "access": "Sur la colline des Mamelles à Ouakam, à l'ouest de Dakar ; taxi depuis le centre. On peut monter jusqu'à la tête de la statue (visite payante)."
+      "access": "Sur la colline des Mamelles à Ouakam, à l'ouest de Dakar ; taxi depuis le centre. On peut monter jusqu'à la tête de la statue (visite payante).",
+      "photo": {
+        "url": "https://upload.wikimedia.org/wikipedia/commons/1/12/African_Renaissance_Monument_%285502494604%29.jpg",
+        "source": "https://commons.wikimedia.org/wiki/File:African_Renaissance_Monument_%285502494604%29.jpg"
+      }
     },
     {
       "id": "musee-civilisations",
@@ -2047,7 +2067,11 @@
         "Pink Lake",
         "Lake Retba"
       ],
-      "access": "À environ 35 km au nord-est du centre de Dakar, une heure de route environ selon le trafic ; taxi à négocier pour l'aller-retour ou excursion organisée."
+      "access": "À environ 35 km au nord-est du centre de Dakar, une heure de route environ selon le trafic ; taxi à négocier pour l'aller-retour ou excursion organisée.",
+      "photo": {
+        "url": "https://upload.wikimedia.org/wikipedia/commons/e/e1/Lac_Rose_in_Senegal.jpg",
+        "source": "https://commons.wikimedia.org/wiki/File:Lac_Rose_in_Senegal.jpg"
+      }
     },
     {
       "id": "tivaouane",
@@ -2063,7 +2087,11 @@
       "image_queries": [
         "Tivaouane Sénégal",
         "Grande Mosquée Tivaouane Sénégal"
-      ]
+      ],
+      "photo": {
+        "url": "https://upload.wikimedia.org/wikipedia/commons/4/4c/Mosqu%C3%A9e_Serigne_Babacar_Sy_2.jpg",
+        "source": "https://commons.wikimedia.org/wiki/File:Mosqu%C3%A9e_Serigne_Babacar_Sy_2.jpg"
+      }
     },
     {
       "id": "popenguine",
@@ -2080,7 +2108,11 @@
         "Popenguine Sénégal",
         "sanctuaire Popenguine Sénégal"
       ],
-      "access": "À environ 70 km au sud de Dakar, par la route de Mbour puis une bifurcation vers la côte."
+      "access": "À environ 70 km au sud de Dakar, par la route de Mbour puis une bifurcation vers la côte.",
+      "photo": {
+        "url": "https://upload.wikimedia.org/wikipedia/commons/3/3a/Cliff-popenguine-01.jpg",
+        "source": "https://commons.wikimedia.org/wiki/File:Cliff-popenguine-01.jpg"
+      }
     },
     {
       "id": "somone",
@@ -2114,7 +2146,11 @@
         "Mbour Sénégal",
         "port de Mbour Sénégal"
       ],
-      "access": "À environ 80 km au sud de Dakar par l'autoroute ; bus, minibus et « 7 places » depuis Dakar."
+      "access": "À environ 80 km au sud de Dakar par l'autoroute ; bus, minibus et « 7 places » depuis Dakar.",
+      "photo": {
+        "url": "https://upload.wikimedia.org/wikipedia/commons/6/6a/M%27bour_harbor.jpeg",
+        "source": "https://commons.wikimedia.org/wiki/File:M%27bour_harbor.jpeg"
+      }
     },
     {
       "id": "toubacouta",
@@ -2146,7 +2182,11 @@
       "image_queries": [
         "Palmarin Sénégal",
         "lagune Palmarin Sénégal"
-      ]
+      ],
+      "photo": {
+        "url": "https://upload.wikimedia.org/wikipedia/commons/e/e1/Poissons_s%C3%A9ch%C3%A9s_pr%C3%A8s_de_Palmarin_au_S%C3%A9n%C3%A9gal_1.JPG",
+        "source": "https://commons.wikimedia.org/wiki/File:Poissons_s%C3%A9ch%C3%A9s_pr%C3%A8s_de_Palmarin_au_S%C3%A9n%C3%A9gal_1.JPG"
+      }
     },
     {
       "id": "medina-baye",
@@ -2199,7 +2239,11 @@
         "https://fr.wikipedia.org/wiki/Podor",
         "https://fr.wikipedia.org/wiki/Morfil_(île)",
         "https://fr.wikipedia.org/wiki/Baaba_Maal"
-      ]
+      ],
+      "photo": {
+        "url": "https://upload.wikimedia.org/wikipedia/commons/6/68/Quai_de_Podor_%2803%29.jpg",
+        "source": "https://commons.wikimedia.org/wiki/File:Quai_de_Podor_%2803%29.jpg"
+      }
     },
     {
       "id": "richard-toll",
@@ -2262,7 +2306,11 @@
       "longitude": -12.21,
       "image_queries": [
         "Kidira Sénégal"
-      ]
+      ],
+      "photo": {
+        "url": "https://upload.wikimedia.org/wikipedia/commons/7/74/Kidira%2C_Senegal.jpg",
+        "source": "https://commons.wikimedia.org/wiki/File:Kidira%2C_Senegal.jpg"
+      }
     },
     {
       "id": "bandafassi",
@@ -2278,7 +2326,11 @@
       "image_queries": [
         "Bandafassi Sénégal",
         "Pays Bassari Bandafassi"
-      ]
+      ],
+      "photo": {
+        "url": "https://upload.wikimedia.org/wikipedia/commons/6/64/IbelBandafassi2.jpg",
+        "source": "https://commons.wikimedia.org/wiki/File:IbelBandafassi2.jpg"
+      }
     },
     {
       "id": "salemata",
@@ -2310,7 +2362,11 @@
       "image_queries": [
         "Oussouye Sénégal",
         "culture diola Oussouye"
-      ]
+      ],
+      "photo": {
+        "url": "https://upload.wikimedia.org/wikipedia/commons/8/84/Oussouye1.JPG",
+        "source": "https://commons.wikimedia.org/wiki/File:Oussouye1.JPG"
+      }
     },
     {
       "id": "carabane",
@@ -2343,7 +2399,11 @@
       "image_queries": [
         "Diembering Sénégal",
         "cases traditionnelles Casamance"
-      ]
+      ],
+      "photo": {
+        "url": "https://upload.wikimedia.org/wikipedia/commons/c/c0/Mus%C3%A9e_diola_diemb%C3%A9ring.jpg",
+        "source": "https://commons.wikimedia.org/wiki/File:Mus%C3%A9e_diola_diemb%C3%A9ring.jpg"
+      }
     },
     {
       "id": "ziguinchor",
@@ -2360,7 +2420,11 @@
         "Ziguinchor Sénégal",
         "fleuve Casamance Ziguinchor"
       ],
-      "access": "Ferry de nuit depuis Dakar, vols intérieurs, ou route via la Gambie (pont de Farafenni)."
+      "access": "Ferry de nuit depuis Dakar, vols intérieurs, ou route via la Gambie (pont de Farafenni).",
+      "photo": {
+        "url": "https://upload.wikimedia.org/wikipedia/commons/c/ca/Ziguinchor_294A4530_Casamance.jpg",
+        "source": "https://commons.wikimedia.org/wiki/File:Ziguinchor_294A4530_Casamance.jpg"
+      }
     },
     {
       "id": "sine-ngayene",
@@ -2425,7 +2489,11 @@
         "Saly Sénégal",
         "plage Saly Sénégal"
       ],
-      "access": "À environ 80 km au sud de Dakar par l'autoroute, près de Mbour ; environ 1 h 30 depuis Dakar hors embouteillages."
+      "access": "À environ 80 km au sud de Dakar par l'autoroute, près de Mbour ; environ 1 h 30 depuis Dakar hors embouteillages.",
+      "photo": {
+        "url": "https://upload.wikimedia.org/wikipedia/commons/8/81/Plage-Saly.jpg",
+        "source": "https://commons.wikimedia.org/wiki/File:Plage-Saly.jpg"
+      }
     },
     {
       "id": "niokolo-gambie",
@@ -2485,7 +2553,11 @@
         "https://rsisd10.unepgrid.ch/RISapp/files/RISrep/SN2467RIS_2202_fr.pdf",
         "https://www.ndarinfo.com/Connais-tu-le-Parc-national-de-la-Langue-de-Barbarie_a5904.html"
       ],
-      "access": "En pirogue depuis Gandiol ou Mouit, au sud de Saint-Louis."
+      "access": "En pirogue depuis Gandiol ou Mouit, au sud de Saint-Louis.",
+      "photo": {
+        "url": "https://upload.wikimedia.org/wikipedia/commons/8/8d/Langue_de_Barbarie.jpg",
+        "source": "https://commons.wikimedia.org/wiki/File:Langue_de_Barbarie.jpg"
+      }
     },
     {
       "id": "lac-de-guiers",
@@ -2533,7 +2605,11 @@
         "Bandia Reserve",
         "Réserve Bandia"
       ],
-      "access": "Sur la RN1 Dakar–Mbour, entre Sindia et Nguékokh (vers le km 64 depuis Dakar), à environ 15 km de Saly. Ouvert tous les jours de 8 h à 19 h. Visite uniquement en véhicule (le vôtre ou un 4x4 loué sur place) avec un guide obligatoire ; on ne descend pas du véhicule hors des arrêts prévus. Tarifs indiqués par Au Sénégal : entrée 12 000 FCFA par adulte et 7 000 FCFA par enfant de 3 à 12 ans, 10 000 FCFA pour un véhicule personnel, 6 500 FCFA de guide par véhicule, location d'un véhicule de safari de 40 000 à 60 000 FCFA. Horaires et tarifs à vérifier avant la visite."
+      "access": "Sur la RN1 Dakar–Mbour, entre Sindia et Nguékokh (vers le km 64 depuis Dakar), à environ 15 km de Saly. Ouvert tous les jours de 8 h à 19 h. Visite uniquement en véhicule (le vôtre ou un 4x4 loué sur place) avec un guide obligatoire ; on ne descend pas du véhicule hors des arrêts prévus. Tarifs indiqués par Au Sénégal : entrée 12 000 FCFA par adulte et 7 000 FCFA par enfant de 3 à 12 ans, 10 000 FCFA pour un véhicule personnel, 6 500 FCFA de guide par véhicule, location d'un véhicule de safari de 40 000 à 60 000 FCFA. Horaires et tarifs à vérifier avant la visite.",
+      "photo": {
+        "url": "https://upload.wikimedia.org/wikipedia/commons/9/93/BaobabElephantBandia.JPG",
+        "source": "https://commons.wikimedia.org/wiki/File:BaobabElephantBandia.JPG"
+      }
     },
     {
       "id": "ile-de-ngor",
@@ -2554,7 +2630,11 @@
         "https://en.wikipedia.org/wiki/Ngor_(island)",
         "https://au-senegal.com/evadez-vous-sur-l-ile-de-ngor,10887.html"
       ],
-      "access": "Courte traversée en pirogue depuis la plage de Ngor, au nord-ouest de Dakar ; départs fréquents en journée."
+      "access": "Courte traversée en pirogue depuis la plage de Ngor, au nord-ouest de Dakar ; départs fréquents en journée.",
+      "photo": {
+        "url": "https://upload.wikimedia.org/wikipedia/commons/f/fd/Ngor_Island.jpg",
+        "source": "https://commons.wikimedia.org/wiki/File:Ngor_Island.jpg"
+      }
     },
     {
       "id": "grande-mosquee-de-diourbel",
@@ -2682,7 +2762,11 @@
       "sources": [
         "https://en.wikipedia.org/wiki/Kaolack",
         "https://www.britannica.com/place/Kaolack"
-      ]
+      ],
+      "photo": {
+        "url": "https://upload.wikimedia.org/wikipedia/commons/a/a5/KaolackCommerce.JPG",
+        "source": "https://commons.wikimedia.org/wiki/File:KaolackCommerce.JPG"
+      }
     },
     {
       "id": "mbacke",
@@ -2733,7 +2817,11 @@
       "aliases": [
         "Fathala"
       ],
-      "access": "Près de Toubacouta, au sud du delta du Saloum, non loin de la frontière gambienne."
+      "access": "Près de Toubacouta, au sud du delta du Saloum, non loin de la frontière gambienne.",
+      "photo": {
+        "url": "https://upload.wikimedia.org/wikipedia/commons/9/9a/Senegal012013ReserveDeFathala017_%2811885300294%29.jpg",
+        "source": "https://commons.wikimedia.org/wiki/File:Senegal012013ReserveDeFathala017_%2811885300294%29.jpg"
+      }
     },
     {
       "id": "kafountine",
@@ -2753,7 +2841,11 @@
       "sources": [
         "https://au-senegal.com/kafountine-un-village-de-casamance,2424.html",
         "https://fr.allafrica.com/stories/202507010242.html"
-      ]
+      ],
+      "photo": {
+        "url": "https://upload.wikimedia.org/wikipedia/commons/5/58/KafountineMarket.jpg",
+        "source": "https://commons.wikimedia.org/wiki/File:KafountineMarket.jpg"
+      }
     },
     {
       "id": "mlomp",
@@ -2773,7 +2865,11 @@
       ],
       "sources": [
         "https://lepetitjournal.com/dakar/oussouye-mlomp-pointe-saint-georges-la-casamance-en-velo-258311"
-      ]
+      ],
+      "photo": {
+        "url": "https://upload.wikimedia.org/wikipedia/commons/8/83/MlompMaisonEtages1.JPG",
+        "source": "https://commons.wikimedia.org/wiki/File:MlompMaisonEtages1.JPG"
+      }
     },
     {
       "id": "musee-theodore-monod",
@@ -2798,7 +2894,11 @@
       "aliases": [
         "Musée Théodore-Monod",
         "Musée de l'IFAN"
-      ]
+      ],
+      "photo": {
+        "url": "https://upload.wikimedia.org/wikipedia/commons/e/e6/DakarMus%C3%A9e.jpg",
+        "source": "https://commons.wikimedia.org/wiki/File:DakarMus%C3%A9e.jpg"
+      }
     },
     {
       "id": "manufactures-thies",
@@ -2823,7 +2923,11 @@
       "aliases": [
         "MSAD",
         "Manufactures de Thiès"
-      ]
+      ],
+      "photo": {
+        "url": "https://upload.wikimedia.org/wikipedia/commons/c/c9/Thi%C3%A8sManufactures2.JPG",
+        "source": "https://commons.wikimedia.org/wiki/File:Thi%C3%A8sManufactures2.JPG"
+      }
     },
     {
       "id": "louga",
@@ -2842,7 +2946,11 @@
       "sources": [
         "https://en.wikipedia.org/wiki/Louga",
         "https://en.wikipedia.org/wiki/Louga_region"
-      ]
+      ],
+      "photo": {
+        "url": "https://upload.wikimedia.org/wikipedia/commons/d/d3/La_gare_aujourd%27hui_habitation_%C3%A0_LOUGA.jpg",
+        "source": "https://commons.wikimedia.org/wiki/File:La_gare_aujourd%27hui_habitation_%C3%A0_LOUGA.jpg"
+      }
     },
     {
       "id": "ourossogui",
@@ -2882,7 +2990,11 @@
       "sources": [
         "https://en.wikipedia.org/wiki/Kolda",
         "https://en.wikipedia.org/wiki/Fuladu"
-      ]
+      ],
+      "photo": {
+        "url": "https://upload.wikimedia.org/wikipedia/commons/c/c6/Kolda_8286.jpg",
+        "source": "https://commons.wikimedia.org/wiki/File:Kolda_8286.jpg"
+      }
     },
     {
       "id": "sedhiou",
@@ -2940,7 +3052,11 @@
       ],
       "sources": [
         "https://fr.wikipedia.org/wiki/Phare_des_Mamelles"
-      ]
+      ],
+      "photo": {
+        "url": "https://upload.wikimedia.org/wikipedia/commons/5/5a/PhareMamelles4.JPG",
+        "source": "https://commons.wikimedia.org/wiki/File:PhareMamelles4.JPG"
+      }
     },
     {
       "id": "grande-mosquee-dakar",
@@ -2959,7 +3075,11 @@
       ],
       "sources": [
         "https://fr.wikipedia.org/wiki/Grande_Mosqu%C3%A9e_de_Dakar"
-      ]
+      ],
+      "photo": {
+        "url": "https://upload.wikimedia.org/wikipedia/commons/a/a4/Grande_Mosqu%C3%A9_de_dakar.jpg",
+        "source": "https://commons.wikimedia.org/wiki/File:Grande_Mosqu%C3%A9_de_dakar.jpg"
+      }
     },
     {
       "id": "cathedrale-dakar",
@@ -3089,7 +3209,11 @@
       ],
       "sources": [
         "https://fr.wikipedia.org/wiki/Pointe_des_Almadies"
-      ]
+      ],
+      "photo": {
+        "url": "https://upload.wikimedia.org/wikipedia/commons/0/0d/Pointe_des_Almadies_-_Senegal.jpg",
+        "source": "https://commons.wikimedia.org/wiki/File:Pointe_des_Almadies_-_Senegal.jpg"
+      }
     },
     {
       "id": "parc-de-hann",
@@ -3109,7 +3233,11 @@
       "sources": [
         "https://fr.wikipedia.org/wiki/Parc_forestier_et_zoologique_de_Hann"
       ],
-      "access": "Dans Dakar, quartier de Hann, près de la route de Rufisque ; accessible en taxi depuis le centre."
+      "access": "Dans Dakar, quartier de Hann, près de la route de Rufisque ; accessible en taxi depuis le centre.",
+      "photo": {
+        "url": "https://upload.wikimedia.org/wikipedia/commons/1/15/HannParc10.JPG",
+        "source": "https://commons.wikimedia.org/wiki/File:HannParc10.JPG"
+      }
     },
     {
       "id": "toubab-dialaw",
@@ -3149,7 +3277,11 @@
       "sources": [
         "https://fr.wikipedia.org/wiki/Abbaye_de_Keur_Moussa"
       ],
-      "access": "À environ 50 km de Dakar, sur la route de Kayar ; la messe du dimanche matin est accompagnée à la kora."
+      "access": "À environ 50 km de Dakar, sur la route de Kayar ; la messe du dimanche matin est accompagnée à la kora.",
+      "photo": {
+        "url": "https://upload.wikimedia.org/wikipedia/commons/4/4b/KeurMoussaAbbaye.jpg",
+        "source": "https://commons.wikimedia.org/wiki/File:KeurMoussaAbbaye.jpg"
+      }
     },
     {
       "id": "kayar",
@@ -3169,7 +3301,11 @@
       "sources": [
         "https://fr.wikipedia.org/wiki/Kayar"
       ],
-      "access": "À environ 58 km au nord de Dakar ; le retour des pirogues en fin d'après-midi est le meilleur moment."
+      "access": "À environ 58 km au nord de Dakar ; le retour des pirogues en fin d'après-midi est le meilleur moment.",
+      "photo": {
+        "url": "https://upload.wikimedia.org/wikipedia/commons/c/cd/Kayar_-_Strand_mit_Fischerbooten.jpg",
+        "source": "https://commons.wikimedia.org/wiki/File:Kayar_-_Strand_mit_Fischerbooten.jpg"
+      }
     },
     {
       "id": "mar-lodj",
@@ -3247,7 +3383,11 @@
       ],
       "sources": [
         "https://fr.wikipedia.org/wiki/Enampore"
-      ]
+      ],
+      "photo": {
+        "url": "https://upload.wikimedia.org/wikipedia/commons/e/ea/EnamporFromager.JPG",
+        "source": "https://commons.wikimedia.org/wiki/File:EnamporFromager.JPG"
+      }
     },
     {
       "id": "elinkine",
@@ -3266,7 +3406,11 @@
       ],
       "sources": [
         "https://fr.wikipedia.org/wiki/Elinkine"
-      ]
+      ],
+      "photo": {
+        "url": "https://upload.wikimedia.org/wikipedia/commons/e/e6/Elinkine4.JPG",
+        "source": "https://commons.wikimedia.org/wiki/File:Elinkine4.JPG"
+      }
     },
     {
       "id": "abene",
@@ -3285,7 +3429,11 @@
       ],
       "sources": [
         "https://fr.wikipedia.org/wiki/Abéné"
-      ]
+      ],
+      "photo": {
+        "url": "https://upload.wikimedia.org/wikipedia/commons/d/d9/Plage_d%27Ab%C3%A9n%C3%A9.jpg",
+        "source": "https://commons.wikimedia.org/wiki/File:Plage_d%27Ab%C3%A9n%C3%A9.jpg"
+      }
     },
     {
       "id": "nioro-du-rip",
@@ -3436,7 +3584,11 @@
         "Thiès Sénégal",
         "Manufactures sénégalaises des arts décoratifs Thiès"
       ],
-      "access": "À environ 1 heure de Dakar par l'autoroute à péage ; nombreux « 7 places » et bus depuis Dakar."
+      "access": "À environ 1 heure de Dakar par l'autoroute à péage ; nombreux « 7 places » et bus depuis Dakar.",
+      "photo": {
+        "url": "https://upload.wikimedia.org/wikipedia/commons/9/99/Thies.jpg",
+        "source": "https://commons.wikimedia.org/wiki/File:Thies.jpg"
+      }
     },
     {
       "id": "tambacounda",
