@@ -60,3 +60,13 @@ def test_tab_reste_dans_la_fenetre_et_le_focus_revient_a_l_ouverture(page, base_
     page.keyboard.press("Escape")
     assert page.evaluate("document.activeElement === document.querySelector('#input')")
     assert page.errors == []
+
+
+def test_apres_la_generation_le_focus_reste_dans_la_fenetre(page, base_url):
+    """Relecture Codex de la PR #696 : le bouton « Construire » qui avait le focus est masqué avec le formulaire."""
+    _ouvrir_et_generer(page, base_url)
+    assert page.evaluate("!!document.activeElement.closest('#projectModal')"), "focus perdu après la génération"
+    for _ in range(25):
+        page.keyboard.press("Tab")
+        assert page.evaluate("!!document.activeElement.closest('#projectModal')"), "Tab est sorti après la génération"
+    assert page.errors == []
