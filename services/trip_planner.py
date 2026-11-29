@@ -586,7 +586,7 @@ def _closing(stream):
         _close_quietly(stream)
 
 
-def _events_with_heartbeat(open_stream, cancelled=None):
+def _events_with_heartbeat(open_stream, cancelled=None, seconds=None):
     """Événements du flux OpenAI, entrecoupés de _HEARTBEAT pendant les silences.
 
     Le flux est lu dans un fil séparé ; une exception y est relancée ici.
@@ -622,7 +622,7 @@ def _events_with_heartbeat(open_stream, cancelled=None):
     try:
         while True:
             try:
-                item = box.get(timeout=HEARTBEAT_SECONDS)
+                item = box.get(timeout=HEARTBEAT_SECONDS if seconds is None else seconds)
             except queue.Empty:
                 yield _HEARTBEAT
                 continue
@@ -633,6 +633,11 @@ def _events_with_heartbeat(open_stream, cancelled=None):
             yield item
     finally:
         cancelled.set()
+
+
+# Le chat s'en sert aussi (routes/chat.py) : signes de vie pendant que Claude cherche, avant le premier mot.
+events_with_heartbeat = _events_with_heartbeat
+HEARTBEAT = _HEARTBEAT
 
 
 def _stream_plan(app, client, request_kwargs, data, expected_days, places_by_id):
