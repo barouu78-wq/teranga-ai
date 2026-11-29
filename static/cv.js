@@ -230,10 +230,14 @@
     bouton.disabled=true;bouton.textContent='Création de ton CV…';bouton.setAttribute('aria-busy','true');
     try{
       const signal=delai(90000);
-      const r=await fetch('/api/cv',{method:'POST',credentials:'same-origin',signal,
+      const envoyer=async()=>fetch('/api/cv',{method:'POST',credentials:'same-origin',signal,
         headers:{'Content-Type':'application/json','X-CSRF-Token':await jeton()},body:JSON.stringify(corps)});
-      const d=await r.json().catch(()=>({}));
-      if(!r.ok||!d.cv){erreur(d.error||ERREUR);return;}
+      let r=await envoyer();
+      let d=await r.json().catch(()=>({}));
+      // Jeton refusé (/csrf trop lent, cookie perdu) : un nouveau jeton et un seul nouvel essai, comme le chat. Le mot
+      // « csrf » du serveur n'est jamais affiché (relecture du 29/11/2026).
+      if(r.status===403&&d.error==='csrf'){r=await envoyer();d=await r.json().catch(()=>({}));}
+      if(!r.ok||!d.cv){erreur(d.error&&d.error!=='csrf'?d.error:ERREUR);return;}
       cv=d.cv;garder();afficher();
       // Conversion « cv » de Google Ads : envoyée seulement après « Accepter », une fois par session (google-ads-consent.js).
       if(window.terangaAdsConversion)window.terangaAdsConversion('cv');
