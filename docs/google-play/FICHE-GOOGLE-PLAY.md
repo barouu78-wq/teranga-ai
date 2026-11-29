@@ -4,6 +4,10 @@ Textes prêts à copier dans la Play Console (**Présence sur le Play Store → 
 puis réponses aux questionnaires obligatoires. Les limites de caractères de Google sont vérifiées
 par `tests/test_play_listing.py`.
 
+> **Mise à jour du 29 novembre 2026**, à recopier dans la Play Console par le propriétaire : 98 lieux (et non
+> « plus de 80 »), « Mon CV » et les repères pratiques ajoutés à la description, et formulaire « Sécurité des
+> données » complété (balise Google Ads après accord, photos et fichiers joints, contenu du CV, Anthropic).
+
 ## 1. Fiche principale
 
 **Nom de l'application** (30 max) :
@@ -17,7 +21,7 @@ Teranga AI – Guide du Sénégal
 **Description courte** (80 max) :
 
 ```
-Ton guide du Sénégal : histoire des lieux, météo, itinéraires, marchés, wolof.
+Ton guide du Sénégal : lieux, démarches, CV, itinéraires, météo et wolof.
 ```
 
 **Description complète** (4000 max) :
@@ -26,7 +30,13 @@ Ton guide du Sénégal : histoire des lieux, météo, itinéraires, marchés, wo
 Teranga AI est ton guide de poche pour le Sénégal. Pose tes questions en français, en anglais ou en wolof et reçois des réponses claires, adaptées au pays.
 
 🧭 UN GUIDE LOCAL QUI RACONTE
-Gorée, Saint-Louis, Touba, le Lac Rose, le Monument de la Renaissance africaine, les Îles de la Madeleine… Teranga AI te raconte l'histoire de chaque lieu, ce qu'il faut y voir, le meilleur moment pour y aller et les bons usages à respecter. Plus de 80 lieux ont leur fiche détaillée.
+Gorée, Saint-Louis, Touba, le Lac Rose, le Monument de la Renaissance africaine, les Îles de la Madeleine… Teranga AI te raconte l'histoire de chaque lieu, ce qu'il faut y voir, le meilleur moment pour y aller et les bons usages à respecter. 98 lieux ont leur fiche détaillée.
+
+📋 LA VIE PRATIQUE
+Numéros d'urgence, argent et change, cartes SIM, visa, démarches : des repères vérifiés, avec les sources officielles à consulter.
+
+📄 MON CV
+Raconte ton parcours ou envoie ton ancien CV : Teranga crée un CV clair et, si tu as une offre, une lettre de motivation. Il met en valeur ce que tu as vraiment fait, sans rien inventer. Ton CV reste sur ton téléphone.
 
 🛍️ NÉGOCIER AU MARCHÉ
 Sandaga, Kermel, HLM, Soumbédioune : où aller selon ce que tu cherches, comment négocier avec respect, et les phrases utiles en wolof (« Ñaata la ? », « Wàññi ko tuuti »…). Tu peux même t'entraîner : Teranga joue le vendeur.
@@ -58,7 +68,7 @@ Teranga AI utilise l'intelligence artificielle : vérifie toujours les informati
 **Short description** (80 max):
 
 ```
-Your Senegal guide: history of places, weather, trips, markets and Wolof tips.
+Your Senegal guide: places, practical tips, CV maker, trips, weather, Wolof.
 ```
 
 **Full description** (4000 max):
@@ -67,7 +77,13 @@ Your Senegal guide: history of places, weather, trips, markets and Wolof tips.
 Teranga AI is your pocket guide to Senegal. Ask in English, French or Wolof and get clear answers tailored to the country.
 
 🧭 A LOCAL GUIDE THAT TELLS STORIES
-Gorée, Saint-Louis, Touba, Lake Retba (Lac Rose), the African Renaissance Monument, the Madeleine Islands… Teranga AI tells you the history of each place, what to see, the best time to go and the customs to respect. More than 80 places have a detailed guide.
+Gorée, Saint-Louis, Touba, Lake Retba (Lac Rose), the African Renaissance Monument, the Madeleine Islands… Teranga AI tells you the history of each place, what to see, the best time to go and the customs to respect. 98 places have a detailed guide.
+
+📋 PRACTICAL LIFE
+Emergency numbers, money and exchange, SIM cards, visas, paperwork: checked tips, with the official sources to consult.
+
+📄 MY CV
+Describe your background or send your old CV: Teranga builds a clear CV and, if you have a job offer, a cover letter. It highlights what you really did, without inventing anything. Your CV stays on your phone.
 
 🛍️ BARGAINING AT THE MARKET
 Sandaga, Kermel, HLM, Soumbédioune: where to go for what you need, how to bargain respectfully, and useful Wolof phrases. You can even practise — Teranga plays the seller.
@@ -138,16 +154,29 @@ Réponses fidèles au fonctionnement réel du site (voir aussi la page /confiden
 
 | Type de données | Collecté | Partagé | Éphémère | Obligatoire | Finalités |
 |---|---|---|---|---|---|
-| Activité dans l'appli → **Autres contenus générés par l'utilisateur** (questions posées) | Oui | Non* | Oui | Oui | Fonctionnalités de l'appli |
+| Activité dans l'appli → **Autres contenus générés par l'utilisateur** (questions posées, récit du parcours et offre d'emploi pour « Mon CV ») | Oui | Non* | Oui | Oui | Fonctionnalités de l'appli |
 | Audio → **Enregistrements vocaux** (si la voix est utilisée) | Oui | Non* | Oui | Non (optionnel) | Fonctionnalités de l'appli |
+| Photos et vidéos → **Photos** (photo jointe à une question) | Oui | Non* | Oui | Non (optionnel) | Fonctionnalités de l'appli |
+| Fichiers et documents (PDF ou Word joint à une question, ancien CV envoyé à « Mon CV ») | Oui | Non* | Oui | Non (optionnel) | Fonctionnalités de l'appli |
+| Informations personnelles → **Nom, adresse e-mail, numéro de téléphone, autres infos** (seulement si la personne les écrit dans son CV) | Oui | Non* | Oui | Non (optionnel) | Fonctionnalités de l'appli |
 | Identifiants de l'appareil ou autres → **identifiant aléatoire** (cookie technique) | Oui | Non | Non | Oui | Prévention des fraudes, sécurité |
 | Infos et performances de l'appli → **Journaux de plantage / diagnostics** (journaux serveur) | Oui | Non | Non | Oui | Analyses, sécurité |
+| Activité dans l'appli → **Interactions avec l'appli** (balise Google Ads, après « Accepter » dans le bandeau) | Oui | Oui (Google) | Non | Non (optionnel) | Publicité ou marketing, Analyses |
+| Identifiants de l'appareil ou autres (cookies Google Ads, après « Accepter » dans le bandeau) | Oui | Oui (Google) | Non | Non (optionnel) | Publicité ou marketing |
 
-\* Envoyer les questions et la voix à OpenAI pour produire la réponse est un traitement par un
-**prestataire de services** : Google ne le compte pas comme un « partage ».
+\* Envoyer les questions, la voix, les fichiers joints et le contenu du CV à Anthropic (Claude, l'IA
+principale) ou à OpenAI (IA de secours) pour produire la réponse est un traitement par un **prestataire de
+services** : Google ne le compte pas comme un « partage ». Teranga ne garde ni les fichiers ni le CV
+(`services/fichiers.py`, `services/cv.py`) : d'où « Éphémère : Oui ».
+
+La balise Google Ads (`GOOGLE_ADS_TAG_ID`) est allumée en production (constaté sur teranga-ai.fr le 29 novembre 2026) : elle se charge
+aussi dans l'appli Android, seulement après « Accepter » (`static/google-ads-consent.js`). Les données vont à
+Google pour mesurer les annonces : c'est un **partage**, à déclarer. Si la balise est éteinte un jour, retirer
+ces deux lignes.
 
 **Ne pas déclarer** : position (la météo utilise le nom du lieu demandé, jamais la position du téléphone),
-contacts, photos de l'utilisateur, informations financières, identifiants publicitaires.
+contacts, informations financières, identifiant publicitaire Android (la balise utilise des cookies du
+navigateur, pas l'identifiant publicitaire du téléphone).
 
 Si la mesure d'audience est activée (`ANALYTICS_SCRIPT_URL`), ajouter
 **Activité dans l'appli → Interactions avec l'appli** (finalité : Analyses), collectée sans profilage.
