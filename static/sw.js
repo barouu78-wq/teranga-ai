@@ -2,7 +2,7 @@
 // Ressources statiques : cache d'abord (mise à jour en arrière-plan).
 // Pages : réseau d'abord, copie gardée ; réseau lent (4,5 s) ou coupé → copie, sinon page /offline.
 // Jamais en cache : chat, voix, API, jeton CSRF, proxy d'images.
-const VERSION = 'teranga-v66';
+const VERSION = 'teranga-v67';
 const STATIC_CACHE = VERSION + '-static';
 const PAGES_CACHE = VERSION + '-pages';
 const MAX_PAGES = 40;

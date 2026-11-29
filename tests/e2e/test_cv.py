@@ -88,7 +88,7 @@ def test_sans_cv_ni_parcours_rien_ne_part(page, base_url):
     envois = []
     ouvrir(page, base_url, envois)
     page.get_by_role("button", name="Créer mon CV").click()  # départ par défaut : le parcours
-    page.locator("#cvErreur").get_by_text("Raconte ton parcours en quelques phrases.").wait_for()
+    page.locator("#cvErreur").get_by_text("Écris une ou deux phrases : tes études, puis un travail").wait_for()
     page.get_by_text("J’ai déjà un CV").click()
     page.get_by_role("button", name="Créer mon CV").click()
     page.get_by_text("Choisis ton CV : PDF, Word ou photo.").wait_for()
@@ -338,7 +338,7 @@ def test_les_etapes_du_formulaire_sont_signalees_une_fois_chacune(page, base_url
     page.get_by_text("Je n’ai pas de CV").click()
     page.fill("#cvParcours", "Trop court")
     page.get_by_role("button", name="Créer mon CV").click()
-    page.locator("#cvErreur").get_by_text("Raconte ton parcours en quelques phrases.").wait_for()
+    page.locator("#cvErreur").get_by_text("Écris une ou deux phrases : tes études, puis un travail").wait_for()
     page.fill("#cvParcours", "BTS comptabilité en 2023, puis trois ans d'aide-comptable à Dakar.")
     page.get_by_role("button", name="Créer mon CV").click()
     page.get_by_role("heading", name="Ton CV est prêt").wait_for()
@@ -500,3 +500,22 @@ def test_a_l_impression_le_cv_reste_dans_le_flux_de_la_page(page, base_url):
     for classe, cible in (("imprime-cv", "cvFeuille"), ("imprime-lettre", "cvLettre")):
         page.evaluate(f"document.body.className = '{classe}'")
         assert page.evaluate(f"getComputedStyle(document.getElementById('{cible}')).position") == "static", classe
+
+
+def test_les_debuts_de_phrase_aident_a_ecrire_le_parcours(page, base_url):
+    """Journaux des 27 et 28 novembre 2026 : quatre personnes arrêtées par « parcours trop court », aucune n'est allée au
+    bout. Les boutons écrivent le début des phrases ; la personne complète, et le CV part."""
+    envois = []
+    ouvrir(page, base_url, envois)
+    page.get_by_text("Je n’ai pas de CV").click()
+    page.get_by_role("button", name="Mes études").click()
+    page.keyboard.type("BFEM en 2021 au lycée de Thiès.")
+    page.get_by_role("button", name="Mon expérience").click()
+    page.keyboard.type("vendeur au marché deux ans.")
+    texte = page.input_value("#cvParcours")
+    assert texte == ("Mes études : BFEM en 2021 au lycée de Thiès.\n"
+                     "Mon expérience (même un petit job ou un stage) : vendeur au marché deux ans.")
+    page.get_by_role("button", name="Créer mon CV").click()
+    page.get_by_role("heading", name="Ton CV est prêt").wait_for()
+    assert envois[-1]["parcours"] == texte
+    assert page.errors == []

@@ -240,6 +240,7 @@ def page_cv(site_url: str) -> str:
 <input id="cvNom" type="text" maxlength="{MAX_NOM}" autocomplete="name" placeholder="Prénom et nom"></div>
 <div class="cv-champ"><label for="cvParcours">Tes études et ce que tu as déjà fait</label>
 <textarea id="cvParcours" rows="5" maxlength="{MAX_RECIT}" placeholder="Ex. : Bac L en 2022. Vendeuse deux ans dans la boutique de ma tante. Je sais utiliser Excel, je parle wolof et français."></textarea>
+<div class="cv-amorces" role="group" aria-label="Commencer une phrase"><button type="button" class="cv-amorce" data-amorce="Mes études : ">Mes études</button><button type="button" class="cv-amorce" data-amorce="Mon expérience (même un petit job ou un stage) : ">Mon expérience</button><button type="button" class="cv-amorce" data-amorce="Ce que je sais faire : ">Ce que je sais faire</button></div>
 <p class="cv-aide">Trois lignes suffisent&nbsp;: stages, petits boulots, bénévolat, ce que tu sais faire, les langues que tu parles. Teranga n’ajoute rien.</p></div></div>
 <div class="cv-champ"><label for="cvPoste">Pour quel poste&nbsp;?</label>
 <input id="cvPoste" type="text" maxlength="{MAX_POSTE}" placeholder="Ex. comptable, vendeuse, chauffeur, développeur…" autocomplete="off"></div>

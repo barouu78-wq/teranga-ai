@@ -463,3 +463,6 @@ a.cv-bouton{display:inline-flex;align-items:center;justify-content:center;text-d
   body.imprime-cv #cvFeuille :is(.cv-quand,.cv-poste,.cv-rubrique){break-after:avoid;page-break-after:avoid}
   body.imprime-cv #cvFeuille .cv-bloc{page-break-inside:avoid}
 }
+.cv-amorces{display:flex;flex-wrap:wrap;gap:8px}
+.cv-amorce{min-height:44px;padding:8px 14px;border-radius:999px;border:1px solid var(--line-strong);background:var(--surface);color:var(--ink);font:inherit;font-size:14px;cursor:pointer}
+.cv-amorce:focus-visible{outline:2px solid var(--accent, currentColor);outline-offset:2px}
