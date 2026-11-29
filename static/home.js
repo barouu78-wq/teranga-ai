@@ -1108,7 +1108,9 @@ function renderProjectProgress(container,project){
   const labels=['Idée','Validation','Prototype','Premiers clients','Revenus'];
   const stages=Array.isArray(project.stage_order)&&project.stage_order.length===5?project.stage_order:['idea','validation','prototype','first_customers','revenue'];
   let current=stages.indexOf(project.stage); if(current<0)current=0;
-  const wrap=document.createElement('div');wrap.className='project-progress';
+  // Classe propre à la frise d'étapes : « .project-progress » désigne aussi le suivi et les opportunités, et retirer
+  // la première trouvée effaçait la case « Opportunités & partenaires » au 2e clic (audit du 27/11/2026).
+  const wrap=document.createElement('div');wrap.className='project-progress project-stage-widget';
   const title=document.createElement('div');title.className='project-progress-title';title.textContent='Progression du projet';wrap.appendChild(title);
   const hint=document.createElement('p');hint.className='project-progress-hint';hint.textContent='Choisis la prochaine étape à travailler.';wrap.appendChild(hint);
   const row=document.createElement('div');row.className='project-stage-row';
@@ -1124,20 +1126,34 @@ function renderProjectProgress(container,project){
     row.appendChild(btn);
   });
   wrap.appendChild(row);
-  container.querySelector('.project-progress')?.remove();
+  container.querySelector('.project-stage-widget')?.remove();
   container.appendChild(wrap);
 }
+// Fenêtre « Mon projet » : le focus revient au bouton qui l'a ouverte, et Tab reste dans la fenêtre (comme la
+// fenêtre de partage d'image), sinon le clavier passait derrière elle (audit du 27/11/2026).
+let projectOpener=null;
 function openProjectModal(){
   const modal=$('projectModal');
   if(!modal)return;
+  projectOpener=document.activeElement instanceof HTMLElement?document.activeElement:null;
   modal.classList.add('open');modal.setAttribute('aria-hidden','false');
   $('projectIdea')?.focus();
 }
 function closeProjectModal(){
   const modal=$('projectModal');
-  if(!modal)return;
+  if(!modal||!modal.classList.contains('open'))return;
   modal.classList.remove('open');modal.setAttribute('aria-hidden','true');
+  const opener=projectOpener;projectOpener=null;
+  if(opener&&opener.isConnected)opener.focus();
 }
+$('projectModal')?.addEventListener('keydown',e=>{
+  if(e.key!=='Tab')return;
+  const items=[...$('projectModal').querySelectorAll('button:not([disabled]),input:not([disabled]),select:not([disabled]),textarea:not([disabled]),a[href]')].filter(el=>el.offsetParent!==null);
+  if(!items.length)return;
+  const first=items[0],last=items[items.length-1];
+  if(e.shiftKey&&document.activeElement===first){e.preventDefault();last.focus();}
+  else if(!e.shiftKey&&document.activeElement===last){e.preventDefault();first.focus();}
+});
 $('journeyStrip').querySelector('[data-journey="travel"]')?.addEventListener('click',()=>{
   setJourney('travel');
   const place=SS.getItem('teranga-place-name')||'';
