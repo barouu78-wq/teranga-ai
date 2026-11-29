@@ -161,7 +161,7 @@ Réponses fidèles au fonctionnement réel du site (voir aussi la page /confiden
 | Informations personnelles → **Nom, adresse e-mail, numéro de téléphone, autres infos** (seulement si la personne les écrit dans son CV) | Oui | Non* | Oui | Non (optionnel) | Fonctionnalités de l'appli |
 | Identifiants de l'appareil ou autres → **identifiant aléatoire** (cookie technique) | Oui | Non | Non | Oui | Prévention des fraudes, sécurité |
 | Infos et performances de l'appli → **Journaux de plantage / diagnostics** (journaux serveur) | Oui | Non | Non | Oui | Analyses, sécurité |
-| Activité dans l'appli → **Interactions avec l'appli** (balise Google Ads, après « Accepter » dans le bandeau) | Oui | Oui (Google) | Non | Non (optionnel) | Publicité ou marketing, Analyses |
+| Activité dans l'appli → **Interactions avec l'appli** (balise Google Ads, après « Accepter » dans le bandeau) | Oui | Oui (Google) | Non | Non (optionnel) | Publicité ou marketing |
 | Identifiants de l'appareil ou autres (cookies Google Ads, après « Accepter » dans le bandeau) | Oui | Oui (Google) | Non | Non (optionnel) | Publicité ou marketing |
 
 \* Envoyer les questions, la voix, les fichiers joints et le contenu du CV à Anthropic (Claude, l'IA
