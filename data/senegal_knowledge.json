@@ -2107,6 +2107,9 @@
       "image_queries": [
         "Tivaouane Sénégal",
         "Grande Mosquée Tivaouane Sénégal"
+      ],
+      "sources": [
+        "https://en.wikipedia.org/wiki/Tivaouane"
       ]
     },
     {
@@ -2158,7 +2161,10 @@
         "Mbour Sénégal",
         "port de Mbour Sénégal"
       ],
-      "access": "À environ 80 km au sud de Dakar par l'autoroute ; bus, minibus et « 7 places » depuis Dakar."
+      "access": "À environ 80 km au sud de Dakar par l'autoroute ; bus, minibus et « 7 places » depuis Dakar.",
+      "sources": [
+        "https://en.wikipedia.org/wiki/Mbour"
+      ]
     },
     {
       "id": "toubacouta",
@@ -2174,6 +2180,10 @@
       "image_queries": [
         "Toubacouta Sénégal",
         "mangrove Toubacouta Sénégal"
+      ],
+      "sources": [
+        "https://en.wikipedia.org/wiki/Toubacouta",
+        "https://en.wikipedia.org/wiki/Saloum_Delta"
       ]
     },
     {
@@ -2199,13 +2209,16 @@
       "region": "Kaolack",
       "locality": "Kaolack",
       "summary": "Quartier religieux majeur de Kaolack associé à la Fayda Tijaniyya.",
-      "history": "Quartier de Kaolack fondé vers 1930 par Cheikh Ibrahima Niass, dit « Baye Niass », figure de la confrérie tidjane. Sa branche, la Fayda tidjaniyya, compte des millions de fidèles en Afrique de l'Ouest, notamment au Nigeria, au Ghana et au Niger ; la grande mosquée de Médina Baye accueille chaque année le Maouloud et de nombreux pèlerins.",
+      "history": "Ancien village où Cheikh Ibrahima Niass, dit « Baye Niass », figure de la confrérie tidjane, établit sa zaouïa en 1930, aujourd'hui quartier de Kaolack. À sa mort, en 1975, il comptait des millions de fidèles en Afrique de l'Ouest ; la grande mosquée de Médina Baye accueille chaque année le Maouloud et de nombreux pèlerins.",
       "what_to_see": "Grande Mosquée; patrimoine religieux; quartier",
       "latitude": 14.146,
       "longitude": -16.075,
       "image_queries": [
         "Médina Baye Kaolack Sénégal",
         "Grande Mosquée Médina Baye"
+      ],
+      "sources": [
+        "https://en.wikipedia.org/wiki/Ibrahim_Niass"
       ]
     },
     {
@@ -2363,7 +2376,7 @@
       "region": "Ziguinchor",
       "locality": "Carabane",
       "summary": "Île historique de Basse-Casamance.",
-      "history": "Ancien comptoir français fondé en 1836 à l'embouchure de la Casamance, l'île garde les ruines de sa mission catholique, de son ancienne église et de son cimetière ; elle est accessible en pirogue depuis Elinkine ou Ziguinchor. L'île figure sur la liste indicative de l'UNESCO, à distinguer des biens inscrits.",
+      "history": "Cédée à la France en 1836, à l'embouchure de la Casamance, l'île garde son ancienne mission catholique (devenue un hôtel), son église désaffectée et son cimetière ; elle est accessible en pirogue depuis Elinkine ou Ziguinchor. L'île figure sur la liste indicative de l'UNESCO, à distinguer des biens inscrits.",
       "what_to_see": "île; patrimoine; plage; Casamance",
       "latitude": 12.79,
       "longitude": -16.72,
@@ -2371,7 +2384,10 @@
         "Carabane Sénégal",
         "île de Carabane Sénégal"
       ],
-      "access": "En pirogue depuis Elinkine ; le ferry Dakar–Ziguinchor y fait aussi escale."
+      "access": "En pirogue depuis Elinkine ; le ferry Dakar–Ziguinchor y fait aussi escale.",
+      "sources": [
+        "https://en.wikipedia.org/wiki/Carabane"
+      ]
     },
     {
       "id": "diembering",
