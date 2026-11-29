@@ -1,8 +1,8 @@
 // Teranga AI — service worker : site utilisable hors ligne.
 // Ressources statiques : cache d'abord (mise à jour en arrière-plan).
-// Pages : réseau d'abord, copie gardée ; hors ligne → copie ou page /offline.
+// Pages : réseau d'abord, copie gardée ; réseau lent (4,5 s) ou coupé → copie, sinon page /offline.
 // Jamais en cache : chat, voix, API, jeton CSRF, proxy d'images.
-const VERSION = 'teranga-v63';
+const VERSION = 'teranga-v64';
 const STATIC_CACHE = VERSION + '-static';
 const PAGES_CACHE = VERSION + '-pages';
 const MAX_PAGES = 40;
@@ -60,16 +60,32 @@ async function staleWhileRevalidate(event) {
   return cached || network;
 }
 
-async function networkFirstPage(request) {
+// Réseau qui traîne (connexion mobile faible) : au-delà, une page déjà gardée s'affiche depuis la copie au lieu d'un
+// écran blanc ; la réponse du réseau, quand elle arrive, met la copie à jour pour la prochaine fois (29/11/2026).
+const SLOW_NETWORK_MS = 4500;
+
+async function networkFirstPage(event) {
+  const request = event.request;
   const cache = await caches.open(PAGES_CACHE);
-  try {
-    const response = await fetch(request);
+  const network = fetch(request).then(async response => {
     if (response && response.ok && response.type === 'basic') {
       await cache.put(request, response.clone());
       trimPages();
     }
     return response;
+  });
+  // La mise à jour de la copie doit finir même si la copie est déjà affichée.
+  event.waitUntil(network.then(() => undefined, () => undefined));
+  let timer = 0;
+  const slow = new Promise(resolve => { timer = setTimeout(() => resolve(null), SLOW_NETWORK_MS); });
+  try {
+    const first = await Promise.race([network, slow]);
+    if (first) { clearTimeout(timer); return first; }
+    const cached = await cache.match(request, { ignoreSearch: false });
+    if (cached) return cached;
+    return await network;  // pas de copie : on attend le réseau, jamais la page « Hors ligne » trop tôt
   } catch (_) {
+    clearTimeout(timer);
     const cached = await cache.match(request, { ignoreSearch: false });
     if (cached) return cached;
     const offline = await caches.match('/offline');
@@ -84,7 +100,7 @@ self.addEventListener('fetch', event => {
   if (url.origin !== self.location.origin) return;
   if (NEVER_CACHE.some(prefix => url.pathname === prefix || url.pathname.startsWith(prefix))) return;
   if (request.mode === 'navigate') {
-    event.respondWith(networkFirstPage(request));
+    event.respondWith(networkFirstPage(event));
     return;
   }
   if (STATIC_PREFIXES.some(prefix => url.pathname.startsWith(prefix))) {
