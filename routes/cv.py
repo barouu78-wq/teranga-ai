@@ -21,7 +21,8 @@ def register_cv_routes(app, site_url, *, require_json_post, rate_guard, ai_budge
 
     @app.get("/offres-emploi")
     def offres_emploi_page():
-        return Response(page_offres_emploi(site_url), mimetype="text/html", headers={"Cache-Control": "public, max-age=600"})
+        page = page_offres_emploi(site_url, request.args.get("metier", ""), request.args.get("ville", ""))
+        return Response(page, mimetype="text/html", headers={"Cache-Control": "public, max-age=600"})
 
     def cv_body(trace):
         refus = rate_guard("cv")  # quotas par minute et par heure

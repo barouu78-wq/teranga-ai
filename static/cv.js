@@ -317,6 +317,8 @@
     $('cvCreer').focus();
   });
 
+  // ?poste=… (page des offres d'emploi, 29/11/2026) : le poste visé est prérempli, la personne peut le changer.
+  try{const p=(new URLSearchParams(location.search).get('poste')||'').trim().slice(0,120);if(p&&!$('cvPoste').value)$('cvPoste').value=p;}catch(_){}
   dessiner($('cvExempleFeuille'),EXEMPLE,'teranga',false);
   // Un CV déjà créé sur ce téléphone revient tel quel.
   const garde=relire();
