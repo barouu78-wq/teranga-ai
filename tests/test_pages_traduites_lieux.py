@@ -26,6 +26,16 @@ def test_chaque_lieu_existe_et_a_ses_deux_traductions():
             assert en.strip() and es.strip() and en != es, pid
 
 
+def test_seulement_des_fiches_sourcees():
+    """Relecture Codex de #702 : une affirmation publiée dans une page traduite vient d'une fiche sourcée (champ
+    « sources ») ou d'un site de la liste UNESCO de la base, dont le résumé ne cite que l'année d'inscription."""
+    data = json.loads((ROOT / "data" / "senegal_knowledge.json").read_text(encoding="utf-8"))
+    unesco = set(data["unesco_world_heritage"])
+    for topic, ids in PICKS.items():
+        for pid in ids:
+            assert PLACES[pid].get("sources") or PLACES[pid]["name"] in unesco, f"{topic} : {pid} sans source"
+
+
 def test_les_nombres_des_traductions_viennent_du_resume_francais():
     """Aucun chiffre ajouté : chaque nombre traduit (1978, 3,500, 65…) est dans le résumé français."""
     for pid, textes in SUMMARIES.items():
