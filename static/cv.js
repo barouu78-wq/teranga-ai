@@ -201,8 +201,13 @@
   }
 
   // --- Envoi ---
+  // Délai maximum : sur un réseau qui traîne, le bouton « Création de ton CV… » ne reste pas bloqué (29/11/2026).
+  function delai(ms){
+    try{if(window.AbortSignal&&AbortSignal.timeout)return AbortSignal.timeout(ms);}catch(_){}
+    const c=new AbortController();setTimeout(()=>c.abort(),ms);return c.signal;
+  }
   async function jeton(){
-    try{const r=await fetch('/csrf',{credentials:'same-origin',cache:'no-store'});const d=await r.json();return d.token||'';}
+    try{const r=await fetch('/csrf',{credentials:'same-origin',cache:'no-store',signal:delai(10000)});const d=await r.json();return d.token||'';}
     catch(_){return '';}
   }
   async function creer(e){
@@ -224,7 +229,7 @@
     const bouton=$('cvCreer');
     bouton.disabled=true;bouton.textContent='Création de ton CV…';bouton.setAttribute('aria-busy','true');
     try{
-      const signal=window.AbortSignal&&AbortSignal.timeout?AbortSignal.timeout(90000):undefined;
+      const signal=delai(90000);
       const r=await fetch('/api/cv',{method:'POST',credentials:'same-origin',signal,
         headers:{'Content-Type':'application/json','X-CSRF-Token':await jeton()},body:JSON.stringify(corps)});
       const d=await r.json().catch(()=>({}));
