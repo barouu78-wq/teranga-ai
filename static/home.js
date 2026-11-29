@@ -1977,6 +1977,11 @@ async function postVoiceAudio(blob,turnId){
   if(!blob||!blob.size||voiceSTTBusy||!voiceConversation||turnId!==voiceTurnId)return;
   const gen=++voiceSttGen;
   const ctrl=new AbortController();voiceSttCtrl=ctrl;
+  // Délai maximum de la transcription (comme la voix, VOICE_TTS_TIMEOUT_MS) : sur un envoi qui traîne, la barre ne
+  // reste pas sur « Je transcris… » et le micro se rouvre (29/11/2026).
+  // Au-delà du pire cas du serveur (2 essais de 50 s, app.py), sous le délai de Gunicorn (120 s) : pas de nouvel envoi
+  // tant que la transcription précédente occupe encore le serveur.
+  const sttTimer=setTimeout(()=>ctrl.abort(),110000);
   voiceSTTBusy=true;voiceWaitingForAnswer=true;voiceTranscribing=true;
   // Délai avant de rouvrir le micro si rien d'autre ne le fait (texte vide, erreur, réponse sans voix).
   let resumeIn=200;
@@ -2034,6 +2039,7 @@ async function postVoiceAudio(blob,turnId){
       resumeIn=waitSeconds?waitSeconds*1000:500;
     }
   }finally{
+    clearTimeout(sttTimer);
     if(gen===voiceSttGen){
       voiceSTTBusy=false;voiceTranscribing=false;
       if(voiceSttCtrl===ctrl)voiceSttCtrl=null;
