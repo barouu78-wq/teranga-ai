@@ -149,3 +149,15 @@ def test_lot_2_sources_et_faits_corriges():
     assert "50 mètres" in places["dakar-renaissance"]["history"] and "52" not in places["dakar-renaissance"]["history"]
     assert "1966" not in places["musee-civilisations"]["history"]
     assert "années 1960" in places["cap-skirring"]["history"]
+
+
+def test_lot_3_sources_et_faits_corriges():
+    """Vérification du 29 novembre 2026 sur Wikipédia : Carabane cédée à la France en 1836 (pas un comptoir fondé), sa
+    mission devenue hôtel ; Médina Baye, village de la zaouïa de Baye Niass (1930), sans liste de pays non sourcée."""
+    from app import SENEGAL_KNOWLEDGE
+
+    places = {p["id"]: p for p in SENEGAL_KNOWLEDGE["places"]}
+    for pid in ("tivaouane", "mbour", "medina-baye", "carabane", "toubacouta"):
+        assert places[pid].get("sources"), pid
+    assert "Cédée à la France en 1836" in places["carabane"]["history"] and "ruines de sa mission" not in places["carabane"]["history"]
+    assert "zaouïa en 1930" in places["medina-baye"]["history"] and "Nigeria" not in places["medina-baye"]["history"]
