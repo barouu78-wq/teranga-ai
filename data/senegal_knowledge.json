@@ -2058,13 +2058,16 @@
       "region": "Dakar",
       "locality": "Rufisque",
       "summary": "Ancien tissu urbain de Rufisque sur la côte.",
-      "history": "Rufisque fut l'une des « Quatre Communes » (avec Saint-Louis, Gorée et Dakar) dont les habitants avaient la citoyenneté française sous la colonisation ; elle devient commune en 1880. Grand port d'exportation de l'arachide à la fin du XIXᵉ siècle, la ville garde de cette époque des maisons de commerce et des bâtiments coloniaux dans le vieux Rufisque.",
+      "history": "Rufisque fut l'une des « Quatre Communes » (avec Saint-Louis, Gorée et Dakar) dont les habitants avaient la citoyenneté française sous la colonisation ; elle devient commune mixte en 1880. Longtemps principal port du Sénégal et capitale de l'industrie arachidière, avant l'essor de Dakar, la ville garde de cette époque des maisons de commerce et des bâtiments coloniaux dans le vieux Rufisque.",
       "what_to_see": "architecture; port; patrimoine urbain",
       "latitude": 14.715,
       "longitude": -17.274,
       "image_queries": [
         "Vieux Rufisque Sénégal",
         "Rufisque Sénégal"
+      ],
+      "sources": [
+        "https://fr.wikipedia.org/wiki/Rufisque"
       ]
     },
     {
@@ -2119,7 +2122,7 @@
       "region": "Thiès",
       "locality": "Popenguine",
       "summary": "Lieu côtier connu pour son sanctuaire marial et ses paysages.",
-      "history": "Chaque lundi de Pentecôte, des dizaines de milliers de pèlerins catholiques marchent jusqu'au sanctuaire marial Notre-Dame de la Délivrance, un pèlerinage né en 1888. À côté, la réserve naturelle de Popenguine, sur les falaises, est réputée pour la restauration de la nature menée par un collectif de femmes des villages voisins.",
+      "history": "Chaque lundi de Pentecôte, des dizaines de milliers de pèlerins catholiques marchent jusqu'au sanctuaire marial Notre-Dame de la Délivrande, un pèlerinage né à la fin du XIXᵉ siècle. À côté, la réserve naturelle de Popenguine, sur les falaises, est réputée pour la restauration de la nature menée par un collectif de femmes des villages voisins.",
       "what_to_see": "sanctuaire; falaise; littoral",
       "latitude": 14.564,
       "longitude": -17.116,
@@ -2127,7 +2130,10 @@
         "Popenguine Sénégal",
         "sanctuaire Popenguine Sénégal"
       ],
-      "access": "À environ 70 km au sud de Dakar, par la route de Mbour puis une bifurcation vers la côte."
+      "access": "À environ 70 km au sud de Dakar, par la route de Mbour puis une bifurcation vers la côte.",
+      "sources": [
+        "https://fr.wikipedia.org/wiki/Popenguine-Ndayane"
+      ]
     },
     {
       "id": "somone",
@@ -2265,13 +2271,16 @@
       "region": "Saint-Louis",
       "locality": "Richard-Toll",
       "summary": "Ville de la vallée du fleuve Sénégal connue pour l'agriculture irriguée.",
-      "history": "Le nom vient du jardin d'essai créé dans les années 1820 par le botaniste français Claude Richard (« toll » signifie « jardin » en wolof) ; le « château » du baron Roger, gouverneur de l'époque, en est le vestige le plus connu. Aujourd'hui, la ville vit de la canne à sucre et du riz irrigués par le fleuve Sénégal.",
+      "history": "Le nom vient du jardin d'essai créé à partir de 1816 par le botaniste français Claude Richard (« toll » signifie « jardin » en wolof) ; le « château » du baron Roger, gouverneur de l'époque, en est le vestige le plus connu. Aujourd'hui, la ville vit surtout de la canne à sucre, irriguée par le fleuve Sénégal.",
       "what_to_see": "fleuve; agriculture; vallée",
       "latitude": 16.46,
       "longitude": -15.7,
       "image_queries": [
         "Richard-Toll Sénégal",
         "fleuve Sénégal Richard Toll"
+      ],
+      "sources": [
+        "https://fr.wikipedia.org/wiki/Richard-Toll"
       ]
     },
     {
@@ -2304,6 +2313,9 @@
       "image_queries": [
         "Bakel Sénégal",
         "fort Bakel Sénégal"
+      ],
+      "sources": [
+        "https://fr.wikipedia.org/wiki/Bakel_(S%C3%A9n%C3%A9gal)"
       ]
     },
     {
@@ -2367,6 +2379,9 @@
       "image_queries": [
         "Oussouye Sénégal",
         "culture diola Oussouye"
+      ],
+      "sources": [
+        "https://fr.wikipedia.org/wiki/Oussouye"
       ]
     },
     {
@@ -3523,7 +3538,7 @@
       "region": "Tambacounda",
       "locality": "Tambacounda",
       "summary": "Grande ville carrefour de l'est du Sénégal, porte d'entrée du parc du Niokolo-Koba et du Sénégal oriental.",
-      "history": "Née autour de la ligne de chemin de fer Dakar–Niger, « Tamba » est devenue le carrefour des routes vers le Mali, la Guinée et Kédougou. C'est l'étape naturelle avant le Niokolo-Koba et le Pays Bassari ; la chaleur y est forte en saison sèche.",
+      "history": "Fondée au XVIIIᵉ siècle par des Mandingues et rejointe en 1913 par le chemin de fer Dakar–Niger, « Tamba » est devenue le carrefour des routes vers le Mali, la Guinée et Kédougou. C'est l'étape naturelle avant le Niokolo-Koba et le Pays Bassari ; la chaleur y est forte en saison sèche.",
       "what_to_see": "Marché central; départ vers le Niokolo-Koba; ambiance de ville carrefour",
       "latitude": 13.7707,
       "longitude": -13.6673,
@@ -3531,7 +3546,10 @@
       "image_queries": [
         "Tambacounda Sénégal"
       ],
-      "access": "À environ 460 km à l'est de Dakar, une journée de route ; bus et « 7 places » depuis Dakar."
+      "access": "À environ 400 km au sud-est de Dakar, une journée de route ; bus et « 7 places » depuis Dakar.",
+      "sources": [
+        "https://fr.wikipedia.org/wiki/Tambacounda"
+      ]
     },
     {
       "id": "kedougou",
@@ -3549,7 +3567,10 @@
         "Kédougou Sénégal",
         "Pays Bassari Kédougou"
       ],
-      "access": "À environ 700 km de Dakar, via Tambacounda ; prévoir deux jours de route ou une étape. Meilleure période : saison sèche, de novembre à mai."
+      "access": "À environ 700 km de Dakar, via Tambacounda ; prévoir deux jours de route ou une étape. Meilleure période : saison sèche, de novembre à mai.",
+      "sources": [
+        "https://fr.wikipedia.org/wiki/K%C3%A9dougou"
+      ]
     },
     {
       "id": "fatick",
@@ -3566,7 +3587,10 @@
       "image_queries": [
         "Fatick Sénégal"
       ],
-      "access": "À environ 150 km au sud-est de Dakar, par la route de Kaolack."
+      "access": "À environ 150 km au sud-est de Dakar, par la route de Kaolack.",
+      "sources": [
+        "https://fr.wikipedia.org/wiki/Fatick"
+      ]
     },
     {
       "id": "mosquee-divinite",
