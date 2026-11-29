@@ -122,3 +122,16 @@ def test_thies_est_la_troisieme_ville_pas_la_deuxieme():
     assert places["thies"].get("sources")
     deuxiemes = [p["id"] for p in SENEGAL_KNOWLEDGE["places"] if "deuxième agglomération" in p["summary"].lower()]
     assert deuxiemes == ["mbacke"]
+
+
+def test_sites_unesco_sources_et_faits_corriges():
+    """Vérification du 29 novembre 2026 (liste Wikipédia des sites du patrimoine mondial au Sénégal, articles des sites) :
+    le Saloum est un bien culturel, et les cercles mégalithiques comptent environ 29 000 pierres (pas « des centaines »)."""
+    from app import SENEGAL_KNOWLEDGE
+
+    places = {p["id"]: p for p in SENEGAL_KNOWLEDGE["places"]}
+    for pid in ("goree", "saint-louis", "djoudj", "niokolo-koba", "saloum", "bassari", "sine-ngayene", "wanar"):
+        assert any("List_of_World_Heritage_Sites_in_Senegal" in s for s in places[pid].get("sources", [])), pid
+    assert "bien culturel" in places["saloum"]["summary"] and "naturel" not in places["saloum"]["summary"]
+    assert "centaines de pierres" not in places["sine-ngayene"]["history"]
+    assert "29 000 pierres" in places["sine-ngayene"]["history"]
