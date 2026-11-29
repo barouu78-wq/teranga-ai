@@ -32,14 +32,14 @@ def _content_date() -> str:
 # On prend donc la date du dernier commit de ces fichiers (proposition 6 du 28/11/2026, choix du propriétaire).
 SITEMAP_SOURCES = {
     "accueil": ["templates/home.html", "static/home.js"],
-    "planificateur": ["services/trip_planner.py", "static/trip-planner.js"],
+    "planificateur": ["services/trip_planner.py", "static/trip-planner.js", "services/events.py"],
     "partenaires": ["routes/monetization.py", "data/partners.json"],
-    "urgences": ["routes/emergency.py", "services/practical_facts.py"],
+    "urgences": ["routes/emergency.py"],
     "telecharger": ["routes/android.py"],
     "fetes": ["routes/events.py", "services/events.py"],
     "cv": ["routes/cv.py", "services/cv.py"],
     "offres-emploi": ["services/offres_emploi.py"],
-    "guides": ["services/seo.py", "services/practical_facts.py", "data/senegal_knowledge.json"],
+    "guides": ["services/seo.py", "data/senegal_knowledge.json"],
     "regions": ["services/seo.py", "data/senegal_knowledge.json"],
     "traductions": ["services/international_seo.py"],
     "lieux": ["services/places.py", "data/senegal_knowledge.json"],
