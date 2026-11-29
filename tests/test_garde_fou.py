@@ -315,3 +315,34 @@ def test_le_garde_fou_est_declare_avant_chaque_commande_et_outil_github():
 
 def test_agents_md_presente_le_garde_fou():
     assert "garde_fou.py" in (ROOT / "AGENTS.md").read_text(encoding="utf-8")
+
+
+@pytest.mark.parametrize("commande", [
+    "rm -rf /",
+    "rm -rf /c/Users/visiteur/teranga-ai",  # chemin Git Bash du projet
+    "rm -rf /c/Users/visiteur",
+    "rm -rf /c",
+    "rm -rf C:/Users/visiteur/teranga-ai",
+    "rm -rf c:/users/visiteur",  # Windows ignore la casse
+])
+def test_windows_bloque_racine_maison_et_projet(monkeypatch, commande):
+    """Sur le PC Windows du propriétaire (29 novembre 2026), « rm -rf / » et le projet écrit à la façon de Git Bash
+    (/c/Users/…) passaient : le garde-fou comparait les chemins avec « / » et ne lisait pas les lecteurs Git Bash."""
+    import ntpath
+    import types
+
+    faux_os = types.SimpleNamespace(path=ntpath, sep="\\", name="nt", environ={}, getcwd=lambda: projet)
+    monkeypatch.setattr(garde_fou, "os", faux_os)
+    projet, maison = r"C:\Users\visiteur\teranga-ai", r"C:\Users\visiteur"
+    assert garde_fou.motif("Bash", {"command": commande}, projet, projet, maison), commande
+
+
+def test_windows_laisse_supprimer_un_sous_dossier(monkeypatch):
+    import ntpath
+    import types
+
+    projet, maison = r"C:\Users\visiteur\teranga-ai", r"C:\Users\visiteur"
+    monkeypatch.setattr(garde_fou, "os", types.SimpleNamespace(path=ntpath, sep="\\", name="nt", environ={},
+                                                                getcwd=lambda: projet))
+    for commande in ("rm -rf build", "rm -rf /c/Users/visiteur/teranga-ai/build", "rm -rf C:/Temp/essai"):
+        assert garde_fou.motif("Bash", {"command": commande}, projet, projet, maison) is None, commande

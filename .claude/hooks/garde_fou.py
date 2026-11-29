@@ -64,6 +64,9 @@ RM_VARIABLE = ("rm -r sur « {} » : ce chemin dépend d'une variable que le gar
                "pourrait viser la racine. Écris le chemin en clair.")
 
 
+LECTEUR_GIT_BASH = re.compile(r"^/([A-Za-z])(?=/|$)")
+
+
 class _Lieu:
     """Dossier courant de la commande (suit les « cd ») et variables posées par la commande (DEST=main; …)."""
 
@@ -101,6 +104,9 @@ class _Lieu:
         texte = self.developpe(texte)
         if texte == "~" or texte.startswith("~/"):
             texte = self.maison + texte[1:]
+        if os.name == "nt":
+            # Git Bash sous Windows : /c/Users/… désigne C:/Users/… (PC du propriétaire, 29 novembre 2026).
+            texte = LECTEUR_GIT_BASH.sub(r"\1:/", texte)
         return os.path.normpath(os.path.join(base or self.dossier, texte))
 
 
@@ -404,9 +410,11 @@ def _rm(args, lieu):
                 relatif in (".", ".git") or all(partie == ".." for partie in relatif.split("/"))):
             return RM_DOSSIER.format(cible)  # le dossier inconnu lui-même, ou au-dessus : peut-être le projet
         chemin = lieu.chemin(cible)
-        dessous = chemin.rstrip("/") + "/"
-        if chemin == os.path.join(lieu.projet, ".git") or any(
-                garde == chemin or garde.startswith(dessous) for garde in (lieu.maison, lieu.projet)):
+        # Séparateur du système (sous Windows, la racine est C:\ et non /) et casse ignorée là où le système l'ignore.
+        meme = os.path.normcase
+        dessous = meme(chemin).rstrip("/\\") + os.sep
+        if meme(chemin) == meme(os.path.join(lieu.projet, ".git")) or any(
+                meme(garde) == meme(chemin) or meme(garde).startswith(dessous) for garde in (lieu.maison, lieu.projet)):
             return RM.format(chemin)
     return None
 
