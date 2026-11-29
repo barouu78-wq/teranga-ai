@@ -382,3 +382,16 @@ def test_valeurs_null_de_l_ia_ne_font_pas_echouer_le_cv():
                                    "experiences": None, "formations": None, "competences": None}))
     assert cv["nom"] == "" and cv["experiences"] == [] and cv["formations"] == [] and cv["competences"] == []
     assert cv["profil"] == "Trois ans d'aide-comptable à Dakar."
+
+
+def test_valeur_mal_formee_autre_que_null_reste_refusee():
+    """Relecture Codex de #701 : seul null vaut « vide » ; false ou "" à la place d'une liste restent refusés."""
+    import json as _json
+
+    import pytest
+
+    from services.cv import CvIllisible, lire_reponse
+
+    for brut in ({"nom": False, "profil": "Comptable."}, {"nom": "Awa", "experiences": ""}):
+        with pytest.raises(CvIllisible):
+            lire_reponse(_json.dumps(brut))

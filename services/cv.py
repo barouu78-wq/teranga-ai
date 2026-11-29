@@ -137,14 +137,18 @@ def lire_reponse(texte: str) -> dict:
     except ValueError as exc:
         raise CvIllisible("JSON invalide") from exc
     # null (au lieu de "" ou []) vaut « vide », comme pour les formations : il ne fait plus échouer tout le CV.
-    if not isinstance(brut, dict) or not isinstance(brut.get("nom") or "", str) or not isinstance(brut.get("experiences") or [], list):
+    # Seul null : une autre valeur mal formée (false, "" pour une liste) reste refusée (relecture Codex de #701).
+    if isinstance(brut, dict):
+        brut = {cle: ([] if cle == "experiences" else "") if cle in ("nom", "experiences") and valeur is None else valeur
+                for cle, valeur in brut.items()}
+    if not isinstance(brut, dict) or not isinstance(brut.get("nom", ""), str) or not isinstance(brut.get("experiences", []), list):
         raise CvIllisible("forme inattendue")
     cv = {cle: (_paragraphes if cle == "lettre" else _texte)(brut.get(cle), maxi) for cle, maxi in _TEXTES.items()}
     cv.update({cle: _liste(brut.get(cle), n, maxi) for cle, (n, maxi) in _LISTES.items()})
     cv["experiences"] = [
         {"poste": _texte(e.get("poste"), 120), "employeur": _texte(e.get("employeur"), 120), "lieu": _texte(e.get("lieu"), 80),
          "dates": _texte(e.get("dates"), 60), "taches": _liste(e.get("taches"), 6, 240)}
-        for e in (brut.get("experiences") or [])[:8] if isinstance(e, dict)
+        for e in brut.get("experiences", [])[:8] if isinstance(e, dict)
     ]
     cv["formations"] = [
         {"diplome": _texte(f.get("diplome"), 160), "etablissement": _texte(f.get("etablissement"), 120), "dates": _texte(f.get("dates"), 60)}
