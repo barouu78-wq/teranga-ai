@@ -113,3 +113,27 @@ def test_photo_verifiee_dans_les_donnees_structurees():
     sans = next(p for p in SENEGAL_KNOWLEDGE["places"] if not p.get("photo"))
     html = client.get(f"/lieux/{sans['id']}").get_data(as_text=True)
     assert '"ImageObject"' not in html
+
+
+def test_faq_ou_se_trouve_donne_la_situation_sans_repetition():
+    """« Mbacké se trouve à Mbacké » (vu le 29 novembre 2026) : la localité n'est plus répétée, et la réponse situe le
+    lieu (distance de Dakar et lieu le plus proche, calculées depuis les coordonnées de la base)."""
+    from app import SENEGAL_KNOWLEDGE
+    from services.places import nearby_places, place_faq
+
+    places = SENEGAL_KNOWLEDGE["places"]
+    mbacke = next(p for p in places if p["id"] == "mbacke")
+    reponse = dict(place_faq(mbacke, nearby_places(mbacke, places)))["Où se trouve Mbacké ?"]
+    assert "à Mbacké" not in reponse
+    assert "km de Dakar à vol d'oiseau" in reponse and "Le lieu le plus proche sur Teranga AI est Touba" in reponse
+    # Un lieu de Dakar n'affiche pas « à 5 km de Dakar ».
+    almadies = next(p for p in places if p["id"] == "pointe-des-almadies")
+    assert "km de Dakar" not in dict(place_faq(almadies, nearby_places(almadies, places)))["Où se trouve Pointe des Almadies ?"]
+
+
+def test_distance_arrondie_lisible():
+    from services.places import _DAKAR, _km, _round_km
+
+    assert _round_km(0.2) == 1 and _round_km(7.4) == 7 and _round_km(163) == 165
+    kaffrine = {"latitude": 14.1014, "longitude": -15.5432}
+    assert 205 <= _km(kaffrine, _DAKAR) <= 225  # 257 km par la route selon Wikipédia, bien moins à vol d'oiseau

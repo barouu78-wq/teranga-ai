@@ -105,6 +105,15 @@ def _km(a: dict, b: dict) -> float:
     return 12742 * math.asin(math.sqrt(h))
 
 
+# Centre de Dakar (14° 41′ 34″ N, 17° 26′ 48″ O, coordonnées de l'article Wikipédia « Dakar »).
+_DAKAR = {"latitude": 14.6928, "longitude": -17.4467}
+
+
+def _round_km(km: float) -> int:
+    """Arrondi lisible : au kilomètre sous 20 km, aux 5 km au-delà."""
+    return max(1, round(km)) if km < 20 else int(5 * round(km / 5))
+
+
 def nearby_places(place: dict, places, limit: int = 6) -> list[dict]:
     """Les lieux les plus proches à vol d'oiseau, toutes régions confondues (Saly et Mbour mènent à Bandia).
 
@@ -128,8 +137,18 @@ def place_faq(place: dict, nearby=()) -> list[tuple[str, str]]:
         return []
     faq = []
     if region:
-        where = f"à {locality}, " if locality and locality != region else ""
-        faq.append((f"Où se trouve {name} ?", f"{name} se trouve {where}dans la région de {region}, au Sénégal."))
+        # « Mbacké se trouve à Mbacké » : la localité n'est citée que si elle dit quelque chose de plus.
+        where = f"à {locality}, " if locality and locality not in (region, name) else ""
+        answer = f"{name} se trouve {where}dans la région de {region}, au Sénégal"
+        if _coords(place):
+            dakar = _km(place, _DAKAR)
+            if dakar >= 30:
+                answer += f", à environ {_round_km(dakar)} km de Dakar à vol d'oiseau"
+            closest = next((o for o in nearby if o.get("name") and _coords(o)), None)
+            if closest:
+                other = str(closest["name"]).split("/")[0].strip()
+                answer += f". Le lieu le plus proche sur Teranga AI est {other}, à environ {_round_km(_km(place, closest))} km"
+        faq.append((f"Où se trouve {name} ?", answer + "."))
     if place.get("access"):
         faq.append((f"Comment aller à {name} ?", str(place["access"])))
     what = [item.strip() for item in str(place.get("what_to_see", "")).split(";") if item.strip()]

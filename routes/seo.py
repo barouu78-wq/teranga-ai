@@ -3,7 +3,10 @@
 Route registration is kept separate from application orchestration.
 """
 
+import re
+import subprocess  # nosec B404 - seulement « git log » en lecture, arguments fixes, sans shell
 from html import escape
+from pathlib import Path
 
 from flask import Response, abort, current_app
 
@@ -24,11 +27,58 @@ def _content_date() -> str:
     return datetime.datetime.fromtimestamp(stamp, datetime.timezone.utc).date().isoformat() if stamp else ""
 
 
+# Fichiers qui font le contenu de chaque groupe de pages du plan du site. La date d'un fichier sur le disque change à
+# chaque déploiement (Render) : toutes les pages avaient la même <lastmod>, et Google ignore une date pareille.
+# On prend donc la date du dernier commit de ces fichiers (proposition 6 du 28/11/2026, choix du propriétaire).
+SITEMAP_SOURCES = {
+    "accueil": ["templates/home.html", "static/home.js"],
+    "planificateur": ["services/trip_planner.py", "static/trip-planner.js", "services/events.py"],
+    "partenaires": ["routes/monetization.py", "data/partners.json"],
+    "urgences": ["routes/emergency.py"],
+    "telecharger": ["routes/android.py"],
+    "fetes": ["routes/events.py", "services/events.py"],
+    "cv": ["routes/cv.py", "services/cv.py"],
+    "offres-emploi": ["services/offres_emploi.py"],
+    "guides": ["services/seo.py", "data/senegal_knowledge.json"],
+    "regions": ["services/seo.py", "data/senegal_knowledge.json"],
+    "traductions": ["services/international_seo.py"],
+    "lieux": ["services/places.py", "data/senegal_knowledge.json"],
+}
+_DATE = re.compile(r"\d{4}-\d{2}-\d{2}")
+
+
+def sitemap_dates(root: Path, run=subprocess.run) -> dict[str, str]:
+    """Date (AAAA-MM-JJ) du dernier commit des fichiers de chaque groupe ; {} si git manque ou si l'historique est
+    tronqué (clone superficiel : tous les fichiers auraient la date du dernier commit)."""
+    def git(*args):
+        try:
+            done = run(["git", *args], cwd=root, capture_output=True, text=True, timeout=5, check=True)  # nosec B603 B607
+        except (OSError, subprocess.SubprocessError):
+            return ""
+        return (done.stdout or "").strip()
+
+    if git("rev-parse", "--is-shallow-repository") != "false":
+        return {}
+    dates = {}
+    for group, files in SITEMAP_SOURCES.items():
+        value = git("log", "-1", "--format=%cs", "--", *files)
+        if _DATE.fullmatch(value):
+            dates[group] = value
+    return dates
+
+
 def register_seo_routes(app, site_url, places=None, regions=None, dishes=None):
     place_ids = [str(place["id"]) for place in places or [] if place.get("id")]
     # Fiches dont la canonique est une page guide (Gorée → /visiter-goree) : hors sitemap, qui ne liste que des canoniques.
     sitemap_place_ids = [place_id for place_id in place_ids if place_id not in PLACE_CANONICAL_PATHS]
-    lastmod = _content_date()
+    fallback = _content_date()
+    dates = sitemap_dates(Path(__file__).resolve().parents[1])
+    app.logger.info("sitemap_dates source=%s groupes=%d", "git" if dates else "fichiers", len(dates))
+
+    def url(loc, changefreq, priority, group):
+        lastmod = dates.get(group) or fallback
+        stamp = f"<lastmod>{lastmod}</lastmod>" if lastmod else ""
+        return f"<url><loc>{loc}</loc><changefreq>{changefreq}</changefreq><priority>{priority}</priority>{stamp}</url>"
 
     @app.get("/regions/<slug>")
     def seo_region(slug):
@@ -117,41 +167,25 @@ def register_seo_routes(app, site_url, places=None, regions=None, dishes=None):
         body = (
             '<?xml version="1.0" encoding="UTF-8"?>'
             '<urlset xmlns="http://www.sitemaps.org/schemas/sitemap/0.9">'
-            f"<url><loc>{site_url}/</loc><changefreq>weekly</changefreq><priority>1.0</priority></url>"
-            f"<url><loc>{site_url}/trip-planner</loc><changefreq>weekly</changefreq><priority>0.9</priority></url>"
-            f"<url><loc>{site_url}/offres-partenaires</loc><changefreq>monthly</changefreq><priority>0.6</priority></url>"
-            f"<url><loc>{site_url}/urgences</loc><changefreq>monthly</changefreq><priority>0.7</priority></url>"
-            f"<url><loc>{site_url}/telecharger</loc><changefreq>monthly</changefreq><priority>0.6</priority></url>"
-            f"<url><loc>{site_url}/calendrier-fetes-senegal</loc><changefreq>weekly</changefreq><priority>0.8</priority></url>"
-            f"<url><loc>{site_url}/cv</loc><changefreq>monthly</changefreq><priority>0.8</priority></url>"
-            f"<url><loc>{site_url}/offres-emploi</loc><changefreq>monthly</changefreq><priority>0.7</priority></url>"
+            + url(f"{site_url}/", "weekly", "1.0", "accueil")
+            + url(f"{site_url}/trip-planner", "weekly", "0.9", "planificateur")
+            + url(f"{site_url}/offres-partenaires", "monthly", "0.6", "partenaires")
+            + url(f"{site_url}/urgences", "monthly", "0.7", "urgences")
+            + url(f"{site_url}/telecharger", "monthly", "0.6", "telecharger")
+            + url(f"{site_url}/calendrier-fetes-senegal", "weekly", "0.8", "fetes")
+            + url(f"{site_url}/cv", "monthly", "0.8", "cv")
+            + url(f"{site_url}/offres-emploi", "monthly", "0.7", "offres-emploi")
+            + "".join(url(f"{site_url}/{slug}", "weekly", "0.8", "guides") for slug in SEO_PAGES)
             + "".join(
-                f"<url><loc>{site_url}/{slug}</loc><changefreq>weekly</changefreq><priority>0.8</priority></url>"
-                for slug in SEO_PAGES
+                url(f"{site_url}/regions/{region_slug(region)}", "weekly", "0.7", "regions") for region in REGION_SEO_NAMES
             )
+            + "".join(url(loc, "weekly", "0.7", "traductions") for loc in localized_sitemap_urls(site_url))
+            + (url(f"{site_url}/lieux", "weekly", "0.8", "lieux") if place_ids else "")
             + "".join(
-                f"<url><loc>{site_url}/regions/{region_slug(region)}</loc><changefreq>weekly</changefreq><priority>0.7</priority></url>"
-                for region in REGION_SEO_NAMES
-            )
-            + "".join(
-                f"<url><loc>{url}</loc><changefreq>weekly</changefreq><priority>0.7</priority></url>"
-                for url in localized_sitemap_urls(site_url)
-            )
-            + (
-                f"<url><loc>{site_url}/lieux</loc><changefreq>weekly</changefreq><priority>0.8</priority></url>"
-                if place_ids else ""
-            )
-            + "".join(
-                f"<url><loc>{site_url}/lieux/{escape(place_id)}</loc><changefreq>monthly</changefreq><priority>0.7</priority></url>"
-                for place_id in sitemap_place_ids
+                url(f"{site_url}/lieux/{escape(place_id)}", "monthly", "0.7", "lieux") for place_id in sitemap_place_ids
             )
             + "</urlset>"
         )
-        if lastmod:
-            body = body.replace(
-                "</url>",
-                f"<lastmod>{lastmod}</lastmod></url>",
-            )
         return Response(
             body,
             mimetype="application/xml",

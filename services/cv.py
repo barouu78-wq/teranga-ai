@@ -136,6 +136,11 @@ def lire_reponse(texte: str) -> dict:
         brut = json.loads(texte[debut:fin + 1])
     except ValueError as exc:
         raise CvIllisible("JSON invalide") from exc
+    # null (au lieu de "" ou []) vaut « vide », comme pour les formations : il ne fait plus échouer tout le CV.
+    # Seul null : une autre valeur mal formée (false, "" pour une liste) reste refusée (relecture Codex de #701).
+    if isinstance(brut, dict):
+        brut = {cle: ([] if cle == "experiences" else "") if cle in ("nom", "experiences") and valeur is None else valeur
+                for cle, valeur in brut.items()}
     if not isinstance(brut, dict) or not isinstance(brut.get("nom", ""), str) or not isinstance(brut.get("experiences", []), list):
         raise CvIllisible("forme inattendue")
     cv = {cle: (_paragraphes if cle == "lettre" else _texte)(brut.get(cle), maxi) for cle, maxi in _TEXTES.items()}
