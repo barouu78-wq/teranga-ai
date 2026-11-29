@@ -1108,7 +1108,9 @@ function renderProjectProgress(container,project){
   const labels=['Idée','Validation','Prototype','Premiers clients','Revenus'];
   const stages=Array.isArray(project.stage_order)&&project.stage_order.length===5?project.stage_order:['idea','validation','prototype','first_customers','revenue'];
   let current=stages.indexOf(project.stage); if(current<0)current=0;
-  const wrap=document.createElement('div');wrap.className='project-progress';
+  // Classe propre à la frise d'étapes : « .project-progress » désigne aussi le suivi et les opportunités, et retirer
+  // la première trouvée effaçait la case « Opportunités & partenaires » au 2e clic (audit du 27/11/2026).
+  const wrap=document.createElement('div');wrap.className='project-progress project-stage-widget';
   const title=document.createElement('div');title.className='project-progress-title';title.textContent='Progression du projet';wrap.appendChild(title);
   const hint=document.createElement('p');hint.className='project-progress-hint';hint.textContent='Choisis la prochaine étape à travailler.';wrap.appendChild(hint);
   const row=document.createElement('div');row.className='project-stage-row';
@@ -1124,20 +1126,37 @@ function renderProjectProgress(container,project){
     row.appendChild(btn);
   });
   wrap.appendChild(row);
-  container.querySelector('.project-progress')?.remove();
+  container.querySelector('.project-stage-widget')?.remove();
   container.appendChild(wrap);
 }
+// Fenêtre « Mon projet » : le focus revient au bouton qui l'a ouverte, et Tab reste dans la fenêtre (comme la
+// fenêtre de partage d'image), sinon le clavier passait derrière elle (audit du 27/11/2026).
+let projectOpener=null;
 function openProjectModal(){
   const modal=$('projectModal');
   if(!modal)return;
+  projectOpener=document.activeElement instanceof HTMLElement?document.activeElement:null;
   modal.classList.add('open');modal.setAttribute('aria-hidden','false');
   $('projectIdea')?.focus();
 }
 function closeProjectModal(){
   const modal=$('projectModal');
-  if(!modal)return;
+  if(!modal||!modal.classList.contains('open'))return;
   modal.classList.remove('open');modal.setAttribute('aria-hidden','true');
+  const opener=projectOpener;projectOpener=null;
+  if(opener&&opener.isConnected)opener.focus();
 }
+// Écouté sur toute la page : si le focus est sorti de la fenêtre (champ masqué après la génération), Tab l'y ramène.
+document.addEventListener('keydown',e=>{
+  const modal=$('projectModal');
+  if(e.key!=='Tab'||!modal||!modal.classList.contains('open'))return;
+  const items=[...modal.querySelectorAll('button:not([disabled]),input:not([disabled]),select:not([disabled]),textarea:not([disabled]),a[href]')].filter(el=>el.offsetParent!==null);
+  if(!items.length)return;
+  const first=items[0],last=items[items.length-1];
+  if(!modal.contains(document.activeElement)){e.preventDefault();(e.shiftKey?last:first).focus();}
+  else if(e.shiftKey&&document.activeElement===first){e.preventDefault();last.focus();}
+  else if(!e.shiftKey&&document.activeElement===last){e.preventDefault();first.focus();}
+});
 $('journeyStrip').querySelector('[data-journey="travel"]')?.addEventListener('click',()=>{
   setJourney('travel');
   const place=SS.getItem('teranga-place-name')||'';
@@ -1175,7 +1194,7 @@ $('projectForm')?.addEventListener('submit',async e=>{
     if(!res.ok)throw new Error(data.error||T[lang].err);
     const p=data.project||{};
     result.innerHTML='';
-    const h=document.createElement('h3');h.textContent=(p.name||'Ton projet');result.appendChild(h);
+    const h=document.createElement('h3');h.tabIndex=-1;h.textContent=(p.name||'Ton projet');result.appendChild(h);
     const meta=document.createElement('p');meta.textContent=[p.category,p.city,p.budget_fcfa?new Intl.NumberFormat('fr-FR').format(p.budget_fcfa)+' FCFA':''].filter(Boolean).join(' · ');result.appendChild(meta);
     const next=document.createElement('p');next.innerHTML='<strong>Prochaine action :</strong> ';const nextText=document.createTextNode(p.next_action||'Valider ton idée sur le terrain.');next.appendChild(nextText);result.appendChild(next);
     const list=document.createElement('ol');list.className='project-steps';
@@ -1210,6 +1229,7 @@ $('projectForm')?.addEventListener('submit',async e=>{
     result.hidden=false;
     $('projectForm').hidden=true;
     $('projectResultActions').hidden=false;
+    h.focus();  // le bouton qui avait le focus vient d'être masqué : le lecteur d'écran lit le résultat
     try{LS.setItem('teranga-project-last',JSON.stringify(p));}catch(_){}
   }catch(err){error.textContent=friendlyError(err);}
   finally{button.disabled=false;button.textContent=idleLabel;}
