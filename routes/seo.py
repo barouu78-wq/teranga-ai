@@ -41,7 +41,7 @@ SITEMAP_SOURCES = {
     "offres-emploi": ["services/offres_emploi.py"],
     "guides": ["services/seo.py", "data/senegal_knowledge.json"],
     "regions": ["services/seo.py", "data/senegal_knowledge.json"],
-    "traductions": ["services/international_seo.py"],
+    "traductions": ["services/international_seo.py", "services/international_places.py", "data/senegal_knowledge.json"],
     "lieux": ["services/places.py", "data/senegal_knowledge.json"],
 }
 _DATE = re.compile(r"\d{4}-\d{2}-\d{2}")
