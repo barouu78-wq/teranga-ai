@@ -353,11 +353,15 @@ def render_international_page(lang, topic, site_url):
         return response
     value = TOPIC_VALUE.get(topic, {}).get(lang)
     details = TOPIC_DETAILS.get(topic, {}).get(lang) or []
-    if not value and not details:
+    from services.international_places import places_section
+
+    places = places_section(lang, topic)
+    if not value and not details and not places:
         return response
     heading = {"en":"Practical focus","es":"Enfoque práctico","de":"Praktischer Fokus","it":"Focus pratico","fr":"Focus pratique"}[lang]
     section = f"<section><h2>{escape(heading)}</h2><p>{escape(value)}</p></section>" if value else ""
     section += "".join(f"<section><h2>{escape(h)}</h2><p>{escape(p)}</p></section>" for h, p in details)
+    section += places
     faq_heading = {"en":"Frequently asked questions","es":"Preguntas frecuentes","de":"Häufige Fragen","it":"Domande frequenti","fr":"Questions fréquentes"}[lang]
     faq_marker = f"<section><h2>{faq_heading}</h2>"
     text = response.get_data(as_text=True)
