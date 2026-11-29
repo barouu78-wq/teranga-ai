@@ -369,3 +369,16 @@ def test_un_recit_au_maximum_avec_un_nom_reste_accepte_par_le_serveur():
     nom_max = int(re.search(r'<input id="cvNom"[^>]*maxlength="(\d+)"', html).group(1))
     parcours = "Nom : " + "n" * nom_max + "\n" + "r" * recit_max
     construire_demande({"parcours": parcours, "poste": "Comptable"})  # ne lève rien
+
+
+def test_valeurs_null_de_l_ia_ne_font_pas_echouer_le_cv():
+    """Relecture du 29 novembre 2026 : « nom » ou « experiences » à null (au lieu de "" ou []) rejetait tout le CV, et la
+    personne lisait « Le CV n'a pas pu être créé ». Les formations acceptaient déjà null."""
+    import json as _json
+
+    from services.cv import lire_reponse
+
+    cv = lire_reponse(_json.dumps({"nom": None, "titre": "Comptable", "profil": "Trois ans d'aide-comptable à Dakar.",
+                                   "experiences": None, "formations": None, "competences": None}))
+    assert cv["nom"] == "" and cv["experiences"] == [] and cv["formations"] == [] and cv["competences"] == []
+    assert cv["profil"] == "Trois ans d'aide-comptable à Dakar."
