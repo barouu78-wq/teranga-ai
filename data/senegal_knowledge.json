@@ -1916,7 +1916,12 @@
         "Touba Sénégal Grande Mosquée",
         "Touba Sénégal"
       ],
-      "access": "À environ 190 km à l'est de Dakar, par l'autoroute Ila Touba ; tenue couverte exigée, tabac et alcool interdits dans la ville."
+      "access": "À environ 190 km à l'est de Dakar, par l'autoroute Ila Touba ; tenue couverte exigée, tabac et alcool interdits dans la ville.",
+      "sources": [
+        "https://en.wikipedia.org/wiki/Touba,_Senegal",
+        "https://en.wikipedia.org/wiki/Great_Mosque_of_Touba",
+        "https://en.wikipedia.org/wiki/Grand_Magal_of_Touba"
+      ]
     },
     {
       "id": "dindefello",
@@ -1958,7 +1963,10 @@
         "Joal-Fadiouth Sénégal",
         "Fadiouth Sénégal"
       ],
-      "access": "À environ 115 km au sud de Dakar par la route de Mbour ; l'île de Fadiouth se rejoint à pied par un long pont de bois."
+      "access": "À environ 115 km au sud de Dakar par la route de Mbour ; l'île de Fadiouth se rejoint à pied par un long pont de bois.",
+      "sources": [
+        "https://en.wikipedia.org/wiki/Joal-Fadiouth"
+      ]
     },
     {
       "id": "cap-skirring",
@@ -1967,7 +1975,7 @@
       "region": "Ziguinchor",
       "locality": "Oussouye",
       "summary": "Destination balnéaire de Basse-Casamance.",
-      "history": "Ancien village de pêcheurs de Basse-Casamance devenu station balnéaire à partir des années 1970, réputé pour ses longues plages de sable bordées de palmiers. On y combine la plage avec la découverte des villages diola voisins, des bolongs en pirogue et de Diembering.",
+      "history": "Ancien village de pêcheurs de Basse-Casamance, fréquenté pour ses plages dès les années 1960 puis devenu station balnéaire, réputé pour ses longues plages de sable bordées de palmiers. On y combine la plage avec la découverte des villages diola voisins, des bolongs en pirogue et de Diembering.",
       "what_to_see": "Plages; littoral; villages; bolongs",
       "latitude": 12.3928,
       "longitude": -16.7467,
@@ -1975,7 +1983,10 @@
         "Cap Skirring Sénégal",
         "plage Cap Skirring Sénégal"
       ],
-      "access": "Par avion (vols intérieurs selon la saison) ou par le ferry Dakar–Ziguinchor, puis environ 70 km de route depuis Ziguinchor."
+      "access": "Par avion (vols intérieurs selon la saison) ou par le ferry Dakar–Ziguinchor, puis environ 70 km de route depuis Ziguinchor.",
+      "sources": [
+        "https://en.wikipedia.org/wiki/Cap_Skirring"
+      ]
     },
     {
       "id": "dakar-corniche",
@@ -2000,7 +2011,7 @@
       "region": "Dakar",
       "locality": "Ouakam",
       "summary": "Monument monumental de Dakar inauguré en 2010.",
-      "history": "Statue de bronze d'environ 52 mètres inaugurée le 4 avril 2010, jour de la fête de l'Indépendance, sur l'une des deux collines des Mamelles à Ouakam. Elle représente une famille tournée vers l'océan ; la vue sur Dakar depuis le sommet est l'une des plus belles de la presqu'île.",
+      "history": "Statue de bronze d'environ 50 mètres inaugurée le 4 avril 2010, jour de la fête de l'Indépendance, sur l'une des deux collines des Mamelles à Ouakam. Elle représente une famille tournée vers l'océan ; la vue sur Dakar depuis le sommet est l'une des plus belles de la presqu'île.",
       "what_to_see": "monument; Ouakam; panorama",
       "latitude": 14.722,
       "longitude": -17.491,
@@ -2013,7 +2024,10 @@
         "Renaissance africaine",
         "African Renaissance Monument"
       ],
-      "access": "Sur la colline des Mamelles à Ouakam, à l'ouest de Dakar ; taxi depuis le centre. On peut monter jusqu'à la tête de la statue (visite payante)."
+      "access": "Sur la colline des Mamelles à Ouakam, à l'ouest de Dakar ; taxi depuis le centre. On peut monter jusqu'à la tête de la statue (visite payante).",
+      "sources": [
+        "https://en.wikipedia.org/wiki/African_Renaissance_Monument"
+      ]
     },
     {
       "id": "musee-civilisations",
@@ -2022,7 +2036,7 @@
       "region": "Dakar",
       "locality": "Dakar",
       "summary": "Musée consacré aux civilisations et aux patrimoines africains.",
-      "history": "Inauguré en décembre 2018, le musée concrétise une idée de Léopold Sédar Senghor née lors du premier Festival mondial des arts nègres de Dakar en 1966. Sa forme circulaire s'inspire des cases à impluvium de Casamance ; il présente les cultures africaines et de la diaspora, de la préhistoire à l'art contemporain.",
+      "history": "Inauguré en décembre 2018, le musée concrétise un projet de Léopold Sédar Senghor. Sa forme circulaire s'inspire des cases à impluvium de Casamance ; il présente les cultures africaines et de la diaspora, de la préhistoire à l'art contemporain.",
       "what_to_see": "collections; expositions; patrimoine",
       "latitude": 14.678,
       "longitude": -17.445,
@@ -2032,6 +2046,9 @@
       "aliases": [
         "MCN",
         "Museum of Black Civilizations"
+      ],
+      "sources": [
+        "https://en.wikipedia.org/wiki/Museum_of_Black_Civilisations"
       ]
     },
     {
@@ -2071,7 +2088,10 @@
         "Pink Lake",
         "Lake Retba"
       ],
-      "access": "À environ 35 km au nord-est du centre de Dakar, une heure de route environ selon le trafic ; taxi à négocier pour l'aller-retour ou excursion organisée."
+      "access": "À environ 35 km au nord-est du centre de Dakar, une heure de route environ selon le trafic ; taxi à négocier pour l'aller-retour ou excursion organisée.",
+      "sources": [
+        "https://en.wikipedia.org/wiki/Lake_Retba"
+      ]
     },
     {
       "id": "tivaouane",
@@ -2384,7 +2404,10 @@
         "Ziguinchor Sénégal",
         "fleuve Casamance Ziguinchor"
       ],
-      "access": "Ferry de nuit depuis Dakar, vols intérieurs, ou route via la Gambie (pont de Farafenni)."
+      "access": "Ferry de nuit depuis Dakar, vols intérieurs, ou route via la Gambie (pont de Farafenni).",
+      "sources": [
+        "https://en.wikipedia.org/wiki/Ziguinchor"
+      ]
     },
     {
       "id": "sine-ngayene",
@@ -2457,7 +2480,10 @@
         "Saly Sénégal",
         "plage Saly Sénégal"
       ],
-      "access": "À environ 80 km au sud de Dakar par l'autoroute, près de Mbour ; environ 1 h 30 depuis Dakar hors embouteillages."
+      "access": "À environ 80 km au sud de Dakar par l'autoroute, près de Mbour ; environ 1 h 30 depuis Dakar hors embouteillages.",
+      "sources": [
+        "https://en.wikipedia.org/wiki/Saly"
+      ]
     },
     {
       "id": "niokolo-gambie",

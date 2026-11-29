@@ -135,3 +135,17 @@ def test_sites_unesco_sources_et_faits_corriges():
     assert "bien culturel" in places["saloum"]["summary"] and "naturel" not in places["saloum"]["summary"]
     assert "centaines de pierres" not in places["sine-ngayene"]["history"]
     assert "29 000 pierres" in places["sine-ngayene"]["history"]
+
+
+def test_lot_2_sources_et_faits_corriges():
+    """Vérification du 29 novembre 2026 sur Wikipédia : monument de la Renaissance de 50 m, projet du musée des
+    Civilisations noires sans date du festival de 1966 (la page le date des années 1970), Cap Skirring dès les années 1960."""
+    from app import SENEGAL_KNOWLEDGE
+
+    places = {p["id"]: p for p in SENEGAL_KNOWLEDGE["places"]}
+    for pid in ("touba", "dakar-renaissance", "musee-civilisations", "lac-rose", "joal-fadiouth", "cap-skirring",
+                "ziguinchor", "saly"):
+        assert places[pid].get("sources"), pid
+    assert "50 mètres" in places["dakar-renaissance"]["history"] and "52" not in places["dakar-renaissance"]["history"]
+    assert "1966" not in places["musee-civilisations"]["history"]
+    assert "années 1960" in places["cap-skirring"]["history"]
