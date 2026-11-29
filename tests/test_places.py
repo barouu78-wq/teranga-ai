@@ -110,3 +110,15 @@ def test_distance_arrondie_lisible():
     assert _round_km(0.2) == 1 and _round_km(7.4) == 7 and _round_km(163) == 165
     kaffrine = {"latitude": 14.1014, "longitude": -15.5432}
     assert 205 <= _km(kaffrine, _DAKAR) <= 225  # 257 km par la route selon Wikipédia, bien moins à vol d'oiseau
+
+
+def test_thies_est_la_troisieme_ville_pas_la_deuxieme():
+    """Recensement de 2023 (citypopulation.de, Wikipédia) : Touba 1 120 824 habitants, Thiès 391 253. La fiche de Thiès
+    disait « Deuxième agglomération du pays », en contradiction avec celle de Mbacké (Touba-Mbacké) : vu le 29/11/2026."""
+    from app import SENEGAL_KNOWLEDGE
+
+    places = {p["id"]: p for p in SENEGAL_KNOWLEDGE["places"]}
+    assert "Deuxième" not in places["thies"]["summary"] and "Troisième ville" in places["thies"]["summary"]
+    assert places["thies"].get("sources")
+    deuxiemes = [p["id"] for p in SENEGAL_KNOWLEDGE["places"] if "deuxième agglomération" in p["summary"].lower()]
+    assert deuxiemes == ["mbacke"]

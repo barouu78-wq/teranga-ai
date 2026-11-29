@@ -3426,7 +3426,7 @@
       "type": "locality",
       "region": "Thiès",
       "locality": "Thiès",
-      "summary": "Deuxième agglomération du pays, ville du rail et des tapisseries, à environ 70 km à l'est de Dakar.",
+      "summary": "Troisième ville du pays après Dakar et Touba (391 253 habitants au recensement de 2023), ville du rail et des tapisseries, à environ 70 km à l'est de Dakar.",
       "history": "Nœud ferroviaire de la ligne Dakar–Niger, Thiès a été le centre de la grande grève des cheminots de 1947-1948, racontée par Ousmane Sembène dans « Les Bouts de bois de Dieu ». La ville abrite les Manufactures sénégalaises des arts décoratifs, créées sous Léopold Sédar Senghor, où l'on tisse des tapisseries d'après des œuvres d'artistes.",
       "what_to_see": "Manufactures des arts décoratifs; ancienne gare et quartier du rail; marchés",
       "latitude": 14.791,
@@ -3436,7 +3436,11 @@
         "Thiès Sénégal",
         "Manufactures sénégalaises des arts décoratifs Thiès"
       ],
-      "access": "À environ 1 heure de Dakar par l'autoroute à péage ; nombreux « 7 places » et bus depuis Dakar."
+      "access": "À environ 1 heure de Dakar par l'autoroute à péage ; nombreux « 7 places » et bus depuis Dakar.",
+      "sources": [
+        "https://en.wikipedia.org/wiki/Thi%C3%A8s",
+        "https://www.citypopulation.de/en/senegal/cities/"
+      ]
     },
     {
       "id": "tambacounda",
