@@ -15,8 +15,12 @@ from services.fichiers import FICHIER_ILLISIBLE
 from services.monetization import affiliate_config, booking_links
 from services.places import mentioned_places
 from services.shared_answers import sign_answer
+from services.trip_planner import HEARTBEAT, events_with_heartbeat
 from services.truncation import cut_notice, is_cut_by_length, mark_incomplete, with_cut_notice
 from services.web_policy import research_query
+
+# Silence maximal du flux du chat avant un signe de vie (le navigateur abandonne à 40 s : static/home.js).
+CHAT_HEARTBEAT_SECONDS = 10.0
 
 
 def register_chat_route(app, deps):
@@ -356,9 +360,18 @@ def register_chat_route(app, deps):
             )
             try:
                 trace.begin("fournisseur")
-                stream = create_response(payload, stream=True)
-                logger.info("chat_model_startup_ms %.2f", (time.perf_counter() - model_started_at) * 1000)
-                for event in stream:
+
+                def open_stream():
+                    stream = create_response(payload, stream=True)
+                    logger.info("chat_model_startup_ms %.2f", (time.perf_counter() - model_started_at) * 1000)
+                    return stream
+
+                # Signe de vie toutes les CHAT_HEARTBEAT_SECONDS pendant un silence (recherche web de Claude) : le
+                # navigateur abandonne après 40 s sans octet, alors que la réponse arrivait (proposition 2, 29/11/2026).
+                for event in events_with_heartbeat(open_stream, seconds=CHAT_HEARTBEAT_SECONDS):
+                    if event is HEARTBEAT:
+                        yield json.dumps({"st": "wait"}) + "\n"
+                        continue
                     etype = getattr(event, "type", "") or ""
                     if etype == "response.failed":
                         failed = getattr(event, "response", None)
