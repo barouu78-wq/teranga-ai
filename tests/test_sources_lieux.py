@@ -25,3 +25,14 @@ def test_lot_4_wikipedia_francais():
     assert "1816" in places["richard-toll"]["history"] and "riz" not in places["richard-toll"]["history"]
     assert "commune mixte en 1880" in places["rufisque"]["history"]
     assert "Délivrande" in places["popenguine"]["history"] and "1888" not in places["popenguine"]["history"]
+
+
+def test_lot_5_wikipedia_francais():
+    """30 novembre 2026, Wikipédia en français : Kidira est sur la Falémé (affluent du fleuve Sénégal), mosquée de la
+    Divinité construite de 1992 à 1997. Corniche et marché HLM restent sans source : pas de page Wikipédia."""
+    places = _places()
+    for pid in ("somone", "palmarin", "linguere", "matam-fleuve", "kidira", "bandafassi", "salemata", "diembering",
+                "fadiouth", "mosquee-divinite", "mausolee-layene"):
+        assert any(s.startswith("https://fr.wikipedia.org/") for s in places[pid].get("sources", [])), pid
+    assert "Falémé" in places["kidira"]["summary"] and "sur le fleuve Sénégal" not in places["kidira"]["summary"]
+    assert "entre 1992 et 1997" in places["mosquee-divinite"]["history"]

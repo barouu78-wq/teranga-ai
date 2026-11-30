@@ -2150,7 +2150,10 @@
         "Somone Sénégal",
         "lagune Somone Sénégal"
       ],
-      "access": "À environ 80 km au sud de Dakar, sur la Petite-Côte, entre Ngaparou et Popenguine ; la lagune se visite en pirogue."
+      "access": "À environ 80 km au sud de Dakar, sur la Petite-Côte, entre Ngaparou et Popenguine ; la lagune se visite en pirogue.",
+      "sources": [
+        "https://fr.wikipedia.org/wiki/Somone"
+      ]
     },
     {
       "id": "mbour",
@@ -2206,6 +2209,9 @@
       "image_queries": [
         "Palmarin Sénégal",
         "lagune Palmarin Sénégal"
+      ],
+      "sources": [
+        "https://fr.wikipedia.org/wiki/Palmarin"
       ]
     },
     {
@@ -2241,6 +2247,9 @@
       "image_queries": [
         "Linguère Sénégal",
         "Ferlo Sénégal"
+      ],
+      "sources": [
+        "https://fr.wikipedia.org/wiki/Lingu%C3%A8re_(ville)"
       ]
     },
     {
@@ -2297,6 +2306,9 @@
       "image_queries": [
         "Fleuve Sénégal Matam",
         "Matam Sénégal"
+      ],
+      "sources": [
+        "https://fr.wikipedia.org/wiki/Matam_(S%C3%A9n%C3%A9gal)"
       ]
     },
     {
@@ -2324,13 +2336,16 @@
       "type": "locality",
       "region": "Tambacounda",
       "locality": "Kidira",
-      "summary": "Localité frontalière de l'est du Sénégal sur le fleuve Sénégal.",
-      "history": "Zone de passage et d'échanges entre Sénégal et Mali.",
+      "summary": "Localité frontalière de l'est du Sénégal, au bord de la Falémé, affluent du fleuve Sénégal.",
+      "history": "Principal point de passage entre le Sénégal et le Mali, où le commerce tient une grande place.",
       "what_to_see": "fleuve; frontière; échanges",
       "latitude": 14.45,
       "longitude": -12.21,
       "image_queries": [
         "Kidira Sénégal"
+      ],
+      "sources": [
+        "https://fr.wikipedia.org/wiki/Kidira"
       ]
     },
     {
@@ -2347,6 +2362,9 @@
       "image_queries": [
         "Bandafassi Sénégal",
         "Pays Bassari Bandafassi"
+      ],
+      "sources": [
+        "https://fr.wikipedia.org/wiki/Bandafassi"
       ]
     },
     {
@@ -2363,6 +2381,9 @@
       "image_queries": [
         "Salémata Sénégal",
         "Pays Bassari Salémata"
+      ],
+      "sources": [
+        "https://fr.wikipedia.org/wiki/Sal%C3%A9mata"
       ]
     },
     {
@@ -2418,6 +2439,9 @@
       "image_queries": [
         "Diembering Sénégal",
         "cases traditionnelles Casamance"
+      ],
+      "sources": [
+        "https://fr.wikipedia.org/wiki/Diemb%C3%A9ring"
       ]
     },
     {
@@ -2494,6 +2518,9 @@
       "image_queries": [
         "Île de Fadiouth Sénégal",
         "Fadiouth Sénégal"
+      ],
+      "sources": [
+        "https://fr.wikipedia.org/wiki/Joal-Fadiouth"
       ]
     },
     {
@@ -3599,7 +3626,7 @@
       "region": "Dakar",
       "locality": "Ouakam",
       "summary": "Mosquée blanche posée au bord de l'océan, au pied des falaises de Ouakam.",
-      "history": "Construite dans les années 1990 au bord de la mer à Ouakam, la mosquée de la Divinité est devenue l'une des images de la côte dakaroise, avec ses deux minarets face à l'Atlantique. On la voit bien depuis la corniche et le Monument de la Renaissance voisin.",
+      "history": "Construite entre 1992 et 1997 au bord de la mer à Ouakam, la mosquée de la Divinité est devenue l'une des images de la côte dakaroise, avec ses deux minarets face à l'Atlantique. On la voit bien depuis la corniche et le Monument de la Renaissance voisin.",
       "what_to_see": "Mosquée face à l'océan; falaises de Ouakam; coucher de soleil",
       "latitude": 14.718,
       "longitude": -17.498,
@@ -3607,7 +3634,10 @@
       "image_queries": [
         "Mosquée de la Divinité Ouakam Dakar"
       ],
-      "access": "À Ouakam, à l'ouest de Dakar, près du Monument de la Renaissance ; tenue couverte pour approcher, et demander avant d'entrer ou de photographier les fidèles."
+      "access": "À Ouakam, à l'ouest de Dakar, près du Monument de la Renaissance ; tenue couverte pour approcher, et demander avant d'entrer ou de photographier les fidèles.",
+      "sources": [
+        "https://fr.wikipedia.org/wiki/Mosqu%C3%A9e_de_la_Divinit%C3%A9"
+      ]
     },
     {
       "id": "mausolee-layene",
@@ -3624,7 +3654,11 @@
       "image_queries": [
         "Mausolée Seydina Limamou Laye Yoff"
       ],
-      "access": "À Yoff, au nord de Dakar ; tenue couverte et discrétion, se renseigner sur place avant d'entrer."
+      "access": "À Yoff, au nord de Dakar ; tenue couverte et discrétion, se renseigner sur place avant d'entrer.",
+      "sources": [
+        "https://fr.wikipedia.org/wiki/Layeniyya",
+        "https://fr.wikipedia.org/wiki/Limamou_Thiaw"
+      ]
     },
     {
       "id": "reserve-de-guembeul",
