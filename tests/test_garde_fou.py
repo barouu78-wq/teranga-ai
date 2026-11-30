@@ -8,6 +8,7 @@ GitHub. Tout le reste passe : branches, PR, tests, lecture, et le texte qui parl
 
 import importlib.util
 import json
+import os
 import subprocess
 import sys
 from pathlib import Path
@@ -309,8 +310,29 @@ def test_le_garde_fou_est_declare_avant_chaque_commande_et_outil_github():
     assert len(avant) == 1
     assert set(avant[0]["matcher"].split("|")) == {"Bash", "mcp__github__push_files",
                                                    "mcp__github__create_or_update_file", "mcp__github__delete_file"}
-    assert [c["command"] for c in avant[0]["hooks"]] == ['python3 "$CLAUDE_PROJECT_DIR/.claude/hooks/garde_fou.py"']
+    # python3 s'il démarre vraiment (Linux, CI, Render), sinon python : sous Windows, « python3 » est un raccourci du
+    # Microsoft Store qui ne lance rien, et le garde-fou échouait sans rien bloquer (PC du propriétaire, 29/11/2026).
+    assert [c["command"] for c in avant[0]["hooks"]] == [
+        'PY=python3; "$PY" -c "" 2>/dev/null || PY=python; "$PY" "$CLAUDE_PROJECT_DIR/.claude/hooks/garde_fou.py"']
     assert reglages["hooks"]["SessionStart"]  # le hook de démarrage reste en place
+
+
+def test_la_commande_du_garde_fou_bloque_vraiment_par_le_shell():
+    """La commande de settings.json, lancée par bash comme le fait Claude Code, bloque une poussée sur main (code 2)
+    et laisse passer git status (code 0), quel que soit le Python trouvé."""
+    import shutil
+    import subprocess
+
+    bash = shutil.which("bash")
+    if bash is None:
+        pytest.skip("bash absent")
+    reglages = json.loads((ROOT / ".claude" / "settings.json").read_text(encoding="utf-8"))
+    commande = reglages["hooks"]["PreToolUse"][0]["hooks"][0]["command"]
+    env = {**os.environ, "CLAUDE_PROJECT_DIR": str(ROOT).replace("\\", "/")}
+    for essai, attendu in (("git push origin main", 2), ("git status", 0)):
+        entree = json.dumps({"tool_name": "Bash", "tool_input": {"command": essai}, "cwd": str(ROOT)})
+        fini = subprocess.run([bash, "-c", commande], input=entree, capture_output=True, text=True, env=env, timeout=60)  # nosec B603
+        assert fini.returncode == attendu, (essai, fini.returncode, fini.stderr)
 
 
 def test_agents_md_presente_le_garde_fou():
