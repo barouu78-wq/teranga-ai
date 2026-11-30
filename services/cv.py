@@ -19,6 +19,16 @@ from services.site_layout import HEAD_ASSETS, asset_url, site_footer, site_heade
 MAX_POSTE = 120
 MAX_TEXTE = 6000  # récit du parcours, offre d'emploi
 MIN_PARCOURS = 20
+# Débuts de phrase proposés sous la case du parcours (boutons de la page) : ils ne comptent pas dans MIN_PARCOURS,
+# sinon un seul toucher suffisait à envoyer un parcours vide à l'IA (relecture Codex de #712).
+AMORCES = ("Mes études : ", "Mon expérience (même un petit job ou un stage) : ", "Ce que je sais faire : ")
+
+
+def sans_amorces(texte: str) -> str:
+    """Le parcours sans les débuts de phrase des boutons : ce que la personne a vraiment écrit."""
+    for amorce in AMORCES:
+        texte = texte.replace(amorce.strip(), "")
+    return texte.strip()
 MAX_NOM = 80
 # Le nom part en tête du récit (« Nom : …\n », static/cv.js) : le champ du récit laisse cette place sous MAX_TEXTE.
 MAX_RECIT = MAX_TEXTE - len("Nom : \n") - MAX_NOM
@@ -109,7 +119,7 @@ def construire_demande(brut: dict) -> tuple[str, dict | None]:
     if len(poste) > MAX_POSTE or len(parcours) > MAX_TEXTE or len(offre) > MAX_TEXTE:
         raise DemandeInvalide("long")
     piece = brut.get("fichier")
-    if not piece and len(parcours) < MIN_PARCOURS:
+    if not piece and len(sans_amorces(parcours)) < MIN_PARCOURS:
         raise DemandeInvalide("vide")
     morceaux = [f"Poste visé : {poste or 'non précisé'}"]
     if offre:
@@ -240,6 +250,7 @@ def page_cv(site_url: str) -> str:
 <input id="cvNom" type="text" maxlength="{MAX_NOM}" autocomplete="name" placeholder="Prénom et nom"></div>
 <div class="cv-champ"><label for="cvParcours">Tes études et ce que tu as déjà fait</label>
 <textarea id="cvParcours" rows="5" maxlength="{MAX_RECIT}" placeholder="Ex. : Bac L en 2022. Vendeuse deux ans dans la boutique de ma tante. Je sais utiliser Excel, je parle wolof et français."></textarea>
+<div class="cv-amorces" role="group" aria-label="Commencer une phrase"><button type="button" class="cv-amorce" data-amorce="{escape(AMORCES[0])}">Mes études</button><button type="button" class="cv-amorce" data-amorce="{escape(AMORCES[1])}">Mon expérience</button><button type="button" class="cv-amorce" data-amorce="{escape(AMORCES[2])}">Ce que je sais faire</button></div>
 <p class="cv-aide">Trois lignes suffisent&nbsp;: stages, petits boulots, bénévolat, ce que tu sais faire, les langues que tu parles. Teranga n’ajoute rien.</p></div></div>
 <div class="cv-champ"><label for="cvPoste">Pour quel poste&nbsp;?</label>
 <input id="cvPoste" type="text" maxlength="{MAX_POSTE}" placeholder="Ex. comptable, vendeuse, chauffeur, développeur…" autocomplete="off"></div>

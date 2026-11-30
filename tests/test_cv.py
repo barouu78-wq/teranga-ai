@@ -395,3 +395,17 @@ def test_valeur_mal_formee_autre_que_null_reste_refusee():
     for brut in ({"nom": False, "profil": "Comptable."}, {"nom": "Awa", "experiences": ""}):
         with pytest.raises(CvIllisible):
             lire_reponse(_json.dumps(brut))
+
+
+def test_les_debuts_de_phrase_seuls_ne_suffisent_pas():
+    """Relecture Codex de #712 : « Mon expérience (même un petit job ou un stage) : » fait déjà plus de 20 caractères ;
+    un parcours fait seulement des débuts de phrase des boutons est refusé comme vide."""
+    import pytest
+
+    from services.cv import AMORCES, DemandeInvalide, construire_demande
+
+    with pytest.raises(DemandeInvalide) as refus:
+        construire_demande({"parcours": "\n".join(AMORCES)})
+    assert refus.value.code == "vide"
+    prompt, _ = construire_demande({"parcours": AMORCES[1] + "vendeur au marché de Thiès pendant deux ans."})
+    assert "vendeur au marché de Thiès" in prompt

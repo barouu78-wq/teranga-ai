@@ -9,6 +9,7 @@
   const DOCX='application/vnd.openxmlformats-officedocument.wordprocessingml.document';
   const MODELES=['sobre','moderne','teranga','classique','minimal','creatif','ocean','baobab','elegant'];
   const ERREUR='Le CV n’a pas pu être créé. Réessaie dans un moment.';
+  const AIDE_PARCOURS='Écris une ou deux phrases : tes études, puis un travail, un stage ou un petit job. Les boutons sous la case t’aident à commencer.';
   let piece=null,cv=null,modele='sobre';
 
   function garder(){try{localStorage.setItem(CLE,JSON.stringify({cv,modele}));}catch(_){}}
@@ -222,7 +223,11 @@
       corps.fichier=piece;
     }else{
       const recit=$('cvParcours').value.trim(),nom=$('cvNom').value.trim();
-      if(recit.length<20){etape('refus-parcours');erreur('Raconte ton parcours en quelques phrases.');$('cvParcours').focus();return;}
+      // Les débuts de phrase des boutons ne comptent pas : seul ce que la personne a écrit (relecture Codex de #712,
+      // même règle que services/cv.py, sans_amorces).
+      let ecrit=recit;
+      document.querySelectorAll('.cv-amorce').forEach(b=>{const a=(b.dataset.amorce||'').trim();if(a)ecrit=ecrit.split(a).join('');});
+      if(ecrit.trim().length<20){etape('refus-parcours');erreur(AIDE_PARCOURS);$('cvParcours').focus();return;}
       corps.parcours=(nom?'Nom : '+nom+'\n':'')+recit;
     }
     etape('envoi');
@@ -292,6 +297,14 @@
     catch(err){e.target.value='';etape('fichier-refuse');erreur(err&&err.message?err.message:'Fichier illisible. Choisis-le de nouveau.');}
   });
   $('cvForm').addEventListener('submit',creer);
+  // Débuts de phrase (journaux des 27 et 28 novembre 2026 : quatre personnes arrêtées par « parcours trop court », aucune
+  // n'est allée au bout). Un clic écrit le début ; la personne complète avec ses vrais mots.
+  document.querySelectorAll('.cv-amorce').forEach(b=>b.addEventListener('click',()=>{
+    const champ=$('cvParcours'),debut=b.dataset.amorce||'';
+    champ.value=(champ.value.trim()?champ.value.replace(/\s+$/,'')+'\n':'')+debut;
+    champ.focus();champ.setSelectionRange(champ.value.length,champ.value.length);
+    erreur('');etape('amorce');
+  }));
   // « debut » : un vrai champ touché par la personne (clic, choix, saisie), ni le bouton « Créer mon CV » ni le curseur
   // que la page place elle-même après un refus (relecture Codex, #644).
   ['click','change','input'].forEach(t=>$('cvForm').addEventListener(t,e=>{
