@@ -223,7 +223,11 @@
       corps.fichier=piece;
     }else{
       const recit=$('cvParcours').value.trim(),nom=$('cvNom').value.trim();
-      if(recit.length<20){etape('refus-parcours');erreur(AIDE_PARCOURS);$('cvParcours').focus();return;}
+      // Les débuts de phrase des boutons ne comptent pas : seul ce que la personne a écrit (relecture Codex de #712,
+      // même règle que services/cv.py, sans_amorces).
+      let ecrit=recit;
+      document.querySelectorAll('.cv-amorce').forEach(b=>{const a=(b.dataset.amorce||'').trim();if(a)ecrit=ecrit.split(a).join('');});
+      if(ecrit.trim().length<20){etape('refus-parcours');erreur(AIDE_PARCOURS);$('cvParcours').focus();return;}
       corps.parcours=(nom?'Nom : '+nom+'\n':'')+recit;
     }
     etape('envoi');

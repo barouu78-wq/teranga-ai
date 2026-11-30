@@ -519,3 +519,15 @@ def test_les_debuts_de_phrase_aident_a_ecrire_le_parcours(page, base_url):
     page.get_by_role("heading", name="Ton CV est prêt").wait_for()
     assert envois[-1]["parcours"] == texte
     assert page.errors == []
+
+
+def test_un_debut_de_phrase_seul_ne_part_pas(page, base_url):
+    """Relecture Codex de #712 : toucher « Mon expérience » puis envoyer sans rien écrire ne part pas à l'IA."""
+    envois = []
+    ouvrir(page, base_url, envois)
+    page.get_by_text("Je n’ai pas de CV").click()
+    page.get_by_role("button", name="Mon expérience").click()
+    page.get_by_role("button", name="Créer mon CV").click()
+    page.locator("#cvErreur").get_by_text("Écris une ou deux phrases : tes études, puis un travail").wait_for()
+    assert envois == []
+    assert page.errors == []
