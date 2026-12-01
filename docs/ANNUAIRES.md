@@ -4,8 +4,9 @@ Préparé le 30 novembre 2026 avec le skill `directory-submissions`, à la deman
 qui s'inscrit** : l'agent ne crée aucun compte, n'envoie aucun formulaire et ne paie rien. Une option payante (« fast
 track », « featured ») est refusée par défaut. Aucun avis contre une récompense, aucun échange de badge ou de lien.
 
-Pourquoi : chaque fiche publiée donne un lien vers teranga-ai.fr et une mention que lisent Google et les assistants IA
-(ChatGPT, Perplexity). Le site est jeune : peu de sites parlent encore de lui.
+Pourquoi : une fiche publiée est une occasion d'être découvert, et elle peut donner un lien vers teranga-ai.fr. Rien ne
+garantit qu'elle sera explorée par Google ou reprise par un assistant IA, et certains liens gratuits sont marqués
+`nofollow` (sans valeur directe pour le classement). Le site est jeune : peu de sites parlent encore de lui.
 
 ## 1. Les 10 annuaires, dans l'ordre
 
@@ -15,7 +16,7 @@ la page avant de s'inscrire, et ne rien payer.
 | # | Annuaire | Lien d'inscription | Gratuit ? | Compte | Texte à utiliser |
 |---|---|---|---|---|---|
 | 1 | Future Tools (outils d'IA) | https://www.futuretools.io/submit-a-tool | Aucun prix affiché | Non (e-mail et contrôle anti-robot) | Anglais : `summary_160`, catégorie « Chat » |
-| 2 | directory.llmstxt.cloud (fichiers llms.txt) | https://directory.llmstxt.cloud/submit | Oui, offre « Standard » (1 à 3 mois d'attente) ; refuser le « Fast track » à 29 $ | Non (e-mail) | Catégorie « AI » ; adresse du site seulement |
+| 2 | directory.llmstxt.cloud (fichiers llms.txt) | https://directory.llmstxt.cloud/submit | Oui, offre « Standard » (1 à 3 mois d'attente, lien `nofollow`) ; refuser le « Fast track » à 29 $ | Non (e-mail) | Catégorie « AI » ; adresse du site seulement |
 | 3 | llmstxt.site | https://llmstxt.site/submit | Aucun prix affiché | Non (e-mail) | Fichier : https://teranga-ai.fr/llms.txt (pas de llms-full.txt) |
 | 4 | llms.txt hub | https://llmstxthub.com/submit | Non indiqué | Oui (GitHub ou e-mail) | Anglais : `summary_100` |
 | 5 | Startup Stash | https://startupstash.com/get-listed/ | Oui, « Apply for a free listing » (quelques semaines) ; refuser les offres à 299 $ et plus | E-mail professionnel | Anglais : `description_500` |
