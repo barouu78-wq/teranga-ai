@@ -99,4 +99,5 @@ def test_codeql_init_et_analyze_ont_la_meme_version():
     versions = set(re.findall(r"github/codeql-action/\w+@([0-9a-f]{40})", workflow))
     assert len(versions) == 1, versions
     dependabot = (ROOT / ".github" / "dependabot.yml").read_text(encoding="utf-8")
-    assert 'patterns: ["github/codeql-action*"]' in dependabot
+    assert dependabot.count('patterns: ["github/codeql-action*"]') == 2  # versions et sécurité
+    assert "applies-to: security-updates" in dependabot
