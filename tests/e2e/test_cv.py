@@ -106,7 +106,8 @@ def test_les_modeles_a_colonne_passent_sur_deux_colonnes_sur_grand_ecran(page, b
     page.get_by_role("button", name="Créer mon CV").click()
     page.get_by_role("heading", name="Ton CV est prêt").wait_for()
     colonnes = "getComputedStyle(document.getElementById('cvFeuille')).gridTemplateColumns.split(' ').length"
-    for nom, attendu in (("Moderne", 2), ("Océan", 2), ("Élégant", 2), ("Sobre", 1), ("Créatif", 1)):
+    for nom, attendu in (("Moderne", 2), ("Océan", 2), ("Élégant", 2), ("Sahel", 2), ("Sobre", 1), ("Créatif", 1),
+                         ("Passe-partout", 1), ("Compact", 1)):
         page.get_by_role("button", name=nom, exact=True).click()
         assert page.evaluate(colonnes) == attendu, nom
     page.set_viewport_size({"width": 390, "height": 844})
@@ -469,7 +470,7 @@ def test_les_titres_du_cv_ne_sautent_pas_de_niveau(page, base_url):
 
 
 def test_le_resultat_reste_court_et_le_pdf_toujours_a_portee(page, base_url):
-    """Remarque du propriétaire (24 novembre 2026, iPhone) : « La page est longue... ». Les 9 modèles tiennent sur une
+    """Remarque du propriétaire (24 novembre 2026, iPhone) : « La page est longue... ». Les modèles tiennent sur une
     ligne qui défile, et « Télécharger en PDF » reste visible pendant qu'on lit le CV."""
     ouvrir(page, base_url, [])
     page.fill("#cvParcours", "BTS comptabilité en 2023, puis trois ans d'aide-comptable à Dakar.")
@@ -530,4 +531,66 @@ def test_un_debut_de_phrase_seul_ne_part_pas(page, base_url):
     page.get_by_role("button", name="Créer mon CV").click()
     page.locator("#cvErreur").get_by_text("Écris une ou deux phrases : tes études, puis un travail").wait_for()
     assert envois == []
+    assert page.errors == []
+
+
+def test_passe_partout_est_lisible_par_les_logiciels_de_tri(page, base_url):
+    """Skill resume-formatter (1er décembre 2026) : une colonne, pas de médaillon ni d'icône, texte sombre sur blanc,
+    compétences en texte simple plutôt qu'en pastilles colorées, même au format A4 du PDF."""
+    ouvrir(page, base_url, [])
+    page.set_viewport_size({"width": 1100, "height": 900})
+    page.get_by_text("Je n’ai pas de CV").click()
+    page.fill("#cvParcours", "BTS comptabilité en 2023, puis trois ans d'aide-comptable à Dakar.")
+    page.get_by_role("button", name="Créer mon CV").click()
+    page.get_by_role("heading", name="Ton CV est prêt").wait_for()
+    page.get_by_role("button", name="Passe-partout", exact=True).click()
+    etat = """() => {
+      const f = document.getElementById('cvFeuille'), cs = e => getComputedStyle(e);
+      const visibles = s => [...f.querySelectorAll(s)].filter(e => cs(e).display !== 'none' && e.getClientRects().length);
+      const tag = f.querySelector('.cv-tags li');
+      return {colonnes: cs(f).gridTemplateColumns.split(' ').length, mono: visibles('.cv-mono').length,
+              icones: visibles('.cv-ico').length, fondTag: cs(tag).backgroundColor, couleurNom: cs(f.querySelector('.cv-nom')).color,
+              pastilles: visibles('.cv-bloc').some(b => cs(b, '::before').content !== 'none')};
+    }"""
+    for media in ("screen", "print"):
+        page.emulate_media(media=media)
+        if media == "print":
+            page.evaluate("document.body.classList.add('imprime-cv')")
+        e = page.evaluate(etat)
+        assert e["colonnes"] == 1 and e["mono"] == 0 and e["icones"] == 0, (media, e)
+        assert e["fondTag"] in ("rgba(0, 0, 0, 0)", "transparent"), (media, e)
+        assert e["couleurNom"] in ("rgb(0, 0, 0)", "rgb(17, 17, 17)", "rgb(34, 32, 28)"), (media, e)
+    assert page.errors == []
+
+
+def test_compact_met_la_date_sur_la_ligne_du_poste(page, base_url):
+    ouvrir(page, base_url, [])
+    page.get_by_text("Je n’ai pas de CV").click()
+    page.fill("#cvParcours", "BTS comptabilité en 2023, puis trois ans d'aide-comptable à Dakar.")
+    page.get_by_role("button", name="Créer mon CV").click()
+    page.get_by_role("heading", name="Ton CV est prêt").wait_for()
+    page.get_by_role("button", name="Compact", exact=True).click()
+    bloc = page.locator("#cvFeuille .cv-bloc").first
+    quand, poste = bloc.locator(".cv-quand").bounding_box(), bloc.locator(".cv-poste").bounding_box()
+    assert abs(quand["y"] - poste["y"]) < 8 and quand["x"] > poste["x"], (quand, poste)
+    assert page.evaluate("document.documentElement.scrollWidth <= window.innerWidth")
+    assert page.errors == []
+
+
+def test_sahel_met_le_nom_dans_la_colonne_et_tient_sur_une_page(page, base_url):
+    ouvrir(page, base_url, [])
+    page.set_viewport_size({"width": 1100, "height": 900})
+    page.get_by_text("Je n’ai pas de CV").click()
+    page.fill("#cvParcours", "BTS comptabilité en 2023, puis trois ans d'aide-comptable à Dakar.")
+    page.get_by_role("button", name="Créer mon CV").click()
+    page.get_by_role("heading", name="Ton CV est prêt").wait_for()
+    page.get_by_role("button", name="Sahel", exact=True).click()
+    feuille = page.locator("#cvFeuille")
+    tete, cote, corps = (feuille.locator(s).bounding_box() for s in (".cv-tete", ".cv-cote", ".cv-corps"))
+    # Nom et compétences dans la même colonne, à gauche du corps.
+    assert abs(tete["x"] - cote["x"]) < 2 and tete["x"] + tete["width"] <= corps["x"] + 1, (tete, cote, corps)
+    page.emulate_media(media="print")
+    page.evaluate("document.body.classList.add('imprime-cv')")
+    assert page.evaluate("getComputedStyle(document.getElementById('cvFeuille')).gridTemplateColumns.split(' ').length") == 2
+    assert pages_pdf(page) == 1
     assert page.errors == []

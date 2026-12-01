@@ -192,8 +192,8 @@ FAQ_CV = (
      "projets d’études, les outils que tu maîtrises et le permis. La formation passe alors en premier. En haut de la "
      "page, choisis le départ sans CV et raconte ton parcours : Teranga n’ajoute rien que tu n’as pas fait."),
     ("Quel modèle de CV choisir ?",
-     "Pour une candidature sur un site d’emploi : Sobre, Classique ou Minimal, car certains logiciels de tri lisent mal "
-     "les colonnes et les bandeaux de couleur. Pour un envoi par e-mail, sur papier ou en main propre, les autres "
+     "Pour une candidature sur un site d’emploi : Passe-partout (une colonne, du texte simple), ou Sobre, Classique "
+     "ou Minimal, car certains logiciels de tri lisent mal les colonnes et les bandeaux de couleur. Pour un envoi par e-mail, sur papier ou en main propre, les autres "
      "modèles conviennent aussi."),
     ("C’est gratuit ? Mon CV est-il gardé ?",
      "C’est gratuit. Ton CV et l’offre sont envoyés à l’IA (Claude, d’Anthropic) seulement pour créer ton CV : Teranga "
@@ -273,8 +273,11 @@ def page_cv(site_url: str) -> str:
 <button type="button" class="cv-modele" data-modele="ocean" aria-pressed="false"><span class="cv-pastille" aria-hidden="true"></span>Océan</button>
 <button type="button" class="cv-modele" data-modele="baobab" aria-pressed="false"><span class="cv-pastille" aria-hidden="true"></span>Baobab</button>
 <button type="button" class="cv-modele" data-modele="elegant" aria-pressed="false"><span class="cv-pastille" aria-hidden="true"></span>Élégant</button>
+<button type="button" class="cv-modele" data-modele="passe-partout" aria-pressed="false"><span class="cv-pastille" aria-hidden="true"></span>Passe-partout</button>
+<button type="button" class="cv-modele" data-modele="compact" aria-pressed="false"><span class="cv-pastille" aria-hidden="true"></span>Compact</button>
+<button type="button" class="cv-modele" data-modele="sahel" aria-pressed="false"><span class="cv-pastille" aria-hidden="true"></span>Sahel</button>
 </div>
-<p class="cv-aide">Sobre, Classique ou Minimal&nbsp;: les plus sûrs pour une candidature sur un site d’emploi, car certains logiciels de tri lisent mal les colonnes et les bandeaux de couleur. Les autres&nbsp;: pour un envoi par e-mail, sur papier ou en main propre.</p>
+<p class="cv-aide">Site d’emploi&nbsp;: <strong>Passe-partout</strong>, Sobre, Classique ou Minimal. Les autres&nbsp;: e-mail, papier, main propre.</p>
 <article id="cvFeuille" class="cv-feuille sobre" aria-label="Aperçu du CV"></article>
 <p class="cv-aide">Tu peux corriger le texte directement dans l’aperçu avant de l’enregistrer.</p>
 <div class="cv-actions"><button type="button" class="cv-bouton cv-principal" id="cvPdf">Télécharger en PDF</button>

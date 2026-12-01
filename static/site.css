@@ -281,7 +281,7 @@ body.hote main h2{margin-top:26px}
 .cv-resultat h2{margin:18px 0 0}
 .cv-resultat h3:not(.cv-rubrique){margin:8px 0 6px;font-size:17px}
 .cv-alerte{margin:0;padding:12px 14px;border-radius:14px;border:1px solid #c9473d;background:rgba(201,71,61,.10);font-weight:700}
-/* Remarque du propriétaire (24 novembre 2026) : la page résultat était trop longue. Les 9 modèles tiennent sur une
+/* Remarque du propriétaire (24 novembre 2026) : la page résultat était trop longue. Les modèles tiennent sur une
    ligne qui défile, et « Télécharger en PDF » reste en bas de l'écran pendant la lecture du CV. */
 .cv-modeles{display:flex;gap:8px;flex-wrap:nowrap;overflow-x:auto;padding-bottom:4px;scrollbar-width:thin;overscroll-behavior-x:contain;-webkit-mask-image:linear-gradient(90deg,#000 82%,transparent);mask-image:linear-gradient(90deg,#000 82%,transparent)}
 .cv-modeles .cv-modele{flex:0 0 auto;white-space:nowrap}
@@ -298,6 +298,9 @@ body.hote main h2{margin-top:26px}
 [data-modele="ocean"] .cv-pastille{background:linear-gradient(135deg,#0b4f7a 50%,#8fd3f4 50%)}
 [data-modele="baobab"] .cv-pastille{background:linear-gradient(135deg,#a2462b 50%,#f4ead7 50%)}
 [data-modele="elegant"] .cv-pastille{background:linear-gradient(135deg,#1d2b4f 50%,#c9a24d 50%)}
+[data-modele="passe-partout"] .cv-pastille{background:repeating-linear-gradient(#fff 0 3px,#111 3px 4px)}
+[data-modele="compact"] .cv-pastille{background:linear-gradient(135deg,#2f4858 50%,#d7e5ef 50%)}
+[data-modele="sahel"] .cv-pastille{background:linear-gradient(90deg,#23305e 50%,#e9c46a 50%)}
 .cv-actions{display:flex;gap:10px;flex-wrap:wrap}
 .cv-resultat .cv-actions{position:sticky;bottom:0;z-index:2;padding:10px 0 calc(10px + env(safe-area-inset-bottom));background:var(--bg);border-top:1px solid var(--line-strong)}
 a.cv-bouton{display:inline-flex;align-items:center;justify-content:center;text-decoration:none}
@@ -430,11 +433,54 @@ a.cv-bouton{display:inline-flex;align-items:center;justify-content:center;text-d
 .cv-feuille.elegant .cv-cote .cv-rubrique{color:#c9a24d}
 .cv-feuille.elegant .cv-cote .cv-tags li{background:rgba(201,162,77,.18);color:#f3efe6}
 .cv-feuille.elegant .cv-corps .cv-rubrique{color:#1d2b4f;border-bottom:1px solid #c9a24d;padding-bottom:3px}
+/* Passe-partout (skill resume-formatter, 1er décembre 2026) : pour les logiciels qui trient les CV. Une colonne,
+   police système, texte sombre sur blanc, titres standard, ni médaillon ni icône, compétences en texte simple. */
+.cv-feuille.passe-partout{font-family:Arial,Helvetica,sans-serif;color:#111}
+.cv-feuille.passe-partout :is(.cv-mono,.cv-ico){display:none}
+.cv-feuille.passe-partout .cv-tete{margin:0 26px;padding:24px 0 10px;border-bottom:1px solid #111}
+.cv-feuille.passe-partout .cv-nom{font-family:Arial,Helvetica,sans-serif;color:#111;font-size:24px}
+.cv-feuille.passe-partout .cv-titre{color:#111;font-weight:400;letter-spacing:0}
+.cv-feuille.passe-partout .cv-contact{opacity:1;gap:0;color:#111}
+.cv-feuille.passe-partout .cv-contact li+li::before{content:"|";margin:0 .5em}
+.cv-feuille.passe-partout :is(.cv-corps,.cv-cote){padding-left:26px;padding-right:26px}
+.cv-feuille.passe-partout .cv-rubrique{font:700 13px/1.2 Arial,Helvetica,sans-serif;letter-spacing:.06em;color:#111;border-bottom:1px solid #111;padding-bottom:3px}
+.cv-feuille.passe-partout .cv-quand{opacity:1;color:#333;font-weight:400;text-transform:none;letter-spacing:0}
+.cv-feuille.passe-partout .cv-tags{display:block}
+.cv-feuille.passe-partout .cv-tags li{display:inline;padding:0;border-radius:0;background:none;color:#111;font-size:14px;font-weight:400}
+.cv-feuille.passe-partout .cv-tags li+li::before{content:", "}
+/* Compact : une colonne serrée, la date à droite sur la ligne du poste, pour un long parcours sur une page. */
+.cv-feuille.compact{font-size:13px;line-height:1.4}
+.cv-feuille.compact .cv-tete{padding:16px 18px 10px;border-bottom:3px solid #2f4858}
+.cv-feuille.compact .cv-mono{flex-basis:44px;width:44px;height:44px;font-size:17px;background:#2f4858;color:#fff}
+.cv-feuille.compact .cv-nom{font-size:22px;color:#2f4858}
+.cv-feuille.compact :is(.cv-titre,.cv-rubrique){color:#2c5d80}
+.cv-feuille.compact :is(.cv-corps,.cv-cote){padding:2px 18px 12px}
+.cv-feuille.compact .cv-section{margin-top:10px}
+.cv-feuille.compact .cv-frise{gap:6px}
+.cv-feuille.compact .cv-bloc{display:grid;grid-template-columns:minmax(0,1fr) auto;column-gap:10px;align-items:baseline}
+.cv-feuille.compact .cv-quand{grid-column:2;grid-row:1;max-width:15em;text-align:right;text-transform:none;letter-spacing:0}
+.cv-feuille.compact .cv-poste{grid-column:1;grid-row:1;margin:0;font-size:14px}
+.cv-feuille.compact .cv-taches{grid-column:1/-1;margin-top:2px}
+.cv-feuille.compact .cv-tags li{padding:2px 8px;background:#e6eff5;color:#2f4858;font-size:12px}
+/* Sahel : colonne indigo qui porte le nom, le contact, les compétences et les langues ; accents sable. */
+.cv-feuille.sahel .cv-tete{flex-direction:column;align-items:flex-start;background:#23305e;color:#f6ecd9}
+.cv-feuille.sahel .cv-mono{background:#e9c46a;color:#23305e}
+.cv-feuille.sahel .cv-nom{color:#fff}
+.cv-feuille.sahel .cv-titre{color:#e9c46a}
+.cv-feuille.sahel .cv-contact{flex-direction:column;align-items:flex-start}
+.cv-feuille.sahel .cv-cote{background:#23305e;color:#f6ecd9;padding-top:6px}
+.cv-feuille.sahel .cv-cote .cv-rubrique{color:#e9c46a}
+.cv-feuille.sahel .cv-cote .cv-tags li{background:rgba(233,196,106,.18);color:#f6ecd9}
+.cv-feuille.sahel .cv-corps .cv-rubrique{color:#23305e;border-bottom:2px solid #e9c46a;padding-bottom:3px}
+.cv-feuille.sahel .cv-frise{border-left:2px solid #eadcbd;padding-left:14px}
+.cv-feuille.sahel .cv-bloc::before{content:"";position:absolute;left:-19px;top:5px;width:8px;height:8px;border-radius:50%;background:#c9962e}
 /* Deux colonnes quand la feuille est large (ordinateur, A4) : colonne à gauche pour Moderne, Baobab et Élégant,
    à droite pour Teranga et Océan. */
 @container (min-width:560px){
   .cv-feuille.moderne,.cv-feuille.baobab,.cv-feuille.elegant{grid-template-columns:34% 1fr;grid-template-areas:"tete tete" "cote corps"}
   .cv-feuille.teranga,.cv-feuille.ocean{grid-template-columns:1fr 32%;grid-template-areas:"tete tete" "corps cote"}
+  .cv-feuille.sahel{grid-template-columns:34% 1fr;grid-template-areas:"tete corps" "cote corps";grid-template-rows:auto 1fr}
+  .cv-feuille.sahel .cv-corps{padding-top:22px}
   .cv-feuille.moderne .cv-corps,.cv-feuille.teranga .cv-corps,.cv-feuille.ocean .cv-corps,.cv-feuille.baobab .cv-corps,.cv-feuille.elegant .cv-corps{padding-top:18px}
 }
 @media print{
@@ -453,10 +499,11 @@ a.cv-bouton{display:inline-flex;align-items:center;justify-content:center;text-d
   body.imprime-cv #cvFeuille{display:grid;grid-template-columns:none}
   body.imprime-cv #cvFeuille.moderne,body.imprime-cv #cvFeuille.baobab,body.imprime-cv #cvFeuille.elegant{grid-template-columns:34% 1fr;grid-template-areas:"tete tete" "cote corps"}
   body.imprime-cv #cvFeuille.teranga,body.imprime-cv #cvFeuille.ocean{grid-template-columns:1fr 32%;grid-template-areas:"tete tete" "corps cote"}
+  body.imprime-cv #cvFeuille.sahel{grid-template-columns:34% 1fr;grid-template-areas:"tete corps" "cote corps"}
   body.imprime-cv #cvFeuille *{-webkit-print-color-adjust:exact;print-color-adjust:exact}
   /* Réduit juste assez pour une page (cv.js) ; dans les modèles à colonne, la colonne va jusqu'en bas de la page A4. */
   body.imprime-cv #cvFeuille{zoom:var(--cv-echelle,1)}
-  body.imprime-cv #cvFeuille:is(.moderne,.baobab,.elegant,.teranga,.ocean){min-height:calc(240mm / var(--cv-echelle,1));grid-template-rows:auto 1fr}
+  body.imprime-cv #cvFeuille:is(.moderne,.baobab,.elegant,.teranga,.ocean,.sahel){min-height:calc(240mm / var(--cv-echelle,1));grid-template-rows:auto 1fr}
   body.imprime-cv #cvFeuille .cv-bloc,body.imprime-cv #cvFeuille li{break-inside:avoid}
   /* Une date ou un intitulé de poste ne reste jamais seul en bas de page (vu le 24 novembre 2026 sur iPhone :
      « 2023-2025 » en bas de la page 1, son poste en haut de la page 2). page-break-* pour Safari. */

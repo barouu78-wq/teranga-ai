@@ -7,7 +7,7 @@
   const $=id=>document.getElementById(id);
   const CLE='teranga-cv',MAX=2*1024*1024;
   const DOCX='application/vnd.openxmlformats-officedocument.wordprocessingml.document';
-  const MODELES=['sobre','moderne','teranga','classique','minimal','creatif','ocean','baobab','elegant'];
+  const MODELES=['sobre','moderne','teranga','classique','minimal','creatif','ocean','baobab','elegant','passe-partout','compact','sahel'];
   const ERREUR='Le CV n’a pas pu être créé. Réessaie dans un moment.';
   const AIDE_PARCOURS='Écris une ou deux phrases : tes études, puis un travail, un stage ou un petit job. Les boutons sous la case t’aident à commencer.';
   let piece=null,cv=null,modele='sobre';
