@@ -36,3 +36,13 @@ def test_lot_5_wikipedia_francais():
         assert any(s.startswith("https://fr.wikipedia.org/") for s in places[pid].get("sources", [])), pid
     assert "Falémé" in places["kidira"]["summary"] and "sur le fleuve Sénégal" not in places["kidira"]["summary"]
     assert "entre 1992 et 1997" in places["mosquee-divinite"]["history"]
+
+
+def test_lot_6_plus_aucune_fiche_sans_source():
+    """1er décembre 2026 : Corniche (Au Sénégal, Le Petit Journal), marché HLM (Au Sénégal, Lejecos) et fleuve Gambie au
+    Niokolo-Koba (Wikipédia, Au Sénégal, Routard). Désormais, toute fiche de lieu cite au moins une source."""
+    places = _places()
+    assert [p["id"] for p in places.values() if not p.get("sources")] == []
+    assert "place Koussoum" in places["dakar-corniche"]["history"]
+    assert "Colobane" in places["marche-hlm"]["history"]
+    assert "Koulountou" in places["niokolo-gambie"]["history"]
