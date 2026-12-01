@@ -268,6 +268,11 @@ def test_annuaires_et_schema_gardent_les_regles_du_projet():
     for phrase in ("Aucun fait inventé", "ne crée aucun", "ne paie rien", "Jamais d'avis contre une récompense",
                    "Jamais d'échange de badge", "accord du propriétaire"):
         assert phrase in regles, phrase
+    # Relecture Codex de #717 : le corps du texte ne doit plus contredire ces règles.
+    for consigne in ("$25 Amazon gift card", "Don't hand a form back", "unless the user has approved that specific paid",
+                     "Set up the tracker spreadsheet"):
+        assert consigne not in annuaires.split("# Directory Submissions", 1)[1], consigne
+    assert "submission-tracker-template.csv" not in annuaires.split("## Workflow", 1)[1]
     fichiers = sorted(p.name for p in (SKILLS / "directory-submissions").rglob("*") if p.is_file())
     assert "agent-registry-files.md" not in fichiers and not any(f.endswith(".csv") for f in fichiers)
     schema = (SKILLS / "schema" / "SKILL.md").read_text(encoding="utf-8").split("# Schema Markup", 1)[0]

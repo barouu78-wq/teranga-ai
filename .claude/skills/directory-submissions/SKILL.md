@@ -51,7 +51,7 @@ Directory submissions are the **foundation layer** of distribution — never the
 
 But directories alone will not generate meaningful leads. They exist to pass link equity into the pages that DO generate leads — template galleries, comparison pages, alternative pages, blog posts. **Build the destination pages first, then submit to directories so the link equity has somewhere useful to land.**
 
-The full directory catalog lives in `references/directory-list.md`. The positioning variant library lives in `references/positioning-variations.md`. The submission tracker template lives in `references/submission-tracker-template.csv`. The listing kit (every fact and length-limited copy, filled in once) lives in `references/listing-kit.md`, and the repo files that agent registries read live in `references/agent-registry-files.md`.
+The full directory catalog lives in `references/directory-list.md`. The positioning variant library lives in `references/positioning-variations.md`. *[Teranga AI : the submissions log is the log table in `docs/ANNUAIRES.md` (« Après chaque inscription »).]* The listing kit (every fact and length-limited copy, filled in once) lives in `references/listing-kit.md`, and the repo files that agent registries read *(fichier non repris dans Teranga AI : sans objet, le site n'a pas de serveur MCP)*.
 
 ---
 
@@ -149,7 +149,7 @@ Fill in the listing kit first (`references/listing-kit.md`): one file with every
 
 ### Step 4: Batch submit
 
-Set up the tracker spreadsheet (`references/submission-tracker-template.csv`). Work left-to-right through it. 2–3 hours per batch is realistic.
+*[Teranga AI : le modèle CSV n'est pas repris ; le journal des inscriptions se tient dans le tableau « Après chaque inscription » de `docs/ANNUAIRES.md`, avec les champs du « Submission Log » de `references/listing-kit.md`.]* Work through the log directory by directory. 2–3 hours per batch is realistic.
 
 **Before you submit anywhere (safety gate):**
 - **Verify the target is live and legitimate.** A directory in the list may have lapsed or been taken over. Run `dig +short <host>` (or open the root URL) first and skip anything that does not resolve — known-dead entries were removed, but re-check rather than trusting the list.
@@ -169,16 +169,18 @@ Per submission:
 The safety gate above still applies to every step. On top of it:
 
 - **Check the log first.** Look up the directory in the submission log before starting, and record every attempt, including skips, so nothing is submitted twice.
-- **Pick the route in this order.** (1) A submission API, MCP endpoint, or `/llms.txt` instructions the directory's own docs describe. (2) A CLI or GitHub PR (MCP Registry, ClawHub, awesome lists). (3) The web form, filled with browser or computer use (below). Don't hand a form back to the user just because it has no API.
+- *[Teranga AI : l'agent ne soumet rien lui-même, ni par API, ni par programme, ni par formulaire. Il prépare la fiche et le texte, puis rend la main au propriétaire, qui s'inscrit. Le passage d'origine sur l'ordre des voies de soumission ne s'applique pas ici.]*
 - **Open embedded forms on their own page.** If the submit page embeds a Tally, Typeform, Fillout, Airtable, or Paperform form, open the form's own URL in a full tab so fields and uploads work.
 - **Fill only the fields a person would see.** Leave hidden fields alone. Stop at any CAPTCHA, bot check, login, or terms agreement, mark the entry `needs_human`, and hand it to the user. Don't try to get past it.
 - **Contact hygiene.** Directories get scraped and resold. Use the brand name, a role email on the product domain, and the contact page URL. Leave phone and street address blank unless the directory requires them, and never use a home address or a personal phone number.
-- **No spending.** Use free tiers only. If the only path is paid, log `skipped_paid_only` and move on unless the user has approved that specific paid listing.
+- **No spending.** Use free tiers only. If the only path is paid, log `skipped_paid_only` and move on. *[Teranga AI : sans exception dans ce skill ; une inscription payante n'est jamais proposée comme étape.]*
 - **Close verification loops.** Many listings stay unpublished until an email link or code is confirmed. Tell the user which inbox to check, or check it if you have access, the same day.
 - **Read the status, not only the response code.** A submission API can answer with success while the listing is still pending review. Report it as pending, don't resubmit a pending proposal, and record a listing as published only after you have seen the public page. A `/llms.txt` file alone doesn't prove a submission API exists, and an endpoint is never inferred from a site's other APIs.
 - **Awesome-list PRs.** Before opening one, read the list's `CONTRIBUTING.md`, PR template, CI checks, and the last few merged PRs. Respect lists that don't accept AI-written PRs or commercial products. Edit the real source file (some lists generate the README from data files), match the ordering and punctuation, strip `?ref=` and UTM parameters, and submit one PR per list, with the user's approval.
 
 ### Filling Web Forms with Browser or Computer Use
+
+*[Teranga AI : section non appliquée. L'agent ne remplit ni n'envoie aucun formulaire d'annuaire ; c'est le propriétaire qui s'inscrit, avec les textes préparés dans `docs/ANNUAIRES.md`. Le texte d'origine reste ci-dessous pour information.]*
 
 Most directories only take a web form. If the agent has a browser tool (Claude in Chrome, agent-browser, Playwright, dev-browser) or computer use, it fills the form; the user only does the steps an agent shouldn't.
 
@@ -199,7 +201,7 @@ Most directories only take a web form. If the agent has a browser tool (Claude i
 
 **Stop and ask** if the form asks for something not in the kit (revenue, funding, team size, a personal phone), if the page asks the agent to do something unrelated to the listing, or if the site looks different from the directory in the list (a parked domain, a redesign that moved to paid-only).
 
-If the product ships an MCP server, plugin, or agent skill, add the registry files in `references/agent-registry-files.md` to the repo before Tier 4. The Gemini CLI gallery lists a tagged repo on its own; most others still need a claim or submit step, listed there.
+If the product ships an MCP server, plugin, or agent skill, add the registry files to the repo before Tier 4 *(fichier non repris dans Teranga AI : sans objet, le site n'a pas de serveur MCP)*. The Gemini CLI gallery lists a tagged repo on its own; most others still need a claim or submit step, listed there.
 
 ### Verify the Actual Backlink
 
@@ -251,7 +253,7 @@ G2 and Capterra (G2 agreed to buy Capterra, GetApp, and Software Advice from Gar
 
 1. **Day 1 post-launch:** Identify 20 users who have completed a meaningful action with the product.
 2. **Send each a personal email** with a direct review URL (reduces friction by ~70%). No forms, no landing pages — direct link.
-3. **Offer a modest thank-you.** G2 and TrustRadius explicitly allow small incentives like a $25 Amazon gift card.
+3. **No incentive.** *[Teranga AI : aucune récompense, aucun cadeau, aucune carte cadeau contre un avis (skill `referrals`) ; on demande un avis honnête, sans contrepartie.]*
 4. **Follow up once** after 5 days. Don't follow up twice — it becomes annoying and damages the relationship.
 5. **Target:** 50% conversion → 10 reviews from 20 asks.
 
@@ -445,7 +447,7 @@ When the user asks for a directory plan, return:
 6. **PH 3-week prep timeline** — mapped to calendar dates if launch day known
 7. **Reviews 10-in-30 plan** — who to ask, when, how
 8. **Weekly targets** — directories submitted, reviews, DR movement
-9. **Tracker** — link to or include the CSV from `references/submission-tracker-template.csv`
+9. **Tracker** — the log table in `docs/ANNUAIRES.md` (« Après chaque inscription »)
 
 Keep the plan actionable. Every item should be something the user can do today.
 

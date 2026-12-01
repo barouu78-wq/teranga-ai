@@ -89,7 +89,7 @@ Flag anything that doesn't match across sources (two different taglines, an old 
 |---|---|---|
 | `tagline_40` | 40 chars | Launch sites and badge widgets. Say what it does, not a slogan. |
 | `tagline_60` | 60 chars | Product Hunt-style taglines and title fields. Name the category so search intent matches. |
-| `summary_100` | 100 chars | Short-description fields, and the Official MCP Registry `server.json` description (see `agent-registry-files.md` for its limit). |
+| `summary_100` | 100 chars | Short-description fields, and the Official MCP Registry `server.json` description *(fichier non repris dans Teranga AI : sans objet, le site n'a pas de serveur MCP)*. |
 | `summary_160` | 160 chars | Meta-description-length fields. Who it's for, what goes in, what comes out. |
 | `description_500` | ~500 chars | Fields with a minimum or maximum near 500. Some forms reject text under their minimum, so check before pasting. |
 | `description_150_words` | ~150 words | Long descriptions. Start from this and adapt per tier with `positioning-variations.md`. |
@@ -124,7 +124,7 @@ Keep these exported and hosted at stable URLs before the first batch:
 
 ## Submission Log
 
-Keep one log for every attempt, including skips and rejections, and check it before starting each directory so nothing is submitted twice. The CSV in `submission-tracker-template.csv` works, or keep the same fields as JSON:
+Keep one log for every attempt, including skips and rejections, and check it before starting each directory so nothing is submitted twice. *[Teranga AI : use the log table in `docs/ANNUAIRES.md` (« Après chaque inscription »)]*, with these fields:
 
 ```json
 {
