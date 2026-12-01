@@ -95,7 +95,9 @@ REPRISES = {
                                      # troisième « Go » : même commit.
                                      "ad-creative", "site-architecture", "free-tools", "public-relations",
                                      # 24 novembre 2026 (« Go ») : parrainage et premiers messages aux partenaires.
-                                     "referrals", "cold-email")),
+                                     "referrals", "cold-email",
+                                     # 30 novembre 2026 (choix du propriétaire) : annuaires et données structurées.
+                                     "directory-submissions", "schema")),
     # 23 novembre 2026 (« Go ») : writing-plans et writing-skills de Superpowers, texte seulement.
     "LICENCE-superpowers.txt": ("obra/superpowers", ("writing-plans", "writing-skills")),
     "LICENCE-claude-seo.txt": ("AgriciDaniel/claude-seo", ("seo-hreflang",)),
@@ -255,3 +257,23 @@ def test_parrainage_et_premiers_messages_gardent_les_regles_du_proprietaire():
     messages = (SKILLS / "cold-email" / "SKILL.md").read_text(encoding="utf-8")
     assert "Brouillons seulement" in messages and "aucun envoi ni aucune relance sans l'accord du propriétaire" in messages
     assert "Aucun fait inventé" in parrainage and "Aucun fait inventé" in messages
+
+
+def test_annuaires_et_schema_gardent_les_regles_du_projet():
+    """30 novembre 2026 : directory-submissions et schema, repris de marketingskills. Le texte d'origine conseille des
+    avis récompensés, des échanges de badges et des inscriptions payantes : ici, l'agent prépare et le propriétaire
+    décide ; les données structurées ne décrivent que le contenu visible."""
+    annuaires = (SKILLS / "directory-submissions" / "SKILL.md").read_text(encoding="utf-8")
+    regles = annuaires.split("# Directory Submissions", 1)[0]
+    for phrase in ("Aucun fait inventé", "ne crée aucun", "ne paie rien", "Jamais d'avis contre une récompense",
+                   "Jamais d'échange de badge", "accord du propriétaire"):
+        assert phrase in regles, phrase
+    # Relecture Codex de #717 : le corps du texte ne doit plus contredire ces règles.
+    for consigne in ("$25 Amazon gift card", "Don't hand a form back", "unless the user has approved that specific paid",
+                     "Set up the tracker spreadsheet"):
+        assert consigne not in annuaires.split("# Directory Submissions", 1)[1], consigne
+    assert "submission-tracker-template.csv" not in annuaires.split("## Workflow", 1)[1]
+    fichiers = sorted(p.name for p in (SKILLS / "directory-submissions").rglob("*") if p.is_file())
+    assert "agent-registry-files.md" not in fichiers and not any(f.endswith(".csv") for f in fichiers)
+    schema = (SKILLS / "schema" / "SKILL.md").read_text(encoding="utf-8").split("# Schema Markup", 1)[0]
+    assert "Ne décrire que ce que la page montre" in schema and "audit_seo.py" in schema
