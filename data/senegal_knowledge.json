@@ -1994,14 +1994,18 @@
       "type": "coastal_site",
       "region": "Dakar",
       "locality": "Dakar",
-      "summary": "Littoral urbain emblématique de Dakar.",
-      "history": "La Corniche longe la presqu'île du Cap-Vert, de Soumbédioune aux Almadies, en passant par Fann et les Mamelles. Les Dakarois y font du sport au coucher du soleil ; on y croise le village artisanal et le marché aux poissons de Soumbédioune, la mosquée de la Divinité à Ouakam et la pointe des Almadies, l'extrémité ouest du continent africain.",
-      "what_to_see": "promenade; vues maritimes; plages; restaurants",
+      "summary": "Route du littoral ouest de Dakar devenue un grand espace de sport gratuit : course, marche et vélo le long des falaises, et coucher de soleil sur l'océan.",
+      "history": "Bien plus qu'une route au bord de l'océan, la Corniche Ouest est l'un des lieux de vie préférés des Dakarois : on y court, marche et pédale tôt le matin ou au coucher du soleil, gratuitement, entre les falaises et les rochers battus par les vagues. Elle s'étend sur près de 10 km, de la place Koussoum à la mosquée de la Divinité, à Ouakam. Un chantier de réaménagement mené par l'AGETIP y a ajouté un amphithéâtre à ciel ouvert et le Forum de l'Étudiant près de l'UCAD ; en novembre 2026, il était avancé à 70 %, le reste étant surtout des ouvrages contre la houle (épis et enrochements) au pied des falaises de l'UCAD et près du cimetière de Soumbédioune.",
+      "what_to_see": "course, marche et vélo sur la promenade; coucher de soleil sur l'océan; falaises et vagues sur les rochers; amphithéâtre à ciel ouvert près de l'UCAD; baie de Soumbédioune",
       "latitude": 14.706,
       "longitude": -17.475,
       "image_queries": [
         "Corniche Dakar Sénégal",
         "Corniche Ouest Dakar Sénégal"
+      ],
+      "sources": [
+        "https://au-senegal.com/la-corniche-ouest-de-dakar-le-rendez-vous-des-sportifs-et-des-amoureux-de-l-ocean,18510.html",
+        "https://lepetitjournal.com/dakar/metamorphose-du-littoral-la-corniche-ouest-de-dakar-franchit-le-cap-des-70-davancement-458649"
       ]
     },
     {
@@ -2549,13 +2553,19 @@
       "type": "natural_site",
       "region": "Kédougou",
       "locality": "Niokolo-Koba",
-      "summary": "Paysage fluvial au cœur du parc national.",
-      "history": "La rivière et ses affluents structurent une partie des habitats du parc.",
-      "what_to_see": "rivière; savane; biodiversité",
+      "summary": "Le fleuve Gambie traverse le parc national du Niokolo-Koba avec ses affluents, la Koulountou et le Niokolo-Koba : forêts-galeries, hippopotames et crocodiles.",
+      "history": "Le fleuve Gambie coule à travers le parc national du Niokolo-Koba, comme ses deux affluents, la rivière Koulountou et le cours d'eau Niokolo-Koba. Le long des cours d'eau poussent des forêts-galeries denses : le parc abrite 78 % de celles du pays. Hippopotames et crocodiles vivent dans les cours d'eau, et la mare de Simenti, seule mare permanente du parc, attire les animaux qui viennent boire. Le parc, inscrit au patrimoine mondial en 1981, a été retiré de la liste du patrimoine en péril en 2024.",
+      "what_to_see": "fleuve Gambie et ses rives escarpées; forêts-galeries le long des cours d'eau; hippopotames et crocodiles; mare de Simenti, où les animaux viennent boire",
       "latitude": 13.15,
       "longitude": -12.45,
       "image_queries": [
         "rivière Gambie Niokolo Koba Sénégal"
+      ],
+      "coordinates_precision": "approximate",
+      "sources": [
+        "https://fr.wikipedia.org/wiki/Parc_national_du_Niokolo-Koba",
+        "https://au-senegal.com/le-parc-national-du-niokolo-koba,009.html",
+        "https://www.routard.com/fr/guide/afrique/senegal/senegal-oriental/parc-du-niokolo-koba"
       ]
     },
     {
@@ -3178,14 +3188,18 @@
       "type": "cultural_site",
       "region": "Dakar",
       "locality": "HLM",
-      "summary": "Le marché des tissus de Dakar : wax, bazin, voiles brodés, avec des tailleurs à proximité.",
-      "history": "Rendez-vous des Dakaroises pour les tissus de fête (Tabaski, Korité, mariages) : wax, bazin riche, broderies. On achète le tissu au mètre ou en pièce de 6 yards, puis on le confie à un tailleur voisin pour une tenue sur mesure.",
-      "what_to_see": "Étals de wax et de bazin; tailleurs; tissus brodés",
+      "summary": "Le marché des tissus de Dakar : wax, bazin, voile, broderies et batik, avec un coin des tailleurs pour faire coudre sa tenue.",
+      "history": "Le marché HLM (prononcé « assélem ») est sur la rue qui relie Colobane à l'avenue Bourguiba. Ses boutiques éclairées au néon vendent wax, bazin, voile, legos, broderies et batik. Derrière la pharmacie Léopold, le « coin des tailleurs » réunit des dizaines d'ateliers : on y choisit son tissu puis on le confie à un tailleur.",
+      "what_to_see": "Boutiques de wax et de bazin; voiles, broderies et batik; coin des tailleurs",
       "latitude": 14.7105,
       "longitude": -17.449,
       "coordinates_precision": "approximate",
       "image_queries": [
         "Marché HLM Dakar tissus"
+      ],
+      "sources": [
+        "https://au-senegal.com/les-marches-du-senegal,064.html",
+        "https://fr.allafrica.com/stories/202601120402.html"
       ]
     },
     {
