@@ -79,3 +79,19 @@ def test_acces_lot_2_comment_y_aller():
         assert extrait.casefold() in acces.casefold(), ident
         assert "vérifier" in acces, ident
     assert sum(1 for p in places.values() if not p.get("access")) <= 41
+
+
+def test_acces_lot_3_comment_y_aller():
+    """2 décembre 2026, lot 3 : pays Bassari et Salémata (route bitumée ouverte en novembre 2023), Gandiol, Enampore,
+    Abéné, marché Kermel, pointe des Almadies, île à Morphil, Elinkine. Tout reste « à vérifier »."""
+    places = _places()
+    attendus = {
+        "salemata": "77,6 km", "bassari": "Salémata", "gandiol": "Langue de Barbarie", "enampore": "25 km",
+        "abene": "Kafountine", "marche-kermel": "Plateau", "pointe-des-almadies": "Cap-Vert",
+        "ile-a-morphil": "Ndioum", "elinkine": "Karabane",
+    }
+    for ident, extrait in attendus.items():
+        acces = places[ident].get("access", "")
+        assert extrait in acces, ident
+        assert "vérifier" in acces, ident
+    assert sum(1 for p in places.values() if not p.get("access")) <= 32

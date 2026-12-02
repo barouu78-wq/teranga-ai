@@ -1898,8 +1898,13 @@
       ],
       "sources": [
         "https://en.wikipedia.org/wiki/List_of_World_Heritage_Sites_in_Senegal",
-        "https://en.wikipedia.org/wiki/Bassari_Country"
-      ]
+        "https://en.wikipedia.org/wiki/Bassari_Country",
+        "https://www.seneweb.com/news/Video/desenclavement-de-la-region-orientale-la_n_425679.html",
+        "https://au-senegal.com/fetes-bassari-a-ethiolo-et-oubadji-en-mai,6761.html",
+        "https://www.routard.com/fr/guide/afrique/senegal/senegal-oriental",
+        "https://au-senegal.com/les-bassaris-et-les-bediks,3616.html?lang=fr"
+      ],
+      "access": "Dans la région de Kédougou : depuis Kédougou, la route bitumée de Salémata (77,6 km, ouverte en novembre 2023) mène au cœur du pays bassari, et Éthiolo est à quelques kilomètres de Salémata. Les villages, sur les collines, sont difficiles d'accès : un guide local est fortement conseillé (Routard). À vérifier."
     },
     {
       "id": "touba",
@@ -2401,8 +2406,11 @@
         "Pays Bassari Salémata"
       ],
       "sources": [
-        "https://fr.wikipedia.org/wiki/Sal%C3%A9mata"
-      ]
+        "https://fr.wikipedia.org/wiki/Sal%C3%A9mata",
+        "https://www.seneweb.com/news/Video/desenclavement-de-la-region-orientale-la_n_425679.html",
+        "https://au-senegal.com/fetes-bassari-a-ethiolo-et-oubadji-en-mai,6761.html"
+      ],
+      "access": "À 77,6 km de Kédougou par la route bitumée Kédougou–Salémata, ouverte en novembre 2023 (Seneweb). Le village bassari d'Éthiolo est à quelques kilomètres de Salémata, Oubadji à 30 km à l'ouest (Au Sénégal). État de la route et durées à vérifier."
     },
     {
       "id": "oussouye",
@@ -3202,8 +3210,11 @@
         "Marché Kermel Dakar"
       ],
       "sources": [
-        "https://fr.wikipedia.org/wiki/March%C3%A9_Kermel"
-      ]
+        "https://fr.wikipedia.org/wiki/March%C3%A9_Kermel",
+        "https://www.routard.com/fr/guide/afrique/senegal/dakar/marche-kermel",
+        "https://lesoleil.sn/actualites/economie/kermel-un-marche-historique-en-quete-de-nouveau-souffle-5-5/"
+      ],
+      "access": "Au Plateau, au centre de Dakar, à pied ou en taxi ; entrée libre. Ouvert du lundi au samedi et fermé le dimanche, mais les horaires varient selon les sources (Routard) : à vérifier sur place."
     },
     {
       "id": "marche-sandaga",
@@ -3260,8 +3271,10 @@
         "Almadies coucher de soleil Dakar"
       ],
       "sources": [
-        "https://fr.wikipedia.org/wiki/Pointe_des_Almadies"
-      ]
+        "https://fr.wikipedia.org/wiki/Pointe_des_Almadies",
+        "https://en.wikipedia.org/wiki/Pointe_des_Almadies"
+      ],
+      "access": "À l'extrémité nord-ouest de la presqu'île du Cap-Vert, à environ 30 minutes du centre de Dakar, desservie par les transports locaux (Wikipédia). Durée à vérifier selon la circulation."
     },
     {
       "id": "parc-de-hann",
@@ -3399,8 +3412,11 @@
         "Langue de Barbarie Gandiol"
       ],
       "sources": [
-        "https://fr.wikipedia.org/wiki/Gandiol"
-      ]
+        "https://fr.wikipedia.org/wiki/Gandiol",
+        "https://au-senegal.com/teranga-gandiole,1845.html",
+        "https://www.ndarinfo.com/Axe-Dakar-Saint-Louis-il-est-maintenant-possible-de-passer-par-Lompoul-_a26270.html"
+      ],
+      "access": "À une vingtaine de kilomètres au sud de Saint-Louis, face à la Langue de Barbarie (Au Sénégal). Une route goudronnée relie Saint-Louis à Dakar par Gandiol, Potou, Lompoul et Mboro, praticable depuis juillet 2019 (Ndarinfo). État de la route à vérifier."
     },
     {
       "id": "enampore",
@@ -3418,8 +3434,10 @@
         "Enampore Casamance"
       ],
       "sources": [
-        "https://fr.wikipedia.org/wiki/Enampore"
-      ]
+        "https://fr.wikipedia.org/wiki/Enampore",
+        "https://au-senegal.com/campement-villageois-d-enampore,084.html"
+      ],
+      "access": "À 25 km de Ziguinchor : environ 15 minutes de route goudronnée puis 30 minutes de piste en forêt ; en taxi-brousse depuis la gare routière de Ziguinchor, ou en pirogue (1 h 30, puis 15 minutes à pied). Le campement villageois occupe une case à impluvium (Au Sénégal). Tarifs à vérifier."
     },
     {
       "id": "elinkine",
@@ -3437,8 +3455,11 @@
         "pirogues Elinkine Carabane"
       ],
       "sources": [
-        "https://fr.wikipedia.org/wiki/Elinkine"
-      ]
+        "https://fr.wikipedia.org/wiki/Elinkine",
+        "https://www.au-senegal.com/campement-villageois-d-oussouye,086.html?lang=fr",
+        "https://fr.allafrica.com/stories/202512070080.html"
+      ],
+      "access": "D'Elinkine partent les pirogues pour l'île de Karabane ; le village est facile d'accès depuis Oussouye (Au Sénégal), mais l'axe Oussouye–Elinkine était signalé très dégradé en décembre 2025 (APS). À vérifier."
     },
     {
       "id": "abene",
@@ -3456,8 +3477,11 @@
         "Abéné Festivalo"
       ],
       "sources": [
-        "https://fr.wikipedia.org/wiki/Abéné"
-      ]
+        "https://fr.wikipedia.org/wiki/Abéné",
+        "https://au-senegal.com/abene-et-kafountine-une-autre-idee-de-la-casamance,18325.html",
+        "https://fr.allafrica.com/stories/202512070080.html"
+      ],
+      "access": "À quelques kilomètres de Kafountine. Depuis Dakar, compter 8 à 10 heures de route par la Transgambienne et Bignona, ou un vol jusqu'à Ziguinchor ou Cap Skirring puis 2 h 30 à 3 h 30 de route ; depuis la Gambie, 1 h 30 à 2 h 30 (Au Sénégal, avril 2026). L'axe Bignona–Diouloulou était signalé très dégradé en décembre 2025. À vérifier."
     },
     {
       "id": "nioro-du-rip",
@@ -3513,8 +3537,10 @@
         "mosquée banco Podor"
       ],
       "sources": [
-        "https://fr.wikipedia.org/wiki/Morfil_(île)"
-      ]
+        "https://fr.wikipedia.org/wiki/Morfil_(île)",
+        "https://www.au-senegal.com/podor-et-l-ile-a-morphil,1615.html?lang=fr"
+      ],
+      "access": "Par une piste depuis Podor, ou par bac depuis Ndioum, sur la route nationale 2 ; Podor est à 490 km de Dakar (Au Sénégal). À vérifier avant de partir."
     },
     {
       "id": "aere-lao",
