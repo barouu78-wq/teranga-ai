@@ -111,3 +111,18 @@ def test_acces_lot_4_dakar_et_kaolack():
         assert extrait.casefold() in acces.casefold(), ident
         assert "vérifier" in acces, ident
     assert sum(1 for p in places.values() if not p.get("access")) <= 23
+
+
+def test_acces_lot_5_interieur_et_est():
+    """2 décembre 2026, lot 5 : Tivaouane, Grande Mosquée de Diourbel, Bakel, marché de Diaobé (le mercredi), Kolda,
+    Sédhiou (route de l'est vers la Casamance) et le fleuve Gambie au Niokolo-Koba. Tout reste « à vérifier »."""
+    places = _places()
+    attendus = {
+        "tivaouane": "route nationale 2", "grande-mosquee-de-diourbel": "N3", "bakel": "Gouraye",
+        "marche-de-diaobe": "mercredi", "kolda": "900 km", "sedhiou": "Tambacounda", "niokolo-gambie": "Tambacounda",
+    }
+    for ident, extrait in attendus.items():
+        acces = places[ident].get("access", "")
+        assert extrait in acces, ident
+        assert "vérifier" in acces, ident
+    assert sum(1 for p in places.values() if not p.get("access")) <= 16
