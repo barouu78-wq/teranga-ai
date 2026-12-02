@@ -594,3 +594,20 @@ def test_sahel_met_le_nom_dans_la_colonne_et_tient_sur_une_page(page, base_url):
     assert page.evaluate("getComputedStyle(document.getElementById('cvFeuille')).gridTemplateColumns.split(' ').length") == 2
     assert pages_pdf(page) == 1
     assert page.errors == []
+
+
+def test_la_page_reste_courte_et_les_questions_s_ouvrent_au_toucher(page, base_url):
+    """« La page de CV est longue quand même » (propriétaire, 1er décembre 2026) : 3 411 px sur téléphone, dont 1 144 px
+    de questions fréquentes dépliées. Les réponses se replient (le texte reste dans la page pour Google) et l'aperçu
+    de l'exemple est plus court : le formulaire arrive plus tôt."""
+    ouvrir(page, base_url, [])
+    assert page.evaluate("document.documentElement.scrollHeight") < 2600
+    assert page.evaluate("document.getElementById('cvForm').getBoundingClientRect().top + scrollY") < 760
+    question = page.get_by_text("Quel modèle de CV choisir ?")
+    reponse = page.get_by_text("certains logiciels de tri lisent mal")
+    assert reponse.is_hidden()
+    question.click()
+    assert reponse.is_visible()
+    sommaire = page.locator(".cv-faq summary").first.bounding_box()
+    assert sommaire["height"] >= 44, sommaire
+    assert page.errors == []
