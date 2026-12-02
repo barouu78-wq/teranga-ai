@@ -215,7 +215,8 @@ def page_cv(site_url: str) -> str:
          "applicationCategory": "BusinessApplication", "inLanguage": "fr", "isAccessibleForFree": True},
         {"@type": "FAQPage", "mainEntity": questions},
     ]}, ensure_ascii=False).replace("</", "<\\/")
-    faq = "".join(f"<div class=\"faq\"><h3>{escape(q)}</h3><p>{r}</p></div>" for q, r in FAQ_CV)
+    # Réponses repliées (« la page de CV est longue », propriétaire, 1er décembre 2026) : le texte reste dans la page.
+    faq = "".join(f"<details class=\"faq\"><summary><h3>{escape(q)}</h3></summary><p>{r}</p></details>" for q, r in FAQ_CV)
     return f"""<!doctype html><html lang="fr"><head><meta charset="utf-8">
 <meta name="viewport" content="width=device-width,initial-scale=1">
 <meta name="format-detection" content="telephone=no,email=no,address=no">
