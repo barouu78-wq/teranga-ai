@@ -95,3 +95,19 @@ def test_acces_lot_3_comment_y_aller():
         assert extrait in acces, ident
         assert "vérifier" in acces, ident
     assert sum(1 for p in places.values() if not p.get("access")) <= 32
+
+
+def test_acces_lot_4_dakar_et_kaolack():
+    """2 décembre 2026, lot 4 : Grande Mosquée et cathédrale de Dakar, Sandaga (en reconstruction), Rufisque (TER),
+    Médina Baye et Kaolack, Soumbédioune, Corniche, marché HLM. Tout reste « à vérifier »."""
+    places = _places()
+    attendus = {
+        "grande-mosquee-dakar": "Pape Gueye Fall", "cathedrale-dakar": "boulevard de la République",
+        "marche-sandaga": "reconstruction", "rufisque": "TER", "medina-baye": "RN1", "kaolack": "192 km",
+        "soumbedioune": "Corniche ouest", "dakar-corniche": "place Koussoum", "marche-hlm": "Colobane",
+    }
+    for ident, extrait in attendus.items():
+        acces = places[ident].get("access", "")
+        assert extrait.casefold() in acces.casefold(), ident
+        assert "vérifier" in acces, ident
+    assert sum(1 for p in places.values() if not p.get("access")) <= 23

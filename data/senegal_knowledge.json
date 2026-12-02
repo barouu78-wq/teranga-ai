@@ -2011,7 +2011,8 @@
       "sources": [
         "https://au-senegal.com/la-corniche-ouest-de-dakar-le-rendez-vous-des-sportifs-et-des-amoureux-de-l-ocean,18510.html",
         "https://lepetitjournal.com/dakar/metamorphose-du-littoral-la-corniche-ouest-de-dakar-franchit-le-cap-des-70-davancement-458649"
-      ]
+      ],
+      "access": "Accès libre et gratuit, sur près de 10 km de la place Koussoum à la mosquée de la Divinité, à Ouakam ; on y fait surtout du sport tôt le matin (entre 6 h et 9 h) et au coucher du soleil (Au Sénégal ; Le Petit Journal). Travaux de réaménagement en cours en novembre 2026 : à vérifier."
     },
     {
       "id": "dakar-renaissance",
@@ -2079,8 +2080,10 @@
         "Rufisque Sénégal"
       ],
       "sources": [
-        "https://fr.wikipedia.org/wiki/Rufisque"
-      ]
+        "https://fr.wikipedia.org/wiki/Rufisque",
+        "https://lesoleil.sn/actualites/economie/gare-de-rufisque-parvis-et-tout-est-dit/"
+      ],
+      "access": "En TER depuis Dakar ou Diamniadio : la gare de Rufisque, bâtiment métallique de 1885 conservé, est desservie de 5 h 30 à 23 h (Le Soleil, octobre 2025). Horaires et tarifs à vérifier."
     },
     {
       "id": "lac-rose",
@@ -2248,8 +2251,10 @@
         "Grande Mosquée Médina Baye"
       ],
       "sources": [
-        "https://en.wikipedia.org/wiki/Ibrahim_Niass"
-      ]
+        "https://en.wikipedia.org/wiki/Ibrahim_Niass",
+        "https://au-senegal.com/que-faire-autour-de-kaolack,17322.html"
+      ],
+      "access": "À 3 km du centre de Kaolack, accessible par la RN1 ; Kaolack est à environ 192 km au sud-est de Dakar (Au Sénégal, février 2025). Lieu de pèlerinage : conditions de visite à vérifier sur place."
     },
     {
       "id": "linguere",
@@ -2844,8 +2849,10 @@
       ],
       "sources": [
         "https://en.wikipedia.org/wiki/Kaolack",
-        "https://www.britannica.com/place/Kaolack"
-      ]
+        "https://www.britannica.com/place/Kaolack",
+        "https://au-senegal.com/que-faire-autour-de-kaolack,17322.html"
+      ],
+      "access": "À environ 192 km au sud-est de Dakar ; la RN1 dessert Médina Baye, à 3 km du centre (Au Sénégal, février 2025). Durée et état de la route à vérifier."
     },
     {
       "id": "mbacke",
@@ -3131,8 +3138,10 @@
         "Grande Mosquée de Dakar"
       ],
       "sources": [
-        "https://fr.wikipedia.org/wiki/Grande_Mosqu%C3%A9e_de_Dakar"
-      ]
+        "https://fr.wikipedia.org/wiki/Grande_Mosqu%C3%A9e_de_Dakar",
+        "https://en.wikipedia.org/wiki/Grand_Mosque_of_Dakar"
+      ],
+      "access": "Allée Pape Gueye Fall, dans la Médina de Dakar (Wikipédia). Lieu de culte en activité : horaires de visite et tenue demandée à vérifier sur place."
     },
     {
       "id": "cathedrale-dakar",
@@ -3150,8 +3159,10 @@
         "Cathédrale du Souvenir africain Dakar"
       ],
       "sources": [
-        "https://fr.wikipedia.org/wiki/Cath%C3%A9drale_du_Souvenir_africain_de_Dakar"
-      ]
+        "https://fr.wikipedia.org/wiki/Cath%C3%A9drale_du_Souvenir_africain_de_Dakar",
+        "https://www.au-senegal.com/cathedrale-de-dakar,2846.html?lang=fr"
+      ],
+      "access": "Boulevard de la République, à Dakar ; messe chantée le dimanche (Au Sénégal). Horaires de visite en dehors des offices à vérifier."
     },
     {
       "id": "iles-de-la-madeleine",
@@ -3191,8 +3202,11 @@
         "Soumbédioune Dakar pirogues"
       ],
       "sources": [
-        "https://fr.wikipedia.org/wiki/Soumb%C3%A9dioune"
-      ]
+        "https://fr.wikipedia.org/wiki/Soumb%C3%A9dioune",
+        "https://lesoleil.sn/actualites/societe-fait-divers/plage-de-soumbediouneespace-de-detente-et-carrefour-des-noctambules/",
+        "https://lepetitjournal.com/dakar/lile-de-la-madeleine-la-nature-preservee-4-km-de-soumbedioune-252851"
+      ],
+      "access": "Sur la Corniche ouest de Dakar. Le soir, des grillades de poisson s'installent sur la plage (une table à 1 000 FCFA, le repas selon la taille du poisson, Le Soleil, septembre 2025) ; l'embarcadère des îles de la Madeleine est juste à l'ouest de la plage. Prix à vérifier."
     },
     {
       "id": "marche-kermel",
@@ -3232,8 +3246,10 @@
         "Marché Sandaga Dakar"
       ],
       "sources": [
-        "https://fr.wikipedia.org/wiki/March%C3%A9_Sandaga"
-      ]
+        "https://fr.wikipedia.org/wiki/March%C3%A9_Sandaga",
+        "https://fr.allafrica.com/stories/202609290352.html"
+      ],
+      "access": "Au Plateau, à Dakar. Le bâtiment historique est en reconstruction ; en septembre 2026, les commerçants vendaient sur les trottoirs autour, avenues Lamine-Gueye, Blaise-Diagne, Jean-Jaurès et Émile-Badiane (Le Soleil). État du chantier à vérifier."
     },
     {
       "id": "marche-hlm",
@@ -3253,7 +3269,8 @@
       "sources": [
         "https://au-senegal.com/les-marches-du-senegal,064.html",
         "https://fr.allafrica.com/stories/202601120402.html"
-      ]
+      ],
+      "access": "Sur la rue qui relie Colobane à l'avenue Bourguiba, à Dakar (Au Sénégal). Horaires à vérifier."
     },
     {
       "id": "pointe-des-almadies",
