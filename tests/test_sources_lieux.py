@@ -63,3 +63,19 @@ def test_acces_lot_1_les_lieux_touristiques_disent_comment_y_aller():
         assert extrait in acces, ident
         assert "vérifier" in acces, ident  # un horaire, un tarif ou une route peut changer
     assert sum(1 for p in places.values() if not p.get("access")) <= 49
+
+
+def test_acces_lot_2_comment_y_aller():
+    """2 décembre 2026, lot 2 : musée Théodore-Monod, cercles de Sine Ngayène et Wanar, Toubacouta, Podor, Diembéring,
+    Mlomp, Bandafassi (Au Sénégal, Routard, Le Soleil, APS). Tarifs, horaires et routes « à vérifier »."""
+    places = _places()
+    attendus = {
+        "musee-theodore-monod": "place de Soweto", "sine-ngayene": "Nioro du Rip", "wanar": "Kaffrine",
+        "toubacouta": "pirogue", "podor": "Ndioum", "diembering": "Cap Skirring", "mlomp": "Elinkine",
+        "bandafassi": "Kédougou",
+    }
+    for ident, extrait in attendus.items():
+        acces = places[ident].get("access", "")
+        assert extrait.casefold() in acces.casefold(), ident
+        assert "vérifier" in acces, ident
+    assert sum(1 for p in places.values() if not p.get("access")) <= 41
