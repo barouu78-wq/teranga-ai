@@ -46,3 +46,20 @@ def test_lot_6_plus_aucune_fiche_sans_source():
     assert "place Koussoum" in places["dakar-corniche"]["history"]
     assert "Colobane" in places["marche-hlm"]["history"]
     assert "Koulountou" in places["niokolo-gambie"]["history"]
+
+
+def test_acces_lot_1_les_lieux_touristiques_disent_comment_y_aller():
+    """2 décembre 2026 (« le côté guide touristique, c'est important », propriétaire) : 56 fiches sur 98 n'avaient pas
+    d'accès. Lot 1, sources lues (Au Sénégal, Le Petit Journal, Routard, Wikivoyage, APS) ; tarifs et horaires « à
+    vérifier »."""
+    places = _places()
+    attendus = {
+        "musee-civilisations": "fermé le lundi", "phare-des-mamelles": "10 h 30 à 18 h",
+        "iles-de-la-madeleine": "Soumbédioune", "fadiouth": "632 m", "palmarin": "Samba Dia",
+        "oussouye": "43 km de Ziguinchor", "kafountine": "Bignona",
+    }
+    for ident, extrait in attendus.items():
+        acces = places[ident].get("access", "")
+        assert extrait in acces, ident
+        assert "vérifier" in acces, ident  # un horaire, un tarif ou une route peut changer
+    assert sum(1 for p in places.values() if not p.get("access")) <= 49

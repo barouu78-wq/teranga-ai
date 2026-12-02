@@ -2052,8 +2052,11 @@
         "Museum of Black Civilizations"
       ],
       "sources": [
-        "https://en.wikipedia.org/wiki/Museum_of_Black_Civilisations"
-      ]
+        "https://en.wikipedia.org/wiki/Museum_of_Black_Civilisations",
+        "https://au-senegal.com/musee-des-civilisations-noires,15560.html",
+        "https://lepetitjournal.com/dakar/annuaire/art/le-musee-des-civilisations-noires"
+      ],
+      "access": "Au croisement de l'autoroute prolongée et de la place de la Gare, à Dakar. Ouvert du mardi au dimanche de 10 h à 19 h, fermé le lundi. Tarifs indiqués par Au Sénégal : 2 000 FCFA par personne, 3 000 FCFA avec un guide. Horaires et tarifs à vérifier avant la visite (site mcn.sn)."
     },
     {
       "id": "rufisque",
@@ -2215,8 +2218,11 @@
         "lagune Palmarin Sénégal"
       ],
       "sources": [
-        "https://fr.wikipedia.org/wiki/Palmarin"
-      ]
+        "https://fr.wikipedia.org/wiki/Palmarin",
+        "https://en.wikivoyage.org/wiki/Palmarin",
+        "https://au-senegal.com/palmarin-l-entree-privilegiee-du-sine-saloum,16260.html"
+      ],
+      "access": "Depuis Dakar, la N1 par Mbour puis Joal ; selon Wikivoyage, après Joal la route devient une piste de latérite, en mauvais état et parfois impraticable sans 4x4 à la saison des pluies. Au carrefour de Samba Dia, suivre les panneaux vers le sud. En transport en commun : Dakar–Joal, puis Joal–Palmarin. Pour visiter la réserve, s'adresser à l'office de l'écotourisme ou aux écogardes. État de la route à vérifier."
     },
     {
       "id": "medina-baye",
@@ -2406,8 +2412,11 @@
         "culture diola Oussouye"
       ],
       "sources": [
-        "https://fr.wikipedia.org/wiki/Oussouye"
-      ]
+        "https://fr.wikipedia.org/wiki/Oussouye",
+        "https://www.au-senegal.com/campement-villageois-d-oussouye,086.html?lang=fr",
+        "https://fr.allafrica.com/stories/202512070080.html"
+      ],
+      "access": "À 43 km de Ziguinchor par une route goudronnée (environ 35 minutes), ou 30 km depuis Cap Skirring, selon Au Sénégal ; taxi-brousse depuis Ziguinchor. Elinkine, d'où partent les pirogues pour l'île de Karabane, est proche, mais l'axe Oussouye–Elinkine était signalé très dégradé en décembre 2025. État des routes à vérifier."
     },
     {
       "id": "carabane",
@@ -2524,8 +2533,11 @@
         "Fadiouth Sénégal"
       ],
       "sources": [
-        "https://fr.wikipedia.org/wiki/Joal-Fadiouth"
-      ]
+        "https://fr.wikipedia.org/wiki/Joal-Fadiouth",
+        "https://www.routard.com/fr/guide/afrique/senegal/petite-cote/ile-de-fadiouth",
+        "https://lepetitjournal.com/dakar/a-voir-a-faire/fadiouth-la-decouverte-de-lile-aux-coquillages-245194"
+      ],
+      "access": "Depuis Joal, qu'on rejoint en voiture ou en taxi depuis Dakar ou la Petite-Côte, un pont en bois de 632 m (construit en 2006) mène à l'île, fermée aux voitures. Selon Le Petit Journal (janvier 2026), la visite passe par le Syndicat d'initiative de Joal-Fadiouth : 5 000 FCFA guide compris, 6 000 FCFA de plus pour une balade en pirogue. Tarifs à vérifier."
     },
     {
       "id": "saly",
@@ -2878,8 +2890,11 @@
       ],
       "sources": [
         "https://au-senegal.com/kafountine-un-village-de-casamance,2424.html",
-        "https://fr.allafrica.com/stories/202507010242.html"
-      ]
+        "https://fr.allafrica.com/stories/202507010242.html",
+        "https://www.routard.com/guide_voyage_lieu/17819-kafountine.htm",
+        "https://fr.allafrica.com/stories/202512070080.html"
+      ],
+      "access": "Environ 110 km depuis Ziguinchor : vers le nord par Bignona, puis Diouloulou ; l'axe Bignona–Diouloulou était signalé très dégradé en décembre 2025. Depuis la Gambie, compter environ 1 h 30 depuis l'aéroport international de Banjul. Le Routard conseille de voyager de jour et de rester sur les routes goudronnées. À vérifier avant de partir."
     },
     {
       "id": "mlomp",
@@ -3065,8 +3080,10 @@
         "Phare des Mamelles Dakar"
       ],
       "sources": [
-        "https://fr.wikipedia.org/wiki/Phare_des_Mamelles"
-      ]
+        "https://fr.wikipedia.org/wiki/Phare_des_Mamelles",
+        "https://au-senegal.com/le-phare-des-mamelles,3256.html"
+      ],
+      "access": "Sur l'une des deux collines des Mamelles, qui dominent Dakar. Ouvert du mardi au dimanche de 10 h 30 à 18 h selon Au Sénégal ; entrée indiquée à 3 000 FCFA (200 FCFA pour les élèves), visite guidée complète avec la plate-forme à 3 000 FCFA. Horaires et tarifs à vérifier."
     },
     {
       "id": "grande-mosquee-dakar",
@@ -3122,8 +3139,11 @@
         "Îles de la Madeleine Dakar"
       ],
       "sources": [
-        "https://fr.wikipedia.org/wiki/Parc_national_des_%C3%AEles_de_la_Madeleine"
-      ]
+        "https://fr.wikipedia.org/wiki/Parc_national_des_%C3%AEles_de_la_Madeleine",
+        "https://au-senegal.com/parc-des-iles-de-la-madeleine,2814.html",
+        "https://lepetitjournal.com/dakar/lile-de-la-madeleine-la-nature-preservee-4-km-de-soumbedioune-252851"
+      ],
+      "access": "Seulement en pirogue du parc national : l'embarcadère est sur la Corniche ouest, à l'ouest de la plage de Soumbédioune, juste après la Cour de cassation. Départs de 9 h à 17 h ; guide et gilet de sauvetage obligatoires, 4 heures au plus sur l'île. Tarifs indiqués par Au Sénégal : entrée 1 000 FCFA et pirogue 4 000 FCFA par personne, guide 5 000 FCFA par groupe (Le Petit Journal donne 5 000 FCFA pour la traversée et l'entrée). À vérifier sur place."
     },
     {
       "id": "soumbedioune",
