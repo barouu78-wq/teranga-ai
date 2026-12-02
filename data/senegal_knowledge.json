@@ -2128,7 +2128,8 @@
       ],
       "sources": [
         "https://en.wikipedia.org/wiki/Tivaouane"
-      ]
+      ],
+      "access": "Dans la région de Thiès ; la route nationale 2 (Dakar–Saint-Louis) passe près de la ville. Lieu saint de la Tidjaniya : chaque semaine, des fidèles viennent visiter les tombes des guides religieux, notamment celle d'El Hadji Malick Sy (Wikipédia). Conditions de visite et tenue à vérifier sur place."
     },
     {
       "id": "popenguine",
@@ -2352,8 +2353,10 @@
         "fort Bakel Sénégal"
       ],
       "sources": [
-        "https://fr.wikipedia.org/wiki/Bakel_(S%C3%A9n%C3%A9gal)"
-      ]
+        "https://fr.wikipedia.org/wiki/Bakel_(S%C3%A9n%C3%A9gal)",
+        "https://en.wikipedia.org/wiki/Bakel,_Senegal"
+      ],
+      "access": "Dans la région de Tambacounda, sur la rive gauche du fleuve Sénégal, à 65 km de la frontière malienne ; une pirogue relie Bakel à Gouraye, en Mauritanie (Wikipédia). Route et durée depuis Tambacounda à vérifier."
     },
     {
       "id": "kidira",
@@ -2607,8 +2610,10 @@
       "sources": [
         "https://fr.wikipedia.org/wiki/Parc_national_du_Niokolo-Koba",
         "https://au-senegal.com/le-parc-national-du-niokolo-koba,009.html",
-        "https://www.routard.com/fr/guide/afrique/senegal/senegal-oriental/parc-du-niokolo-koba"
-      ]
+        "https://www.routard.com/fr/guide/afrique/senegal/senegal-oriental/parc-du-niokolo-koba",
+        "https://en.wikipedia.org/wiki/Niokolo-Koba_National_Park"
+      ],
+      "access": "Comme pour le parc du Niokolo-Koba : accès par Tambacounda, avec un guide et un véhicule adapté, en saison sèche, car pendant l'hivernage une grande partie des pistes est impraticable. À vérifier avant de partir."
     },
     {
       "id": "desert-de-lompoul",
@@ -2740,8 +2745,10 @@
         "Diourbel Sénégal mosquée"
       ],
       "sources": [
-        "https://au-senegal.com/grande-mosquee-de-diourbel,2958.html"
-      ]
+        "https://au-senegal.com/grande-mosquee-de-diourbel,2958.html",
+        "https://en.wikipedia.org/wiki/Diourbel"
+      ],
+      "access": "À Diourbel, à l'est de Thiès, sur la route N3 qui relie la ville à Dakar (Wikipédia). Lieu de culte : conditions de visite et tenue à vérifier sur place."
     },
     {
       "id": "fort-pinet-laprade-sedhiou",
@@ -2800,7 +2807,8 @@
       "sources": [
         "https://au-senegal.com/les-lieux-incontournables-a-visiter-a-kolda-et-ses-environs,17383.html",
         "https://fr.vikidia.org/wiki/March%C3%A9_de_Diaob%C3%A9"
-      ]
+      ],
+      "access": "Dans la région de Kolda. Le marché hebdomadaire sous-régional, fondé en 1974, se tient chaque mercredi et attire des milliers de marchands (Au Sénégal, avril 2025). Route à vérifier."
     },
     {
       "id": "kaffrine",
@@ -3059,8 +3067,11 @@
       ],
       "sources": [
         "https://en.wikipedia.org/wiki/Kolda",
-        "https://en.wikipedia.org/wiki/Fuladu"
-      ]
+        "https://en.wikipedia.org/wiki/Fuladu",
+        "https://au-senegal.com/comment-rallier-la-casamance-sans-prendre-le-bateau,16597.html",
+        "https://au-senegal.com/les-lieux-incontournables-a-visiter-a-kolda-et-ses-environs,17383.html"
+      ],
+      "access": "Sur la route de l'est vers la Casamance (Dakar–Tambacounda–Kolda–Ziguinchor, environ 900 km au total, en bon état selon Au Sénégal en juillet 2023) : une très grosse journée de route, ou deux jours avec une étape à Tambacounda, Kolda ou Sédhiou. Le marché central de Kolda est ouvert tous les jours. État des routes à vérifier."
     },
     {
       "id": "sedhiou",
@@ -3079,8 +3090,10 @@
       ],
       "sources": [
         "https://en.wikipedia.org/wiki/S%C3%A9dhiou",
-        "https://en.wikipedia.org/wiki/S%C3%A9dhiou_region"
-      ]
+        "https://en.wikipedia.org/wiki/S%C3%A9dhiou_region",
+        "https://au-senegal.com/comment-rallier-la-casamance-sans-prendre-le-bateau,16597.html"
+      ],
+      "access": "Étape possible sur la route de l'est vers la Casamance : le trajet Dakar–Ziguinchor par Tambacounda (environ 900 km) se fait en deux jours avec une escale à Tambacounda, Kolda ou Sédhiou (Au Sénégal, juillet 2023). État des routes à vérifier."
     },
     {
       "id": "koungheul",
