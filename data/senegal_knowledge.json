@@ -2158,7 +2158,7 @@
       "region": "Thiès",
       "locality": "Somone",
       "summary": "Localité côtière connue pour sa lagune.",
-      "history": "Paysage de lagune, mangrove et littoral de la Petite-Côte.",
+      "history": "Lagune où la Somone rejoint l'Atlantique, bordée d'une mangrove de palétuviers rouges. La réserve est née en 1999 à l'initiative des communautés locales, notamment de femmes inquiètes de la dégradation de la mangrove : d'abord réserve naturelle d'intérêt communautaire de 700 hectares, elle est aujourd'hui gérée comme une aire marine protégée de 4 098 hectares (Routard).",
       "what_to_see": "lagune; mangrove; plage; pirogue",
       "latitude": 14.489,
       "longitude": -17.075,
@@ -2168,7 +2168,8 @@
       ],
       "access": "À environ 80 km au sud de Dakar, sur la Petite-Côte, entre Ngaparou et Popenguine ; la lagune se visite en pirogue.",
       "sources": [
-        "https://fr.wikipedia.org/wiki/Somone"
+        "https://fr.wikipedia.org/wiki/Somone",
+        "https://www.routard.com/fr/guide/afrique/senegal/petite-cote/la-somone/reserve-naturelle-de-la-somone"
       ]
     },
     {
@@ -2221,7 +2222,7 @@
       "region": "Fatick",
       "locality": "Palmarin",
       "summary": "Territoire littoral et lagunaire du Sine-Saloum.",
-      "history": "Paysages de mangrove, bolongs, lagunes et littoral.",
+      "history": "La réserve naturelle communautaire de Palmarin a été créée le 15 mai 2001 à l'initiative des populations locales ; elle s'étend sur 10 430 hectares dans le delta du Saloum et ses bolongs, où l'on observe notamment l'ibis sacré et le héron cendré. Palmarin regroupe cinq villages sur 93 km² (Au Sénégal).",
       "what_to_see": "lagunes; mangrove; plage; oiseaux",
       "latitude": 14.02,
       "longitude": -16.75,
@@ -2232,7 +2233,8 @@
       "sources": [
         "https://fr.wikipedia.org/wiki/Palmarin",
         "https://en.wikivoyage.org/wiki/Palmarin",
-        "https://au-senegal.com/palmarin-l-entree-privilegiee-du-sine-saloum,16260.html"
+        "https://au-senegal.com/palmarin-l-entree-privilegiee-du-sine-saloum,16260.html",
+        "https://au-senegal.com/reserve-naturelle-communautaire-de-palmarin,6917.html"
       ],
       "access": "Depuis Dakar, la N1 par Mbour puis Joal ; selon Wikivoyage, après Joal la route devient une piste de latérite, en mauvais état et parfois impraticable sans 4x4 à la saison des pluies. Au carrefour de Samba Dia, suivre les panneaux vers le sud. En transport en commun : Dakar–Joal, puis Joal–Palmarin. Pour visiter la réserve, s'adresser à l'office de l'écotourisme ou aux écogardes. État de la route à vérifier."
     },
@@ -2264,7 +2266,7 @@
       "region": "Louga",
       "locality": "Linguère",
       "summary": "Ville du Ferlo au cœur d'une zone pastorale du nord.",
-      "history": "Repère important pour comprendre les paysages sahéliens et le pastoralisme.",
+      "history": "Selon Wikipédia, Linguère fut la capitale de l'empire du Djolof puis du royaume du Djolof ; « lingeer » était aussi le titre des reines et princesses wolof et sérères. La ville était le terminus d'un embranchement ferroviaire, dont la gare est aujourd'hui en ruine. Elle reste un repère du Ferlo et du pastoralisme.",
       "what_to_see": "Ferlo; élevage; paysages sahéliens",
       "latitude": 15.395,
       "longitude": -15.12,
@@ -2329,7 +2331,7 @@
       "region": "Matam",
       "locality": "Matam",
       "summary": "Paysage fluvial majeur du Fouta-Toro.",
-      "history": "Le fleuve structure les activités agricoles, les mobilités et les paysages de la vallée.",
+      "history": "Le fleuve structure les activités agricoles, les mobilités et les paysages de la vallée. Selon une tradition orale rapportée par Le Soleil (janvier 2025), Matam aurait été fondée en 1512 par Farba Boubou Samba Gaye, un pêcheur venu de Koukani, près de Bakel, sous le nom de Sinthiou Jamm Hara (« village de paix et d'abondance ») ; sous le gouverneur Faidherbe, une escale y fut établie face aux forces d'El Hadj Omar Tall. Matam est aujourd'hui la capitale d'une région de trois départements : Kanel, Matam et Ranérou Ferlo.",
       "what_to_see": "fleuve; agriculture; paysages",
       "latitude": 15.655,
       "longitude": -13.255,
@@ -2340,7 +2342,9 @@
       "sources": [
         "https://fr.wikipedia.org/wiki/Matam_(S%C3%A9n%C3%A9gal)",
         "https://en.wikipedia.org/wiki/Matam,_Senegal",
-        "https://en.wikipedia.org/wiki/Ourossogui"
+        "https://en.wikipedia.org/wiki/Ourossogui",
+        "https://lesoleil.sn/actualites/arts-et-culture/video-les-origines-de-matam-de-sinthiou-jamm-hara-a-la-ville-actuelle/",
+        "https://en.wikipedia.org/wiki/Matam_Region"
       ],
       "access": "À Matam, capitale régionale au bord du fleuve Sénégal, à la frontière mauritanienne ; Ourossogui, juste au sud-ouest, est au croisement des routes N2 et N3 (Wikipédia). Durée depuis Dakar à vérifier."
     },
@@ -2372,7 +2376,7 @@
       "region": "Tambacounda",
       "locality": "Kidira",
       "summary": "Localité frontalière de l'est du Sénégal, au bord de la Falémé, affluent du fleuve Sénégal.",
-      "history": "Principal point de passage entre le Sénégal et le Mali, où le commerce tient une grande place.",
+      "history": "Principal point de passage entre le Sénégal et le Mali, où le commerce tient une grande place. La ville est à la croisée des routes N1 et N2, de la voie ferrée Dakar–Bamako et de la Falémé : un pont routier et un pont ferroviaire la relient à Diboli, au Mali (Wikipédia).",
       "what_to_see": "fleuve; frontière; échanges",
       "latitude": 14.45,
       "longitude": -12.21,
@@ -2393,7 +2397,7 @@
       "region": "Kédougou",
       "locality": "Bandafassi",
       "summary": "Territoire culturel du Pays Bassari.",
-      "history": "Village et paysage associés aux communautés bédik et aux reliefs du Sénégal oriental.",
+      "history": "Cœur de la zone bédik du Pays Bassari, inscrit au patrimoine mondial de l'UNESCO en 2012 avec la zone bassari de Salémata et la zone peule de Dindéfello. La zone de Bandafassi couvre 181 km² ; les peuples bassari, peul et bédik se sont installés dans la région entre le XIᵉ et le XIXᵉ siècle (Au Sénégal, juillet 2012).",
       "what_to_see": "culture bédik; collines; villages",
       "latitude": 12.53,
       "longitude": -12.32,
@@ -2404,7 +2408,9 @@
       "sources": [
         "https://fr.wikipedia.org/wiki/Bandafassi",
         "https://www.routard.com/fr/guide/afrique/senegal/senegal-oriental",
-        "https://au-senegal.com/les-bassaris-et-les-bediks,3616.html?lang=fr"
+        "https://au-senegal.com/les-bassaris-et-les-bediks,3616.html?lang=fr",
+        "https://au-senegal.com/les-paysages-culturels-bassari-peul-et-bedik-classes-par-l-unesco,3539.html",
+        "https://en.wikipedia.org/wiki/Bassari_Country"
       ],
       "access": "À une quinzaine de kilomètres de Kédougou ; porte d'entrée du pays Bassari, avec un centre d'interprétation culturel (Routard). Depuis Dakar, la région se rejoint par la route en plus de 8 heures, par Tambacounda puis Kédougou. Les villages bédik, sur les collines, sont difficiles d'accès : un guide local est fortement conseillé. À vérifier."
     },
@@ -2415,7 +2421,7 @@
       "region": "Kédougou",
       "locality": "Salémata",
       "summary": "Territoire culturel du Pays Bassari.",
-      "history": "Zone de villages, reliefs et pratiques culturelles du sud-est sénégalais.",
+      "history": "Centre de la zone bassari du Pays Bassari, inscrit au patrimoine mondial de l'UNESCO en 2012 ; cette zone couvre 242 km² au sud de Salémata. Le nom « Bassari » vient des Peuls : les Bassari se nomment eux-mêmes Beliyan (Au Sénégal, juillet 2012).",
       "what_to_see": "culture bassari; paysages; villages",
       "latitude": 12.71,
       "longitude": -12.82,
@@ -2426,7 +2432,9 @@
       "sources": [
         "https://fr.wikipedia.org/wiki/Sal%C3%A9mata",
         "https://www.seneweb.com/news/Video/desenclavement-de-la-region-orientale-la_n_425679.html",
-        "https://au-senegal.com/fetes-bassari-a-ethiolo-et-oubadji-en-mai,6761.html"
+        "https://au-senegal.com/fetes-bassari-a-ethiolo-et-oubadji-en-mai,6761.html",
+        "https://au-senegal.com/les-paysages-culturels-bassari-peul-et-bedik-classes-par-l-unesco,3539.html",
+        "https://en.wikipedia.org/wiki/Bassari_Country"
       ],
       "access": "À 77,6 km de Kédougou par la route bitumée Kédougou–Salémata, ouverte en novembre 2023 (Seneweb). Le village bassari d'Éthiolo est à quelques kilomètres de Salémata, Oubadji à 30 km à l'ouest (Au Sénégal). État de la route et durées à vérifier."
     },
@@ -2479,7 +2487,7 @@
       "region": "Ziguinchor",
       "locality": "Diembering",
       "summary": "Village côtier de Casamance connu pour son architecture et son environnement.",
-      "history": "Paysage culturel et littoral de Basse-Casamance.",
+      "history": "Village diola à quelques kilomètres de Cap Skirring, entre plages, rizières et bolongs, où la culture diola, la nature et la spiritualité se mêlent. Il doit faire face à l'érosion côtière et au manque d'infrastructures touristiques durables (Au Sénégal, novembre 2025).",
       "what_to_see": "cases; plage; culture diola",
       "latitude": 12.404,
       "longitude": -16.772,
