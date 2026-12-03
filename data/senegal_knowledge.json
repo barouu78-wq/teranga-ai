@@ -2273,8 +2273,10 @@
         "Ferlo Sénégal"
       ],
       "sources": [
-        "https://fr.wikipedia.org/wiki/Lingu%C3%A8re_(ville)"
-      ]
+        "https://fr.wikipedia.org/wiki/Lingu%C3%A8re_(ville)",
+        "https://en.wikipedia.org/wiki/Lingu%C3%A8re"
+      ],
+      "access": "Sur la route N3, qui la relie à Touba et Dakar à l'ouest et à Ourossogui à l'est ; une gare routière dessert Louga, Dahra, Touba et Dakar. L'ancienne gare ferroviaire est en ruine (Wikipédia). Durées à vérifier."
     },
     {
       "id": "podor",
@@ -2315,8 +2317,10 @@
         "fleuve Sénégal Richard Toll"
       ],
       "sources": [
-        "https://fr.wikipedia.org/wiki/Richard-Toll"
-      ]
+        "https://fr.wikipedia.org/wiki/Richard-Toll",
+        "https://en.wikipedia.org/wiki/Richard_Toll"
+      ],
+      "access": "Sur la rive sud du fleuve Sénégal, juste à l'est de Rosso (Wikipédia) ; le lac de Guiers est tout proche. Route et durée depuis Saint-Louis à vérifier."
     },
     {
       "id": "matam-fleuve",
@@ -2334,8 +2338,11 @@
         "Matam Sénégal"
       ],
       "sources": [
-        "https://fr.wikipedia.org/wiki/Matam_(S%C3%A9n%C3%A9gal)"
-      ]
+        "https://fr.wikipedia.org/wiki/Matam_(S%C3%A9n%C3%A9gal)",
+        "https://en.wikipedia.org/wiki/Matam,_Senegal",
+        "https://en.wikipedia.org/wiki/Ourossogui"
+      ],
+      "access": "À Matam, capitale régionale au bord du fleuve Sénégal, à la frontière mauritanienne ; Ourossogui, juste au sud-ouest, est au croisement des routes N2 et N3 (Wikipédia). Durée depuis Dakar à vérifier."
     },
     {
       "id": "bakel",
@@ -2373,8 +2380,11 @@
         "Kidira Sénégal"
       ],
       "sources": [
-        "https://fr.wikipedia.org/wiki/Kidira"
-      ]
+        "https://fr.wikipedia.org/wiki/Kidira",
+        "https://en.wikipedia.org/wiki/Kidira",
+        "https://fr.allafrica.com/stories/202601270249.html"
+      ],
+      "access": "À environ 600 km à l'est de Dakar, sur les routes N1 et N2 et la voie ferrée Dakar–Bamako ; deux ponts, l'un routier, l'autre ferroviaire, franchissent la Falémé vers Diboli, au Mali (Wikipédia). Des travaux étaient en cours sur la route Bakel–Kidira en janvier 2026 (APS) : à vérifier."
     },
     {
       "id": "bandafassi",
@@ -2767,8 +2777,10 @@
       ],
       "sources": [
         "https://en.wikipedia.org/wiki/S%C3%A9dhiou",
-        "https://au-senegal.com/a-sedhiou-le-fort-pinet-laprade-menace-par-l-oubli,17990.html"
-      ]
+        "https://au-senegal.com/a-sedhiou-le-fort-pinet-laprade-menace-par-l-oubli,17990.html",
+        "https://au-senegal.com/comment-rallier-la-casamance-sans-prendre-le-bateau,16597.html"
+      ],
+      "access": "À Sédhiou, au bord du fleuve Casamance (Wikipédia). Sédhiou est une étape possible sur la route de l'est vers la Casamance, par Tambacounda (Au Sénégal, juillet 2023). Conditions de visite à vérifier."
     },
     {
       "id": "arbre-moussa-molo-kolda",
@@ -2786,8 +2798,10 @@
         "Kolda Haute Casamance"
       ],
       "sources": [
-        "https://au-senegal.com/les-lieux-incontournables-a-visiter-a-kolda-et-ses-environs,17383.html"
-      ]
+        "https://au-senegal.com/les-lieux-incontournables-a-visiter-a-kolda-et-ses-environs,17383.html",
+        "https://au-senegal.com/comment-rallier-la-casamance-sans-prendre-le-bateau,16597.html"
+      ],
+      "access": "À Kolda, sur la route de l'est vers la Casamance (Dakar–Tambacounda–Kolda–Ziguinchor), selon Au Sénégal (juillet 2023). À vérifier."
     },
     {
       "id": "marche-de-diaobe",
@@ -3004,12 +3018,15 @@
       ],
       "sources": [
         "https://au-senegal.com/au-coeur-des-manufactures-senegalaises-des-arts-decoratifs,10763.html",
-        "https://www.dakaractu.com/Senegal-le-nouveau-souffle-des-manufactures-de-Thies-fleuron-culturel-de-Senghor_a247804.html"
+        "https://www.dakaractu.com/Senegal-le-nouveau-souffle-des-manufactures-de-Thies-fleuron-culturel-de-Senghor_a247804.html",
+        "https://au-senegal.com/manufactures-senegalaises-des-arts-decoratifs,2837.html?utm_campain=2837",
+        "https://en.wikipedia.org/wiki/Thi%C3%A8s"
       ],
       "aliases": [
         "MSAD",
         "Manufactures de Thiès"
-      ]
+      ],
+      "access": "Quartier 10e RIAOM, à Thiès (Au Sénégal) ; Thiès est à environ 1 heure de Dakar par l'autoroute à péage. Jours et horaires de visite à vérifier auprès des Manufactures."
     },
     {
       "id": "louga",
@@ -3028,7 +3045,8 @@
       "sources": [
         "https://en.wikipedia.org/wiki/Louga",
         "https://en.wikipedia.org/wiki/Louga_region"
-      ]
+      ],
+      "access": "À 203 km de Dakar, reliée par la route à Saint-Louis au nord-ouest et à Dakar au sud-ouest (Wikipédia). Durée à vérifier."
     },
     {
       "id": "ourossogui",
@@ -3047,8 +3065,10 @@
       ],
       "sources": [
         "https://en.wikipedia.org/wiki/Ouro_Sogui",
-        "https://citypopulation.de/en/senegal/mun/admin/matam/SN09025200__ourossogui/"
-      ]
+        "https://citypopulation.de/en/senegal/mun/admin/matam/SN09025200__ourossogui/",
+        "https://en.wikipedia.org/wiki/Ourossogui"
+      ],
+      "access": "Sur les routes N2 et N3, juste au sud-ouest de Matam (Wikipédia). Durée depuis Dakar à vérifier."
     },
     {
       "id": "kolda",
@@ -3111,8 +3131,10 @@
       ],
       "sources": [
         "https://en.wikipedia.org/wiki/Koungheul",
-        "https://en.wikipedia.org/wiki/Kaffrine_region"
-      ]
+        "https://en.wikipedia.org/wiki/Kaffrine_region",
+        "https://au-senegal.com/les-cercles-megalithiques,2582.html"
+      ],
+      "access": "Entre Kaolack et Tambacounda, sur la route de l'est : à 142 km de Kaolack et 60 km de Kaffrine (Au Sénégal ; Wikipédia). Durée à vérifier."
     },
     {
       "id": "phare-des-mamelles",
@@ -3529,8 +3551,10 @@
         "cercles mégalithiques Nioro"
       ],
       "sources": [
-        "https://fr.wikipedia.org/wiki/Nioro_du_Rip"
-      ]
+        "https://fr.wikipedia.org/wiki/Nioro_du_Rip",
+        "https://en.wikipedia.org/wiki/Nioro_du_Rip"
+      ],
+      "access": "Sur la route nationale N4, qui relie Kaolack à Ziguinchor par la Gambie, à environ 60 km de Kaolack et 27 km de la frontière gambienne (Wikipédia). À vérifier."
     },
     {
       "id": "thilogne",
@@ -3548,8 +3572,10 @@
         "Thilogne Fouta"
       ],
       "sources": [
-        "https://fr.wikipedia.org/wiki/Thilogne"
-      ]
+        "https://fr.wikipedia.org/wiki/Thilogne",
+        "https://en.wikipedia.org/wiki/Thilogne"
+      ],
+      "access": "Reliée à Dakar par la route N2, à 20 km de Kaédi, en Mauritanie (Wikipédia). Durée à vérifier."
     },
     {
       "id": "ile-a-morphil",
@@ -3607,8 +3633,11 @@
         "Kaskas Fouta"
       ],
       "sources": [
-        "https://fr.wikipedia.org/wiki/Cas-Cas"
-      ]
+        "https://fr.wikipedia.org/wiki/Cas-Cas",
+        "https://www.ndarinfo.com/ile-a-Morphil-Macky-Sall-Inaugure-la-route-Carrefour-Rn2-Medina-Ndiathbe-Cas-Cas-Salde-Pete_a31647.html",
+        "https://www.au-senegal.com/podor-et-l-ile-a-morphil,1615.html?lang=fr"
+      ],
+      "access": "Sur l'île à Morphil : la route Carrefour RN2–Médina Ndiathbé–Cas-Cas–Saldé–Pété a été inaugurée en juin 2021, et il restait alors 33 km à bitumer entre Demett et Cas-Cas (Ndarinfo). L'île se rejoint aussi par piste depuis Podor ou par bac depuis Ndioum (Au Sénégal). État des routes à vérifier."
     },
     {
       "id": "sinthiou-bamambe",

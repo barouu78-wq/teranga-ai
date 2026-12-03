@@ -126,3 +126,21 @@ def test_acces_lot_5_interieur_et_est():
         assert extrait in acces, ident
         assert "vérifier" in acces, ident
     assert sum(1 for p in places.values() if not p.get("access")) <= 16
+
+
+def test_acces_lot_6_fleuve_fouta_ferlo():
+    """2 décembre 2026, lot 6 : Linguère, Richard-Toll, Matam, Kidira, Louga, Ourossogui, Thilogne, Koungheul, Nioro du
+    Rip, Cas-Cas, fort de Sédhiou, Manufactures de Thiès, arbre de Moussa Molo. Restent sans source d'accès : Aéré Lao,
+    Waoundé et Sinthiou Bamambé (pages introuvables)."""
+    places = _places()
+    attendus = {
+        "linguere": "N3", "richard-toll": "Rosso", "matam-fleuve": "N2", "kidira": "Diboli", "louga": "203 km",
+        "ourossogui": "N2", "thilogne": "Kaédi", "koungheul": "Kaffrine", "nioro-du-rip": "N4",
+        "cas-cas": "Demett", "fort-pinet-laprade-sedhiou": "Casamance", "manufactures-thies": "RIAOM",
+        "arbre-moussa-molo-kolda": "Kolda",
+    }
+    for ident, extrait in attendus.items():
+        acces = places[ident].get("access", "")
+        assert extrait in acces, ident
+        assert "vérifier" in acces, ident
+    assert sum(1 for p in places.values() if not p.get("access")) <= 3
