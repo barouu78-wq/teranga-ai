@@ -422,7 +422,7 @@ SEO_PAGES = {
             ("Peut-on préparer un voyage complet ?", "Oui. Teranga AI peut structurer un itinéraire et distinguer les informations indicatives des données à vérifier."),
             ("Les prix et horaires sont-ils garantis ?", "Non. Les tarifs, horaires, disponibilités et conditions doivent être vérifiés avec des sources récentes.")
         ],
-        "related": [("senegal", "Guide du Sénégal"), ("dakar", "Dakar"), ("visiter-goree", "Gorée"), ("regions-senegal", "14 régions")]
+        "related": [("itineraires-senegal", "Itinéraires jour par jour"), ("senegal", "Guide du Sénégal"), ("dakar", "Dakar"), ("visiter-goree", "Gorée"), ("regions-senegal", "14 régions")]
     },
     "transport-senegal": {
         "title": "Transport Sénégal : Dakar, AIBD et trajets | Teranga AI",
