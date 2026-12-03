@@ -4,12 +4,13 @@ Chaque étape est une fiche de `data/senegal_knowledge.json` qui a un accès sou
 son texte « Comment y aller » tels quels, avec un lien vers la fiche (où sont les sources). Le découpage en jours est
 une proposition de Teranga AI, pas un fait : aucune durée de trajet, aucun prix ni horaire n'est ajouté ici.
 """
+import base64
 import json
 from html import escape
 
 from flask import Response
 
-from services.seo import place_href, region_slug
+from services.seo import place_href
 from services.site_layout import HEAD_ASSETS, body_tag, site_footer, site_header
 
 INTRO_COMMUNE = (
@@ -78,6 +79,12 @@ ITINERAIRES = {
 }
 
 
+def lien_planificateur(regions) -> str:
+    """Charge utile « #trip= » du planificateur : JSON en base64 URL, sans « = » final (même format que encodeTrip)."""
+    brut = json.dumps({"regions": list(regions)}, ensure_ascii=False).encode("utf-8")
+    return base64.urlsafe_b64encode(brut).decode("ascii").rstrip("=")
+
+
 def _titre_page(titre: str, limite: int = 65) -> str:
     """Le titre le plus complet qui tient dans les résultats Google (~65 caractères, comme les fiches de lieux)."""
     for candidat in (f"{titre} : itinéraire jour par jour | Teranga AI", f"{titre} : itinéraire | Teranga AI",
@@ -131,8 +138,10 @@ def render_itineraire(slug: str, site_url: str, places):
                 + (f'<p><strong>Comment y aller :</strong> {escape(acces)}</p>' if acces else "")
             )
         jours_html.append(f'<section><h2>Jour {numero} · {escape(theme)}</h2>{"".join(blocs)}</section>')
-    region = region_slug(etapes[0]["region"]) if etapes and etapes[0].get("region") else ""
-    planif = f"/trip-planner?region={region}" if region else "/trip-planner"
+    # Le planificateur relit un voyage partagé dans « #trip=… » (static/trip-planner.js, applySharedTrip) : les
+    # régions du circuit y arrivent cochées (relecture Codex de #736 : « ?region= » n'était lu par personne).
+    regions = list(dict.fromkeys(str(p["region"]) for p in etapes if p.get("region")))
+    planif = "/trip-planner#trip=" + lien_planificateur(regions) if regions else "/trip-planner"
     autres = "".join(
         f'<a href="/itineraires/{s}">{escape(i["titre"])}</a>' for s, i in ITINERAIRES.items() if s != slug
     )

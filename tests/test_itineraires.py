@@ -39,7 +39,11 @@ def test_une_page_reprend_le_texte_des_fiches_et_renvoie_au_planificateur():
     assert 'href="/lieux/oussouye"' in html
     assert "43 km de Ziguinchor" in html  # le texte « Comment y aller » de la fiche, tel quel
     assert oussouye["summary"].split(" ")[0] in html
-    assert 'href="/trip-planner' in html
+    # Le bouton du planificateur transmet les régions du circuit (« #trip= », lu par applySharedTrip).
+    import base64
+    lien = re.search(r'href="/trip-planner#trip=([A-Za-z0-9_-]+)"', html).group(1)
+    charge = json.loads(base64.urlsafe_b64decode(lien + "=" * (-len(lien) % 4)).decode("utf-8"))
+    assert charge == {"regions": ["Ziguinchor"]}
     assert "vérifier" in html
     ld = json.loads(re.search(r'<script type="application/ld\+json">(.*?)</script>', html, re.S).group(1))
     (trip,) = [n for n in ld["@graph"] if n["@type"] == "TouristTrip"]
