@@ -144,3 +144,16 @@ def test_acces_lot_6_fleuve_fouta_ferlo():
         assert extrait in acces, ident
         assert "vérifier" in acces, ident
     assert sum(1 for p in places.values() if not p.get("access")) <= 3
+
+
+def test_histoires_lot_1_plus_de_texte_vague():
+    """3 décembre 2026 : 8 fiches n'avaient qu'une phrase générale (« Paysage de lagune… »). Faits datés et sourcés
+    (Routard, Au Sénégal, Le Soleil, Wikipédia) ; la fondation de Matam en 1512 reste présentée comme une tradition orale."""
+    places = _places()
+    attendus = {
+        "somone": "1999", "palmarin": "15 mai 2001", "linguere": "Djolof", "matam-fleuve": "tradition orale",
+        "kidira": "Diboli", "bandafassi": "2012", "salemata": "Beliyan", "diembering": "érosion",
+    }
+    for ident, extrait in attendus.items():
+        assert extrait in places[ident]["history"], ident
+        assert len(places[ident]["history"]) >= 200, ident
