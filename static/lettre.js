@@ -1,18 +1,19 @@
 // Lettre de motivation (/lettre-de-motivation, 4 décembre 2026) : envoie le parcours (et l'offre) à /api/lettre, puis
 // compose la lettre : en-tête avec les coordonnées, lieu et date, objet, « Madame, Monsieur », le corps écrit par l'IA,
 // la formule de politesse et le nom. Les coordonnées ne quittent jamais ce navigateur. Tout le texte venu de l'IA passe
-// par textContent, jamais par innerHTML. La lettre et les coordonnées sont gardées dans ce navigateur (localStorage).
+// par textContent, jamais par innerHTML. Rien n'est gardé dans le navigateur, ni la lettre ni les coordonnées : sur un
+// téléphone partagé ou au cybercafé, la personne suivante ne les retrouve pas (alerte CodeQL de #738). On copie la
+// lettre ou on la télécharge en PDF. Seul le CV déjà fait sur /cv est relu, s'il existe.
 (function(){
   'use strict';
   const $=id=>document.getElementById(id);
-  const CLE='teranga-lettre',CLE_CV='teranga-cv';
+  const CLE_CV='teranga-cv';
   const ERREUR='La lettre n’a pas pu être écrite. Réessaie dans un moment.';
   const AIDE_PARCOURS='Écris ton parcours en quelques phrases : tes études, puis un travail, un stage ou un petit job.';
   const POLITESSE='Je vous prie d’agréer, Madame, Monsieur, l’expression de mes salutations distinguées.';
 
   function erreur(t){$('lmErreur').textContent=t||'';}
   function lire(cle){try{return JSON.parse(localStorage.getItem(cle)||'null');}catch(_){return null;}}
-  function ecrire(cle,v){try{localStorage.setItem(cle,JSON.stringify(v));}catch(_){}}
   // Étapes comptées par le serveur chaque mois, sans rien de ce que la personne écrit (routes/monetization.py).
   const signales=new Set();
   function etape(nom){
@@ -87,9 +88,7 @@
     return blocs.join('\n\n');
   }
   function coordonnees(){
-    const c={nom:$('lmNom').value.trim(),ville:$('lmVille').value.trim(),telephone:$('lmTelephone').value.trim(),email:$('lmEmail').value.trim()};
-    ecrire(CLE+'-coord',c);
-    return c;
+    return {nom:$('lmNom').value.trim(),ville:$('lmVille').value.trim(),telephone:$('lmTelephone').value.trim(),email:$('lmEmail').value.trim()};
   }
   function liste_(id,items){
     const bloc=$(id),ul=bloc.querySelector('ul');ul.replaceChildren();
@@ -141,7 +140,7 @@
       if(r.status===403&&d.error==='csrf'){r=await envoyer();d=await r.json().catch(()=>({}));}
       if(!r.ok||!d.lettre){erreur(d.error&&d.error!=='csrf'?d.error:ERREUR);return;}
       const garde={texte:composer(d.lettre,demande,coord),a_verifier:d.lettre.a_verifier||[],alerte:d.lettre.alerte||''};
-      ecrire(CLE,garde);afficher(garde,true);
+      afficher(garde,true);
     }catch(_){erreur(ERREUR);}
     finally{bouton.disabled=false;bouton.textContent='Écrire ma lettre';bouton.removeAttribute('aria-busy');}
   }
@@ -158,8 +157,6 @@
     champ.focus();champ.setSelectionRange(champ.value.length,champ.value.length);erreur('');
   }));
   $('lmUtiliserCv').addEventListener('click',utiliserCv);
-  // Une correction dans la lettre est gardée (rechargement, retour sur la page).
-  $('lmTexte').addEventListener('input',()=>{const g=lire(CLE);if(g){g.texte=$('lmTexte').innerText;ecrire(CLE,g);}});
   $('lmCopier').addEventListener('click',async()=>{
     try{await navigator.clipboard.writeText($('lmTexte').innerText);$('lmCopie').textContent='Lettre copiée : colle-la dans ton e-mail ou ton message.';etape('lettre-copie');}
     catch(_){$('lmCopie').textContent='Copie impossible ici : sélectionne le texte de la lettre et copie-le.';}
@@ -174,16 +171,11 @@
     setTimeout(fin,1000);
   });
   $('lmRecommencer').addEventListener('click',()=>{
-    try{localStorage.removeItem(CLE);}catch(_){}
     $('lmResultat').hidden=true;$('lmForm').hidden=false;$('lmEcrire').focus();
   });
 
   // ?poste=… (pages des offres d'emploi ou du CV) : le poste est prérempli, la personne peut le changer.
   try{const p=(new URLSearchParams(location.search).get('poste')||'').trim().slice(0,120);if(p)$('lmPoste').value=p;}catch(_){}
-  const c=lire(CLE+'-coord');
-  if(c&&typeof c==='object')[['lmNom','nom'],['lmVille','ville'],['lmTelephone','telephone'],['lmEmail','email']].forEach(([id,k])=>{if(texte(c[k]))$(id).value=texte(c[k]);});
   $('lmBlocCv').hidden=!cvGarde();
   afficherType();
-  const garde=lire(CLE);
-  if(garde&&typeof garde.texte==='string'&&garde.texte)afficher(garde);
 })();

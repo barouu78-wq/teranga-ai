@@ -1,8 +1,8 @@
 """Lettre de motivation dans un vrai navigateur (téléphone, 390 px) : skill free-tools, « go » du 4 décembre 2026.
 
-Le parcours et l'offre partent à /api/lettre (réponse simulée ici) ; les coordonnées restent dans le navigateur et
-n'entrent que dans l'en-tête. La lettre revient complète (en-tête, objet, corps, politesse), se corrige, reste après un
-rechargement, se copie et s'imprime. Le texte de l'IA n'est jamais interprété comme du HTML.
+Le parcours et l'offre partent à /api/lettre (réponse simulée ici) ; les coordonnées ne sont jamais envoyées et
+n'entrent que dans l'en-tête. La lettre revient complète (en-tête, objet, corps, politesse), se corrige, se copie
+et s'imprime ; rien n'est gardé dans le navigateur. Le texte de l'IA n'est jamais interprété comme du HTML.
 """
 
 import json
@@ -66,15 +66,19 @@ def test_une_reponse_a_une_offre_donne_une_lettre_complete_qui_reste_sur_le_tele
     assert page.evaluate("document.querySelectorAll('#cvLettre img').length === 0 && !window.piege")
     assert page.get_by_text("Depuis quand es-tu disponible ?").is_visible()
     assert page.evaluate("document.documentElement.scrollWidth <= window.innerWidth")
-    # Correction dans la lettre, gardée après un rechargement.
+    # Correction dans la lettre, puis PDF.
     page.locator("#lmTexte").click()
     page.keyboard.press("Control+End")
     page.keyboard.type(" Sow")
-    page.reload()
-    page.get_by_role("heading", name="Ta lettre est prête").wait_for()
     assert page.locator("#lmTexte").inner_text().rstrip().endswith("Awa Ndiaye Sow")
     page.get_by_role("button", name="Télécharger en PDF").click()
     assert page.evaluate("window.__imprime") == 1
+    # Rien n'est gardé dans le navigateur (alerte CodeQL de #738 : téléphone partagé, cybercafé) : après un
+    # rechargement, ni la lettre ni les coordonnées ne reviennent.
+    garde = page.evaluate("JSON.stringify([Object.entries(localStorage), Object.entries(sessionStorage)])")
+    assert "Awa" not in garde and "77 000" not in garde and "Madame" not in garde, garde
+    page.reload()
+    assert page.locator("#lmResultat").is_hidden() and page.input_value("#lmNom") == "" and page.input_value("#lmTelephone") == ""
     assert page.errors == []
 
 

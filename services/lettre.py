@@ -123,7 +123,8 @@ FAQ_LETTRE = (
      "politesse. Tu peux tout corriger avant de l’enregistrer."),
     ("C’est gratuit ? Ma lettre est-elle gardée ?",
      "C’est gratuit et sans compte. Ton parcours et l’offre sont envoyés à l’IA (Claude, d’Anthropic) seulement pour "
-     "écrire ta lettre : Teranga ne les garde pas. Tes coordonnées ne sont pas envoyées, elles restent sur ton téléphone."),
+     "écrire ta lettre : Teranga ne les garde pas. Tes coordonnées ne sont pas envoyées : elles servent seulement à "
+     "l’en-tête. Rien n’est gardé, même sur ton téléphone : copie ta lettre ou télécharge-la en PDF."),
     ("Une offre me demande de payer : est-ce normal ?",
      'Non. Une vraie offre ne demande jamais d’argent : frais de dossier ou formation payante obligatoire sont des '
      'signes d’arnaque. Les sites d’offres réunis par Teranga : <a href="/offres-emploi">voir les offres d’emploi</a>.'),
@@ -179,7 +180,7 @@ def page_lettre(site_url: str) -> str:
 <div class="cv-champ"><label for="lmTelephone">Téléphone</label><input id="lmTelephone" type="tel" maxlength="40" autocomplete="tel"></div>
 <div class="cv-champ"><label for="lmEmail">E-mail</label><input id="lmEmail" type="email" maxlength="120" autocomplete="email"></div>
 </details>
-<p class="cv-note">Ton parcours et l’offre sont envoyés à l’IA (Claude, d’Anthropic) seulement pour écrire ta lettre&nbsp;: Teranga ne les garde pas. Tes coordonnées ne sont pas envoyées&nbsp;: elles restent sur ton téléphone.</p>
+<p class="cv-note">Ton parcours et l’offre sont envoyés à l’IA (Claude, d’Anthropic) seulement pour écrire ta lettre&nbsp;: Teranga ne les garde pas. Tes coordonnées ne sont pas envoyées&nbsp;: elles servent seulement à l’en-tête. Rien n’est gardé&nbsp;: copie ta lettre ou télécharge-la en PDF.</p>
 <button class="cv-bouton cv-principal" type="submit" id="lmEcrire">Écrire ma lettre</button>
 <p class="cv-erreur" id="lmErreur" role="alert"></p>
 </form>
