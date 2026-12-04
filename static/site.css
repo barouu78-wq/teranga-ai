@@ -275,6 +275,12 @@ body.hote main h2{margin-top:26px}
 .cv-bloc-parcours{display:grid;gap:16px}
 .cv-champ label{font-weight:700}
 .cv-champ label small{font-weight:400;color:var(--muted)}
+/* Lettre de motivation (4 décembre 2026) : coordonnées repliées, la ligne se touche (44 px au moins). */
+.lm-coordonnees{border:1px solid var(--line-strong);border-radius:16px;padding:0 14px;background:var(--surface)}
+.lm-coordonnees summary{min-height:48px;display:flex;align-items:center;cursor:pointer;font-weight:700}
+.lm-coordonnees summary small{font-weight:400;color:var(--muted);margin-left:.3em}
+.lm-coordonnees[open]{padding-bottom:14px}
+.lm-coordonnees[open] .cv-champ+.cv-champ{margin-top:10px}
 .cv-champ input[type=text],.cv-champ textarea{width:100%;min-height:48px;padding:12px 14px;border-radius:14px;border:1px solid var(--line-strong);background:var(--surface);color:var(--ink);font:inherit}
 .cv-etiquette{font-weight:700}
 .cv-fichier{position:absolute;width:1px;height:1px;opacity:0;overflow:hidden}

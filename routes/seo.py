@@ -39,6 +39,7 @@ SITEMAP_SOURCES = {
     "telecharger": ["routes/android.py"],
     "fetes": ["routes/events.py", "services/events.py"],
     "cv": ["routes/cv.py", "services/cv.py"],
+    "lettre": ["services/lettre.py"],
     "offres-emploi": ["services/offres_emploi.py"],
     "guides": ["services/seo.py", "data/senegal_knowledge.json"],
     "regions": ["services/seo.py", "data/senegal_knowledge.json"],
@@ -187,6 +188,7 @@ def register_seo_routes(app, site_url, places=None, regions=None, dishes=None):
             + url(f"{site_url}/telecharger", "monthly", "0.6", "telecharger")
             + url(f"{site_url}/calendrier-fetes-senegal", "weekly", "0.8", "fetes")
             + url(f"{site_url}/cv", "monthly", "0.8", "cv")
+            + url(f"{site_url}/lettre-de-motivation", "monthly", "0.8", "lettre")
             + url(f"{site_url}/offres-emploi", "monthly", "0.7", "offres-emploi")
             + "".join(url(f"{site_url}/{slug}", "weekly", "0.8", "guides") for slug in SEO_PAGES)
             + "".join(
