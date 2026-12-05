@@ -178,7 +178,7 @@ def test_liens_de_sources_morts_remplaces():
     assert any("origines-de-kermel" in s for s in places["marche-kermel"]["sources"])
     assert "23 septembre 1993" in places["marche-kermel"]["history"]
     sandaga = places["marche-sandaga"]
-    assert any("au-senegal.com" in s for s in sandaga["sources"]) and len(sandaga["sources"]) >= 2
+    assert any(s.startswith("https://au-senegal.com/") for s in sandaga["sources"]) and len(sandaga["sources"]) >= 2
     assert "1935" in sandaga["history"] and "août 2021" in sandaga["history"]
     barbarie = places["langue-de-barbarie"]
     assert "https://faolex.fao.org/docs/pdf/sen60697.pdf" in barbarie["sources"]
