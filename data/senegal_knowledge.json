@@ -2664,7 +2664,7 @@
       "region": "Saint-Louis",
       "locality": "Gandiol",
       "summary": "Parc national d'environ 2 000 hectares à l'embouchure du fleuve Sénégal, au sud de Saint-Louis.",
-      "history": "Créé par décret du 9 janvier 1976 dans le terroir historique du Gandiol ; l'un des principaux sites de conservation des oiseaux marins du pays, avec un îlot accueillant une cinquantaine d'espèces.",
+      "history": "Créé en 1976 (décret n° 76-0016) ; l'un des plus importants sites de conservation des oiseaux marins du pays : l'îlot aux oiseaux, sur le fleuve, accueille une cinquantaine d'espèces, dont onze se reproduisent toute l'année (Ndarinfo, 2013).",
       "what_to_see": "Îlot aux oiseaux; sternes et goélands; estuaire du fleuve Sénégal; balades en pirogue",
       "latitude": 15.885,
       "longitude": -16.508,
@@ -2673,7 +2673,7 @@
         "Langue de Barbarie Saint-Louis Sénégal"
       ],
       "sources": [
-        "https://rsisd10.unepgrid.ch/RISapp/files/RISrep/SN2467RIS_2202_fr.pdf",
+        "https://faolex.fao.org/docs/pdf/sen60697.pdf",
         "https://www.ndarinfo.com/Connais-tu-le-Parc-national-de-la-Langue-de-Barbarie_a5904.html"
       ],
       "access": "En pirogue depuis Gandiol ou Mouit, au sud de Saint-Louis."
@@ -3245,7 +3245,7 @@
         "Soumbédioune Dakar pirogues"
       ],
       "sources": [
-        "https://fr.wikipedia.org/wiki/Soumb%C3%A9dioune",
+        "https://fr.wikipedia.org/wiki/Village_artisanal_de_Soumbedioune",
         "https://lesoleil.sn/actualites/societe-fait-divers/plage-de-soumbediouneespace-de-detente-et-carrefour-des-noctambules/",
         "https://lepetitjournal.com/dakar/lile-de-la-madeleine-la-nature-preservee-4-km-de-soumbedioune-252851"
       ],
@@ -3258,7 +3258,7 @@
       "region": "Dakar",
       "locality": "Plateau",
       "summary": "Marché couvert du Plateau : fruits, fleurs, poissons et artisanat sous une halle métallique d'époque coloniale.",
-      "history": "Sa halle métallique de style colonial a été ravagée par un incendie en 1993 puis reconstruite à l'identique. Plus calme que Sandaga, on y trouve produits frais, fleurs et étals d'artisanat autour du bâtiment.",
+      "history": "Sa halle métallique au dôme central a été ravagée par un incendie dans la nuit du 23 septembre 1993, puis reconstruite à l'identique ; les travaux se sont achevés en 1997 (Le Soleil). Plus calme que Sandaga, on y trouve produits frais, fleurs et étals d'artisanat autour du bâtiment.",
       "what_to_see": "Halle métallique; étals de fruits et de fleurs; artisanat autour du marché",
       "latitude": 14.6693,
       "longitude": -17.4303,
@@ -3267,7 +3267,7 @@
         "Marché Kermel Dakar"
       ],
       "sources": [
-        "https://fr.wikipedia.org/wiki/March%C3%A9_Kermel",
+        "https://lesoleil.sn/actualites/economie/entre-mysteres-coloniaux-et-memoire-collective-les-origines-de-kermel-2-5/",
         "https://www.routard.com/fr/guide/afrique/senegal/dakar/marche-kermel",
         "https://lesoleil.sn/actualites/economie/kermel-un-marche-historique-en-quete-de-nouveau-souffle-5-5/"
       ],
@@ -3280,7 +3280,7 @@
       "region": "Dakar",
       "locality": "Plateau",
       "summary": "Le grand marché historique du centre de Dakar : tissus, chaussures, électronique, épices, dans les rues du Plateau.",
-      "history": "Cœur commercial de Dakar depuis l'époque coloniale, Sandaga s'étend bien au-delà de son bâtiment historique, dans les rues voisines (avenues Lamine Guèye et Pompidou). C'est l'endroit le plus animé — et le plus intense — pour négocier : gardez vos affaires près de vous.",
+      "history": "Bâtiment de style néo-soudanais construit entre 1933 et 1935 au centre du Plateau, inscrit sur la liste des sites classés du Sénégal en 2006, puis démoli dans la nuit du 12 au 13 août 2021 en vue d'une reconstruction (Au Sénégal). Le commerce s'étend dans les rues autour : c'est l'endroit le plus animé, et le plus intense, pour négocier ; gardez vos affaires près de vous.",
       "what_to_see": "Rues commerçantes; tissus et tailleurs; ambiance du centre-ville",
       "latitude": 14.673,
       "longitude": -17.436,
@@ -3289,7 +3289,8 @@
         "Marché Sandaga Dakar"
       ],
       "sources": [
-        "https://fr.wikipedia.org/wiki/March%C3%A9_Sandaga",
+        "https://au-senegal.com/marche-sandaga,2794.html",
+        "https://au-senegal.com/le-batiment-du-marche-sandaga-n-existe-plus,15999.html",
         "https://fr.allafrica.com/stories/202609290352.html"
       ],
       "access": "Au Plateau, à Dakar. Le bâtiment historique est en reconstruction ; en septembre 2026, les commerçants vendaient sur les trottoirs autour, avenues Lamine-Gueye, Blaise-Diagne, Jean-Jaurès et Émile-Badiane (Le Soleil). État du chantier à vérifier."

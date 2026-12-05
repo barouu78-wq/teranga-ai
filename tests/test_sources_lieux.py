@@ -157,3 +157,29 @@ def test_histoires_lot_1_plus_de_texte_vague():
     for ident, extrait in attendus.items():
         assert extrait in places[ident]["history"], ident
         assert len(places[ident]["history"]) >= 200, ident
+
+
+def test_liens_de_sources_morts_remplaces():
+    """5 décembre 2026 (agent fraicheur-seo) : trois pages Wikipédia citées n'ont jamais existé sous ces titres (404) et
+    l'ancienne adresse du PDF Ramsar a disparu. Remplacées par des pages lues : Le Soleil (Kermel, incendie du
+    23 septembre 1993), Au Sénégal (Sandaga, construit en 1935, démoli dans la nuit du 12 au 13 août 2021), Wikipédia
+    (Village artisanal de Soumbedioune), FAOLEX (décret n° 76-0016) et Ndarinfo (Langue de Barbarie, 1976, 2 000 ha)."""
+    morts = (
+        "https://fr.wikipedia.org/wiki/March%C3%A9_Kermel",
+        "https://fr.wikipedia.org/wiki/March%C3%A9_Sandaga",
+        "https://fr.wikipedia.org/wiki/Soumb%C3%A9dioune",
+        "https://rsisd10.unepgrid.ch/RISapp/files/RISrep/SN2467RIS_2202_fr.pdf",
+    )
+    places = _places()
+    for p in places.values():
+        for mort in morts:
+            assert mort not in p.get("sources", []), (p["id"], mort)
+    assert "https://fr.wikipedia.org/wiki/Village_artisanal_de_Soumbedioune" in places["soumbedioune"]["sources"]
+    assert any("origines-de-kermel" in s for s in places["marche-kermel"]["sources"])
+    assert "23 septembre 1993" in places["marche-kermel"]["history"]
+    sandaga = places["marche-sandaga"]
+    assert any("au-senegal.com" in s for s in sandaga["sources"]) and len(sandaga["sources"]) >= 2
+    assert "1935" in sandaga["history"] and "août 2021" in sandaga["history"]
+    barbarie = places["langue-de-barbarie"]
+    assert "https://faolex.fao.org/docs/pdf/sen60697.pdf" in barbarie["sources"]
+    assert "76-0016" in barbarie["history"] and "9 janvier" not in barbarie["history"]
