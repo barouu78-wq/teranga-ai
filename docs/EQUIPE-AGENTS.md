@@ -1,9 +1,13 @@
 # Entreprise Teranga : l'équipe d'agents
 
-Quatorze agents spécialisés sont décrits dans `.claude/agents/`. Toute session Claude Code ouverte sur ce dépôt (locale
+Dix-neuf agents spécialisés sont décrits dans `.claude/agents/`. Toute session Claude Code ouverte sur ce dépôt (locale
 ou dans le cloud) les connaît et peut les lancer. Ensemble, ils couvrent le projet de A à Z : produit, code, qualité,
 production, visibilité et commerce. Ce document dit qui fait quoi, dans quel ordre, et ce que chacun n'a pas le droit
 de faire.
+
+Cinq d'entre eux (`testeur-parcours`, `accessibilite`, `conformite-donnees`, `docs-a-jour`, `fraicheur-seo`) sont
+adaptés en français d'agents publiés sur GitHub sous licence MIT (VoltAgent/awesome-claude-code-subagents,
+wshobson/agents) : sources et licences dans `.claude/agents/LICENCES-SOURCES.txt`. Les règles d'`AGENTS.md` priment.
 
 ## Organigramme
 
@@ -20,9 +24,14 @@ de faire.
 | Pôle technique | `gardien-prod` | santé de la production après chaque fusion |
 | Pôle technique | `mesure-latence` | où passe le temps d'une réponse |
 | Pôle technique | `ops-infra` | état de l'infrastructure hors Render |
+| Pôle technique | `docs-a-jour` | documentation remise d'accord avec le code, modifications minimales |
 | Pôle qualité | `relecteur-pr` | relecture indépendante avant fusion |
 | Pôle qualité | `securite` | revue de sécurité |
+| Pôle qualité | `testeur-parcours` | parcours joués comme un vrai visiteur sur téléphone, sur le site local |
+| Pôle qualité | `accessibilite` | accessibilité WCAG 2.2 et textes d'interface |
+| Pôle qualité | `conformite-donnees` | données personnelles (RGPD, loi sénégalaise), écarts sourcés, pas un avis juridique |
 | Pôle visibilité | `seo-visibilite` | moteurs de recherche |
+| Pôle visibilité | `fraicheur-seo` | pages qui se font concurrence, contenus et sources qui vieillissent |
 | Pôle visibilité | `communication` | marketing : astuces WhatsApp, scripts TikTok et Reels, Instagram, groupes de la diaspora, calendrier ; jamais publiés par l'agent |
 | Pôle commercial | `partenariats` | trouve de nouveaux partenaires sur des sources publiques vérifiées, prospects, argumentaires, relances, partenaire pilote, suivi par `/go/` ; n'envoie jamais rien |
 
@@ -42,13 +51,13 @@ compte, changer le DNS, un secret ou un réglage de production. Ils le préparen
 - **Les agents font un sujet chacun.** Ils ouvrent une PR **brouillon** en français et ne fusionnent jamais. Ils ne se
   parlent pas entre eux : ils rendent un rapport au chef de projet.
 - **Isolation.** Les agents qui écrivent des fichiers (`qualite-ia`, `verificateur-reperes`, `voix`, `seo-visibilite`,
-  `developpeur`, `chef-produit`, `partenariats`, `communication`) déclarent `isolation: worktree` dans leur en-tête :
+  `developpeur`, `chef-produit`, `partenariats`, `communication`, `docs-a-jour`) déclarent `isolation: worktree` dans leur en-tête :
   chacun travaille dans sa propre copie du dépôt, sans partager fichiers ni index Git avec un autre agent. Sans
   isolation, deux agents lancés ensemble se mêlent et une PR peut contenir le sujet de l'autre. Si un lancement
   n'applique pas ce réglage (un défaut a été signalé pour des agents fournis par un plugin), passer
   `isolation: "worktree"` dans l'appel à l'outil Agent. Les agents en lecture seule n'en ont pas besoin.
 
-## Les quatorze agents
+## Les dix-neuf agents
 
 | Agent | À utiliser quand | Accès | Livrable |
 |---|---|---|---|
@@ -66,6 +75,11 @@ compte, changer le DNS, un secret ou un réglage de production. Ils le préparen
 | `seo-visibilite` | après toute modification de page ; le lundi | dépôt | PR brouillon, résultat de l'audit |
 | `ops-infra` | savoir ce qui tourne sur Coolify, puis OVH | jetons en lecture seule de l'environnement, requêtes `GET` | état lu, avec ce qui n'a pas pu l'être |
 | `mesure-latence` | une fois l'instrumentation en ligne, avant toute décision de vitesse | journaux Render en lecture, shell | médianes et p95 par étape, propositions chiffrées |
+| `testeur-parcours` | avant de fusionner une PR qui change un parcours ; avant de relancer les annonces | lecture du dépôt, shell, navigateur sur le serveur local, jamais la production | défauts classés, étapes pour reproduire, captures |
+| `accessibilite` | après un changement visible ; pages récentes avant une campagne | lecture du dépôt, shell, aucune écriture de fichier | défauts WCAG 2.2 avec `fichier:ligne` et correction proposée |
+| `conformite-donnees` | avant un nouveau traceur, formulaire ou prestataire ; chaque trimestre | lecture du dépôt, web (pages officielles), pas de shell | écarts classés par risque, avec source officielle et date de lecture |
+| `docs-a-jour` | après plusieurs fusions sur un même sujet ; document qui cite un nombre ou un fichier changé | dépôt (documents seulement) | PR brouillon, chaque modification prouvée |
+| `fraicheur-seo` | chaque mois ; avant une page proche d'une page existante | lecture du dépôt, shell, web | doublons et contenus vieillis, action proposée et agent qui la fait |
 
 « Lecture seule » veut dire : aucun outil d'écriture de fichiers dans la liste de l'agent. Le shell reste disponible pour
 lire et lancer des contrôles ; la consigne de l'agent interdit le reste. Un test (`tests/test_equipe_agents.py`) vérifie
@@ -92,9 +106,11 @@ Deux agents ne modifient pas le même fichier en même temps : les fusions devie
 
 1. **Chaque lundi** : le conseil de la semaine (skill `conseil-hebdo`) avec `gardien-prod`, `analyste` et
    `seo-visibilite`, puis trois sujets au plus pour la semaine.
-2. **Avant une fusion** : `relecteur-pr` ; en plus `securite` si la PR touche l'un des sujets de sécurité.
+2. **Avant une fusion** : `relecteur-pr` ; en plus `securite` si la PR touche l'un des sujets de sécurité,
+   `testeur-parcours` si elle change un parcours et `accessibilite` si elle change l'écran.
 3. **Après une fusion** : `gardien-prod`, dans les minutes qui suivent le déploiement.
-4. **Chaque mois** : `securite` et `verificateur-reperes`.
+4. **Chaque mois** : `securite`, `verificateur-reperes` et `fraicheur-seo` ; `docs-a-jour` après une série de
+   fusions ; **chaque trimestre** : `conformite-donnees`.
 5. **Avant une décision de vitesse** : `mesure-latence`, jamais sur une estimation.
 6. **Avant de construire** : `chef-produit` écrit la fiche ; `developpeur` la réalise.
 
@@ -112,7 +128,8 @@ Deux agents ne modifient pas le même fichier en même temps : les fusions devie
 - **Un agent à la fois** par défaut (choix du propriétaire du 17 octobre 2026 : le quota de la semaine a été épuisé
   le 15 octobre) ; trois agents en parallèle au maximum, seulement sur demande du propriétaire.
 - **Modèle selon le travail.** Les agents qui lisent ou rédigent (`analyste`, `gardien-prod`, `mesure-latence`,
-  `seo-visibilite`, `communication`, `chef-produit`) déclarent `model: sonnet`, moins coûteux. Ceux qui écrivent du
+  `seo-visibilite`, `communication`, `chef-produit`, `accessibilite`, `conformite-donnees`, `docs-a-jour`,
+  `fraicheur-seo`) déclarent `model: sonnet`, moins coûteux. Ceux qui écrivent du
   code ou le relisent (`developpeur`, `qualite-ia`, `voix`, `verificateur-reperes`, `relecteur-pr`, `securite`,
   `ops-infra`) gardent le modèle de la session.
 
