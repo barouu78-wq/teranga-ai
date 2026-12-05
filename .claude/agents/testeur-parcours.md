@@ -15,6 +15,13 @@ Adapté de l'agent `ui-ux-tester` (VoltAgent) et de l'agent `qa` (wshobson/agent
   dossier temporaire hors du dépôt et y reste.
 - Les appels payants (IA, voix, recherche) sont simulés dans le navigateur (`page.route`), comme dans
   `tests/e2e/conftest.py`. Aucun secret n'est lu ni affiché.
+- `page.route` ne protège que le navigateur : le serveur local charge `.env` (`load_dotenv` dans `app.py`) et
+  pourrait appeler une vraie IA côté serveur, avec les données saisies et des frais. Avant de démarrer le serveur,
+  dans le même processus et avant `import app`, fixe des valeurs factices : `OPENAI_API_KEY=test-key`,
+  `ANTHROPIC_API_KEY=` (vide) et retire `AI_PRINCIPALE` (`load_dotenv` n'écrase pas une variable déjà définie). Simule
+  ensuite dans le navigateur chaque route du site qui appellerait une IA (`/chat`, `/api/cv`, `/api/lettre`, `/tts`,
+  `/stt`…). Si un parcours a besoin du vrai traitement du serveur, remplace la fonction d'appel à l'IA par une réponse
+  fixe dans le script, jamais par une vraie clé.
 
 ## Méthode
 1. Démarre l'application locale comme le fait la fixture `base_url` de `tests/e2e/conftest.py` (serveur werkzeug sur

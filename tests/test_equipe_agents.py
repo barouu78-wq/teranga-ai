@@ -258,6 +258,9 @@ def test_le_testeur_de_parcours_ne_joue_que_sur_le_site_local():
     minuscules = corps.lower()
     assert "serveur local" in minuscules and "jamais sur la production" in minuscules
     assert "390" in corps, "le parcours se joue d'abord à la largeur d'un téléphone"
+    # Relecture Codex de #739 : `page.route` ne protège que le navigateur ; le serveur local charge `.env` et
+    # pourrait appeler une vraie IA. Les clés sont neutralisées avant le démarrage (load_dotenv n'écrase pas).
+    assert "ANTHROPIC_API_KEY" in corps and "load_dotenv" in corps and "côté serveur" in minuscules
 
 
 def test_l_accessibilite_suit_les_skills_du_projet():
