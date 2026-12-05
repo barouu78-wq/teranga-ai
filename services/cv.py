@@ -254,7 +254,7 @@ def page_cv(site_url: str) -> str:
 <div class="cv-amorces" role="group" aria-label="Commencer une phrase"><button type="button" class="cv-amorce" data-amorce="{escape(AMORCES[0])}">Mes études</button><button type="button" class="cv-amorce" data-amorce="{escape(AMORCES[1])}">Mon expérience</button><button type="button" class="cv-amorce" data-amorce="{escape(AMORCES[2])}">Ce que je sais faire</button></div>
 <p class="cv-aide">Trois lignes suffisent&nbsp;: stages, petits boulots, bénévolat, ce que tu sais faire, les langues que tu parles. Teranga n’ajoute rien.</p></div></div>
 <div class="cv-champ"><label for="cvPoste">Pour quel poste&nbsp;?</label>
-<input id="cvPoste" type="text" maxlength="{MAX_POSTE}" placeholder="Ex. comptable, vendeuse, chauffeur, développeur…" autocomplete="off"></div>
+<input id="cvPoste" type="text" maxlength="{MAX_POSTE}" placeholder="Ex. comptable, vendeuse, chauffeur, développeur…"></div>
 <div class="cv-champ"><label for="cvOffre">Une offre d’emploi&nbsp;? <small>(facultatif)</small></label>
 <textarea id="cvOffre" rows="4" maxlength="{MAX_TEXTE}" placeholder="Colle ici le texte de l’offre : ton CV sera adapté à ce poste, avec une lettre de motivation."></textarea></div>
 <p class="cv-note">Ton CV et l’offre sont envoyés à l’IA (Claude, d’Anthropic) seulement pour créer ton CV&nbsp;: Teranga ne les garde pas. Le CV créé reste sur ton téléphone.</p>

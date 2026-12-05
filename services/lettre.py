@@ -165,7 +165,7 @@ def page_lettre(site_url: str) -> str:
 <div class="cv-champ" id="lmBlocOffre"><label for="lmOffre">Le texte de l’offre</label>
 <textarea id="lmOffre" rows="4" maxlength="{MAX_TEXTE}" placeholder="Colle ici l’annonce : poste, entreprise, ce qui est demandé."></textarea></div>
 <div class="cv-champ"><label for="lmPoste">Le poste <small id="lmPosteAide">(facultatif si l’offre le dit)</small></label>
-<input id="lmPoste" type="text" maxlength="{MAX_POSTE}" placeholder="Ex. comptable, vendeuse, chauffeur, développeur…" autocomplete="off"></div>
+<input id="lmPoste" type="text" maxlength="{MAX_POSTE}" placeholder="Ex. comptable, vendeuse, chauffeur, développeur…"></div>
 <div class="cv-champ" id="lmBlocEntreprise" hidden><label for="lmEntreprise">L’entreprise <small>(facultatif)</small></label>
 <input id="lmEntreprise" type="text" maxlength="{MAX_ENTREPRISE}" autocomplete="organization" placeholder="Nom de l’entreprise"></div>
 <div class="cv-partage" id="lmBlocCv" hidden><p>Tu as déjà fait ton CV sur Teranga avec ce téléphone&nbsp;: ta lettre peut s’en servir.</p>

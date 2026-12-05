@@ -285,10 +285,15 @@
   }
 
   // --- Branchements ---
-  document.querySelectorAll('input[name="depart"]').forEach(r=>r.addEventListener('change',()=>{
-    const fichier=document.querySelector('input[name="depart"]:checked').value==='fichier';
+  function afficherDepart(){
+    const coche=document.querySelector('input[name="depart"]:checked');
+    const fichier=!!coche&&coche.value==='fichier';
     $('cvBlocFichier').hidden=!fichier;$('cvBlocParcours').hidden=fichier;erreur('');
-  }));
+  }
+  document.querySelectorAll('input[name="depart"]').forEach(r=>r.addEventListener('change',afficherDepart));
+  // Retour arrière (agent testeur-parcours, 5 décembre 2026) : le navigateur remet le choix coché après ce script, sans
+  // événement « change » ; « pageshow » arrive après cette remise, et aussi au retour depuis le cache de navigation.
+  window.addEventListener('pageshow',afficherDepart);
   $('cvFichier').addEventListener('change',async e=>{
     const file=e.target.files&&e.target.files[0];
     piece=null;$('cvFichierEtat').textContent='';erreur('');
