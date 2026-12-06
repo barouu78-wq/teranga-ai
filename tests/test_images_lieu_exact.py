@@ -136,10 +136,10 @@ def test_titres_de_la_base_pour_dakar_et_pikine():
     ("photos de Goree", "Île de Gorée Sénégal"),
     ("photos de Goree Island", "Île de Gorée Sénégal"),
     ("photos de l'île de Gorée", "Île de Gorée Sénégal"),
-    ("photos de Saint-Louis", "Île Saint-Louis Sénégal"),
-    ("photos de St Louis", "Île Saint-Louis Sénégal"),
-    ("photos de St-Louis", "Île Saint-Louis Sénégal"),
-    ("photos de Saint Louis", "Île Saint-Louis Sénégal"),
+    ("photos de Saint-Louis", "Saint-Louis Sénégal"),
+    ("photos de St Louis", "Saint-Louis Sénégal"),
+    ("photos de St-Louis", "Saint-Louis Sénégal"),
+    ("photos de Saint Louis", "Saint-Louis Sénégal"),
     ("photos du Lac Rose", "Lac Rose Sénégal"),
     ("photos du Pink Lake", "Lac Rose Sénégal"),
     ("photos du Marché Sandaga", "Marché Sandaga Dakar"),
@@ -347,3 +347,19 @@ def test_goree_absente_de_la_base_reste_reconnue():
     # Gorée présente dans la base : aucune requête en double.
     base = {"places": [{"name": "Île de Gorée", "image_queries": ["Île de Gorée Sénégal"]}]}
     assert _specific_place_titles("photos de Gorée", base, _norm) == ["Île de Gorée Sénégal"]
+
+
+def test_photos_de_saint_louis_jamais_l_ile_saint_louis_de_paris(requetes):
+    """Constat du 2 décembre 2026 : « Montre-moi des photos de Saint-Louis » montrait l'île Saint-Louis de Paris.
+
+    La requête « Île Saint-Louis Sénégal » partait à l'article Wikipédia « Île Saint-Louis (Sénégal) », qui n'existe
+    pas, puis à « Île Saint-Louis » : l'île de la Seine. « Saint-Louis Sénégal » mène à « Saint-Louis (Sénégal) ».
+    Les 190 autres requêtes de la base ont été vérifiées le 6 décembre 2026 : aucune autre ne tombe sur un homonyme.
+    """
+    from services.images import _article_title_candidates
+
+    journal = requetes("Montre-moi des photos de Saint-Louis")
+    for titre in journal["article"]:
+        assert "Île Saint-Louis" not in _article_title_candidates(titre), journal
+    # Les articles sont cherchés en parallèle : l'ordre du journal varie d'une fois à l'autre (CI de #745).
+    assert any(_article_title_candidates(titre)[0] == "Saint-Louis (Sénégal)" for titre in journal["article"]), journal
