@@ -141,6 +141,8 @@
       if(!r.ok||!d.lettre){erreur(d.error&&d.error!=='csrf'?d.error:ERREUR);return;}
       const garde={texte:composer(d.lettre,demande,coord),a_verifier:d.lettre.a_verifier||[],alerte:d.lettre.alerte||''};
       afficher(garde,true);
+      // Conversion « lettre » de Google Ads : envoyée seulement après « Accepter », une fois par session (google-ads-consent.js).
+      if(window.terangaAdsConversion)window.terangaAdsConversion('lettre');
     }catch(_){erreur(ERREUR);}
     finally{bouton.disabled=false;bouton.textContent='Écrire ma lettre';bouton.removeAttribute('aria-busy');}
   }
