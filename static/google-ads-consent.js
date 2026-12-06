@@ -48,7 +48,7 @@
 
   // Conversions (GOOGLE_ADS_CONVERSIONS) : seulement après « Accepter », une fois par session et par action.
   const conversions = {question: script.dataset.conversionQuestion, appli: script.dataset.conversionAppli,
-                       cv: script.dataset.conversionCv};
+                       cv: script.dataset.conversionCv, lettre: script.dataset.conversionLettre};
   const sent = {};
   function sendConversion(name) {
     const label = conversions[name] || "";

@@ -113,3 +113,16 @@ def test_le_script_n_envoie_une_conversion_qu_apres_accord():
     conversion = js.split("function sendConversion(", 1)[1].split("\n  }\n", 1)[0]
     assert "started" in conversion and 'readConsent() !== "accepted"' in conversion
     assert '"event", "conversion"' in conversion and "send_to" in conversion
+
+
+def test_la_lettre_de_motivation_est_une_action_de_conversion():
+    """Relance des annonces (6 décembre 2026) : les recherches « lettre de motivation » mènent à /lettre-de-motivation ;
+    une lettre écrite compte comme conversion, à part du CV, pour que Google Ads sache ce que rapporte chaque page."""
+    from services.google_ads_tag import google_ads_conversions
+
+    config = google_ads_config("AW-18578242897", "cv:AW-18578242897/cv_lbl333,lettre:AW-18578242897/lettre_lbl4")
+    assert config["conversions"] == {"cv": "AW-18578242897/cv_lbl333", "lettre": "AW-18578242897/lettre_lbl4"}
+    assert 'data-conversion-lettre="AW-18578242897/lettre_lbl4"' in google_ads_tag(config)
+    assert google_ads_conversions("lettre:AW-12/x") == {}
+    js = Path(__file__).resolve().parents[1].joinpath("static", "google-ads-consent.js").read_text(encoding="utf-8")
+    assert "lettre: script.dataset.conversionLettre" in js
