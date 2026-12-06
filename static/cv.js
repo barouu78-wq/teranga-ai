@@ -293,7 +293,9 @@
   document.querySelectorAll('input[name="depart"]').forEach(r=>r.addEventListener('change',afficherDepart));
   // Retour arrière (agent testeur-parcours, 5 décembre 2026) : le navigateur remet le choix coché après ce script, sans
   // événement « change » ; « pageshow » arrive après cette remise, et aussi au retour depuis le cache de navigation.
-  window.addEventListener('pageshow',afficherDepart);
+  // Une seconde fois au tour suivant : selon la norme HTML, la remise des champs peut aussi venir après « pageshow »
+  // (relecture Codex de #741 ; Chromium la fait avant, d'autres navigateurs peuvent différer).
+  window.addEventListener('pageshow',()=>{afficherDepart();setTimeout(afficherDepart,0);});
   $('cvFichier').addEventListener('change',async e=>{
     const file=e.target.files&&e.target.files[0];
     piece=null;$('cvFichierEtat').textContent='';erreur('');
