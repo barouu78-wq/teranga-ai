@@ -651,6 +651,8 @@ GUARDED_LIMITS = {
     "avis": (3, 10),
     # Mon CV (Teranga Emploi) : un appel à Claude par CV, avec parfois un PDF de plusieurs pages.
     "cv": (int(os.getenv("CV_RATE_LIMIT", "3")), int(os.getenv("CV_HOURLY_LIMIT", "12"))),
+    # Lettre de motivation (4 décembre 2026) : un appel à Claude par lettre, texte seulement.
+    "lettre": (int(os.getenv("LETTRE_RATE_LIMIT", "3")), int(os.getenv("LETTRE_HOURLY_LIMIT", "12"))),
 }
 
 

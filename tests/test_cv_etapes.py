@@ -45,10 +45,13 @@ def _etape(client, nom, ip, agent=IPHONE):
 def test_chaque_etape_connue_est_comptee_sans_rien_renvoyer(monkeypatch):
     monkeypatch.setenv("STATS_TOKEN", CLE)
     client = _client()
-    etapes = ("faire-le-mien", "debut", "refus-fichier", "fichier-refuse", "refus-parcours", "amorce", "envoi", "partage")
+    etapes = ("faire-le-mien", "debut", "refus-fichier", "fichier-refuse", "refus-parcours", "amorce", "envoi", "partage",
+              "lettre-debut", "lettre-cv", "lettre-refus", "lettre-envoi", "lettre-copie", "lettre-pdf")
     avant = _comptes(client)
     for i, etape in enumerate(etapes):
-        reponse = _etape(client, etape, f"203.0.113.{141 + i}")
+        # 198.51.100.2xx : adresses qu'aucun autre test n'utilise (203.0.113.150 à 154 servent ailleurs, et leurs
+        # limites par minute faisaient perdre des étapes dans la suite complète).
+        reponse = _etape(client, etape, f"198.51.100.{201 + i}")
         assert reponse.status_code == 204 and reponse.data == b""
         assert reponse.headers["Cache-Control"] == "no-store"
     apres = _comptes(client)

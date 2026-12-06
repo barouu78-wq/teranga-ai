@@ -7,7 +7,7 @@
   const $=id=>document.getElementById(id);
   const CLE='teranga-cv',MAX=2*1024*1024;
   const DOCX='application/vnd.openxmlformats-officedocument.wordprocessingml.document';
-  const MODELES=['sobre','moderne','teranga','classique','minimal','creatif','ocean','baobab','elegant'];
+  const MODELES=['sobre','moderne','teranga','classique','minimal','creatif','ocean','baobab','elegant','passe-partout','compact','sahel'];
   const ERREUR='Le CV n’a pas pu être créé. Réessaie dans un moment.';
   const AIDE_PARCOURS='Écris une ou deux phrases : tes études, puis un travail, un stage ou un petit job. Les boutons sous la case t’aident à commencer.';
   let piece=null,cv=null,modele='sobre';
@@ -285,10 +285,17 @@
   }
 
   // --- Branchements ---
-  document.querySelectorAll('input[name="depart"]').forEach(r=>r.addEventListener('change',()=>{
-    const fichier=document.querySelector('input[name="depart"]:checked').value==='fichier';
+  function afficherDepart(){
+    const coche=document.querySelector('input[name="depart"]:checked');
+    const fichier=!!coche&&coche.value==='fichier';
     $('cvBlocFichier').hidden=!fichier;$('cvBlocParcours').hidden=fichier;erreur('');
-  }));
+  }
+  document.querySelectorAll('input[name="depart"]').forEach(r=>r.addEventListener('change',afficherDepart));
+  // Retour arrière (agent testeur-parcours, 5 décembre 2026) : le navigateur remet le choix coché après ce script, sans
+  // événement « change » ; « pageshow » arrive après cette remise, et aussi au retour depuis le cache de navigation.
+  // Une seconde fois au tour suivant : selon la norme HTML, la remise des champs peut aussi venir après « pageshow »
+  // (relecture Codex de #741 ; Chromium la fait avant, d'autres navigateurs peuvent différer).
+  window.addEventListener('pageshow',()=>{afficherDepart();setTimeout(afficherDepart,0);});
   $('cvFichier').addEventListener('change',async e=>{
     const file=e.target.files&&e.target.files[0];
     piece=null;$('cvFichierEtat').textContent='';erreur('');

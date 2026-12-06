@@ -82,7 +82,8 @@ REPRISES = {
     # 15 novembre 2026 (« Go » du propriétaire pour les skills emploi) : resume-tailor de Paramchoudhary/ResumeSkills,
     # traduit et adapté au Sénégal dans cv-senegal. tailored-resume-generator (ComposioHQ) a été écarté : son exemple
     # invente des chiffres que le candidat n'a jamais donnés.
-    "LICENCE-resumeskills.txt": ("Paramchoudhary/ResumeSkills", ("cv-senegal",)),
+    # 1er décembre 2026 (« passer par des skills CV », propriétaire) : resume-formatter, même commit, texte seulement.
+    "LICENCE-resumeskills.txt": ("Paramchoudhary/ResumeSkills", ("cv-senegal", "resume-formatter")),
     # 19 novembre 2026 (« installe ce skill », propriétaire) : reverse-engineer-anything de morluto/rea, texte seulement ;
     # ni le serveur MCP REA ni le paquet npm rea-agents ne sont installés.
     "LICENCE-rea.txt": ("morluto/rea", ("reverse-engineer-anything",)),

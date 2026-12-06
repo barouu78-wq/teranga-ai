@@ -13,6 +13,7 @@ from flask import Response, abort, current_app
 from services.adsense import ads_txt
 from services.international_seo import localized_sitemap_urls
 from services.seo import PLACE_CANONICAL_PATHS, SEO_PAGES, REGION_SEO_NAMES, render_region_page, region_slug, render_seo_page
+from services.itineraires import ITINERAIRES, render_itineraire, render_itineraires_index
 
 
 
@@ -38,11 +39,13 @@ SITEMAP_SOURCES = {
     "telecharger": ["routes/android.py"],
     "fetes": ["routes/events.py", "services/events.py"],
     "cv": ["routes/cv.py", "services/cv.py"],
+    "lettre": ["services/lettre.py"],
     "offres-emploi": ["services/offres_emploi.py"],
     "guides": ["services/seo.py", "data/senegal_knowledge.json"],
     "regions": ["services/seo.py", "data/senegal_knowledge.json"],
     "traductions": ["services/international_seo.py", "services/international_places.py", "data/senegal_knowledge.json"],
     "lieux": ["services/places.py", "data/senegal_knowledge.json"],
+    "itineraires": ["services/itineraires.py", "data/senegal_knowledge.json"],
 }
 _DATE = re.compile(r"\d{4}-\d{2}-\d{2}")
 
@@ -79,6 +82,17 @@ def register_seo_routes(app, site_url, places=None, regions=None, dishes=None):
         lastmod = dates.get(group) or fallback
         stamp = f"<lastmod>{lastmod}</lastmod>" if lastmod else ""
         return f"<url><loc>{loc}</loc><changefreq>{changefreq}</changefreq><priority>{priority}</priority>{stamp}</url>"
+
+    @app.get("/itineraires-senegal")
+    def itineraires_index():
+        return render_itineraires_index(site_url)
+
+    @app.get("/itineraires/<slug>")
+    def itineraire(slug):
+        page = render_itineraire(slug, site_url, places)
+        if page is None:
+            abort(404)
+        return page
 
     @app.get("/regions/<slug>")
     def seo_region(slug):
@@ -174,11 +188,14 @@ def register_seo_routes(app, site_url, places=None, regions=None, dishes=None):
             + url(f"{site_url}/telecharger", "monthly", "0.6", "telecharger")
             + url(f"{site_url}/calendrier-fetes-senegal", "weekly", "0.8", "fetes")
             + url(f"{site_url}/cv", "monthly", "0.8", "cv")
+            + url(f"{site_url}/lettre-de-motivation", "monthly", "0.8", "lettre")
             + url(f"{site_url}/offres-emploi", "monthly", "0.7", "offres-emploi")
             + "".join(url(f"{site_url}/{slug}", "weekly", "0.8", "guides") for slug in SEO_PAGES)
             + "".join(
                 url(f"{site_url}/regions/{region_slug(region)}", "weekly", "0.7", "regions") for region in REGION_SEO_NAMES
             )
+            + url(f"{site_url}/itineraires-senegal", "weekly", "0.8", "itineraires")
+            + "".join(url(f"{site_url}/itineraires/{slug}", "weekly", "0.8", "itineraires") for slug in ITINERAIRES)
             + "".join(url(loc, "weekly", "0.7", "traductions") for loc in localized_sitemap_urls(site_url))
             + (url(f"{site_url}/lieux", "weekly", "0.8", "lieux") if place_ids else "")
             + "".join(

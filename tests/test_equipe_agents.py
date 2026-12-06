@@ -19,12 +19,17 @@ EXPECTED = {
     "voix", "seo-visibilite", "ops-infra", "mesure-latence",
     # Entreprise Teranga (15 octobre 2026) : les pôles qui manquaient pour gérer le projet de A à Z.
     "developpeur", "chef-produit", "partenariats", "communication", "analyste",
+    # Cinq agents adaptés de collections publiques sous licence MIT (5 décembre 2026, voir LICENCES-SOURCES.txt).
+    "testeur-parcours", "accessibilite", "conformite-donnees", "docs-a-jour", "fraicheur-seo",
 }
-READ_ONLY = {"gardien-prod", "relecteur-pr", "securite", "ops-infra", "mesure-latence", "analyste"}
+READ_ONLY = {
+    "gardien-prod", "relecteur-pr", "securite", "ops-infra", "mesure-latence", "analyste",
+    "testeur-parcours", "accessibilite", "conformite-donnees", "fraicheur-seo",
+}
 WRITE_TOOLS = {"Edit", "Write", "NotebookEdit"}
 WRITERS = {
     "qualite-ia", "verificateur-reperes", "voix", "seo-visibilite",
-    "developpeur", "chef-produit", "partenariats", "communication",
+    "developpeur", "chef-produit", "partenariats", "communication", "docs-a-jour",
 }
 # Ces agents n'écrivent que des documents : ils n'ont pas besoin d'un shell.
 DOCUMENTS_ONLY = {"chef-produit", "communication"}
@@ -52,7 +57,7 @@ def _outils(champs):
     return [t.strip() for t in champs.get("tools", "").split(",") if t.strip()]
 
 
-def test_les_quatorze_agents_sont_presents_et_pas_d_autres():
+def test_les_dix_neuf_agents_sont_presents_et_pas_d_autres():
     assert {p.stem for p in AGENTS.glob("*.md")} == EXPECTED
 
 
@@ -202,7 +207,10 @@ def test_l_en_tete_reste_du_yaml_valide(nom):
 
 
 # Économie de quota (17 octobre 2026) : les agents qui lisent ou rédigent tournent sur un modèle moins coûteux.
-LEGERS = {"analyste", "gardien-prod", "mesure-latence", "seo-visibilite", "communication", "chef-produit"}
+LEGERS = {
+    "analyste", "gardien-prod", "mesure-latence", "seo-visibilite", "communication", "chef-produit",
+    "accessibilite", "conformite-donnees", "docs-a-jour", "fraicheur-seo",
+}
 
 
 @pytest.mark.parametrize("nom", sorted(EXPECTED))
@@ -231,3 +239,50 @@ def test_communication_couvre_le_marketing_sans_shell():
     assert "Bash" not in _outils(champs)
     for canal in ("WhatsApp", "TikTok", "Instagram", "diaspora"):
         assert canal in corps, canal
+
+
+# --- Cinq agents adaptés de GitHub (5 décembre 2026) ----------------------------------------------------------
+
+
+def test_les_agents_adaptes_citent_leur_source_et_la_licence_est_gardee():
+    licences = (AGENTS / "LICENCES-SOURCES.txt").read_text(encoding="utf-8")
+    assert licences.count("MIT License") >= 2
+    assert "Copyright (c) 2025 VoltAgent" in licences and "Copyright (c) 2024 Seth Hobson" in licences
+    for nom in ("testeur-parcours", "accessibilite", "conformite-donnees", "docs-a-jour", "fraicheur-seo"):
+        _, corps, _ = _agent(nom)
+        assert "LICENCES-SOURCES.txt" in corps, nom
+
+
+def test_le_testeur_de_parcours_ne_joue_que_sur_le_site_local():
+    _, corps, _ = _agent("testeur-parcours")
+    minuscules = corps.lower()
+    assert "serveur local" in minuscules and "jamais sur la production" in minuscules
+    assert "390" in corps, "le parcours se joue d'abord à la largeur d'un téléphone"
+    # Relecture Codex de #739 : `page.route` ne protège que le navigateur ; le serveur local charge `.env` et
+    # pourrait appeler une vraie IA. Les clés sont neutralisées avant le démarrage (load_dotenv n'écrase pas).
+    assert "ANTHROPIC_API_KEY" in corps and "load_dotenv" in corps and "côté serveur" in minuscules
+
+
+def test_l_accessibilite_suit_les_skills_du_projet():
+    _, corps, _ = _agent("accessibilite")
+    assert "revue-interface" in corps and "accessibility" in corps and "WCAG 2.2" in corps
+
+
+def test_la_conformite_ne_donne_pas_d_avis_juridique_et_cite_des_sources_officielles():
+    champs, corps, _ = _agent("conformite-donnees")
+    minuscules = corps.lower()
+    assert "pas un avis juridique" in minuscules
+    assert "cnil.fr" in corps and "cdp.sn" in corps
+    assert "Bash" not in _outils(champs)
+
+
+def test_docs_a_jour_n_invente_ni_commande_ni_adresse():
+    _, corps, _ = _agent("docs-a-jour")
+    minuscules = corps.lower()
+    assert "tu n'inventes jamais" in minuscules and "tu ne fusionnes jamais" in minuscules
+
+
+def test_fraicheur_seo_refuse_la_fausse_fraicheur():
+    _, corps, _ = _agent("fraicheur-seo")
+    minuscules = corps.lower()
+    assert "fausse fraîcheur" in minuscules and "datemodified" in minuscules

@@ -21,8 +21,9 @@ _TAG_ID = re.compile(r"AW-\d{6,15}")
 # Étiquette d'une action de conversion, telle que Google Ads la donne : « AW-<identifiant>/<libellé> ».
 _CONVERSION = re.compile(r"AW-\d{6,15}/[A-Za-z0-9_-]{4,40}")
 # Actions mesurées (constat du 23 novembre 2026 : aucune conversion n'était envoyée, Google Ads ne pouvait rien
-# optimiser) : première question au chat, lien vers l'application Android (APK ou Google Play), CV créé.
-CONVERSION_ACTIONS = ("question", "appli", "cv")
+# optimiser) : première question au chat, lien vers l'application Android (APK ou Google Play), CV créé ; lettre de
+# motivation écrite (6 décembre 2026 : les annonces « lettre de motivation » mènent à /lettre-de-motivation).
+CONVERSION_ACTIONS = ("question", "appli", "cv", "lettre")
 # Origines dont gtag.js a besoin (script et envois) d'après la documentation CSP de Google Ads.
 GOOGLE_ADS_ORIGINS = (
     "https://www.googletagmanager.com",
