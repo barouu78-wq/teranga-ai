@@ -183,3 +183,22 @@ def test_liens_de_sources_morts_remplaces():
     barbarie = places["langue-de-barbarie"]
     assert "https://faolex.fao.org/docs/pdf/sen60697.pdf" in barbarie["sources"]
     assert "76-0016" in barbarie["history"] and "9 janvier" not in barbarie["history"]
+
+
+def test_acces_lot_7_grands_sites_precises():
+    """6 décembre 2026, lot 7 : quatre sites très visités dont l'accès restait vague (« près de Kédougou », « près de
+    Richard-Toll »). Sources lues : Routard (Dindéfélo, Lompoul, Saint-Louis et le Nord), Le Soleil (11 janvier 2025),
+    Wikipédia (lac de Guiers, Langue de Barbarie)."""
+    places = _places()
+    attendus = {
+        "dindefello": ("10 heures", "lesoleil.sn"),
+        "desert-de-lompoul": ("zircon", "routard.com"),
+        "lac-de-guiers": ("10 km au sud-ouest de Richard-Toll", "fr.wikipedia.org"),
+        "langue-de-barbarie": ("vingtaine de kilomètres au sud de Saint-Louis", "fr.wikipedia.org"),
+    }
+    for ident, (extrait, domaine) in attendus.items():
+        acces = places[ident].get("access", "")
+        assert extrait in acces, ident
+        assert "vérifier" in acces, ident
+        assert any(s.startswith(f"https://{domaine}/") or s.startswith(f"https://www.{domaine}/")
+                   for s in places[ident]["sources"]), ident
