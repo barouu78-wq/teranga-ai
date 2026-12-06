@@ -50,9 +50,15 @@
   const conversions = {question: script.dataset.conversionQuestion, appli: script.dataset.conversionAppli,
                        cv: script.dataset.conversionCv, lettre: script.dataset.conversionLettre};
   const sent = {};
+  // Action faite avant tout choix dans le bandeau : gardée pour cette page, envoyée seulement après « Accepter »,
+  // oubliée après « Refuser » (relecture Codex de #743).
+  const pending = new Set();
   function sendConversion(name) {
     const label = conversions[name] || "";
-    if (!started || readConsent() !== "accepted" || !/^AW-\d{6,15}\/[A-Za-z0-9_-]{4,40}$/.test(label)) return;
+    if (!/^AW-\d{6,15}\/[A-Za-z0-9_-]{4,40}$/.test(label)) return;
+    const consent = readConsent();
+    if (consent !== "accepted" && consent !== "rejected") { pending.add(name); return; }
+    if (!started || consent !== "accepted") return;
     const key = "teranga_ads_conv_" + name;
     let done = sent[name];
     try { done = done || window.sessionStorage.getItem(key) === "1"; } catch (_) {}
@@ -93,6 +99,7 @@
     panel.querySelector('[data-choice="accept"]').textContent = labels.accept;
     panel.querySelector('[data-choice="reject"]').addEventListener("click", () => {
       writeConsent("rejected");
+      pending.clear();
       if (started && Array.isArray(window.dataLayer)) gtag("consent", "update", DENIED);
       removePanel();
     });
@@ -100,6 +107,8 @@
       writeConsent("accepted");
       removePanel();
       loadTag();
+      pending.forEach(sendConversion);
+      pending.clear();
     });
     document.body.appendChild(panel);
   }
