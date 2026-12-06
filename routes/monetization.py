@@ -119,7 +119,9 @@ INTERNAL_KINDS = frozenset({"cv"})
 # Étapes du formulaire /cv envoyées par static/cv.js (« Go 1 » du 23 novembre 2026 : savoir où les visiteurs s'arrêtent).
 # « refus-fichier » : « Créer mon CV » sans fichier ; « fichier-refuse » : un fichier choisi mais refusé (type, poids).
 # « partage » : « Envoyer à un ami sur WhatsApp » touché sur le CV prêt (« Go parrainage » du 24 novembre 2026).
-CV_ETAPES = frozenset({"faire-le-mien", "debut", "refus-fichier", "fichier-refuse", "refus-parcours", "amorce", "envoi", "partage"})
+CV_ETAPES = frozenset({"faire-le-mien", "debut", "refus-fichier", "fichier-refuse", "refus-parcours", "amorce", "envoi", "partage",
+                       # Lettre de motivation (/lettre-de-motivation, 4 décembre 2026) : mêmes compteurs du mois, sans contenu.
+                       "lettre-debut", "lettre-cv", "lettre-refus", "lettre-envoi", "lettre-copie", "lettre-pdf"})
 # Réseaux des liens marqués (?utm_source=…, docs/LIENS-MARQUES.md) : toute autre valeur n'est pas comptée.
 VISIT_SOURCES = frozenset({"tiktok", "instagram", "whatsapp", "facebook", "youtube"})
 # Marques que les réseaux ajoutent eux-mêmes : Instagram met « utm_source=ig » sur le lien du profil (journaux du

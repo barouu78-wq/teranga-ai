@@ -103,3 +103,57 @@ def test_un_cv_cree_sans_accord_ne_compte_rien(page, base_url, ads):
     _cv_cree(page, base_url, "reject")
     assert page.evaluate(CONVERSIONS) == []
     assert page.errors == []
+
+
+LETTRE = TAG + "/lettre_lbl4"
+
+
+def _lettre_ecrite(page, base_url, monkeypatch, choice, plus_tard=False):
+    """Annonce « lettre de motivation » (6 décembre 2026) : la page d'arrivée est /lettre-de-motivation."""
+    import json
+
+    import app as app_module
+    from tests.e2e.test_lettre import LETTRE as REPONSE, PARCOURS
+
+    monkeypatch.setitem(app_module.app.config, "GOOGLE_ADS",
+                        google_ads_config(TAG, f"cv:{CV},lettre:{LETTRE}"))
+    page.route("https://www.googletagmanager.com/**", lambda route: route.fulfill(content_type="text/javascript",
+                                                                                body="/* gtag simulé */"))
+    page.route(f"{base_url}/api/lettre", lambda route: route.fulfill(body=json.dumps({"lettre": REPONSE}),
+                                                                      content_type="application/json"))
+    page.set_viewport_size({"width": 390, "height": 844})
+    page.goto(base_url + "/lettre-de-motivation")
+    if not plus_tard:
+        page.locator(f".teranga-ads-consent-panel [data-choice='{choice}']").click()
+    page.fill("#lmOffre", "Société Exemple recrute un comptable à Dakar.")
+    page.fill("#lmParcours", PARCOURS)
+    page.get_by_role("button", name="Écrire ma lettre").click()
+    page.get_by_role("heading", name="Ta lettre est prête").wait_for()
+    if plus_tard:
+        assert page.evaluate(CONVERSIONS) == []  # rien avant le choix
+        page.locator(f".teranga-ads-consent-panel [data-choice='{choice}']").click()
+
+
+def test_une_lettre_ecrite_compte_une_conversion_lettre(page, base_url, monkeypatch):
+    _lettre_ecrite(page, base_url, monkeypatch, "accept")
+    assert page.evaluate(CONVERSIONS) == [LETTRE]
+    assert page.errors == []
+
+
+def test_une_lettre_ecrite_sans_accord_ne_compte_rien(page, base_url, monkeypatch):
+    _lettre_ecrite(page, base_url, monkeypatch, "reject")
+    assert page.evaluate(CONVERSIONS) == []
+    assert page.errors == []
+
+
+def test_une_lettre_ecrite_avant_le_choix_compte_apres_accepter(page, base_url, monkeypatch):
+    """Relecture Codex de #743 : le visiteur écrit sa lettre, puis répond au bandeau."""
+    _lettre_ecrite(page, base_url, monkeypatch, "accept", plus_tard=True)
+    assert page.evaluate(CONVERSIONS) == [LETTRE]
+    assert page.errors == []
+
+
+def test_une_lettre_ecrite_avant_le_choix_ne_compte_rien_apres_refuser(page, base_url, monkeypatch):
+    _lettre_ecrite(page, base_url, monkeypatch, "reject", plus_tard=True)
+    assert page.evaluate(CONVERSIONS) == []
+    assert page.errors == []

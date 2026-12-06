@@ -422,7 +422,7 @@ SEO_PAGES = {
             ("Peut-on préparer un voyage complet ?", "Oui. Teranga AI peut structurer un itinéraire et distinguer les informations indicatives des données à vérifier."),
             ("Les prix et horaires sont-ils garantis ?", "Non. Les tarifs, horaires, disponibilités et conditions doivent être vérifiés avec des sources récentes.")
         ],
-        "related": [("senegal", "Guide du Sénégal"), ("dakar", "Dakar"), ("visiter-goree", "Gorée"), ("regions-senegal", "14 régions")]
+        "related": [("itineraires-senegal", "Itinéraires jour par jour"), ("senegal", "Guide du Sénégal"), ("dakar", "Dakar"), ("visiter-goree", "Gorée"), ("regions-senegal", "14 régions")]
     },
     "transport-senegal": {
         "title": "Transport Sénégal : Dakar, AIBD et trajets | Teranga AI",
@@ -1096,6 +1096,17 @@ def render_region_page(region_name, site_url, knowledge_places=None, knowledge_r
             ],
         })
     dossier_section = _region_dossier_html(region_name, knowledge_regions)
+    # « Comment y aller » (guide touristique, 2 décembre 2026) : les accès sourcés des fiches de la région, tels quels
+    # (ils gardent leurs « à vérifier »), avec un lien vers chaque fiche.
+    acces = [p for p in region_places if str(p.get("access", "")).strip()]
+    acces_section = ""
+    if acces:
+        items = "".join(
+            f'<li><a href="{place_href(p["id"])}"><strong>{escape(str(p.get("name", "")))}</strong></a> : '
+            f'{escape(str(p["access"]))}</li>'
+            for p in acces
+        )
+        acces_section = f'<section><h2>Comment y aller</h2><ul class="region-acces">{items}</ul></section>'
     ld_json = json.dumps(ld, ensure_ascii=True).replace("<", "\\u003c")
     related = "".join(
         f'<a href="/regions/{region_slug(name)}">{name}</a>'
@@ -1113,7 +1124,7 @@ def render_region_page(region_name, site_url, knowledge_places=None, knowledge_r
 </head>{body_tag(region_name)}{site_header('/regions-senegal')}<main><p class="related"><a href="/regions-senegal">← Les 14 régions du Sénégal</a></p><article><small>TERANGA AI · GUIDE RÉGIONAL</small>
 <h1>Région {region_name}</h1><p class="muted">{region_name} est une {descriptor}. Repères de lieux : {places}.</p>
 <section><h2>Que découvrir ?</h2><p>Cette page sert de point de départ pour {topics}. Demandez à Teranga AI un itinéraire adapté à vos dates, votre budget et votre moyen de transport.</p></section>
-{dossier_section}{places_section}<section><h2>Informations pratiques</h2><p>Transport, météo, horaires, prix et conditions peuvent changer. Pour ces données, indiquez une date et vérifiez les sources récentes avant de prendre une décision.</p></section>
+{dossier_section}{places_section}{acces_section}<section><h2>Informations pratiques</h2><p>Transport, météo, horaires, prix et conditions peuvent changer. Pour ces données, indiquez une date et vérifiez les sources récentes avant de prendre une décision.</p></section>
 <section><h2>Préparer votre étape</h2><p>Précisez votre ville de départ, votre destination, la durée du séjour et vos centres d'intérêt pour obtenir une proposition plus utile.</p></section>
 <div class="actions"><a class="cta" href="/trip-planner?region={slug}">Planifier un voyage</a><a class="cta" href="/explorer?region={slug}">Explorer les lieux</a></div>
 <section><h2>Autres régions</h2><div class="related">{related}</div></section>

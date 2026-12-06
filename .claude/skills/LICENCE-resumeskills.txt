@@ -5,8 +5,10 @@ gardé sur le téléphone, lettre de motivation, jeunes sans expérience, offres
 (dollars, certification PMP, noms de fichiers) retirés ; « score de correspondance » chiffré retiré (aucun pourcentage
 inventé) ; le renvoi vers un autre skill de la collection (job-description-analyzer) remplacé par l'étape « Lire l'offre ».
 
-Compétence concernée :
+Compétences concernées :
 - cv-senegal
+- resume-formatter (skills/resume-formatter/SKILL.md, même commit, ajouté le 1er décembre 2026 :
+  texte d'origine en anglais, précédé des règles du projet)
 
 Licence d'origine, reproduite telle quelle :
 

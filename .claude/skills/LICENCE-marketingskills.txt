@@ -20,6 +20,8 @@ Compétences concernées :
 - public-relations
 - referrals
 - cold-email
+- directory-submissions
+- schema
 
 Ajout du 23 novembre 2026 (« Go » du propriétaire), même commit : aso, social, copywriting, content-strategy et
 community-marketing, texte seulement (SKILL.md et references/*.md).
@@ -29,6 +31,10 @@ public-relations, texte seulement.
 
 Ajout du 24 novembre 2026 (« Go » du propriétaire), même commit : referrals (parrainage, bouche-à-oreille, avis) et
 cold-email (premiers messages aux partenaires, en brouillon), texte seulement (SKILL.md et references/*.md).
+
+Ajout du 30 novembre 2026 (choix du propriétaire : « directory-submissions + schema »), commit
+2bf95edb4ebd37198ab7fd18b99ba95c2145ec64 : directory-submissions (annuaires d'outils, sans references/agent-registry-files.md
+ni le modèle CSV) et schema (données structurées JSON-LD), texte seulement.
 
 Licence d'origine, reproduite telle quelle :
 

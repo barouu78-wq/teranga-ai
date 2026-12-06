@@ -192,8 +192,8 @@ FAQ_CV = (
      "projets d’études, les outils que tu maîtrises et le permis. La formation passe alors en premier. En haut de la "
      "page, choisis le départ sans CV et raconte ton parcours : Teranga n’ajoute rien que tu n’as pas fait."),
     ("Quel modèle de CV choisir ?",
-     "Pour une candidature sur un site d’emploi : Sobre, Classique ou Minimal, car certains logiciels de tri lisent mal "
-     "les colonnes et les bandeaux de couleur. Pour un envoi par e-mail, sur papier ou en main propre, les autres "
+     "Pour une candidature sur un site d’emploi : Passe-partout (une colonne, du texte simple), ou Sobre, Classique "
+     "ou Minimal, car certains logiciels de tri lisent mal les colonnes et les bandeaux de couleur. Pour un envoi par e-mail, sur papier ou en main propre, les autres "
      "modèles conviennent aussi."),
     ("C’est gratuit ? Mon CV est-il gardé ?",
      "C’est gratuit. Ton CV et l’offre sont envoyés à l’IA (Claude, d’Anthropic) seulement pour créer ton CV : Teranga "
@@ -215,7 +215,8 @@ def page_cv(site_url: str) -> str:
          "applicationCategory": "BusinessApplication", "inLanguage": "fr", "isAccessibleForFree": True},
         {"@type": "FAQPage", "mainEntity": questions},
     ]}, ensure_ascii=False).replace("</", "<\\/")
-    faq = "".join(f"<div class=\"faq\"><h3>{escape(q)}</h3><p>{r}</p></div>" for q, r in FAQ_CV)
+    # Réponses repliées (« la page de CV est longue », propriétaire, 1er décembre 2026) : le texte reste dans la page.
+    faq = "".join(f"<details class=\"faq\"><summary><h3>{escape(q)}</h3></summary><p>{r}</p></details>" for q, r in FAQ_CV)
     return f"""<!doctype html><html lang="fr"><head><meta charset="utf-8">
 <meta name="viewport" content="width=device-width,initial-scale=1">
 <meta name="format-detection" content="telephone=no,email=no,address=no">
@@ -253,7 +254,7 @@ def page_cv(site_url: str) -> str:
 <div class="cv-amorces" role="group" aria-label="Commencer une phrase"><button type="button" class="cv-amorce" data-amorce="{escape(AMORCES[0])}">Mes études</button><button type="button" class="cv-amorce" data-amorce="{escape(AMORCES[1])}">Mon expérience</button><button type="button" class="cv-amorce" data-amorce="{escape(AMORCES[2])}">Ce que je sais faire</button></div>
 <p class="cv-aide">Trois lignes suffisent&nbsp;: stages, petits boulots, bénévolat, ce que tu sais faire, les langues que tu parles. Teranga n’ajoute rien.</p></div></div>
 <div class="cv-champ"><label for="cvPoste">Pour quel poste&nbsp;?</label>
-<input id="cvPoste" type="text" maxlength="{MAX_POSTE}" placeholder="Ex. comptable, vendeuse, chauffeur, développeur…" autocomplete="off"></div>
+<input id="cvPoste" type="text" maxlength="{MAX_POSTE}" placeholder="Ex. comptable, vendeuse, chauffeur, développeur…"></div>
 <div class="cv-champ"><label for="cvOffre">Une offre d’emploi&nbsp;? <small>(facultatif)</small></label>
 <textarea id="cvOffre" rows="4" maxlength="{MAX_TEXTE}" placeholder="Colle ici le texte de l’offre : ton CV sera adapté à ce poste, avec une lettre de motivation."></textarea></div>
 <p class="cv-note">Ton CV et l’offre sont envoyés à l’IA (Claude, d’Anthropic) seulement pour créer ton CV&nbsp;: Teranga ne les garde pas. Le CV créé reste sur ton téléphone.</p>
@@ -273,8 +274,11 @@ def page_cv(site_url: str) -> str:
 <button type="button" class="cv-modele" data-modele="ocean" aria-pressed="false"><span class="cv-pastille" aria-hidden="true"></span>Océan</button>
 <button type="button" class="cv-modele" data-modele="baobab" aria-pressed="false"><span class="cv-pastille" aria-hidden="true"></span>Baobab</button>
 <button type="button" class="cv-modele" data-modele="elegant" aria-pressed="false"><span class="cv-pastille" aria-hidden="true"></span>Élégant</button>
+<button type="button" class="cv-modele" data-modele="passe-partout" aria-pressed="false"><span class="cv-pastille" aria-hidden="true"></span>Passe-partout</button>
+<button type="button" class="cv-modele" data-modele="compact" aria-pressed="false"><span class="cv-pastille" aria-hidden="true"></span>Compact</button>
+<button type="button" class="cv-modele" data-modele="sahel" aria-pressed="false"><span class="cv-pastille" aria-hidden="true"></span>Sahel</button>
 </div>
-<p class="cv-aide">Sobre, Classique ou Minimal&nbsp;: les plus sûrs pour une candidature sur un site d’emploi, car certains logiciels de tri lisent mal les colonnes et les bandeaux de couleur. Les autres&nbsp;: pour un envoi par e-mail, sur papier ou en main propre.</p>
+<p class="cv-aide">Site d’emploi&nbsp;: <strong>Passe-partout</strong>, Sobre, Classique ou Minimal. Les autres&nbsp;: e-mail, papier, main propre.</p>
 <article id="cvFeuille" class="cv-feuille sobre" aria-label="Aperçu du CV"></article>
 <p class="cv-aide">Tu peux corriger le texte directement dans l’aperçu avant de l’enregistrer.</p>
 <div class="cv-actions"><button type="button" class="cv-bouton cv-principal" id="cvPdf">Télécharger en PDF</button>
@@ -283,6 +287,8 @@ def page_cv(site_url: str) -> str:
 <a class="cv-bouton" id="cvPartager" href="{escape(partage)}" target="_blank" rel="noopener noreferrer">Envoyer à un ami sur WhatsApp</a></div>
 <div class="cv-partage"><p>Où envoyer ton CV&nbsp;? Les sites d’offres d’emploi au Sénégal, vérifiés par Teranga.</p>
 <a class="cv-bouton" href="/offres-emploi">Voir les offres d’emploi</a></div>
+<div class="cv-partage"><p>Une lettre de motivation ou une demande d’emploi&nbsp;? Teranga l’écrit avec ton parcours, gratuitement.</p>
+<a class="cv-bouton" href="/lettre-de-motivation">Écrire ma lettre</a></div>
 <div id="cvVerifier" class="cv-liste" hidden><h3>À vérifier</h3><ul></ul></div>
 <div id="cvManque" class="cv-liste" hidden><h3>Ce que l’offre demande et que ton CV ne montre pas</h3><ul></ul></div>
 <div id="cvLettreBloc" hidden><h3>Lettre de motivation</h3><article id="cvLettre" class="cv-lettre" aria-label="Lettre de motivation"></article>
