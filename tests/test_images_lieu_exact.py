@@ -361,4 +361,5 @@ def test_photos_de_saint_louis_jamais_l_ile_saint_louis_de_paris(requetes):
     journal = requetes("Montre-moi des photos de Saint-Louis")
     for titre in journal["article"]:
         assert "Île Saint-Louis" not in _article_title_candidates(titre), journal
-    assert _article_title_candidates(journal["article"][0])[0] == "Saint-Louis (Sénégal)", journal
+    # Les articles sont cherchés en parallèle : l'ordre du journal varie d'une fois à l'autre (CI de #745).
+    assert any(_article_title_candidates(titre)[0] == "Saint-Louis (Sénégal)" for titre in journal["article"]), journal
