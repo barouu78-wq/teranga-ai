@@ -64,7 +64,7 @@ img{max-width:100%}
 .ad-slot:has(ins[data-ad-status="unfilled"]){display:none}
 .site-footer{width:min(1120px,calc(100% - 32px));margin:40px auto 0;padding:20px 0 calc(28px + env(safe-area-inset-bottom));border-top:1px solid var(--line);display:flex;flex-wrap:wrap;gap:8px 16px;justify-content:space-between;color:var(--muted);font-size:13px}
 .site-footer nav{display:flex;flex-wrap:wrap;gap:0 14px}
-.site-footer a{position:relative;color:var(--muted);text-decoration:none;display:inline-flex;align-items:center;min-height:44px}
+.site-footer a{position:relative;color:var(--muted);text-decoration:none;display:inline-flex;align-items:center;min-height:44px;min-width:30px;justify-content:center}
 /* « Fêtes » ne fait que 31 px de large : la zone s'étend dans l'espace de 14 px entre deux liens. */
 .site-footer a::after{content:"";position:absolute;inset:0 -7px}
 .site-footer a:hover{color:var(--ink)}
