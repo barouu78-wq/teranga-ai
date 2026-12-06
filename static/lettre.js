@@ -178,4 +178,8 @@
   try{const p=(new URLSearchParams(location.search).get('poste')||'').trim().slice(0,120);if(p)$('lmPoste').value=p;}catch(_){}
   $('lmBlocCv').hidden=!cvGarde();
   afficherType();
+  // Retour arrière (agent testeur-parcours, 5 décembre 2026) : le navigateur remet le choix coché après ce script, sans
+  // événement « change » ; sans ceci, « Demande d'emploi » coché montrait l'offre et l'offre collée n'était pas envoyée.
+  // Une seconde fois au tour suivant : la remise des champs peut aussi venir après « pageshow » (relecture Codex de #741).
+  window.addEventListener('pageshow',()=>{afficherType();setTimeout(afficherType,0);});
 })();
