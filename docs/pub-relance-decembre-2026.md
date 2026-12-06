@@ -52,16 +52,27 @@ motivation », « lettre de motivation demande d'emploi », « demande d'emploi 
 
 **Mesure** : conversion « Lettre créée » à créer dans Google Ads (Outils → Conversions → Site web, catégorie
 « Envoi de formulaire de prospect » ou « Autre »), puis son étiquette ajoutée à `GOOGLE_ADS_CONVERSIONS` sur Render
-(`lettre:AW-…/…`) après « go Render ». Le site l'envoie déjà après « Accepter » (PR « conversion lettre »).
+(`lettre:AW-…/…`) après « go Render ». **Prérequis** : la PR #743 doit être fusionnée et déployée. Avant elle, le
+site ne reconnaît pas l'action `lettre` et l'étiquette n'aurait aucun effet. Avec elle, la conversion part
+seulement après « Accepter », une fois par session.
 
 ## 2. Meta (Facebook + Instagram) : test d'une semaine sur le CV
 
 ### Objectif et mesure
 - **Objectif Meta : Trafic, optimisé pour les clics sur le lien.** Le site n'a pas de pixel Meta (choix de
   confidentialité, CSP stricte) : Meta ne voit pas les CV créés.
-- **Mesure côté site** : adresses avec paramètres UTM, lues dans les journaux de Render (arrivées, puis
-  `/cv/etape/envoi` avec le même référent). L'agent `analyste` en fait le compte à la fin du test.
-- **Comparaison** : coût par CV créé côté site, à mettre face aux 2,58 € par conversion de Google.
+- **Mesure côté site** : les lignes d'accès de gunicorn dans les journaux de Render (type `app`) gardent le référent
+  complet, paramètres compris. Constat du 6 décembre 2026 : des `POST /api/cv` en 200 y portent le référent
+  `https://teranga-ai.fr/cv?gad_source=…&gclid=…` des clics Google. Avec `utm_campaign=cv-test-dec26`, on compte :
+  - **arrivées**, à peu près : `GET /static/cv.js` dont le référent contient `cv-test-dec26` (un fichier déjà en
+    cache n'est pas redemandé) ;
+  - **tentatives** : `/cv/etape/envoi` avec ce référent (un envoi du formulaire, **pas** un CV réussi) ;
+  - **CV créés** : `POST /api/cv` en **200** avec ce référent. C'est le seul chiffre qui compte comme résultat.
+  Les compteurs du tableau de bord (`stats`, `/cv/etape/…`) ne gardent pas la source : ils ne servent pas ici.
+- **À vérifier le premier jour** : qu'au moins une ligne porte `cv-test-dec26`. Le navigateur intégré de
+  Facebook ou d'Instagram pourrait retirer le référent. Sinon, couper le test et prévoir un compteur par source.
+- **Comparaison** : coût par CV créé (dépense Meta ÷ `POST /api/cv` en 200 avec ce référent), à mettre face aux
+  2,58 € par conversion de Google. L'agent `analyste` en fait le compte à la fin du test.
 
 ### Budget (à décider par le propriétaire)
 Proposition : **3 € par jour pendant 7 jours, soit 21 € au plus**, comme la campagne Google. Le minimum journalier
