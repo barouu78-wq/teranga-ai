@@ -2069,6 +2069,9 @@
     {
       "id": "rufisque",
       "name": "Vieux Rufisque",
+      "aliases": [
+        "Rufisque"
+      ],
       "type": "heritage",
       "region": "Dakar",
       "locality": "Rufisque",
@@ -2528,6 +2531,12 @@
     {
       "id": "sine-ngayene",
       "name": "Sine Ngayène",
+      "aliases": [
+        "Cercles mégalithiques",
+        "Mégalithes",
+        "Senegambian stone circles",
+        "Stone circles"
+      ],
       "type": "heritage",
       "region": "Fatick",
       "locality": "Sine Ngayène",
