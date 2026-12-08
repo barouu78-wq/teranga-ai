@@ -16,6 +16,11 @@ from services.reply_choices import reply_choices, ux_with_reply_choices
     ("Voici quelques idées. Vous cherchez un hôtel, une auberge ou une maison d'hôtes ?",
      ["Un hôtel", "Une auberge", "Une maison d'hôtes"]),
     ("Plusieurs options existent. Plutôt la plage ou la ville ?", ["La plage", "La ville"]),
+    # Vu en production le 8 décembre 2026 : « Parler de quoi : un lieu à visiter » devenait le premier bouton.
+    ("Tu veux parler de quoi : un lieu à visiter, un plat à goûter ou l'organisation de ton séjour ?",
+     ["Un lieu à visiter", "Un plat à goûter", "L'organisation de ton séjour"]),
+    # Une heure n'annonce pas une liste (relecture de la PR #757 : « 00 » devenait un bouton).
+    ("Tu préfères partir à 9:00 ou partir après le déjeuner ?", ["Partir à 9:00", "Partir après le déjeuner"]),
     ("Gorée se visite en une demi-journée. Tu y vas en famille ou entre amis ?", None),
     ("Dakar has a lively nightlife. Would you prefer a quiet evening or live music?",
      ["A quiet evening", "Live music"]),
