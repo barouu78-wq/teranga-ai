@@ -1,0 +1,72 @@
+"""Boutons de réponse tirés de la question finale de l'IA.
+
+Quand une réponse finit par un choix net (« Tu préfères une soirée tranquille ou plutôt musique et sortie ? »), les
+options deviennent les boutons sous la réponse : un appui suffit pour continuer, au lieu de suggestions génériques
+(« Préciser ma demande », « Comparer »). Prudence d'abord : une formule de choix reconnue, deux ou trois options
+courtes, sinon aucun bouton tiré de la réponse et les suggestions du serveur restent (services/intelligence.py).
+"""
+import re
+from typing import Any
+
+MAX_CHOICES = 3
+MAX_CHOICE_WORDS = 8
+MAX_CHOICE_CHARS = 40
+
+# Formules qui annoncent un choix. La plus à gauche gagne : « Tu préfères X ou plutôt Y ? » garde « tu préfères ».
+_LEAD_INS = (
+    "tu préfères", "vous préférez", "tu préférerais", "vous préféreriez", "tu veux", "vous voulez",
+    "tu voudrais", "vous voudriez", "tu cherches", "vous cherchez", "tu es plutôt", "vous êtes plutôt",
+    "tu aimerais", "vous aimeriez", "ça te dit", "ça vous dit", "je te propose", "je vous propose", "plutôt",
+    "would you prefer", "do you prefer", "would you rather", "do you want", "would you like",
+    "are you looking for", "are you after", "rather",
+)
+_LEAD_IN = re.compile(r"(?<!\w)(" + "|".join(sorted(map(re.escape, _LEAD_INS), key=len, reverse=True)) + r")(?!\w)")
+_SENTENCE_END = re.compile(r"(?<=[.!?…])\s+")
+# « X, Y ou Z », « X ou bien Y », « X, Y, or Z » : la virgule ou le « ou »/« or » séparent les options.
+_SPLIT = {
+    "ou": re.compile(r"\s*,?\s*\bou\s+(?:bien\s+)?|\s*,\s*"),
+    "or": re.compile(r"\s*,?\s*\bor\s+|\s*,\s*"),
+}
+# Pas un choix à appuyer : « Tu veux que je te donne les horaires ou les prix ? », « si tu veux… ».
+_NOT_A_CHOICE = re.compile(r"^(?:que\b|qu'|si\b|if\b|that\b|me to\b)", re.I)
+
+
+def _final_question(reply: str) -> str:
+    lines = [line.strip() for line in str(reply or "").replace("’", "'").splitlines() if line.strip()]
+    if not lines or not lines[-1].endswith("?"):
+        return ""
+    return _SENTENCE_END.split(lines[-1])[-1]
+
+
+def reply_choices(reply: str) -> list[str]:
+    """Les deux ou trois options de la question finale de la réponse, ou [] si le choix n'est pas net."""
+    question = _final_question(reply)
+    match = _LEAD_IN.search(question.lower())
+    if not match:
+        return []
+    rest = question[match.end():].rstrip("?").strip(" ,:")
+    connector = next((word for word in ("ou", "or") if re.search(rf"\b{word}\s", rest)), "")
+    if not connector:
+        return []
+    choices = []
+    for part in _SPLIT[connector].split(rest):
+        option = re.sub(r"^plutôt\s+|\s+plutôt$|^rather\s+", "", part.strip(), flags=re.I).strip()
+        if not option or _NOT_A_CHOICE.match(option):
+            return []
+        if len(option) > MAX_CHOICE_CHARS or len(option.split()) > MAX_CHOICE_WORDS:
+            return []
+        choices.append(option[0].upper() + option[1:])
+    return choices if 2 <= len(choices) <= MAX_CHOICES else []
+
+
+def ux_with_reply_choices(ux: dict[str, Any] | None, reply: str) -> dict[str, Any] | None:
+    """Les indications d'interface de la réponse, avec les options de sa question finale comme boutons.
+
+    Une copie : le dictionnaire du payload n'est jamais modifié. ``from_reply`` dit au client d'afficher les
+    libellés tels quels (ils sont déjà dans la langue de la réponse)."""
+    choices = reply_choices(reply)
+    if not choices:
+        return ux
+    out = dict(ux) if ux else {"mode": "answer", "compact": True}
+    out.update(followups=choices, show_followups=True, from_reply=True)
+    return out

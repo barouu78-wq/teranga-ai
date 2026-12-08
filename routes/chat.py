@@ -13,6 +13,7 @@ from services.latency import PAYLOAD_KEY, LatencyTrace
 from services.backup_ai import backup_complete, backup_enabled, claude_is_primary
 from services.fichiers import FICHIER_ILLISIBLE
 from services.monetization import affiliate_config, booking_links
+from services.reply_choices import ux_with_reply_choices
 from services.places import mentioned_places
 from services.shared_answers import sign_answer
 from services.trip_planner import HEARTBEAT, events_with_heartbeat
@@ -295,8 +296,10 @@ def register_chat_route(app, deps):
                 events.append({"map": maps})
             if payload.get("trip_edit_proposal"):
                 events.append({"itinerary_edit": payload["trip_edit_proposal"]})
-            if payload.get("ux_hints"):
-                events.append({"ux": payload["ux_hints"]})
+            # Question finale à choix (« la plage ou la ville ? ») : ses options deviennent les boutons de suite.
+            ux = ux_with_reply_choices(payload.get("ux_hints"), reply)
+            if ux:
+                events.append({"ux": ux})
             if payload.get("action_request"):
                 events.append({"action": payload["action_request"]})
             # Lieux de la base cités dans la question : lien vers leur fiche /lieux.
@@ -327,7 +330,7 @@ def register_chat_route(app, deps):
                 if not reply:
                     reply = "Je n'ai pas réussi à répondre. Réessaie."
                 share = sign_answer(share_secret, payload.get("message", ""), reply, sources, payload.get("language", "fr"))
-                return jsonify({"reply": reply, "share": share, "places": places_with_booking(payload.get("message", ""), payload.get("language", "fr")), "sources": sources, "image": image, "map": maps, "itinerary_edit": payload.get("trip_edit_proposal"), "ux": payload.get("ux_hints"), "action": payload.get("action_request")})
+                return jsonify({"reply": reply, "share": share, "places": places_with_booking(payload.get("message", ""), payload.get("language", "fr")), "sources": sources, "image": image, "map": maps, "itinerary_edit": payload.get("trip_edit_proposal"), "ux": ux_with_reply_choices(payload.get("ux_hints"), reply), "action": payload.get("action_request")})
             except Exception as exc:
                 logger.exception("Erreur JSON /chat")
                 trace.model = payload.get(PAYLOAD_KEY)
