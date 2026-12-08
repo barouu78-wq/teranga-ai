@@ -124,7 +124,8 @@ _PATHS = (
 
 
 MAX_PEOPLE = 2  # personnalités au plus
-MAX_DOSSIER_CHARS = 1500  # par dossier d'histoire : des parties entières, jamais coupées
+MAX_DOSSIER_CHARS = 1500  # pour les dossiers d'histoire repris : des parties entières, jamais coupées
+MAX_DOSSIERS = 2  # dossiers à égalité (« Parle-moi du Fouta ») : chacun dans sa part de MAX_DOSSIER_CHARS
 _PEOPLE_TITLE = ("Personnalités", "Notable people (text in French)")
 _LANGUAGE_TITLES = {
     "wolof_phrases": ("Phrases utiles en wolof", "Useful Wolof phrases", "wo"),
@@ -173,22 +174,33 @@ def _dossier_pattern(dossier: dict) -> re.Pattern | None:
 
 
 def _dossiers_text(message: str, knowledge: dict) -> str:
-    """Premier dossier d'histoire dont un mot-clé est cité : son titre et ses premières parties entières."""
+    """Dossier d'histoire qui cite le plus de mots-clés distincts de la question : titre et premières parties entières.
+
+    « fouta » est un mot-clé du royaume du Fouta-Toro comme du Fouta d'aujourd'hui : « les almamys du Fouta » cite
+    deux mots du premier et l'emporte ; à égalité (« Parle-moi du Fouta »), les deux, chacun dans sa part de la limite."""
     folded = _fold(message)
+    scored = []
     for dossier in knowledge.get("history_dossiers") or []:
-        if not isinstance(dossier, dict):
-            continue
-        pattern = _dossier_pattern(dossier)
-        if pattern is None or not pattern.search(folded):
-            continue
+        pattern = _dossier_pattern(dossier) if isinstance(dossier, dict) else None
+        hits = len(set(pattern.findall(folded))) if pattern is not None else 0
+        if hits:
+            scored.append((hits, dossier))
+    if not scored:
+        return ""
+    best = max(hits for hits, _ in scored)
+    chosen = [dossier for hits, dossier in scored if hits == best][:MAX_DOSSIERS]
+    budget = MAX_DOSSIER_CHARS // len(chosen)
+    texts = []
+    for dossier in chosen:
         kept, used = [], 0
         for section in dossier.get("sections") or []:
-            if kept and used + len(section) > MAX_DOSSIER_CHARS:
+            if kept and used + len(section) > budget:
                 break
             kept.append(str(section))
             used += len(section)
-        return _section(f"Histoire — {dossier.get('title')}", kept) if kept else ""
-    return ""
+        if kept:
+            texts.append(_section(f"Histoire — {dossier.get('title')}", kept))
+    return "\n\n".join(texts)
 
 
 def _phrases_text(message: str, knowledge: dict, lang: str) -> str:

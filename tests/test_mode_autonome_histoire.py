@@ -74,6 +74,30 @@ def test_dossier_long_coupe_entre_deux_parties_jamais_au_milieu():
     assert sum(len(section) for section in kept[1:]) <= MAX_DOSSIER_CHARS
 
 
+def _dossier(prefix):
+    return next(d for d in KNOWLEDGE["history_dossiers"] if d["title"].startswith(prefix))
+
+
+def test_le_fouta_d_aujourd_hui_n_est_pas_remplace_par_l_histoire_du_royaume():
+    """Relecture de la PR #754 : « fouta » est un mot-clé des deux dossiers ; le premier seul (le royaume) était repris."""
+    today = _dossier("Le Fouta aujourd'hui")
+    text = _reply("Le Fouta aujourd'hui, c'est comment ?")
+    assert f"Histoire — {today['title']}" in text and today["sections"][0] in text
+
+
+def test_le_dossier_qui_cite_le_plus_de_mots_cles_l_emporte():
+    royaume, today = _dossier("Fouta-Toro"), _dossier("Le Fouta aujourd'hui")
+    text = _reply("Qui étaient les almamys du Fouta ?")  # « almamys » + « fouta » contre « fouta » seul
+    assert f"Histoire — {royaume['title']}" in text and today["title"] not in text
+
+
+def test_deux_dossiers_a_egalite_partagent_la_limite():
+    text = _reply("Parle-moi du Fouta")
+    kept = [s for d in KNOWLEDGE["history_dossiers"] for s in d["sections"] if s in text]
+    assert _dossier("Fouta-Toro")["title"] in text and _dossier("Le Fouta aujourd'hui")["title"] in text
+    assert sum(len(s) for s in kept) <= MAX_DOSSIER_CHARS + max(len(d["sections"][0]) for d in KNOWLEDGE["history_dossiers"])
+
+
 def test_phrases_wolof_quand_la_question_nomme_le_wolof():
     text = _reply("Comment dire merci en wolof ?")
     assert "Phrases utiles en wolof" in text and "Jërëjëf = Merci" in text
