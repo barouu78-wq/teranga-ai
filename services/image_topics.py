@@ -80,12 +80,14 @@ def _focus_clause(message: object) -> str:
     return " ".join("".join(kept).split())
 
 
-_SHORT_NAME = re.compile(r"^.*?\b(?:de|du|des|d')\s+(?:la\s+|l')?(.+)$", re.IGNORECASE)
+# Espaces réduits à un seul avant la recherche, puis espace littéral : plus d'ambiguïté entre « \s+ » et « .+ »
+# sur une suite d'espaces (alerte CodeQL « polynomial-redos » #7).
+_SHORT_NAME = re.compile(r"^.*?\b(?:de|du|des|d') (?:la |l')?(.+)$", re.IGNORECASE)
 
 
 def _short_place_name(name: str) -> str:
     """« Île de Gorée » → « Gorée » ; « Parc national de la Langue de Barbarie » → « Langue de Barbarie »."""
-    match = _SHORT_NAME.match(str(name or "").strip())
+    match = _SHORT_NAME.match(" ".join(str(name or "").split()))
     short = match.group(1).strip() if match else ""
     return short if len(short) >= 4 else ""
 
