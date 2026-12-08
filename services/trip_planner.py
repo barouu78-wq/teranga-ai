@@ -77,9 +77,14 @@ UI = {
     },
 }
 
+# Langue lue dans une table fixe : la valeur renvoyée (et écrite dans la page) ne vient jamais de la requête
+# (alerte CodeQL « reflective-xss » #3).
+_UI_LANG_BY_CODE = {code: code for code in UI_LANGS}
+
+
 def _lang():
-    lang = str(request.args.get("lang") or request.form.get("lang") or "fr").lower()[:2]
-    return lang if lang in UI_LANGS else "fr"
+    asked = str(request.args.get("lang") or request.form.get("lang") or "fr").lower()[:2]
+    return _UI_LANG_BY_CODE.get(asked, "fr")
 
 def _allowed_options(lang):
     languages = [lang, "fr", "en"]
