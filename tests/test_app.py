@@ -588,6 +588,20 @@ def test_system_prompt_donne_l_essentiel_puis_les_details_sur_demande():
     assert "vise environ 2 à 5 phrases" not in prompt
 
 
+def test_system_prompt_conversation_naturelle():
+    """Conversation facile : réponses courtes aux relances, pas de commentaire sur la recherche faite ou non (« Je n'ai pas
+    fait de nouvelle recherche… », vu en production le 8 décembre 2026), pas de mise en garde répétée, et une question
+    finale à choix courts, que le chat transforme en boutons (services/reply_choices.py)."""
+    import app as app_module
+    prompt = app_module.SYSTEM_PROMPT
+    assert "réponds comme dans une vraie conversation : 2 à 4 phrases" in prompt
+    assert "ne dis pas si tu as fait ou non une recherche" in prompt
+    assert "Ne répète pas une mise en garde déjà donnée" in prompt
+    assert "au plus trois choix courts" in prompt
+    # L'honnêteté reste : ne jamais prétendre avoir vérifié une source.
+    assert "Ne prétends jamais avoir vérifié une source" in prompt
+
+
 def test_visual_system_rule_requires_web_before_requesting_user_photo():
     import app as app_module
     assert "tente d'abord une recherche web" in app_module.SYSTEM_PROMPT
