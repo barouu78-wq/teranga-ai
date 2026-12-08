@@ -15,6 +15,26 @@ TTS_TIMEOUT = httpx.Timeout(30.0, connect=5.0)
 TTS_CHUNK_BYTES = 4096  # ≈ 1 s de MP3 : le premier morceau part sans attendre
 
 
+# Mise en forme pour la voix. Chaque motif ne démarre qu'en début de ligne, ou s'arrête au premier caractère qui ne
+# lui appartient pas : temps de calcul proportionnel à la longueur du texte, même piégé (alertes CodeQL
+# « polynomial-redos » #8, #9 et #10 ; l'ancien « (^|\n)\s*… » repartait de chaque saut de ligne).
+_MARKDOWN_LINK = re.compile(r"\[([^\[\]\n]{1,300})\]\((?:https?://|www\.)[^)\s]{1,500}\)")
+_BARE_URL = re.compile(r"https?://\S+|www\.\S+", re.I)
+_HEADING = re.compile(r"^[ \t]{0,3}#{1,6}[ \t]*", re.M)
+_BULLET = re.compile(r"^[ \t]*[-*•]+[ \t]+", re.M)
+_NUMBERED = re.compile(r"^[ \t]*\d{1,4}[.)][ \t]+", re.M)
+_EMPHASIS = re.compile(r"[*_~]+")
+
+
+def clean_for_speech(text: str) -> str:
+    """Texte lu à voix haute : sans liens, titres, puces, numéros de liste ni marques d'emphase Markdown."""
+    text = _MARKDOWN_LINK.sub(r"\1", str(text or ""))  # liens Markdown d'abord : on garde leur texte
+    text = _BARE_URL.sub("", text)
+    for pattern in (_HEADING, _BULLET, _NUMBERED, _EMPHASIS):
+        text = pattern.sub("", text)
+    return " ".join(text.split())
+
+
 def register_tts_route(app, deps):
     require_json_post = deps["require_json_post"]
     client_ip = deps["client_ip"]
@@ -33,15 +53,7 @@ def register_tts_route(app, deps):
     ai_budget = deps.get("ai_budget")  # plafond d'appels payants par jour (services/ai_budget.py)
 
     def speech_ready_text(text: str) -> str:
-        # Liens Markdown d'abord (on garde le texte), puis les adresses nues.
-        text = re.sub(r'\[([^\]\n]+)\]\((?:https?://|www\.)[^)]+\)', r'\1', text)
-        text = re.sub(r'https?://\S+|www\.\S+', '', text, flags=re.I)
-        text = re.sub(r'(^|\n)\s{0,3}#{1,6}\s*', r'\1', text)
-        text = re.sub(r'(^|\n)\s*[-*•]+\s+', r'\1', text)
-        text = re.sub(r'(^|\n)\s*\d+[.)]\s+', r'\1', text)
-        text = re.sub(r'[*_~]+', '', text)
-        text = re.sub(r'\s+', ' ', text).strip()
-        return text[:MAX_TTS_LENGTH]
+        return clean_for_speech(text)[:MAX_TTS_LENGTH]
 
     def tts_body(trace):
         ip = client_ip()

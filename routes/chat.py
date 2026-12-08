@@ -23,6 +23,16 @@ from services.web_policy import research_query
 CHAT_HEARTBEAT_SECONDS = 10.0
 
 
+def photo_subject(search_query: str) -> str:
+    """« Saly Sénégal » → « Saly » : « Sénégal » est une précision de recherche, pas le sujet des photos.
+
+    Le dernier mot est comparé seul, sans « \\s+…$ » qui repartirait de chaque espace (alerte CodeQL #29)."""
+    words = search_query.rsplit(None, 1)
+    if len(words) == 2 and re.fullmatch(r"s[ée]n[ée]gal", words[1], flags=re.I):
+        return words[0]
+    return search_query
+
+
 def register_chat_route(app, deps):
     require_json_post = deps["require_json_post"]
     client_ip = deps["client_ip"]
@@ -170,8 +180,7 @@ def register_chat_route(app, deps):
                 # Le texte nomme le sujet réellement cherché et ne promet jamais
                 # des photos absentes.
                 subject = str(((image or [{}])[0] or {}).get("search_query") or "").strip()
-                # « Saly Sénégal » est une précision de recherche, pas le sujet.
-                subject = re.sub(r"\s+s[ée]n[ée]gal$", "", subject, flags=re.I) or subject
+                subject = photo_subject(subject)
                 if language == "en":
                     if image and photo_page:
                         return f"Here are more photos for “{subject}”." if subject else "Here are more photos."
