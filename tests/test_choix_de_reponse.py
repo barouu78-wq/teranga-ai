@@ -21,6 +21,9 @@ from services.reply_choices import reply_choices, ux_with_reply_choices
      ["Un lieu à visiter", "Un plat à goûter", "L'organisation de ton séjour"]),
     # Une heure n'annonce pas une liste (relecture de la PR #757 : « 00 » devenait un bouton).
     ("Tu préfères partir à 9:00 ou partir après le déjeuner ?", ["Partir à 9:00", "Partir après le déjeuner"]),
+    # Deux-points sans formule de choix : ils annoncent la liste (vu en production le 8 décembre 2026).
+    ("Tu viens d'où à Dakar : du Plateau, des Almadies ou d'un peu plus loin ?",
+     ["Du Plateau", "Des Almadies", "D'un peu plus loin"]),
     ("Gorée se visite en une demi-journée. Tu y vas en famille ou entre amis ?", None),
     ("Dakar has a lively nightlife. Would you prefer a quiet evening or live music?",
      ["A quiet evening", "Live music"]),
@@ -35,6 +38,11 @@ def test_question_finale_a_choix_devient_des_boutons(reply, expected):
     "Tu préfères la plage ou la ville ? Je peux aussi te parler des musées.",  # la question n'est pas à la fin
     "Tu veux que je te donne les horaires ou les prix ?",              # « que je… » : pas un choix à appuyer
     "Tu préfères quoi ?",                                              # pas de « ou »
+    "Dernière question : tu pars quand ou avec qui ?",                 # deux questions, pas des choix
+    # Les deux-points précèdent la question elle-même, pas ses options (relecture de la PR #758).
+    "Dernière question : quel moyen de transport préfères-tu, le taxi ou le bus ?",
+    "Petite précision : le taxi ou le bus ?",                          # avant les deux-points, pas une question
+    "Pour finir : vous voyagez seul ou je vous fais un plan à deux ?",   # phrases, pas des choix
     "Tu préfères une très longue promenade le long de la corniche ouest au coucher du soleil ou la plage ?",  # trop long
     "Tu préfères la plage, la ville, le désert, la forêt ou le fleuve ?",  # trop de choix
     "Qu'est-ce qui te ferait plaisir, la plage ou la ville ?",          # pas de formule de choix reconnue

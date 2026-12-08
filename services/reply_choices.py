@@ -28,8 +28,15 @@ _SPLIT = {
     "ou": re.compile(r"\s*\bou\s+(?:bien\s+)?|\s*,\s*"),
     "or": re.compile(r"\s*\bor\s+|\s*,\s*"),
 }
-# Pas un choix à appuyer : « Tu veux que je te donne les horaires ou les prix ? », « si tu veux… ».
-_NOT_A_CHOICE = re.compile(r"^(?:que\b|qu'|si\b|if\b|that\b|me to\b)", re.I)
+_QUESTION_WORD = re.compile(
+    r"(?<!\w)(?:où|quoi|quel|quelle|quels|quelles|lequel|laquelle|lesquels|lesquelles|comment|combien|"
+    r"what|which|where)(?!\w)", re.I)
+# Pas un choix à appuyer : « Tu veux que je te donne les horaires ou les prix ? », « si tu veux… », et une option
+# qui est une phrase ou une question (« tu pars quand ou avec qui ? », « quel moyen de transport préfères-tu »).
+_NOT_A_CHOICE = re.compile(
+    r"^(?:que\b|qu'|si\b|if\b|that\b|me to\b|tu\b|vous\b|je\b|j'|il\b|elle\b|on\b|you\b|i\b|we\b|"
+    r"quel|lequel|laquelle|lesquel|comment\b|combien\b|pourquoi\b|quand\b|où\b|"
+    r"what\b|which\b|how\b|why\b|when\b|where\b)", re.I)
 
 
 def _final_question(reply: str) -> str:
@@ -43,9 +50,11 @@ def reply_choices(reply: str) -> list[str]:
     """Les deux ou trois options de la question finale de la réponse, ou [] si le choix n'est pas net."""
     question = _final_question(reply)
     match = _LEAD_IN.search(question.lower())
-    if not match:
+    # Sans formule de choix, des deux-points annoncent aussi la liste, s'ils suivent une question : « Tu viens d'où :
+    # du Plateau, des Almadies… ? ». Pas « Dernière question : quel transport préfères-tu, le taxi ou le bus ? ».
+    if not match and not _QUESTION_WORD.search(" ".join(_LIST_COLON.split(question)[:-1])):
         return []
-    rest = question[match.end():].rstrip("?").strip(" ,:")
+    rest = question[match.end() if match else 0:].rstrip("?").strip(" ,:")
     # « Tu veux parler de quoi : un lieu à visiter, un plat… ? » : les choix suivent les deux-points. Seulement
     # suivis d'une espace : ceux d'une heure (« partir à 9:00 ou après le déjeuner ») ne coupent rien.
     rest = _LIST_COLON.split(rest)[-1].strip()
