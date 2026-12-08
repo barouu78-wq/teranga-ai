@@ -39,6 +39,9 @@ def test_question_finale_a_choix_devient_des_boutons(reply, expected):
     "Tu veux que je te donne les horaires ou les prix ?",              # « que je… » : pas un choix à appuyer
     "Tu préfères quoi ?",                                              # pas de « ou »
     "Dernière question : tu pars quand ou avec qui ?",                 # deux questions, pas des choix
+    # Les deux-points précèdent la question elle-même, pas ses options (relecture de la PR #758).
+    "Dernière question : quel moyen de transport préfères-tu, le taxi ou le bus ?",
+    "Petite précision : le taxi ou le bus ?",                          # avant les deux-points, pas une question
     "Pour finir : vous voyagez seul ou je vous fais un plan à deux ?",   # phrases, pas des choix
     "Tu préfères une très longue promenade le long de la corniche ouest au coucher du soleil ou la plage ?",  # trop long
     "Tu préfères la plage, la ville, le désert, la forêt ou le fleuve ?",  # trop de choix
