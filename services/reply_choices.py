@@ -45,6 +45,8 @@ def reply_choices(reply: str) -> list[str]:
     if not match:
         return []
     rest = question[match.end():].rstrip("?").strip(" ,:")
+    # « Tu veux parler de quoi : un lieu à visiter, un plat… ? » : les choix suivent les deux-points.
+    rest = rest.rsplit(":", 1)[-1].strip()
     connector = next((word for word in ("ou", "or") if re.search(rf"\b{word}\s", rest)), "")
     # Virgule juste avant « ou » : « Saint-Louis, plus calme, ou Saly » (précision) ou « X, Y, or Z » (liste) ?
     # Impossible à trancher sans comprendre la phrase : aucun bouton plutôt qu'une précision prise pour un choix.
