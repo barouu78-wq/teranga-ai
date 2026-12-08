@@ -3,15 +3,16 @@
 import os
 import re
 
-import httpx
 from flask import Response, jsonify, request
+
+from openai import Timeout
 
 from services.latency import LatencyTrace
 
 # Délai propre à la voix. Sans lui, /tts héritait des 50 s du client OpenAI (app.py) avec une nouvelle tentative :
 # une lecture a échoué après 130,8 s le 13 octobre 2026. 5 s pour se connecter, 30 s au plus sans recevoir d'octet
 # (le son arrive en flux : c'est l'attente entre deux morceaux, pas la durée totale), sans nouvelle tentative.
-TTS_TIMEOUT = httpx.Timeout(30.0, connect=5.0)
+TTS_TIMEOUT = Timeout(30.0, connect=5.0)  # type du SDK (openai ≥ 3.63 refuse httpx.Timeout)
 TTS_CHUNK_BYTES = 4096  # ≈ 1 s de MP3 : le premier morceau part sans attendre
 
 

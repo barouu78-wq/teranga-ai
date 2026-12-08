@@ -13,8 +13,7 @@ from urllib.request import build_opener, urlopen
 
 from dotenv import load_dotenv
 from flask import Flask, g, jsonify, redirect, request
-import httpx
-from openai import OpenAI
+from openai import OpenAI, Timeout as OpenAITimeout
 from werkzeug.middleware.proxy_fix import ProxyFix
 from config import env_bool, env_list
 from routes.seo import register_seo_routes
@@ -298,7 +297,8 @@ if not API_KEY:
 # Lecture 50 s (une réponse avec recherche web peut dépasser 30 s avant le
 # premier octet) et une nouvelle tentative sur coupure réseau ou erreur 5xx :
 # le pire cas (2 × 50 s) reste sous le timeout de Gunicorn (120 s).
-client = OpenAI(api_key=API_KEY, timeout=httpx.Timeout(50.0, connect=10.0), max_retries=1)
+# Type de délai fourni par le SDK : openai ≥ 3.63 refuse un httpx.Timeout (il est passé à httpx2, PR #749).
+client = OpenAI(api_key=API_KEY, timeout=OpenAITimeout(50.0, connect=10.0), max_retries=1)
 
 MAX_MESSAGE_LENGTH = 2000
 MAX_TTS_LENGTH = 1800
