@@ -29,7 +29,7 @@ def _region(name):
 
 def test_que_faire_en_casamance_donne_les_trois_regions():
     text = _reply("Que faire en Casamance ?")
-    assert text
+    assert text and "Casamance : ses trois régions" in text
     for name, slug in (("Ziguinchor", "ziguinchor"), ("Sédhiou", "sedhiou"), ("Kolda", "kolda")):
         region = _region(name)
         assert region["regional_dossier"]["identity"] in text  # texte de la base, tel quel
@@ -48,3 +48,15 @@ def test_un_lieu_de_casamance_nomme_garde_sa_fiche_seule():
 
 def test_quand_l_ia_marche_la_question_lui_reste():
     assert quick_answer({"message": "Que faire en Casamance ?", "language": "fr"}, {}) is None
+
+
+def test_une_sous_region_nommee_ne_donne_qu_elle():
+    """Relecture de la PR #759 : « Basse-Casamance » renvoyait aussi Kolda et Sédhiou."""
+    identities = {name: _region(name)["regional_dossier"]["identity"] for name in ("Ziguinchor", "Sédhiou", "Kolda")}
+    for question, kept in (("Que visiter en Basse-Casamance ?", "Ziguinchor"),
+                           ("Que faire en moyenne Casamance ?", "Sédhiou"),
+                           ("Parle-moi de la Haute Casamance", "Kolda")):
+        text = _reply(question)
+        assert identities[kept] in text
+        assert all(identity not in text for name, identity in identities.items() if name != kept)
+        assert "trois régions" not in text

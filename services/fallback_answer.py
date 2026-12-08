@@ -351,26 +351,33 @@ def no_ready_answer(message: str, lang: str = "fr") -> str:
 
 
 _CASAMANCE = re.compile(r"(?<![a-z])casamance(?![a-z])")
-_CASAMANCE_TITLE = ("Casamance : ses trois régions", "Casamance: its three regions (text in French)")
+# « Basse-Casamance », « moyenne Casamance » : seulement la région de cette partie (relecture de #759).
+_CASAMANCE_PART = re.compile(r"(?<![a-z])(basse|moyenne|haute)[\s-]*casamance(?![a-z])")
+_CASAMANCE_TITLE = {"fr": ("Casamance", "Casamance : ses trois régions"),
+                    "en": ("Casamance (text in French)", "Casamance: its three regions (text in French)")}
 
 
 def _casamance_text(message: str, knowledge: dict, lang: str) -> str:
     """« Que faire en Casamance ? » : les régions dont le dossier se présente comme Basse-, Moyenne- ou
     Haute-Casamance (Ziguinchor, Sédhiou, Kolda), avec leurs textes tels quels et le lien vers leur guide.
     La Casamance n'est pas une région administrative : aucune réponse prête quand l'IA marche (quick_answers)."""
-    if not _CASAMANCE.search(_fold(message)):
+    folded = _fold(message)
+    if not _CASAMANCE.search(folded):
         return ""
+    asked_parts = {part.group(1) for part in _CASAMANCE_PART.finditer(folded)}
     lines = []
     for region in knowledge.get("regions") or []:
         dossier = region.get("regional_dossier") if isinstance(region, dict) else None
         identity = str((dossier or {}).get("identity") or "")
-        if "casamance" not in _fold(identity) or not region.get("name"):
+        parts = {part.group(1) for part in _CASAMANCE_PART.finditer(_fold(identity))}
+        if not parts or not region.get("name") or (asked_parts and not parts & asked_parts):
             continue
         line = f"{region['name']} : {identity}"
         if region.get("highlights"):
             line += " À ne pas manquer : " + ", ".join(region["highlights"]) + "."
         lines.append(line + f" Guide : teranga-ai.fr/regions/{region_slug(region['name'])}")
-    return _section(_CASAMANCE_TITLE[1 if lang == "en" else 0], lines) if lines else ""
+    title = _CASAMANCE_TITLE["en" if lang == "en" else "fr"][len(lines) == 3]
+    return _section(title, lines) if lines else ""
 
 
 def _answer_parts(text: str, places, dishes, lang: str, today: _dt.date | None, people=(),
