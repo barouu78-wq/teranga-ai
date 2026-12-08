@@ -33,6 +33,10 @@ def test_question_finale_a_choix_devient_des_boutons(reply, expected):
     "Tu préfères une très longue promenade le long de la corniche ouest au coucher du soleil ou la plage ?",  # trop long
     "Tu préfères la plage, la ville, le désert, la forêt ou le fleuve ?",  # trop de choix
     "Qu'est-ce qui te ferait plaisir, la plage ou la ville ?",          # pas de formule de choix reconnue
+    # Virgule juste avant « ou » : précision (« plus calme ») ou liste ? Impossible à trancher : aucun bouton
+    # (relecture de la PR #755 : « Plus calme » devenait un choix à part).
+    "Tu préfères visiter Saint-Louis, plus calme, ou Saly ?",
+    "Would you prefer Saint-Louis, which is calmer, or Saly?",
 ])
 def test_pas_de_bouton_quand_le_choix_n_est_pas_net(reply):
     assert reply_choices(reply) == []

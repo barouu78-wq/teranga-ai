@@ -22,10 +22,10 @@ _LEAD_INS = (
 )
 _LEAD_IN = re.compile(r"(?<!\w)(" + "|".join(sorted(map(re.escape, _LEAD_INS), key=len, reverse=True)) + r")(?!\w)")
 _SENTENCE_END = re.compile(r"(?<=[.!?…])\s+")
-# « X, Y ou Z », « X ou bien Y », « X, Y, or Z » : la virgule ou le « ou »/« or » séparent les options.
+# « X, Y ou Z », « X ou bien Y » : la virgule ou le « ou »/« or » séparent les options.
 _SPLIT = {
-    "ou": re.compile(r"\s*,?\s*\bou\s+(?:bien\s+)?|\s*,\s*"),
-    "or": re.compile(r"\s*,?\s*\bor\s+|\s*,\s*"),
+    "ou": re.compile(r"\s*\bou\s+(?:bien\s+)?|\s*,\s*"),
+    "or": re.compile(r"\s*\bor\s+|\s*,\s*"),
 }
 # Pas un choix à appuyer : « Tu veux que je te donne les horaires ou les prix ? », « si tu veux… ».
 _NOT_A_CHOICE = re.compile(r"^(?:que\b|qu'|si\b|if\b|that\b|me to\b)", re.I)
@@ -46,7 +46,9 @@ def reply_choices(reply: str) -> list[str]:
         return []
     rest = question[match.end():].rstrip("?").strip(" ,:")
     connector = next((word for word in ("ou", "or") if re.search(rf"\b{word}\s", rest)), "")
-    if not connector:
+    # Virgule juste avant « ou » : « Saint-Louis, plus calme, ou Saly » (précision) ou « X, Y, or Z » (liste) ?
+    # Impossible à trancher sans comprendre la phrase : aucun bouton plutôt qu'une précision prise pour un choix.
+    if not connector or re.search(rf",\s*{connector}\s", rest):
         return []
     choices = []
     for part in _SPLIT[connector].split(rest):
