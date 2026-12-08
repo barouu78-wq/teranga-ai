@@ -1054,6 +1054,8 @@ register_chat_route(app, {
     "share_secret": app.config["SECRET_KEY"],
     "knowledge_places": SENEGAL_KNOWLEDGE.get("places", []),
     "knowledge_dishes": SENEGAL_KNOWLEDGE.get("dishes", []),
+    "knowledge_people": SENEGAL_PEOPLE,
+    "knowledge_base": SENEGAL_KNOWLEDGE,
     "field": _field,
     "coverage_log": COVERAGE_LOG,
 })
