@@ -63,6 +63,9 @@ def register_chat_route(app, deps):
     share_secret = deps.get("share_secret", "")
     knowledge_places = deps.get("knowledge_places") or []
     knowledge_dishes = deps.get("knowledge_dishes") or []
+    # Personnalités, dossiers d'histoire et phrases wolof/pulaar : aussi servis par le mode autonome.
+    knowledge_people = deps.get("knowledge_people") or []
+    knowledge_base = deps.get("knowledge_base") or {}
     places_by_id = {str(p.get("id")): p for p in knowledge_places if isinstance(p, dict) and p.get("id")}
     quick_answer = deps.get("quick_answer")  # réponses prêtes sans le modèle (services/quick_answers.py)
     coverage_log = deps.get("coverage_log")  # compteurs anonymes par thème (services/coverage_log.py)
@@ -74,6 +77,7 @@ def register_chat_route(app, deps):
             return knowledge_fallback(
                 payload.get("message", ""), knowledge_places, knowledge_dishes, payload.get("language", "fr"), always=True,
                 context=payload.get("contextual_query", ""),  # une suite de conversation garde le sujet du fil
+                people=knowledge_people, knowledge=knowledge_base,
             )
         except Exception:  # noqa: BLE001 - le secours ne doit jamais aggraver la panne
             logger.exception("chat_fallback")
