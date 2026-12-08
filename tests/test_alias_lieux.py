@@ -32,6 +32,10 @@ def _first(question):
     ("Where are the Senegambian stone circles?", "sine-ngayene"),
     ("Les mégalithes de Wanar", "wanar"),          # nom cité : il passe avant l'alias
     ("Cercles mégalithiques de Wanar", "wanar"),
+    # Lieu exclu ou simple repère : son nom ne le fait pas passer devant (relecture de la PR #756).
+    ("Les mégalithes sauf Wanar", "sine-ngayene"),
+    ("Les mégalithes, pas Wanar", "sine-ngayene"),
+    ("Stone circles except Wanar", "sine-ngayene"),
 ])
 def test_lieu_reconnu_par_son_nom_courant(question, place_id):
     assert _first(question) == place_id

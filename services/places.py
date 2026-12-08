@@ -409,7 +409,7 @@ def mentioned_places(text: object, places, limit: int = 2) -> list[dict]:
     Le nom complet prime ; à défaut, le nom court (« Gorée »), sauf s'il désigne
     une région ou un autre lieu (« Sédhiou » renvoie à la ville, pas au fort).
     """
-    from services.image_topics import _short_place_name
+    from services.image_topics import _focus_clause, _short_place_name
 
     value = _norm(text)
     if not value:
@@ -430,9 +430,17 @@ def mentioned_places(text: object, places, limit: int = 2) -> list[dict]:
             short = _norm(_short_place_name(str(place["name"])))
             if short and short not in regions and short not in full_names and _mentions(value, short):
                 found.append(place)
-    # Un lieu cité par son nom passe avant un lieu trouvé par un alias : « les mégalithes de Wanar » est Wanar,
-    # pas Sine Ngayène (alias « Mégalithes ») ; puis le nom le plus long (le plus précis).
-    found.sort(key=lambda p: (any(_mentions(value, n) for n in own_names(p)), len(str(p["name"]))), reverse=True)
+    # Classement, dans la partie principale de la question (sans les lieux exclus ou de repère : « sauf Wanar »,
+    # « près de Mbour », services/image_topics.py) : un lieu cité par son nom passe avant un lieu trouvé par un alias
+    # (« les mégalithes de Wanar » est Wanar, pas Sine Ngayène, alias « Mégalithes »), puis un lieu qui y est cité
+    # d'une autre façon (« les mégalithes sauf Wanar » est Sine Ngayène), puis le nom le plus long (le plus précis).
+    focus = _norm(_focus_clause(text))
+
+    def rank(place):
+        named = any(_mentions(focus, n) for n in own_names(place))
+        return named, named or any(_mentions(focus, n) for n in names(place)), len(str(place["name"]))
+
+    found.sort(key=rank, reverse=True)
     result, seen = [], set()
     for place in found:
         if place["id"] not in seen:
