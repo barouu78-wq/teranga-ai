@@ -417,10 +417,12 @@ def mentioned_places(text: object, places, limit: int = 2) -> list[dict]:
     usable = [p for p in places or [] if p.get("id") and p.get("name")]
     full_names = {_norm(p["name"]) for p in usable}
     regions = {_norm(p.get("region", "")) for p in usable}
+    def own_names(place):
+        # « Lac Rose / Lac Retba » : chaque partie compte.
+        return [_norm(part) for part in str(place["name"]).split("/") if part.strip()]
+
     def names(place):
-        # « Lac Rose / Lac Retba » : chaque partie compte ; plus les alias explicites.
-        parts = [part.strip() for part in str(place["name"]).split("/")]
-        return [_norm(n) for n in parts + list(place.get("aliases") or []) if str(n).strip()]
+        return own_names(place) + [_norm(n) for n in place.get("aliases") or [] if str(n).strip()]
 
     found = [p for p in usable if any(_mentions(value, n) for n in names(p))]
     if not found:
@@ -428,7 +430,9 @@ def mentioned_places(text: object, places, limit: int = 2) -> list[dict]:
             short = _norm(_short_place_name(str(place["name"])))
             if short and short not in regions and short not in full_names and _mentions(value, short):
                 found.append(place)
-    found.sort(key=lambda p: len(str(p["name"])), reverse=True)
+    # Un lieu cité par son nom passe avant un lieu trouvé par un alias : « les mégalithes de Wanar » est Wanar,
+    # pas Sine Ngayène (alias « Mégalithes ») ; puis le nom le plus long (le plus précis).
+    found.sort(key=lambda p: (any(_mentions(value, n) for n in own_names(p)), len(str(p["name"]))), reverse=True)
     result, seen = [], set()
     for place in found:
         if place["id"] not in seen:
