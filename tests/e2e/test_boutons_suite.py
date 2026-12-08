@@ -136,3 +136,23 @@ def test_english_page_translates_suggestions_and_skips_unknown_ones(page, base_u
     page.get_by_text("Prices answer.").wait_for(timeout=5000)
     assert sent[-1] == "Prices in Dakar"
     assert page.errors == []
+
+
+def test_choix_tires_de_la_reponse_affiches_tels_quels_et_envoyes(page, base_url):
+    """`from_reply` (services/reply_choices.py) : les options de la question finale de l'IA, déjà dans la langue de
+    la réponse. Page anglaise : affichées telles quelles, pas filtrées par la table de traduction."""
+    ux = {"intent": "general_information", "show_followups": True, "from_reply": True,
+          "followups": ["A quiet evening", "Live music"]}
+    sent = chat_route(page, base_url, [
+        ({"d": "Would you prefer a quiet evening or live music?"}, {"ux": ux}),
+        ({"d": "Here are some quiet spots."},),
+    ])
+    page.goto(base_url + "/")
+    page.click("#langs button[data-lang='en']")
+    ask(page, "What can I do tonight in Dakar?")
+    page.get_by_text("Would you prefer a quiet evening or live music?").wait_for(timeout=5000)
+    assert followups(page).all_inner_texts() == ["A quiet evening", "Live music"]
+    followups(page).first.click()
+    page.get_by_text("Here are some quiet spots.").wait_for(timeout=5000)
+    assert sent[-1] == "A quiet evening"
+    assert page.errors == []

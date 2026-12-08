@@ -62,3 +62,15 @@ def test_les_questions_sur_la_carte_d_arrivee_recoivent_les_reperes_d_entree():
     # Pas de faux déclenchement : une carte bancaire ou l'heure d'arrivée d'un vol ne sont pas l'entrée au pays.
     for question in ("ma carte bancaire marche à Dakar ?", "à quelle heure arrive le vol de Paris ?"):
         assert "visa" not in matching_topics(question), question
+
+
+def test_carte_d_arrivee_reverifiee_le_7_decembre_2026_avec_france_diplomatie():
+    """Recherche « sénégal digital arrival card » (Search Console, position 12 début décembre 2026) : la page dit
+    quand elle a été revérifiée et sur quelle fiche officielle, pas une date périmée."""
+    from services.practical_facts import practical_context as practical_facts
+
+    texte = re.sub(r"<[^>]+>", " ", _page())
+    assert "Au 7 décembre 2026, Teranga n'a trouvé aucune source officielle" in texte
+    assert "mise à jour le 25 novembre 2026" in texte
+    assert "23 novembre 2026" not in texte
+    assert "au 7 décembre 2026, aucune source officielle" in practical_facts("senegal digital arrival card")

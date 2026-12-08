@@ -862,7 +862,8 @@ function addFollowups(col,ux){
   const items=[];
   for(const raw of ux.followups){
     const item=String(raw||'').trim().slice(0,80);
-    const label=item?followupLabel(item):'';
+    // from_reply : options de la question finale de l'IA, déjà dans la langue de la réponse (services/reply_choices.py).
+    const label=item?(ux.from_reply===true?item:followupLabel(item)):'';
     if(label&&!items.some(x=>x.label===label))items.push({item,label});
     if(items.length===3)break;
   }

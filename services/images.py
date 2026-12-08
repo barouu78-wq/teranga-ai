@@ -653,10 +653,25 @@ class SafeImageRedirectHandler(HTTPRedirectHandler):
             raise ValueError("Redirection image non autorisée")
         return super().redirect_request(req, fp, code, msg, headers, newurl)
 
-def safe_image_fetch(src: object, max_bytes: int, timeout: float = 5.0, opener=None):
+_IMAGE_HOST_BY_NAME = {host: host for host in ALLOWED_IMAGE_HOSTS}
+
+
+def pinned_image_url(src: object) -> str:
+    """Adresse d'une image autorisée, reconstruite avec un nom d'hôte tiré de ALLOWED_IMAGE_HOSTS.
+
+    Le serveur contacté vient de notre liste, jamais du texte reçu : ni identifiant, ni port, ni hôte d'emprunt ne
+    peuvent s'y glisser, même si allowed_image_url changeait un jour (défense en profondeur, alerte CodeQL #1).
+    """
+    from urllib.parse import urlparse, urlunparse
     if not allowed_image_url(src):
         raise ValueError("Source image non autorisée")
-    req = Request(str(src), headers={"User-Agent": wikimedia_user_agent()})
+    parsed = urlparse(str(src))
+    host = _IMAGE_HOST_BY_NAME[(parsed.hostname or "").lower().rstrip(".")]
+    return urlunparse(("https", host, parsed.path, parsed.params, parsed.query, ""))
+
+
+def safe_image_fetch(src: object, max_bytes: int, timeout: float = 5.0, opener=None):
+    req = Request(pinned_image_url(src), headers={"User-Agent": wikimedia_user_agent()})
     image_opener = opener or build_opener(SafeImageRedirectHandler)
     with image_opener.open(req, timeout=timeout) as upstream:
         headers = getattr(upstream, "headers", {})

@@ -13,6 +13,7 @@ from services.latency import PAYLOAD_KEY, LatencyTrace
 from services.backup_ai import backup_complete, backup_enabled, claude_is_primary
 from services.fichiers import FICHIER_ILLISIBLE
 from services.monetization import affiliate_config, booking_links
+from services.reply_choices import ux_with_reply_choices
 from services.places import mentioned_places
 from services.shared_answers import sign_answer
 from services.trip_planner import HEARTBEAT, events_with_heartbeat
@@ -21,6 +22,16 @@ from services.web_policy import research_query
 
 # Silence maximal du flux du chat avant un signe de vie (le navigateur abandonne à 40 s : static/home.js).
 CHAT_HEARTBEAT_SECONDS = 10.0
+
+
+def photo_subject(search_query: str) -> str:
+    """« Saly Sénégal » → « Saly » : « Sénégal » est une précision de recherche, pas le sujet des photos.
+
+    Le dernier mot est comparé seul, sans « \\s+…$ » qui repartirait de chaque espace (alerte CodeQL #29)."""
+    words = search_query.rsplit(None, 1)
+    if len(words) == 2 and re.fullmatch(r"s[ée]n[ée]gal", words[1], flags=re.I):
+        return words[0]
+    return search_query
 
 
 def register_chat_route(app, deps):
@@ -52,6 +63,9 @@ def register_chat_route(app, deps):
     share_secret = deps.get("share_secret", "")
     knowledge_places = deps.get("knowledge_places") or []
     knowledge_dishes = deps.get("knowledge_dishes") or []
+    # Personnalités, dossiers d'histoire et phrases wolof/pulaar : aussi servis par le mode autonome.
+    knowledge_people = deps.get("knowledge_people") or []
+    knowledge_base = deps.get("knowledge_base") or {}
     places_by_id = {str(p.get("id")): p for p in knowledge_places if isinstance(p, dict) and p.get("id")}
     quick_answer = deps.get("quick_answer")  # réponses prêtes sans le modèle (services/quick_answers.py)
     coverage_log = deps.get("coverage_log")  # compteurs anonymes par thème (services/coverage_log.py)
@@ -63,6 +77,7 @@ def register_chat_route(app, deps):
             return knowledge_fallback(
                 payload.get("message", ""), knowledge_places, knowledge_dishes, payload.get("language", "fr"), always=True,
                 context=payload.get("contextual_query", ""),  # une suite de conversation garde le sujet du fil
+                people=knowledge_people, knowledge=knowledge_base,
             )
         except Exception:  # noqa: BLE001 - le secours ne doit jamais aggraver la panne
             logger.exception("chat_fallback")
@@ -170,8 +185,7 @@ def register_chat_route(app, deps):
                 # Le texte nomme le sujet réellement cherché et ne promet jamais
                 # des photos absentes.
                 subject = str(((image or [{}])[0] or {}).get("search_query") or "").strip()
-                # « Saly Sénégal » est une précision de recherche, pas le sujet.
-                subject = re.sub(r"\s+s[ée]n[ée]gal$", "", subject, flags=re.I) or subject
+                subject = photo_subject(subject)
                 if language == "en":
                     if image and photo_page:
                         return f"Here are more photos for “{subject}”." if subject else "Here are more photos."
@@ -286,8 +300,10 @@ def register_chat_route(app, deps):
                 events.append({"map": maps})
             if payload.get("trip_edit_proposal"):
                 events.append({"itinerary_edit": payload["trip_edit_proposal"]})
-            if payload.get("ux_hints"):
-                events.append({"ux": payload["ux_hints"]})
+            # Question finale à choix (« la plage ou la ville ? ») : ses options deviennent les boutons de suite.
+            ux = ux_with_reply_choices(payload.get("ux_hints"), reply)
+            if ux:
+                events.append({"ux": ux})
             if payload.get("action_request"):
                 events.append({"action": payload["action_request"]})
             # Lieux de la base cités dans la question : lien vers leur fiche /lieux.
@@ -318,7 +334,7 @@ def register_chat_route(app, deps):
                 if not reply:
                     reply = "Je n'ai pas réussi à répondre. Réessaie."
                 share = sign_answer(share_secret, payload.get("message", ""), reply, sources, payload.get("language", "fr"))
-                return jsonify({"reply": reply, "share": share, "places": places_with_booking(payload.get("message", ""), payload.get("language", "fr")), "sources": sources, "image": image, "map": maps, "itinerary_edit": payload.get("trip_edit_proposal"), "ux": payload.get("ux_hints"), "action": payload.get("action_request")})
+                return jsonify({"reply": reply, "share": share, "places": places_with_booking(payload.get("message", ""), payload.get("language", "fr")), "sources": sources, "image": image, "map": maps, "itinerary_edit": payload.get("trip_edit_proposal"), "ux": ux_with_reply_choices(payload.get("ux_hints"), reply), "action": payload.get("action_request")})
             except Exception as exc:
                 logger.exception("Erreur JSON /chat")
                 trace.model = payload.get(PAYLOAD_KEY)
