@@ -1016,6 +1016,7 @@ body.assistant-speaking .assistant:last-child .avatar,body.realtime-voice .avata
 @media(max-width:520px){
   .spread{display:grid;grid-template-columns:1fr 1fr;gap:8px}
   .spread a,.spread button{min-height:44px;display:flex;align-items:center;justify-content:center}
+  .spread .install{grid-column:1/-1;order:1}  /* « Installer » sur sa propre ligne : WhatsApp et « Copier le lien » restent ensemble */
   .spread a,.spread button{text-align:center}
 }
 

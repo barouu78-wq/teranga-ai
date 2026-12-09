@@ -58,6 +58,10 @@ def test_whatsapp_et_copier_le_lien_cote_a_cote(page, base_url):
     wa, copie = _boite(page, "#waShare"), _boite(page, "#copyLink")
     assert abs(wa["top"] - copie["top"]) < 2 and wa["right"] <= copie["left"]
     assert wa["height"] >= 44 and copie["height"] >= 44
+    # Quand le navigateur propose d'installer l'appli, « Installer » passe sur sa propre ligne (remarque de Codex).
+    page.evaluate("document.getElementById('installBtn').hidden = false")
+    wa, copie, installer = _boite(page, "#waShare"), _boite(page, "#copyLink"), _boite(page, "#installBtn")
+    assert abs(wa["top"] - copie["top"]) < 2 and installer["top"] >= wa["bottom"]
 
 
 def test_huit_guides_visibles_les_autres_s_ouvrent_et_restent_dans_la_page(page, base_url):
