@@ -911,7 +911,8 @@ def test_home_has_narrow_mobile_layout_rules():
     html = served_home(app.test_client())
 
     assert "@media(max-width:520px)" in html
-    assert ".spread{display:grid;grid-template-columns:1fr;gap:7px}" in html
+    # WhatsApp et « Copier le lien » côte à côte depuis l'accueil allégé du 9 décembre 2026 (avant : empilés).
+    assert ".spread{display:grid;grid-template-columns:1fr 1fr;gap:8px}" in html
 
 
 def test_trip_planner_has_mobile_action_layout():
