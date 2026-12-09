@@ -11,7 +11,7 @@ import datetime
 import json
 
 ARRIVEES = ["#jojCard", ".hero-greet", "#heroTitle", "#heroText", ".audience-btn", ".hero-discover", ".plan-cta",
-            ".fx-widget"]
+            ".fx-fold"]  # le convertisseur est replié dans .fx-fold depuis le 9 décembre 2026
 ANIMATIONS = """(selecteurs) => selecteurs.map((s) => getComputedStyle(document.querySelector(s)).animationName)"""
 FINIES = """() => document.getAnimations().filter((a) => a.effect && a.effect.getComputedTiming().iterations !== Infinity)
   .every((a) => a.playState === 'finished')"""

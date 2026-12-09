@@ -15,8 +15,9 @@ VIEWPORTS = {"telephone": (390, 844), "ordinateur": (1280, 800)}
 
 LIST = """() => [...document.querySelectorAll('button, a[href]')].filter(e => {
   const r = e.getBoundingClientRect(), s = getComputedStyle(e);
-  // Hors de la page (lien d'évitement, visible au clavier seulement) : non cliquable au doigt.
-  return r.width > 0 && r.height > 0 && s.visibility !== 'hidden' && !e.disabled && r.right > 0 && r.left < innerWidth && r.bottom + scrollY > 0;
+  // Hors de la page (lien d'évitement, visible au clavier seulement) : non cliquable au doigt. Un lien dans un
+  // <details> fermé (guides repliés, 9 décembre 2026) garde une boîte mais n'est pas affiché : checkVisibility().
+  return r.width > 0 && r.height > 0 && s.visibility !== 'hidden' && e.checkVisibility() && !e.disabled && r.right > 0 && r.left < innerWidth && r.bottom + scrollY > 0;
 }).map((e, i) => { e.dataset.parcours = 'b' + i;
   return {key: 'b' + i, tag: e.tagName, id: e.id, label: (e.getAttribute('aria-label') || e.textContent || '').trim()
     .replace(/\\s+/g, ' ').slice(0, 50), href: e.getAttribute('href') || '', current: e.getAttribute('aria-current') || '',
@@ -70,7 +71,11 @@ def test_chaque_bouton_de_l_accueil_reagit(browser, base_url, device):
         page.on("popup", lambda popup, pops=popups: pops.append(popup))
         page.on("filechooser", lambda chooser, ch=choosers: ch.append(chooser))
         _home(page, base_url, VIEWPORTS[device])
-        page.evaluate(LIST)
+        # Le même bouton est retrouvé par ce qu'il est, pas par son rang : un choix gardé par un bouton précédent
+        # (langue, profil choisi hors de l'écran sur la ligne qui glisse, 9 décembre 2026) peut décaler la liste.
+        same = [x for x in page.evaluate(LIST) if (x["tag"], x["id"], x["href"]) == (item["tag"], item["id"], item["href"])]
+        if len(same) == 1:
+            item = {**item, "key": same[0]["key"]}
         page.evaluate(WATCH)
         start, before = page.url, len(requests)
         focus_before = page.evaluate("document.activeElement && document.activeElement.id")
