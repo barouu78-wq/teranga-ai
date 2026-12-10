@@ -31,6 +31,7 @@ from services.intelligence import refers_to_thread
 from services.places import mentioned_places
 from services.practical_facts import TOPICS, matching_topics
 from services.senegal_knowledge import _fold
+from services.seo import region_slug
 from services.text import fold_text
 
 MAX_TOPICS = 3  # sujets pratiques au plus (comme matching_topics)
@@ -349,6 +350,36 @@ def no_ready_answer(message: str, lang: str = "fr") -> str:
     return "\n\n".join(parts)
 
 
+_CASAMANCE = re.compile(r"(?<![a-z])casamance(?![a-z])")
+# « Basse-Casamance », « moyenne Casamance » : seulement la région de cette partie (relecture de #759).
+_CASAMANCE_PART = re.compile(r"(?<![a-z])(basse|moyenne|haute)[\s-]*casamance(?![a-z])")
+_CASAMANCE_TITLE = {"fr": ("Casamance", "Casamance : ses trois régions"),
+                    "en": ("Casamance (text in French)", "Casamance: its three regions (text in French)")}
+
+
+def _casamance_text(message: str, knowledge: dict, lang: str) -> str:
+    """« Que faire en Casamance ? » : les régions dont le dossier se présente comme Basse-, Moyenne- ou
+    Haute-Casamance (Ziguinchor, Sédhiou, Kolda), avec leurs textes tels quels et le lien vers leur guide.
+    La Casamance n'est pas une région administrative : aucune réponse prête quand l'IA marche (quick_answers)."""
+    folded = _fold(message)
+    if not _CASAMANCE.search(folded):
+        return ""
+    asked_parts = {part.group(1) for part in _CASAMANCE_PART.finditer(folded)}
+    lines = []
+    for region in knowledge.get("regions") or []:
+        dossier = region.get("regional_dossier") if isinstance(region, dict) else None
+        identity = str((dossier or {}).get("identity") or "")
+        parts = {part.group(1) for part in _CASAMANCE_PART.finditer(_fold(identity))}
+        if not parts or not region.get("name") or (asked_parts and not parts & asked_parts):
+            continue
+        line = f"{region['name']} : {identity}"
+        if region.get("highlights"):
+            line += " À ne pas manquer : " + ", ".join(region["highlights"]) + "."
+        lines.append(line + f" Guide : teranga-ai.fr/regions/{region_slug(region['name'])}")
+    title = _CASAMANCE_TITLE["en" if lang == "en" else "fr"][len(lines) == 3]
+    return _section(title, lines) if lines else ""
+
+
 def _answer_parts(text: str, places, dishes, lang: str, today: _dt.date | None, people=(),
                   knowledge: dict | None = None) -> list[str]:
     """Lieu ou plat cité dans `text`, personnalités, histoire, phrases utiles, fêtes et repères pratiques qui
@@ -365,6 +396,8 @@ def _answer_parts(text: str, places, dishes, lang: str, today: _dt.date | None, 
         if dish:
             where = f" Où : {dish['where']}." if dish.get("where") else ""
             body = f"{dish.get('name')} : {dish.get('text')}{where}"
+        else:
+            body = _casamance_text(text, knowledge, lang)  # un lieu de Casamance nommé garde sa fiche seule
     return [part for part in (body, *extra, _events_text(text, lang, today), _practical_text(text, lang)) if part]
 
 
