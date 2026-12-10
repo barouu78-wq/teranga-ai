@@ -45,6 +45,23 @@ def test_legal_renvoie_vers_les_mentions_legales():
     assert response.headers["Location"].endswith("/mentions-legales")
 
 
+def test_adresses_courantes_des_pages_legales_redirigees():
+    # Journaux Render du 10 décembre 2026 : ces adresses usuelles, demandées par des visiteurs et des robots qui
+    # cherchent les informations légales, répondaient 404. /cgv reste 404 : le site ne vend rien aux visiteurs.
+    attendus = {
+        "/politique-de-confidentialite": "/confidentialite",
+        "/politique-confidentialite": "/confidentialite",
+        "/cgu": "/mentions-legales",
+        "/mentions_legales": "/mentions-legales",
+        "/informations-legales": "/mentions-legales",
+    }
+    for alias, cible in attendus.items():
+        response = _get(alias)
+        assert response.status_code == 301, alias
+        assert response.headers["Location"].endswith(cible), alias
+    assert _get("/cgv").status_code == 404
+
+
 def test_le_pied_de_page_y_mene():
     for path in ("/confidentialite", "/privacy", "/urgences"):
         assert 'href="/mentions-legales"' in _get(path).get_data(as_text=True), path
