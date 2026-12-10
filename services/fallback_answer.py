@@ -27,6 +27,7 @@ import re
 from collections import Counter
 
 from services.events import _asked, french_date, upcoming_events
+from services.guide_modes import detect_modes
 from services.intelligence import refers_to_thread
 from services.places import mentioned_places
 from services.practical_facts import TOPICS, matching_topics
@@ -380,12 +381,35 @@ def _casamance_text(message: str, knowledge: dict, lang: str) -> str:
     return _section(title, lines) if lines else ""
 
 
+_MARKET_TITLE = ("Négocier au marché", "Bargaining at the market (text in French)")
+_AI_INSTRUCTION = re.compile(r"\bne cite pas\b|\bdonne la méthode\b", re.I)
+
+
+def _market_text(message: str, knowledge: dict, lang: str) -> str:
+    """« Comment négocier au marché ? » : la fiche « markets_bargaining » de la base, telle quelle (savoir-vivre,
+    méthode sans aucun prix, phrases wolof). Même détection que l'IA (services/guide_modes.py) : ni un loyer, ni un
+    vol au marché, ni le marché du travail. L'entraînement (« joue le vendeur ») reste à l'IA : ici, la méthode."""
+    if not detect_modes(message) & {"market", "market_practice"}:
+        return ""
+    module = (knowledge.get("knowledge_modules") or {}).get("markets_bargaining") or {}
+    # « price_method » mêle une consigne pour l'IA (« Sans prix de référence fiable, ne cite pas de montant… ») et
+    # des conseils au lecteur : seul le premier conseil qui n'est pas une consigne est repris (« Comparer dans deux
+    # ou trois boutiques… ») ; le reste (taxis) sort du sujet.
+    method = [str(item) for item in module.get("price_method") or [] if not _AI_INSTRUCTION.search(str(item))]
+    lines = [str(item) for item in module.get("stable_knowledge") or []] + method[:1]
+    phrases = [pair for pair in module.get("phrases_wolof") or [] if isinstance(pair, (list, tuple)) and len(pair) == 2]
+    if phrases:
+        lines.append("Phrases utiles en wolof : " + " ; ".join(f"« {wo} » = {fr}" for wo, fr in phrases) + ".")
+    return _section(_MARKET_TITLE[1 if lang == "en" else 0], lines) if lines else ""
+
+
 def _answer_parts(text: str, places, dishes, lang: str, today: _dt.date | None, people=(),
                   knowledge: dict | None = None) -> list[str]:
     """Lieu ou plat cité dans `text`, personnalités, histoire, phrases utiles, fêtes et repères pratiques qui
     correspondent (textes de la base, tels quels)."""
     knowledge = knowledge if isinstance(knowledge, dict) else {}
-    extra = [_people_text(text, people, lang), _dossiers_text(text, knowledge), _phrases_text(text, knowledge, lang)]
+    extra = [_people_text(text, people, lang), _dossiers_text(text, knowledge), _phrases_text(text, knowledge, lang),
+             _market_text(text, knowledge, lang)]
     found = mentioned_places(text, places or [], limit=1)
     by_id = {str(p.get("id")): p for p in places or [] if isinstance(p, dict)}
     body = ""
