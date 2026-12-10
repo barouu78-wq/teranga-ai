@@ -72,6 +72,7 @@ _TITLES = {
     "etudes": ("Études et bourses", "Studies and grants"),
     "langue": ("Langues", "Languages"),
     "joj": ("JOJ Dakar 2026", "Dakar 2026 Youth Olympic Games"),
+    "teranga": ("Teranga", "Teranga"),
 }
 _DEFAULT_TITLE = ("Repères pratiques", "Practical facts")
 _EVENTS_TITLE = ("Prochaines fêtes et événements", "Upcoming holidays and events")
