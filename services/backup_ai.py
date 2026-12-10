@@ -28,7 +28,9 @@ from .truncation import is_cut_by_length, with_cut_notice
 DEFAULT_MODEL = "claude-opus-5-5"
 # Re-exécute côté serveur une demande refusée par prudence sur le modèle recommandé.
 FALLBACK_BETA = "server-side-fallback-2026-07-01"
-WEB_SEARCH_TOOL = {"type": "web_search_20260209", "name": "web_search", "max_uses": 3}
+# Une seule recherche web : chacune ajoute plusieurs secondes, et 3 au plus menaient à ~8,5 s par réponse
+# (journaux de latence de Render, 3 au 8 décembre 2026).
+WEB_SEARCH_TOOL = {"type": "web_search_20260209", "name": "web_search", "max_uses": 1}
 MAX_CONTINUATIONS = 2
 
 _client_lock = threading.Lock()
