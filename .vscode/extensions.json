@@ -1,0 +1,15 @@
+{
+  // Extensions proposées à l'ouverture du projet dans VS Code (rien ne s'installe sans accord).
+  "recommendations": [
+    "anthropic.claude-code",
+    "ms-python.python",
+    "ms-python.vscode-pylance",
+    "charliermarsh.ruff",
+    "github.vscode-pull-request-github",
+    "github.vscode-github-actions",
+    "usernamehw.errorlens",
+    "streetsidesoftware.code-spell-checker",
+    "streetsidesoftware.code-spell-checker-french",
+    "samuelcolvin.jinjahtml"
+  ]
+}
