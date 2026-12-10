@@ -43,3 +43,18 @@ def test_le_nom_du_site_un_hotel_ou_les_lions_n_ajoutent_rien(question):
 def test_le_chat_en_panne_repond():
     text = knowledge_fallback("Teranga ça veut dire quoi ?", [], [], "fr")
     assert text and MEANING in text and "\nTeranga\n" in text  # titre du sujet, pas « Repères pratiques »
+
+
+@pytest.mark.parametrize("previous, message, absent", [
+    (("que voir a gorée",), "Que veut dire la teranga ?", {"Île de Gorée"}),
+    (("visiter le lac rose",), "Que signifie le mot teranga ?", {"Lac Rose / Lac Retba"}),
+    # Limite connue : « Teranga ça veut dire quoi ? » garde le lieu du fil, car « ça » compte partout comme un renvoi
+    # au tour précédent (« Ça coûte combien ? », services/intelligence.py). Le repère est donné à l'IA dans les deux cas.
+])
+def test_un_nouveau_sujet_ne_garde_pas_le_lieu_du_fil(previous, message, absent):
+    """Relecture de la PR #764 : « teranga » est un repère national ; le lieu du tour précédent ne doit pas rester
+    dans le contexte de l'IA (services/chat_payload_service.py, _NATIONAL_TOPICS)."""
+    from test_contexte_par_sujet import places, site
+
+    found = places(site(*previous, message))
+    assert not absent & set(found), found
