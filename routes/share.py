@@ -25,4 +25,6 @@ def register_share_routes(app, site_url):
         shared = open_token(app.config["SECRET_KEY"], data.get("token") if isinstance(data, dict) else "")
         if shared is None:
             return jsonify({"error": "invalid"}), 400
+        if shared.get("expired"):
+            return jsonify({"error": "expired"}), 410, {"Cache-Control": "no-store"}
         return jsonify(shared), 200, {"Cache-Control": "no-store"}

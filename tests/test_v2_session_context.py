@@ -1,3 +1,5 @@
+from pathlib import Path
+
 from services.explorer import render_explorer_page
 from services.trip_planner import _prompt
 
@@ -10,8 +12,9 @@ def test_explorer_place_links_persist_context_and_offer_planner():
     assert 'data-place="Gorée"' in html
     assert 'data-place-action="chat"' in html
     assert 'data-place-action="plan"' in html
-    assert "teranga-place-context" in html
-    assert "sessionStorage.setItem('teranga-journey',journey)" in html
+    script = (Path(__file__).resolve().parents[1] / "static" / "explorer.js").read_text(encoding="utf-8")
+    assert "teranga-place-context" in script
+    assert "sessionStorage.setItem('teranga-journey',journey)" in script
 
 
 def test_trip_prompt_receives_selected_place_context():
