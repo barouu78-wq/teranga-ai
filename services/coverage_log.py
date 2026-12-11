@@ -318,8 +318,11 @@ _SMALL_TALK = re.compile(
 # Présentation en fin de message (« Bonjour, je m'appelle Awa ») : hors de l'expression répétée ci-dessus, où un
 # prénom quelconque ([a-z]+) ouvrirait un risque de retour arrière exponentiel sur un texte piégé (alerte CodeQL, #519).
 _INTRODUCTION = re.compile(r"(?:^| )(?:je m appelle|moi c est|mon nom est) [a-z]+$")
+# Un mot qui finit par « bot » (Googlebot, AhrefsBot, bot) est cherché à part (_WORDS) : mots découpés une fois puis
+# comparés un par un, plutôt qu'un « [a-z]*bot » qui relit les mêmes lettres depuis chaque position (CodeQL #32).
+_WORDS = re.compile(r"[a-z]+")
 _BOT_AGENT = re.compile(
-    r"(?<![a-z])[a-z]*bot(?![a-z])|crawl|spider|slurp|scrap|curl|wget|python|httpx|aiohttp|go http client|java/|libwww|"
+    r"crawl|spider|slurp|scrap|curl|wget|python|httpx|aiohttp|go http client|java/|libwww|"
     r"headless|phantom|lighthouse|pingdom|uptime|monitor|facebookexternalhit|preview",
     re.I,
 )
@@ -328,7 +331,9 @@ _BOT_AGENT = re.compile(
 def looks_like_bot(user_agent: str) -> bool:
     """Robots et scripts (ou absence d'identification) : leurs « questions » ne disent rien des besoins réels."""
     agent = str(user_agent or "").strip()
-    return not agent or bool(_BOT_AGENT.search(agent))
+    if not agent or any(word.endswith("bot") for word in _WORDS.findall(agent.lower())):
+        return True
+    return bool(_BOT_AGENT.search(agent))
 
 
 def is_small_talk(message: str) -> bool:

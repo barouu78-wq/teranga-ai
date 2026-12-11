@@ -327,11 +327,11 @@ TOPICS = (
       "plus de 6 mois obligatoire (France Diplomatie pour les Français ; autres nationalités : même règle en général, "
       "à confirmer). Toujours faire vérifier auprès de l'ambassade du Sénégal : les règles peuvent changer.",
       # APS reprise par AllAfrica, 10 mars 2026 ; France Diplomatie (25 novembre 2026) : plus obligatoires « à compter du
-      # 9 mars 2026 ». « Carte d'arrivée » : seuls des sites privés en parlent ; France Diplomatie, gov.uk et
-      # voyage.gc.ca n'en disent rien (vérifié le 1er décembre 2026).
+      # 9 mars 2026 ». « Carte d'arrivée » : seuls des sites privés en parlent ; gov.uk et voyage.gc.ca n'en disent rien
+      # (vérifié le 1er décembre 2026), la fiche « Entrée / séjour » de France Diplomatie non plus (revérifié le 7 décembre 2026).
       "Carnet de vaccination : le 10 mars 2026, le ministère des Affaires étrangères a annoncé qu'il n'était plus exigé "
       "à l'entrée ; la règle a changé plusieurs fois en 2026, à revérifier avant le départ. « Carte d'arrivée "
-      "numérique » (Senegal Digital Arrival Card) : au 1er décembre 2026, aucune source officielle trouvée ne l'exige ; "
+      "numérique » (Senegal Digital Arrival Card) : au 7 décembre 2026, aucune source officielle trouvée ne l'exige ; "
       "des sites privés la font payer. Ne rien payer à un site non officiel, demander à l'ambassade ou au consulat.")),
     # Un mois cité avec un vrai voyage (« Je pars au Sénégal en décembre », « vacances en août ») : pas « partir à la
     # retraite en janvier », ni « rendre visite à ma mère en janvier » (relecture Codex de #520).

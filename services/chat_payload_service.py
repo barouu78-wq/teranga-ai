@@ -90,7 +90,7 @@ STATIC_RULES = "\n\n".join((_KNOWLEDGE_WEB_RULE, _WEATHER_RULE, _FOLLOWUP_RULE))
 # ils n'en font pas partie.
 _NATIONAL_TOPICS = frozenset({
     "urgences", "premiers_secours", "argent", "arnaques", "mobile_money", "sim", "electricite", "heure", "visa",
-    "entreprise", "foncier", "vente", "papiers", "factures", "protection", "etudes", "langue",
+    "entreprise", "foncier", "vente", "papiers", "factures", "protection", "etudes", "langue", "teranga",
 })
 
 

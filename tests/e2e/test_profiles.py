@@ -127,7 +127,9 @@ def test_profile_is_carried_to_the_trip_planner(page, base_url, audience):
 
 
 def test_profile_buttons_are_comfortable_to_tap_on_a_phone(page, base_url):
-    """Sur téléphone, chaque profil doit rester visible, atteignable et assez grand (deux lignes depuis le 5e profil)."""
+    """Sur téléphone, chaque profil doit rester visible, atteignable et assez grand. Depuis l'accueil allégé du
+    9 décembre 2026 (maquette validée par le propriétaire), les profils tiennent sur une ligne qu'on fait glisser :
+    chaque bouton est mesuré une fois amené à l'écran."""
     page.set_viewport_size({"width": 390, "height": 844})
     page.goto(base_url + "/")
     page.wait_for_function(ANIMATIONS_FINIES, timeout=5000)  # mesures sur la mise en page finale, pas pendant l'arrivée
@@ -136,10 +138,10 @@ def test_profile_buttons_are_comfortable_to_tap_on_a_phone(page, base_url):
         button = page.locator(f'.audience-btn[data-audience="{audience}"]')
         assert button.is_visible(), audience
         assert button.evaluate("el => el.tagName") == "BUTTON"
+        button.scroll_into_view_if_needed()
         box = button.bounding_box()
         assert box["height"] >= 44 and box["width"] >= 44, (audience, box)  # zone tactile minimale
         assert box["x"] >= 0 and min(box["x"] + box["width"], 390) - box["x"] >= 44, (audience, box)  # au moins 44 px visibles
-        button.scroll_into_view_if_needed()
         button.click()
         assert button.get_attribute("aria-pressed") == "true", audience
     assert page.errors == []

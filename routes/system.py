@@ -240,11 +240,15 @@ def register_system_routes(app, deps):
     extra_codes, verification_files = google_verification(os.getenv("GOOGLE_SITE_VERIFICATION", ""))
     # Méthode « Fichier HTML » de la Search Console : seul le fichier configuré
     # sur l'hébergeur existe (sinon n'importe qui pourrait revendiquer le site).
+    # Vue sans paramètre : le nom du fichier vient de la configuration, pas de l'adresse demandée. L'ancien
+    # « lambda name=… » ressemblait, pour CodeQL, à une valeur de l'URL écrite dans la page (alerte #2).
+    def verification_view(name):
+        def view():
+            return Response(f"google-site-verification: {name}", mimetype="text/html")
+        return view
+
     for file_name in verification_files:
-        app.add_url_rule(
-            f"/{file_name}", f"google_verification_{file_name}",
-            lambda name=file_name: Response(f"google-site-verification: {name}", mimetype="text/html"),
-        )
+        app.add_url_rule(f"/{file_name}", f"google_verification_{file_name}", verification_view(file_name))
 
     home_html = home_html.replace("__EXTRA_VERIFICATION__", "".join(
         f'<meta name="google-site-verification" content="{code}">' for code in extra_codes

@@ -204,3 +204,11 @@ def test_planner_uses_claude_as_primary(monkeypatch):
                                environ_base={"REMOTE_ADDR": "203.0.113.74"})
         raw = response.get_data(as_text=True)
         assert "Plan Claude" in raw and '"error"' not in raw
+
+
+def test_claude_web_search_limited_to_one_search_for_speed():
+    # Chaque recherche ajoute plusieurs secondes : 3 recherches au plus menaient à ~8,5 s par réponse
+    # (journaux de latence du 8 décembre 2026). Une seule suffit aux questions d'actualité du chat.
+    fake = FakeClient(FakeStream(["ok"]))
+    list(claude_events("Météo Dakar", web=True, client=fake))
+    assert fake.calls[0]["tools"][0]["max_uses"] == 1

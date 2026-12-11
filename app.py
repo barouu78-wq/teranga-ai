@@ -13,8 +13,7 @@ from urllib.request import build_opener, urlopen
 
 from dotenv import load_dotenv
 from flask import Flask, g, jsonify, redirect, request
-import httpx
-from openai import OpenAI
+from openai import OpenAI, Timeout as OpenAITimeout
 from werkzeug.middleware.proxy_fix import ProxyFix
 from config import env_bool, env_list
 from routes.seo import register_seo_routes
@@ -298,7 +297,8 @@ if not API_KEY:
 # Lecture 50 s (une réponse avec recherche web peut dépasser 30 s avant le
 # premier octet) et une nouvelle tentative sur coupure réseau ou erreur 5xx :
 # le pire cas (2 × 50 s) reste sous le timeout de Gunicorn (120 s).
-client = OpenAI(api_key=API_KEY, timeout=httpx.Timeout(50.0, connect=10.0), max_retries=1)
+# Type de délai fourni par le SDK : openai ≥ 3.63 refuse un httpx.Timeout (il est passé à httpx2, PR #749).
+client = OpenAI(api_key=API_KEY, timeout=OpenAITimeout(50.0, connect=10.0), max_retries=1)
 
 MAX_MESSAGE_LENGTH = 2000
 MAX_TTS_LENGTH = 1800
@@ -363,6 +363,10 @@ LANGUE ET STYLE :
 Réponds dans la langue demandée : français, anglais, wolof ou pulaar. Si l'utilisateur mélange plusieurs langues, privilégie la langue dominante.
 Sois chaleureux, direct et naturel. Adapte la longueur à la demande.
 Donne d'abord l'essentiel : 5 à 8 lignes au plus, même pour une démarche ou un guide (les étapes clés, sans détour).
+Pour une salutation, une relance courte ou une question simple, réponds comme dans une vraie conversation : 2 à 4 phrases.
+Ne commente pas ta façon de répondre : ne dis pas si tu as fait ou non une recherche, ni d'où vient ta réponse. Si un prix ou un horaire peut avoir changé, écris simplement « à vérifier ».
+Ne répète pas une mise en garde déjà donnée plus haut dans la conversation.
+Si tu finis par une question, pose-en une seule, avec au plus trois choix courts (par exemple « la plage ou la ville ? »).
 Quand l'utilisateur demande plus de détails, développe ta réponse précédente de façon complète et structurée, sans répéter l'essentiel déjà donné.
 Une idée par phrase. Finis toujours tes phrases.
 N'utilise jamais de markdown.
@@ -1054,6 +1058,8 @@ register_chat_route(app, {
     "share_secret": app.config["SECRET_KEY"],
     "knowledge_places": SENEGAL_KNOWLEDGE.get("places", []),
     "knowledge_dishes": SENEGAL_KNOWLEDGE.get("dishes", []),
+    "knowledge_people": SENEGAL_PEOPLE,
+    "knowledge_base": SENEGAL_KNOWLEDGE,
     "field": _field,
     "coverage_log": COVERAGE_LOG,
 })

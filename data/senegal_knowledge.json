@@ -1777,7 +1777,7 @@
       "latitude": 16.0326,
       "longitude": -16.4818,
       "image_queries": [
-        "Île Saint-Louis Sénégal",
+        "Saint-Louis Sénégal",
         "Pont Faidherbe Sénégal",
         "Saint-Louis Sénégal architecture"
       ],
@@ -1945,13 +1945,15 @@
       ],
       "sources": [
         "https://www.vie-publique.sn/collectivites-territoriales/communes/dindefelo",
-        "https://au-senegal.com/la-cascade-de-dindefelo-havre-de-fraicheur-au-senegal-oriental,10119.html"
+        "https://au-senegal.com/la-cascade-de-dindefelo-havre-de-fraicheur-au-senegal-oriental,10119.html",
+        "https://www.routard.com/fr/guide/afrique/senegal/senegal-oriental/dindefelo",
+        "https://lesoleil.sn/actualites/environnement/des-merveilles-a-letat-sauvage/"
       ],
       "aliases": [
         "Dindéfello",
         "Dindefello waterfall"
       ],
-      "access": "Près de Kédougou, dans le sud-est ; marche d'environ une demi-heure depuis le village jusqu'à la cascade, avec un guide local."
+      "access": "Dans la région de Kédougou, à environ 10 heures de route de Dakar. Les derniers kilomètres se font sur piste non goudronnée, en taxi-brousse ou en 4x4. Depuis le village, la cascade est à environ 2 km de marche en forêt (30 minutes à une heure selon les sources), avec un éco-guide local accrédité, obligatoire d'après le Routard. Pistes plus praticables d'octobre-novembre à mai. Des feux de brousse ont touché la réserve en mars 2026 : contacter le centre d'accueil de Dindéfélo avant de partir. Tarifs, horaires et état des pistes à vérifier."
     },
     {
       "id": "joal-fadiouth",
@@ -2067,6 +2069,9 @@
     {
       "id": "rufisque",
       "name": "Vieux Rufisque",
+      "aliases": [
+        "Rufisque"
+      ],
       "type": "heritage",
       "region": "Dakar",
       "locality": "Rufisque",
@@ -2526,6 +2531,12 @@
     {
       "id": "sine-ngayene",
       "name": "Sine Ngayène",
+      "aliases": [
+        "Cercles mégalithiques",
+        "Mégalithes",
+        "Senegambian stone circles",
+        "Stone circles"
+      ],
       "type": "heritage",
       "region": "Fatick",
       "locality": "Sine Ngayène",
@@ -2650,12 +2661,13 @@
       ],
       "sources": [
         "https://en.wikipedia.org/wiki/Lompoul_desert",
-        "https://au-senegal.com/le-desert-de-lompoul,15569.html"
+        "https://au-senegal.com/le-desert-de-lompoul,15569.html",
+        "https://www.routard.com/fr/guide/afrique/senegal/saint-louis-et-le-nord/desert-de-lompoul"
       ],
       "aliases": [
         "Lompoul desert"
       ],
-      "access": "Entre Dakar et Saint-Louis, à l'intérieur des terres depuis Kébémer ; on termine souvent en 4×4 jusqu'aux campements dans les dunes."
+      "access": "Entre Dakar et Saint-Louis, à l'intérieur des terres entre Lompoul-sur-Mer et Kébémer. Les campements dans les dunes se rejoignent en général en 4x4 depuis le village de Lompoul ; réserver l'hébergement et les activités, surtout en haute saison. Depuis 2025, un projet d'exploitation de zircon menace le site historique (Routard) : vérifier l'état du site et des campements avant de partir. Baignade très dangereuse sur la Grande Côte voisine (forts courants)."
     },
     {
       "id": "langue-de-barbarie",
@@ -2674,9 +2686,11 @@
       ],
       "sources": [
         "https://faolex.fao.org/docs/pdf/sen60697.pdf",
-        "https://www.ndarinfo.com/Connais-tu-le-Parc-national-de-la-Langue-de-Barbarie_a5904.html"
+        "https://www.ndarinfo.com/Connais-tu-le-Parc-national-de-la-Langue-de-Barbarie_a5904.html",
+        "https://fr.wikipedia.org/wiki/Parc_national_de_la_Langue_de_Barbarie",
+        "https://www.routard.com/fr/guide/afrique/senegal/saint-louis-et-le-nord"
       ],
-      "access": "En pirogue depuis Gandiol ou Mouit, au sud de Saint-Louis."
+      "access": "Le parc commence à une vingtaine de kilomètres au sud de Saint-Louis, vers l'embouchure du fleuve Sénégal. On le visite en pirogue depuis Gandiol ou Mouit. Horaires, tarifs et saison de visite à vérifier."
     },
     {
       "id": "lac-de-guiers",
@@ -2695,9 +2709,10 @@
       ],
       "sources": [
         "https://en.wikipedia.org/wiki/Lac_de_Guiers",
-        "https://www.ndarinfo.com/Protection-de-l-environnement-Le-lac-de-Guiers-un-ecosysteme-fragile-au-coeur-de-toutes-les-convoitises-foncieres_a6956.html"
+        "https://www.ndarinfo.com/Protection-de-l-environnement-Le-lac-de-Guiers-un-ecosysteme-fragile-au-coeur-de-toutes-les-convoitises-foncieres_a6956.html",
+        "https://fr.wikipedia.org/wiki/Lac_de_Guiers"
       ],
-      "access": "Près de Richard-Toll, à environ 100 km à l'est de Saint-Louis."
+      "access": "À environ 10 km au sud-ouest de Richard-Toll, elle-même à environ 100 km à l'est de Saint-Louis. Le lac mesure 35 km de long ; au sud, Keur Momar Sarr, où l'eau est pompée pour Dakar, est à environ 52 km de Louga. Routes et pistes des rives à vérifier sur place."
     },
     {
       "id": "reserve-de-bandia",

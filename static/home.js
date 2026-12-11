@@ -862,7 +862,8 @@ function addFollowups(col,ux){
   const items=[];
   for(const raw of ux.followups){
     const item=String(raw||'').trim().slice(0,80);
-    const label=item?followupLabel(item):'';
+    // from_reply : options de la question finale de l'IA, déjà dans la langue de la réponse (services/reply_choices.py).
+    const label=item?(ux.from_reply===true?item:followupLabel(item)):'';
     if(label&&!items.some(x=>x.label===label))items.push({item,label});
     if(items.length===3)break;
   }
@@ -1054,6 +1055,8 @@ function setLang(next){
   renderCards();
   renderAudience();
   $('fxTitle').textContent=lang==='en'?'Currency converter':lang==='wo'?'Soppi xaalis':lang==='ff'?'Waylugol ceede':'Convertisseur';
+  $('fxFoldTitle').textContent=lang==='fr'?'Convertisseur euro, dollar, livre':$('fxTitle').textContent;
+  $('fxFoldHint').textContent=lang==='fr'?'vers le franc CFA':'EUR, USD, GBP → FCFA';
   $('fxNote').textContent=lang==='en'?'Indicative reference rate. The amount actually received may vary by provider and fees.':lang==='wo'?'Tauxu misaal la; xaalis bi nga jot mëna wuute ak frais yi.':lang==='ff'?'Tauxu misaal tan; ceede ɗe njiytaaɗe waawi waylude e frais.':'Taux de référence indicatif. Le montant réellement obtenu peut varier selon l’établissement et les frais.';
   bindShare();
   renderVoiceState();
@@ -1721,6 +1724,8 @@ document.querySelectorAll('.place-tile[data-photo]').forEach(async tile=>{
 });
 send.onclick=()=>{
   if(send.dataset.mode==='stop'&&inflight){inflight.abort();return;}
+  // Rien à envoyer : le curseur va dans la zone de saisie, comme le bouton de l'accueil (sinon le bouton semble mort).
+  if(!input.value.trim()&&!piece){input.focus();return;}
   ask();
 };
 $('resetBtn').onclick=reset;
