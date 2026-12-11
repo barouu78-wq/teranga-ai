@@ -81,3 +81,23 @@ def test_e2e_fixture_still_fails_instead_of_skipping_when_required():
     source = (ROOT / "tests" / "e2e" / "conftest.py").read_text(encoding="utf-8")
     assert 'required = os.getenv("E2E_REQUIRED") == "1"' in source
     assert 'pytest.fail("Playwright non installé")' in source and 'pytest.skip("Playwright non installé")' in source
+
+
+def test_le_ci_teste_avec_le_python_de_la_production():
+    # Render construit le site avec Python 3.14 (journal de construction du 21 octobre 2026) : les tests et
+    # les clics réels doivent tourner sur la même version, sinon une différence de Python passe inaperçue.
+    workflow = (ROOT / ".github" / "workflows" / "tests.yml").read_text(encoding="utf-8")
+    assert workflow.count('python-version: "3.14"') == 2
+    assert 'python-version: "3.12"' not in workflow
+
+
+def test_codeql_init_et_analyze_ont_la_meme_version():
+    # CodeQL refuse « init » et « analyze » de versions différentes (#719 du 1er décembre 2026 : init en 4.39.5,
+    # analyze en 4.39.1, analyse en échec). Dependabot doit donc les mettre à jour ensemble (groupe « codeql »).
+    import re
+    workflow = (ROOT / ".github" / "workflows" / "codeql.yml").read_text(encoding="utf-8")
+    versions = set(re.findall(r"github/codeql-action/\w+@([0-9a-f]{40})", workflow))
+    assert len(versions) == 1, versions
+    dependabot = (ROOT / ".github" / "dependabot.yml").read_text(encoding="utf-8")
+    assert dependabot.count('patterns: ["github/codeql-action*"]') == 2  # versions et sécurité
+    assert "applies-to: security-updates" in dependabot

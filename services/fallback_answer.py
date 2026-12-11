@@ -8,7 +8,10 @@ TELS QUELS (aucune reformulation, aucun fait ajouté) :
 - les prochaines fêtes du calendrier (services/events.py) quand la question en parle, avec le statut
   de la date : les dates lunaires restent marquées « estimée » ;
 - les repères pratiques vérifiés qui correspondent (services/practical_facts.py : urgences, santé,
-  argent, papiers…), 3 sujets au plus et un plafond de caractères, repère par repère.
+  argent, papiers…), 3 sujets au plus et un plafond de caractères, repère par repère ;
+- les personnalités nommées (data/senegal_people.json), les dossiers d'histoire dont un mot-clé est cité
+  (royaumes du Cayor, du Waalo…) et les phrases sûres en wolof ou en pulaar quand la question parle de ces
+  langues (data/senegal_knowledge.json) : le même texte que celui donné à l'IA, sans rien y changer.
 
 Quand rien ne correspond, `knowledge_fallback(..., always=True)` ne renvoie pas None mais un message
 honnête (pas de réponse prête, jamais d'invention) avec les pages utiles du site, et les numéros
@@ -21,11 +24,15 @@ from __future__ import annotations
 
 import datetime as _dt
 import re
+from collections import Counter
 
 from services.events import _asked, french_date, upcoming_events
+from services.guide_modes import detect_modes
+from services.intelligence import refers_to_thread
 from services.places import mentioned_places
 from services.practical_facts import TOPICS, matching_topics
 from services.senegal_knowledge import _fold
+from services.seo import region_slug
 from services.text import fold_text
 
 MAX_TOPICS = 3  # sujets pratiques au plus (comme matching_topics)
@@ -65,6 +72,8 @@ _TITLES = {
     "protection": ("Santé et protection sociale", "Health cover and social protection"),
     "etudes": ("Études et bourses", "Studies and grants"),
     "langue": ("Langues", "Languages"),
+    "joj": ("JOJ Dakar 2026", "Dakar 2026 Youth Olympic Games"),
+    "teranga": ("Teranga", "Teranga"),
 }
 _DEFAULT_TITLE = ("Repères pratiques", "Practical facts")
 _EVENTS_TITLE = ("Prochaines fêtes et événements", "Upcoming holidays and events")
@@ -115,6 +124,100 @@ _PATHS = (
     ("teranga-ai.fr/trip-planner", "Planificateur de voyage (itinéraire jour par jour), à réessayer quand l'assistant sera revenu",
      "Trip planner (day-by-day itinerary), to try again once the assistant is back"),
 )
+
+
+MAX_PEOPLE = 2  # personnalités au plus
+MAX_DOSSIER_CHARS = 1500  # pour les dossiers d'histoire repris : des parties entières, jamais coupées
+MAX_DOSSIERS = 2  # dossiers à égalité (« Parle-moi du Fouta ») : chacun dans sa part de MAX_DOSSIER_CHARS
+_PEOPLE_TITLE = ("Personnalités", "Notable people (text in French)")
+_LANGUAGE_TITLES = {
+    "wolof_phrases": ("Phrases utiles en wolof", "Useful Wolof phrases", "wo"),
+    "pulaar_phrases": ("Phrases utiles en pulaar", "Useful Pulaar phrases", "pu"),
+}
+# Même déclencheur que le contexte de l'IA (services/senegal_knowledge.py) : la langue est nommée.
+_LANGUAGE_ASKED = {
+    "wolof_phrases": re.compile(r"(?<![a-z])wolof(?![a-z])"),
+    "pulaar_phrases": re.compile(r"(?<![a-z])(pulaar|pular|peule?s?|peulh|haalpulaar|halpulaar|fouta|fuuta|futa|fulfulde)(?![a-z])"),
+}
+# Mot d'un nom qui est aussi un mot courant : seul, il ne désigne personne (« how tall is… »).
+_COMMON_NAME_WORDS = frozenset({"tall"})
+
+
+def _name_words(text: object) -> set[str]:
+    return set(re.findall(r"[a-z0-9]+", _fold(str(text or ""))))
+
+
+def _people_text(message: str, people, lang: str) -> str:
+    """Fiches des personnalités nommées dans la question, telles quelles (premier paragraphe, comme pour l'IA).
+
+    Il faut au moins un mot du nom qui n'appartient qu'à cette personne (« Anta », « Senghor ») : « Diop » ou
+    « El Hadji » seuls en désignent plusieurs, et ne suffisent pas."""
+    entries = [(person, _name_words(person.get("name"))) for person in people or [] if isinstance(person, dict)]
+    usage = Counter(word for _, words in entries for word in words)
+    asked = _name_words(message)
+    chosen = []
+    for order, (person, words) in enumerate(entries):
+        hits = asked & words
+        if any(usage[word] == 1 and len(word) >= 3 and word not in _COMMON_NAME_WORDS for word in hits):
+            chosen.append((-len(hits), order, person))
+    lines = []
+    for _, _, person in sorted(chosen, key=lambda item: item[:2])[:MAX_PEOPLE]:
+        fiche = str(person.get("text", "")).split("\n", 1)[0].strip()
+        period = f" ({person['period']})" if person.get("period") else ""
+        lines.append(f"{person.get('name')}{period} : {fiche}")
+    return _section(_PEOPLE_TITLE[1 if lang == "en" else 0], lines) if lines else ""
+
+
+def _dossier_pattern(dossier: dict) -> re.Pattern | None:
+    pattern = dossier.get("_match")  # préparé par load_senegal_knowledge
+    if pattern is None and dossier.get("triggers"):
+        triggers = sorted({_fold(t).strip() for t in dossier["triggers"] if _fold(t).strip()}, key=len, reverse=True)
+        pattern = re.compile(r"(?<![a-z0-9])(?:" + "|".join(re.escape(t) for t in triggers) + r")(?![a-z0-9])")
+    return pattern
+
+
+def _dossiers_text(message: str, knowledge: dict) -> str:
+    """Dossier d'histoire qui cite le plus de mots-clés distincts de la question : titre et premières parties entières.
+
+    « fouta » est un mot-clé du royaume du Fouta-Toro comme du Fouta d'aujourd'hui : « les almamys du Fouta » cite
+    deux mots du premier et l'emporte ; à égalité (« Parle-moi du Fouta »), les deux, chacun dans sa part de la limite."""
+    folded = _fold(message)
+    scored = []
+    for dossier in knowledge.get("history_dossiers") or []:
+        pattern = _dossier_pattern(dossier) if isinstance(dossier, dict) else None
+        hits = len(set(pattern.findall(folded))) if pattern is not None else 0
+        if hits:
+            scored.append((hits, dossier))
+    if not scored:
+        return ""
+    best = max(hits for hits, _ in scored)
+    chosen = [dossier for hits, dossier in scored if hits == best][:MAX_DOSSIERS]
+    budget = MAX_DOSSIER_CHARS // len(chosen)
+    texts = []
+    for dossier in chosen:
+        kept, used = [], 0
+        for section in dossier.get("sections") or []:
+            if kept and used + len(section) > budget:
+                break
+            kept.append(str(section))
+            used += len(section)
+        if kept:
+            texts.append(_section(f"Histoire — {dossier.get('title')}", kept))
+    return "\n\n".join(texts)
+
+
+def _phrases_text(message: str, knowledge: dict, lang: str) -> str:
+    """Phrases sûres de la base (wolof, pulaar) quand la question nomme la langue : « Merci » = « Jërëjëf »."""
+    folded = _fold(message)
+    parts = []
+    for key, (title_fr, title_en, column) in _LANGUAGE_TITLES.items():
+        phrases = [item for item in knowledge.get(key) or [] if isinstance(item, dict) and item.get(column)]
+        if not phrases or not _LANGUAGE_ASKED[key].search(folded):
+            continue
+        meaning = "en" if lang == "en" else "fr"
+        lines = [f"{item[column]} = {item.get(meaning) or item.get('fr')}" for item in phrases]
+        parts.append(_section(title_en if lang == "en" else title_fr, lines))
+    return "\n\n".join(parts)
 
 
 def _first_sentences(text: str, count: int = 2) -> str:
@@ -223,7 +326,8 @@ def _events_text(message: str, lang: str, today: _dt.date | None) -> str:
     if not chosen and _AID.search(folded):
         chosen = [event for event in upcoming if "Korité" in event["name"] or "Tabaski" in event["name"]]
     if not chosen and _GENERIC_EVENTS.search(folded) and not _PRIVATE_PARTY.search(folded):
-        chosen = upcoming
+        # « Les prochains jours fériés ? » : les fêtes seulement ; un événement sportif (JOJ) n'en est pas une.
+        chosen = [event for event in upcoming if event["kind"] != "sport"]
     if not chosen:
         return ""
     return _section(_EVENTS_TITLE[1 if lang == "en" else 0], [_event_line(event, lang) for event in chosen[:MAX_EVENTS]])
@@ -248,26 +352,96 @@ def no_ready_answer(message: str, lang: str = "fr") -> str:
     return "\n\n".join(parts)
 
 
-def knowledge_fallback(
-    message: str, places, dishes=(), lang: str = "fr", *, always: bool = False, today: _dt.date | None = None
-) -> str | None:
-    """Réponse tirée de la base du site : lieu ou plat cité, fêtes, repères pratiques qui correspondent.
+_CASAMANCE = re.compile(r"(?<![a-z])casamance(?![a-z])")
+# « Basse-Casamance », « moyenne Casamance » : seulement la région de cette partie (relecture de #759).
+_CASAMANCE_PART = re.compile(r"(?<![a-z])(basse|moyenne|haute)[\s-]*casamance(?![a-z])")
+_CASAMANCE_TITLE = {"fr": ("Casamance", "Casamance : ses trois régions"),
+                    "en": ("Casamance (text in French)", "Casamance: its three regions (text in French)")}
 
-    Renvoie None quand rien ne correspond, sauf si `always` est vrai ou si la question touche à une
-    urgence : le message honnête de `no_ready_answer` est alors renvoyé. `today` fixe la date de
-    référence du calendrier (tests)."""
-    lang = "en" if lang == "en" else "fr"
-    found = mentioned_places(message, places or [], limit=1)
+
+def _casamance_text(message: str, knowledge: dict, lang: str) -> str:
+    """« Que faire en Casamance ? » : les régions dont le dossier se présente comme Basse-, Moyenne- ou
+    Haute-Casamance (Ziguinchor, Sédhiou, Kolda), avec leurs textes tels quels et le lien vers leur guide.
+    La Casamance n'est pas une région administrative : aucune réponse prête quand l'IA marche (quick_answers)."""
+    folded = _fold(message)
+    if not _CASAMANCE.search(folded):
+        return ""
+    asked_parts = {part.group(1) for part in _CASAMANCE_PART.finditer(folded)}
+    lines = []
+    for region in knowledge.get("regions") or []:
+        dossier = region.get("regional_dossier") if isinstance(region, dict) else None
+        identity = str((dossier or {}).get("identity") or "")
+        parts = {part.group(1) for part in _CASAMANCE_PART.finditer(_fold(identity))}
+        if not parts or not region.get("name") or (asked_parts and not parts & asked_parts):
+            continue
+        line = f"{region['name']} : {identity}"
+        if region.get("highlights"):
+            line += " À ne pas manquer : " + ", ".join(region["highlights"]) + "."
+        lines.append(line + f" Guide : teranga-ai.fr/regions/{region_slug(region['name'])}")
+    title = _CASAMANCE_TITLE["en" if lang == "en" else "fr"][len(lines) == 3]
+    return _section(title, lines) if lines else ""
+
+
+_MARKET_TITLE = ("Négocier au marché", "Bargaining at the market (text in French)")
+_AI_INSTRUCTION = re.compile(r"\bne cite pas\b|\bdonne la méthode\b", re.I)
+
+
+def _market_text(message: str, knowledge: dict, lang: str) -> str:
+    """« Comment négocier au marché ? » : la fiche « markets_bargaining » de la base, telle quelle (savoir-vivre,
+    méthode sans aucun prix, phrases wolof). Même détection que l'IA (services/guide_modes.py) : ni un loyer, ni un
+    vol au marché, ni le marché du travail. L'entraînement (« joue le vendeur ») reste à l'IA : ici, la méthode."""
+    if not detect_modes(message) & {"market", "market_practice"}:
+        return ""
+    module = (knowledge.get("knowledge_modules") or {}).get("markets_bargaining") or {}
+    # « price_method » mêle une consigne pour l'IA (« Sans prix de référence fiable, ne cite pas de montant… ») et
+    # des conseils au lecteur : seul le premier conseil qui n'est pas une consigne est repris (« Comparer dans deux
+    # ou trois boutiques… ») ; le reste (taxis) sort du sujet.
+    method = [str(item) for item in module.get("price_method") or [] if not _AI_INSTRUCTION.search(str(item))]
+    lines = [str(item) for item in module.get("stable_knowledge") or []] + method[:1]
+    phrases = [pair for pair in module.get("phrases_wolof") or [] if isinstance(pair, (list, tuple)) and len(pair) == 2]
+    if phrases:
+        lines.append("Phrases utiles en wolof : " + " ; ".join(f"« {wo} » = {fr}" for wo, fr in phrases) + ".")
+    return _section(_MARKET_TITLE[1 if lang == "en" else 0], lines) if lines else ""
+
+
+def _answer_parts(text: str, places, dishes, lang: str, today: _dt.date | None, people=(),
+                  knowledge: dict | None = None) -> list[str]:
+    """Lieu ou plat cité dans `text`, personnalités, histoire, phrases utiles, fêtes et repères pratiques qui
+    correspondent (textes de la base, tels quels)."""
+    knowledge = knowledge if isinstance(knowledge, dict) else {}
+    extra = [_people_text(text, people, lang), _dossiers_text(text, knowledge), _phrases_text(text, knowledge, lang),
+             _market_text(text, knowledge, lang)]
+    found = mentioned_places(text, places or [], limit=1)
     by_id = {str(p.get("id")): p for p in places or [] if isinstance(p, dict)}
     body = ""
     if found:
         body = _place_text(by_id.get(found[0]["id"], found[0]))
     else:
-        dish = _matched_dish(dishes, message)
+        dish = _matched_dish(dishes, text)
         if dish:
             where = f" Où : {dish['where']}." if dish.get("where") else ""
             body = f"{dish.get('name')} : {dish.get('text')}{where}"
-    parts = [part for part in (body, _events_text(message, lang, today), _practical_text(message, lang)) if part]
+        else:
+            body = _casamance_text(text, knowledge, lang)  # un lieu de Casamance nommé garde sa fiche seule
+    return [part for part in (body, *extra, _events_text(text, lang, today), _practical_text(text, lang)) if part]
+
+
+def knowledge_fallback(
+    message: str, places, dishes=(), lang: str = "fr", *, always: bool = False, today: _dt.date | None = None,
+    context: str = "", people=(), knowledge: dict | None = None,
+) -> str | None:
+    """Réponse tirée de la base du site : lieu ou plat cité, fêtes, repères pratiques qui correspondent.
+
+    `context` est la question enrichie du sujet du fil (payload « contextual_query ») : quand la question seule
+    ne donne rien et qu'elle renvoie au fil (« Comment y aller ? » après Gorée, « Et pour un incendie ? » après les
+    urgences), la réponse vient du sujet de la conversation ; une question autonome ne le reprend pas (relecture
+    Codex de #530). Renvoie None quand rien ne correspond, sauf si `always` est vrai ou si la question touche à une
+    urgence : le message honnête de `no_ready_answer` est alors renvoyé. `today` fixe la
+    date de référence du calendrier (tests)."""
+    lang = "en" if lang == "en" else "fr"
+    parts = _answer_parts(message, places, dishes, lang, today, people, knowledge)
+    if not parts and context and fold_text(context) != fold_text(message) and refers_to_thread(message):
+        parts = _answer_parts(context, places, dishes, lang, today, people, knowledge)
     if not parts:
         return no_ready_answer(message, lang) if always or _is_urgent(message) else None
     return f"{_INTRO[lang]}\n\n" + "\n\n".join(parts) + f"\n\n{_OUTRO[lang]}"

@@ -1759,7 +1759,11 @@
         "House of Slaves",
         "Slave House"
       ],
-      "access": "Chaloupe depuis la gare maritime du port de Dakar (Plateau) : environ 20 minutes de traversée, départs réguliers dans la journée ; billet aller-retour, tarif différent pour résidents et non-résidents (à vérifier sur place). L'île se visite à pied."
+      "access": "Chaloupe depuis la gare maritime du port de Dakar (Plateau) : environ 20 minutes de traversée, départs réguliers dans la journée ; billet aller-retour, tarif différent pour résidents et non-résidents (à vérifier sur place). L'île se visite à pied.",
+      "sources": [
+        "https://en.wikipedia.org/wiki/List_of_World_Heritage_Sites_in_Senegal",
+        "https://en.wikipedia.org/wiki/Gor%C3%A9e"
+      ]
     },
     {
       "id": "saint-louis",
@@ -1773,7 +1777,7 @@
       "latitude": 16.0326,
       "longitude": -16.4818,
       "image_queries": [
-        "Île Saint-Louis Sénégal",
+        "Saint-Louis Sénégal",
         "Pont Faidherbe Sénégal",
         "Saint-Louis Sénégal architecture"
       ],
@@ -1784,7 +1788,11 @@
         "Pont Faidherbe",
         "Faidherbe Bridge"
       ],
-      "access": "À environ 260 km au nord de Dakar, 4 à 5 heures de route ; minibus et « 7 places » depuis la gare routière des Baux maraîchers (Pikine). Sur place, l'île se découvre à pied ou en calèche."
+      "access": "À environ 260 km au nord de Dakar, 4 à 5 heures de route ; minibus et « 7 places » depuis la gare routière des Baux maraîchers (Pikine). Sur place, l'île se découvre à pied ou en calèche.",
+      "sources": [
+        "https://en.wikipedia.org/wiki/List_of_World_Heritage_Sites_in_Senegal",
+        "https://en.wikipedia.org/wiki/Saint-Louis,_Senegal"
+      ]
     },
     {
       "id": "djoudj",
@@ -1805,7 +1813,11 @@
         "Djoudj",
         "Djoudj bird sanctuary"
       ],
-      "access": "À environ 60 km au nord de Saint-Louis ; visite en pirogue sur place. Meilleure période : de novembre à avril, quand les oiseaux migrateurs sont là."
+      "access": "À environ 60 km au nord de Saint-Louis ; visite en pirogue sur place. Meilleure période : de novembre à avril, quand les oiseaux migrateurs sont là.",
+      "sources": [
+        "https://en.wikipedia.org/wiki/List_of_World_Heritage_Sites_in_Senegal",
+        "https://en.wikipedia.org/wiki/Djoudj_National_Bird_Sanctuary"
+      ]
     },
     {
       "id": "niokolo-koba",
@@ -1829,7 +1841,11 @@
         "Niokolo",
         "Niokolo-Koba National Park"
       ],
-      "access": "Accès par Tambacounda, dans l'est du pays ; mieux vaut un guide et un véhicule adapté. Visite en saison sèche : pendant l'hivernage, une grande partie des pistes est impraticable."
+      "access": "Accès par Tambacounda, dans l'est du pays ; mieux vaut un guide et un véhicule adapté. Visite en saison sèche : pendant l'hivernage, une grande partie des pistes est impraticable.",
+      "sources": [
+        "https://en.wikipedia.org/wiki/List_of_World_Heritage_Sites_in_Senegal",
+        "https://en.wikipedia.org/wiki/Niokolo-Koba_National_Park"
+      ]
     },
     {
       "id": "saloum",
@@ -1837,7 +1853,7 @@
       "type": "heritage",
       "region": "Fatick",
       "locality": "Foundiougne",
-      "summary": "Paysage culturel et naturel du delta, inscrit au patrimoine mondial en 2011.",
+      "summary": "Delta de mangroves et d'îles, inscrit au patrimoine mondial en 2011 comme bien culturel.",
       "history": "Inscrit au patrimoine mondial en 2011, le delta mêle mangroves, bolongs (bras de mer) et îles. Les amas coquilliers, accumulés pendant des siècles par les habitants, servent parfois de tumulus funéraires. On le découvre en pirogue, entre villages de pêcheurs sérères et oiseaux.",
       "what_to_see": "Mangroves; bolongs; îles; pêche; paysages",
       "latitude": 13.75,
@@ -1853,7 +1869,11 @@
         "Saloum Delta",
         "Siné Saloum"
       ],
-      "access": "À environ 3 heures de route au sud-est de Dakar ; on rejoint les bolongs depuis Ndangane, Palmarin, Foundiougne ou Toubacouta, puis en pirogue."
+      "access": "À environ 3 heures de route au sud-est de Dakar ; on rejoint les bolongs depuis Ndangane, Palmarin, Foundiougne ou Toubacouta, puis en pirogue.",
+      "sources": [
+        "https://en.wikipedia.org/wiki/List_of_World_Heritage_Sites_in_Senegal",
+        "https://en.wikipedia.org/wiki/Saloum_Delta_National_Park"
+      ]
     },
     {
       "id": "bassari",
@@ -1875,7 +1895,16 @@
       "aliases": [
         "Bassari Country",
         "Pays bassari"
-      ]
+      ],
+      "sources": [
+        "https://en.wikipedia.org/wiki/List_of_World_Heritage_Sites_in_Senegal",
+        "https://en.wikipedia.org/wiki/Bassari_Country",
+        "https://www.seneweb.com/news/Video/desenclavement-de-la-region-orientale-la_n_425679.html",
+        "https://au-senegal.com/fetes-bassari-a-ethiolo-et-oubadji-en-mai,6761.html",
+        "https://www.routard.com/fr/guide/afrique/senegal/senegal-oriental",
+        "https://au-senegal.com/les-bassaris-et-les-bediks,3616.html?lang=fr"
+      ],
+      "access": "Dans la région de Kédougou : depuis Kédougou, la route bitumée de Salémata (77,6 km, ouverte en novembre 2023) mène au cœur du pays bassari, et Éthiolo est à quelques kilomètres de Salémata. Les villages, sur les collines, sont difficiles d'accès : un guide local est fortement conseillé (Routard). À vérifier."
     },
     {
       "id": "touba",
@@ -1892,7 +1921,12 @@
         "Touba Sénégal Grande Mosquée",
         "Touba Sénégal"
       ],
-      "access": "À environ 190 km à l'est de Dakar, par l'autoroute Ila Touba ; tenue couverte exigée, tabac et alcool interdits dans la ville."
+      "access": "À environ 190 km à l'est de Dakar, par l'autoroute Ila Touba ; tenue couverte exigée, tabac et alcool interdits dans la ville.",
+      "sources": [
+        "https://en.wikipedia.org/wiki/Touba,_Senegal",
+        "https://en.wikipedia.org/wiki/Great_Mosque_of_Touba",
+        "https://en.wikipedia.org/wiki/Grand_Magal_of_Touba"
+      ]
     },
     {
       "id": "dindefello",
@@ -1911,13 +1945,15 @@
       ],
       "sources": [
         "https://www.vie-publique.sn/collectivites-territoriales/communes/dindefelo",
-        "https://au-senegal.com/la-cascade-de-dindefelo-havre-de-fraicheur-au-senegal-oriental,10119.html"
+        "https://au-senegal.com/la-cascade-de-dindefelo-havre-de-fraicheur-au-senegal-oriental,10119.html",
+        "https://www.routard.com/fr/guide/afrique/senegal/senegal-oriental/dindefelo",
+        "https://lesoleil.sn/actualites/environnement/des-merveilles-a-letat-sauvage/"
       ],
       "aliases": [
         "Dindéfello",
         "Dindefello waterfall"
       ],
-      "access": "Près de Kédougou, dans le sud-est ; marche d'environ une demi-heure depuis le village jusqu'à la cascade, avec un guide local."
+      "access": "Dans la région de Kédougou, à environ 10 heures de route de Dakar. Les derniers kilomètres se font sur piste non goudronnée, en taxi-brousse ou en 4x4. Depuis le village, la cascade est à environ 2 km de marche en forêt (30 minutes à une heure selon les sources), avec un éco-guide local accrédité, obligatoire d'après le Routard. Pistes plus praticables d'octobre-novembre à mai. Des feux de brousse ont touché la réserve en mars 2026 : contacter le centre d'accueil de Dindéfélo avant de partir. Tarifs, horaires et état des pistes à vérifier."
     },
     {
       "id": "joal-fadiouth",
@@ -1934,7 +1970,10 @@
         "Joal-Fadiouth Sénégal",
         "Fadiouth Sénégal"
       ],
-      "access": "À environ 115 km au sud de Dakar par la route de Mbour ; l'île de Fadiouth se rejoint à pied par un long pont de bois."
+      "access": "À environ 115 km au sud de Dakar par la route de Mbour ; l'île de Fadiouth se rejoint à pied par un long pont de bois.",
+      "sources": [
+        "https://en.wikipedia.org/wiki/Joal-Fadiouth"
+      ]
     },
     {
       "id": "cap-skirring",
@@ -1943,7 +1982,7 @@
       "region": "Ziguinchor",
       "locality": "Oussouye",
       "summary": "Destination balnéaire de Basse-Casamance.",
-      "history": "Ancien village de pêcheurs de Basse-Casamance devenu station balnéaire à partir des années 1970, réputé pour ses longues plages de sable bordées de palmiers. On y combine la plage avec la découverte des villages diola voisins, des bolongs en pirogue et de Diembering.",
+      "history": "Ancien village de pêcheurs de Basse-Casamance, fréquenté pour ses plages dès les années 1960 puis devenu station balnéaire, réputé pour ses longues plages de sable bordées de palmiers. On y combine la plage avec la découverte des villages diola voisins, des bolongs en pirogue et de Diembering.",
       "what_to_see": "Plages; littoral; villages; bolongs",
       "latitude": 12.3928,
       "longitude": -16.7467,
@@ -1951,7 +1990,10 @@
         "Cap Skirring Sénégal",
         "plage Cap Skirring Sénégal"
       ],
-      "access": "Par avion (vols intérieurs selon la saison) ou par le ferry Dakar–Ziguinchor, puis environ 70 km de route depuis Ziguinchor."
+      "access": "Par avion (vols intérieurs selon la saison) ou par le ferry Dakar–Ziguinchor, puis environ 70 km de route depuis Ziguinchor.",
+      "sources": [
+        "https://en.wikipedia.org/wiki/Cap_Skirring"
+      ]
     },
     {
       "id": "dakar-corniche",
@@ -1959,15 +2001,20 @@
       "type": "coastal_site",
       "region": "Dakar",
       "locality": "Dakar",
-      "summary": "Littoral urbain emblématique de Dakar.",
-      "history": "La Corniche longe la presqu'île du Cap-Vert, de Soumbédioune aux Almadies, en passant par Fann et les Mamelles. Les Dakarois y font du sport au coucher du soleil ; on y croise le village artisanal et le marché aux poissons de Soumbédioune, la mosquée de la Divinité à Ouakam et la pointe des Almadies, l'extrémité ouest du continent africain.",
-      "what_to_see": "promenade; vues maritimes; plages; restaurants",
+      "summary": "Route du littoral ouest de Dakar devenue un grand espace de sport gratuit : course, marche et vélo le long des falaises, et coucher de soleil sur l'océan.",
+      "history": "Bien plus qu'une route au bord de l'océan, la Corniche Ouest est l'un des lieux de vie préférés des Dakarois : on y court, marche et pédale tôt le matin ou au coucher du soleil, gratuitement, entre les falaises et les rochers battus par les vagues. Elle s'étend sur près de 10 km, de la place Koussoum à la mosquée de la Divinité, à Ouakam. Un chantier de réaménagement mené par l'AGETIP y a ajouté un amphithéâtre à ciel ouvert et le Forum de l'Étudiant près de l'UCAD ; en novembre 2026, il était avancé à 70 %, le reste étant surtout des ouvrages contre la houle (épis et enrochements) au pied des falaises de l'UCAD et près du cimetière de Soumbédioune.",
+      "what_to_see": "course, marche et vélo sur la promenade; coucher de soleil sur l'océan; falaises et vagues sur les rochers; amphithéâtre à ciel ouvert près de l'UCAD; baie de Soumbédioune",
       "latitude": 14.706,
       "longitude": -17.475,
       "image_queries": [
         "Corniche Dakar Sénégal",
         "Corniche Ouest Dakar Sénégal"
-      ]
+      ],
+      "sources": [
+        "https://au-senegal.com/la-corniche-ouest-de-dakar-le-rendez-vous-des-sportifs-et-des-amoureux-de-l-ocean,18510.html",
+        "https://lepetitjournal.com/dakar/metamorphose-du-littoral-la-corniche-ouest-de-dakar-franchit-le-cap-des-70-davancement-458649"
+      ],
+      "access": "Accès libre et gratuit, sur près de 10 km de la place Koussoum à la mosquée de la Divinité, à Ouakam ; on y fait surtout du sport tôt le matin (entre 6 h et 9 h) et au coucher du soleil (Au Sénégal ; Le Petit Journal). Travaux de réaménagement en cours en novembre 2026 : à vérifier."
     },
     {
       "id": "dakar-renaissance",
@@ -1976,7 +2023,7 @@
       "region": "Dakar",
       "locality": "Ouakam",
       "summary": "Monument monumental de Dakar inauguré en 2010.",
-      "history": "Statue de bronze d'environ 52 mètres inaugurée le 4 avril 2010, jour de la fête de l'Indépendance, sur l'une des deux collines des Mamelles à Ouakam. Elle représente une famille tournée vers l'océan ; la vue sur Dakar depuis le sommet est l'une des plus belles de la presqu'île.",
+      "history": "Statue de bronze d'environ 50 mètres inaugurée le 4 avril 2010, jour de la fête de l'Indépendance, sur l'une des deux collines des Mamelles à Ouakam. Elle représente une famille tournée vers l'océan ; la vue sur Dakar depuis le sommet est l'une des plus belles de la presqu'île.",
       "what_to_see": "monument; Ouakam; panorama",
       "latitude": 14.722,
       "longitude": -17.491,
@@ -1989,7 +2036,10 @@
         "Renaissance africaine",
         "African Renaissance Monument"
       ],
-      "access": "Sur la colline des Mamelles à Ouakam, à l'ouest de Dakar ; taxi depuis le centre. On peut monter jusqu'à la tête de la statue (visite payante)."
+      "access": "Sur la colline des Mamelles à Ouakam, à l'ouest de Dakar ; taxi depuis le centre. On peut monter jusqu'à la tête de la statue (visite payante).",
+      "sources": [
+        "https://en.wikipedia.org/wiki/African_Renaissance_Monument"
+      ]
     },
     {
       "id": "musee-civilisations",
@@ -1998,7 +2048,7 @@
       "region": "Dakar",
       "locality": "Dakar",
       "summary": "Musée consacré aux civilisations et aux patrimoines africains.",
-      "history": "Inauguré en décembre 2018, le musée concrétise une idée de Léopold Sédar Senghor née lors du premier Festival mondial des arts nègres de Dakar en 1966. Sa forme circulaire s'inspire des cases à impluvium de Casamance ; il présente les cultures africaines et de la diaspora, de la préhistoire à l'art contemporain.",
+      "history": "Inauguré en décembre 2018, le musée concrétise un projet de Léopold Sédar Senghor. Sa forme circulaire s'inspire des cases à impluvium de Casamance ; il présente les cultures africaines et de la diaspora, de la préhistoire à l'art contemporain.",
       "what_to_see": "collections; expositions; patrimoine",
       "latitude": 14.678,
       "longitude": -17.445,
@@ -2008,23 +2058,37 @@
       "aliases": [
         "MCN",
         "Museum of Black Civilizations"
-      ]
+      ],
+      "sources": [
+        "https://en.wikipedia.org/wiki/Museum_of_Black_Civilisations",
+        "https://au-senegal.com/musee-des-civilisations-noires,15560.html",
+        "https://lepetitjournal.com/dakar/annuaire/art/le-musee-des-civilisations-noires"
+      ],
+      "access": "Au croisement de l'autoroute prolongée et de la place de la Gare, à Dakar. Ouvert du mardi au dimanche de 10 h à 19 h, fermé le lundi. Tarifs indiqués par Au Sénégal : 2 000 FCFA par personne, 3 000 FCFA avec un guide. Horaires et tarifs à vérifier avant la visite (site mcn.sn)."
     },
     {
       "id": "rufisque",
       "name": "Vieux Rufisque",
+      "aliases": [
+        "Rufisque"
+      ],
       "type": "heritage",
       "region": "Dakar",
       "locality": "Rufisque",
       "summary": "Ancien tissu urbain de Rufisque sur la côte.",
-      "history": "Rufisque fut l'une des « Quatre Communes » (avec Saint-Louis, Gorée et Dakar) dont les habitants avaient la citoyenneté française sous la colonisation ; elle devient commune en 1880. Grand port d'exportation de l'arachide à la fin du XIXᵉ siècle, la ville garde de cette époque des maisons de commerce et des bâtiments coloniaux dans le vieux Rufisque.",
+      "history": "Rufisque fut l'une des « Quatre Communes » (avec Saint-Louis, Gorée et Dakar) dont les habitants avaient la citoyenneté française sous la colonisation ; elle devient commune mixte en 1880. Longtemps principal port du Sénégal et capitale de l'industrie arachidière, avant l'essor de Dakar, la ville garde de cette époque des maisons de commerce et des bâtiments coloniaux dans le vieux Rufisque.",
       "what_to_see": "architecture; port; patrimoine urbain",
       "latitude": 14.715,
       "longitude": -17.274,
       "image_queries": [
         "Vieux Rufisque Sénégal",
         "Rufisque Sénégal"
-      ]
+      ],
+      "sources": [
+        "https://fr.wikipedia.org/wiki/Rufisque",
+        "https://lesoleil.sn/actualites/economie/gare-de-rufisque-parvis-et-tout-est-dit/"
+      ],
+      "access": "En TER depuis Dakar ou Diamniadio : la gare de Rufisque, bâtiment métallique de 1885 conservé, est desservie de 5 h 30 à 23 h (Le Soleil, octobre 2025). Horaires et tarifs à vérifier."
     },
     {
       "id": "lac-rose",
@@ -2047,7 +2111,10 @@
         "Pink Lake",
         "Lake Retba"
       ],
-      "access": "À environ 35 km au nord-est du centre de Dakar, une heure de route environ selon le trafic ; taxi à négocier pour l'aller-retour ou excursion organisée."
+      "access": "À environ 35 km au nord-est du centre de Dakar, une heure de route environ selon le trafic ; taxi à négocier pour l'aller-retour ou excursion organisée.",
+      "sources": [
+        "https://en.wikipedia.org/wiki/Lake_Retba"
+      ]
     },
     {
       "id": "tivaouane",
@@ -2063,7 +2130,11 @@
       "image_queries": [
         "Tivaouane Sénégal",
         "Grande Mosquée Tivaouane Sénégal"
-      ]
+      ],
+      "sources": [
+        "https://en.wikipedia.org/wiki/Tivaouane"
+      ],
+      "access": "Dans la région de Thiès ; la route nationale 2 (Dakar–Saint-Louis) passe près de la ville. Lieu saint de la Tidjaniya : chaque semaine, des fidèles viennent visiter les tombes des guides religieux, notamment celle d'El Hadji Malick Sy (Wikipédia). Conditions de visite et tenue à vérifier sur place."
     },
     {
       "id": "popenguine",
@@ -2072,7 +2143,7 @@
       "region": "Thiès",
       "locality": "Popenguine",
       "summary": "Lieu côtier connu pour son sanctuaire marial et ses paysages.",
-      "history": "Chaque lundi de Pentecôte, des dizaines de milliers de pèlerins catholiques marchent jusqu'au sanctuaire marial Notre-Dame de la Délivrance, un pèlerinage né en 1888. À côté, la réserve naturelle de Popenguine, sur les falaises, est réputée pour la restauration de la nature menée par un collectif de femmes des villages voisins.",
+      "history": "Chaque lundi de Pentecôte, des dizaines de milliers de pèlerins catholiques marchent jusqu'au sanctuaire marial Notre-Dame de la Délivrande, un pèlerinage né à la fin du XIXᵉ siècle. À côté, la réserve naturelle de Popenguine, sur les falaises, est réputée pour la restauration de la nature menée par un collectif de femmes des villages voisins.",
       "what_to_see": "sanctuaire; falaise; littoral",
       "latitude": 14.564,
       "longitude": -17.116,
@@ -2080,7 +2151,10 @@
         "Popenguine Sénégal",
         "sanctuaire Popenguine Sénégal"
       ],
-      "access": "À environ 70 km au sud de Dakar, par la route de Mbour puis une bifurcation vers la côte."
+      "access": "À environ 70 km au sud de Dakar, par la route de Mbour puis une bifurcation vers la côte.",
+      "sources": [
+        "https://fr.wikipedia.org/wiki/Popenguine-Ndayane"
+      ]
     },
     {
       "id": "somone",
@@ -2089,7 +2163,7 @@
       "region": "Thiès",
       "locality": "Somone",
       "summary": "Localité côtière connue pour sa lagune.",
-      "history": "Paysage de lagune, mangrove et littoral de la Petite-Côte.",
+      "history": "Lagune où la Somone rejoint l'Atlantique, bordée d'une mangrove de palétuviers rouges. La réserve est née en 1999 à l'initiative des communautés locales, notamment de femmes inquiètes de la dégradation de la mangrove : d'abord réserve naturelle d'intérêt communautaire de 700 hectares, elle est aujourd'hui gérée comme une aire marine protégée de 4 098 hectares (Routard).",
       "what_to_see": "lagune; mangrove; plage; pirogue",
       "latitude": 14.489,
       "longitude": -17.075,
@@ -2097,7 +2171,11 @@
         "Somone Sénégal",
         "lagune Somone Sénégal"
       ],
-      "access": "À environ 80 km au sud de Dakar, sur la Petite-Côte, entre Ngaparou et Popenguine ; la lagune se visite en pirogue."
+      "access": "À environ 80 km au sud de Dakar, sur la Petite-Côte, entre Ngaparou et Popenguine ; la lagune se visite en pirogue.",
+      "sources": [
+        "https://fr.wikipedia.org/wiki/Somone",
+        "https://www.routard.com/fr/guide/afrique/senegal/petite-cote/la-somone/reserve-naturelle-de-la-somone"
+      ]
     },
     {
       "id": "mbour",
@@ -2114,7 +2192,10 @@
         "Mbour Sénégal",
         "port de Mbour Sénégal"
       ],
-      "access": "À environ 80 km au sud de Dakar par l'autoroute ; bus, minibus et « 7 places » depuis Dakar."
+      "access": "À environ 80 km au sud de Dakar par l'autoroute ; bus, minibus et « 7 places » depuis Dakar.",
+      "sources": [
+        "https://en.wikipedia.org/wiki/Mbour"
+      ]
     },
     {
       "id": "toubacouta",
@@ -2130,7 +2211,14 @@
       "image_queries": [
         "Toubacouta Sénégal",
         "mangrove Toubacouta Sénégal"
-      ]
+      ],
+      "sources": [
+        "https://en.wikipedia.org/wiki/Toubacouta",
+        "https://en.wikipedia.org/wiki/Saloum_Delta",
+        "https://www.routard.com/guide_voyage_lieu/4907-toubacouta.htm",
+        "https://au-senegal.com/mobilite-l-autoroute-contourne-desormais-la-ville-de-mbour,15870.html"
+      ],
+      "access": "Dans la région de Fatick, au bord du Bandiala. Depuis Dakar, l'autoroute contourne Mbour depuis mars 2020 (Au Sénégal). Sur place, le delta se découvre surtout en pirogue, avec un guide local conseillé ; le centre d'interprétation du delta du Saloum, fondé en 2013 avec l'UNESCO, se visite (Routard). Distances, horaires et tarifs à vérifier."
     },
     {
       "id": "palmarin",
@@ -2139,14 +2227,21 @@
       "region": "Fatick",
       "locality": "Palmarin",
       "summary": "Territoire littoral et lagunaire du Sine-Saloum.",
-      "history": "Paysages de mangrove, bolongs, lagunes et littoral.",
+      "history": "La réserve naturelle communautaire de Palmarin a été créée le 15 mai 2001 à l'initiative des populations locales ; elle s'étend sur 10 430 hectares dans le delta du Saloum et ses bolongs, où l'on observe notamment l'ibis sacré et le héron cendré. Palmarin regroupe cinq villages sur 93 km² (Au Sénégal).",
       "what_to_see": "lagunes; mangrove; plage; oiseaux",
       "latitude": 14.02,
       "longitude": -16.75,
       "image_queries": [
         "Palmarin Sénégal",
         "lagune Palmarin Sénégal"
-      ]
+      ],
+      "sources": [
+        "https://fr.wikipedia.org/wiki/Palmarin",
+        "https://en.wikivoyage.org/wiki/Palmarin",
+        "https://au-senegal.com/palmarin-l-entree-privilegiee-du-sine-saloum,16260.html",
+        "https://au-senegal.com/reserve-naturelle-communautaire-de-palmarin,6917.html"
+      ],
+      "access": "Depuis Dakar, la N1 par Mbour puis Joal ; selon Wikivoyage, après Joal la route devient une piste de latérite, en mauvais état et parfois impraticable sans 4x4 à la saison des pluies. Au carrefour de Samba Dia, suivre les panneaux vers le sud. En transport en commun : Dakar–Joal, puis Joal–Palmarin. Pour visiter la réserve, s'adresser à l'office de l'écotourisme ou aux écogardes. État de la route à vérifier."
     },
     {
       "id": "medina-baye",
@@ -2155,14 +2250,19 @@
       "region": "Kaolack",
       "locality": "Kaolack",
       "summary": "Quartier religieux majeur de Kaolack associé à la Fayda Tijaniyya.",
-      "history": "Quartier de Kaolack fondé vers 1930 par Cheikh Ibrahima Niass, dit « Baye Niass », figure de la confrérie tidjane. Sa branche, la Fayda tidjaniyya, compte des millions de fidèles en Afrique de l'Ouest, notamment au Nigeria, au Ghana et au Niger ; la grande mosquée de Médina Baye accueille chaque année le Maouloud et de nombreux pèlerins.",
+      "history": "Ancien village où Cheikh Ibrahima Niass, dit « Baye Niass », figure de la confrérie tidjane, établit sa zaouïa en 1930, aujourd'hui quartier de Kaolack. À sa mort, en 1975, il comptait des millions de fidèles en Afrique de l'Ouest ; la grande mosquée de Médina Baye accueille chaque année le Maouloud et de nombreux pèlerins.",
       "what_to_see": "Grande Mosquée; patrimoine religieux; quartier",
       "latitude": 14.146,
       "longitude": -16.075,
       "image_queries": [
         "Médina Baye Kaolack Sénégal",
         "Grande Mosquée Médina Baye"
-      ]
+      ],
+      "sources": [
+        "https://en.wikipedia.org/wiki/Ibrahim_Niass",
+        "https://au-senegal.com/que-faire-autour-de-kaolack,17322.html"
+      ],
+      "access": "À 3 km du centre de Kaolack, accessible par la RN1 ; Kaolack est à environ 192 km au sud-est de Dakar (Au Sénégal, février 2025). Lieu de pèlerinage : conditions de visite à vérifier sur place."
     },
     {
       "id": "linguere",
@@ -2171,14 +2271,19 @@
       "region": "Louga",
       "locality": "Linguère",
       "summary": "Ville du Ferlo au cœur d'une zone pastorale du nord.",
-      "history": "Repère important pour comprendre les paysages sahéliens et le pastoralisme.",
+      "history": "Selon Wikipédia, Linguère fut la capitale de l'empire du Djolof puis du royaume du Djolof ; « lingeer » était aussi le titre des reines et princesses wolof et sérères. La ville était le terminus d'un embranchement ferroviaire, dont la gare est aujourd'hui en ruine. Elle reste un repère du Ferlo et du pastoralisme.",
       "what_to_see": "Ferlo; élevage; paysages sahéliens",
       "latitude": 15.395,
       "longitude": -15.12,
       "image_queries": [
         "Linguère Sénégal",
         "Ferlo Sénégal"
-      ]
+      ],
+      "sources": [
+        "https://fr.wikipedia.org/wiki/Lingu%C3%A8re_(ville)",
+        "https://en.wikipedia.org/wiki/Lingu%C3%A8re"
+      ],
+      "access": "Sur la route N3, qui la relie à Touba et Dakar à l'ouest et à Ourossogui à l'est ; une gare routière dessert Louga, Dahra, Touba et Dakar. L'ancienne gare ferroviaire est en ruine (Wikipédia). Durées à vérifier."
     },
     {
       "id": "podor",
@@ -2198,8 +2303,10 @@
       "sources": [
         "https://fr.wikipedia.org/wiki/Podor",
         "https://fr.wikipedia.org/wiki/Morfil_(île)",
-        "https://fr.wikipedia.org/wiki/Baaba_Maal"
-      ]
+        "https://fr.wikipedia.org/wiki/Baaba_Maal",
+        "https://www.au-senegal.com/podor-et-l-ile-a-morphil,1615.html?lang=fr"
+      ],
+      "access": "À 490 km de Dakar ; dans les 20 derniers kilomètres, après le carrefour de Taredji, la route devient une digue entre les champs. L'île à Morphil se rejoint par une piste depuis Podor ou par bac depuis Ndioum, sur la route nationale 2. Le bateau Bou El Mogdad navigue sur le fleuve entre Saint-Louis et Podor (Au Sénégal). À vérifier avant de partir."
     },
     {
       "id": "richard-toll",
@@ -2208,14 +2315,19 @@
       "region": "Saint-Louis",
       "locality": "Richard-Toll",
       "summary": "Ville de la vallée du fleuve Sénégal connue pour l'agriculture irriguée.",
-      "history": "Le nom vient du jardin d'essai créé dans les années 1820 par le botaniste français Claude Richard (« toll » signifie « jardin » en wolof) ; le « château » du baron Roger, gouverneur de l'époque, en est le vestige le plus connu. Aujourd'hui, la ville vit de la canne à sucre et du riz irrigués par le fleuve Sénégal.",
+      "history": "Le nom vient du jardin d'essai créé à partir de 1816 par le botaniste français Claude Richard (« toll » signifie « jardin » en wolof) ; le « château » du baron Roger, gouverneur de l'époque, en est le vestige le plus connu. Aujourd'hui, la ville vit surtout de la canne à sucre, irriguée par le fleuve Sénégal.",
       "what_to_see": "fleuve; agriculture; vallée",
       "latitude": 16.46,
       "longitude": -15.7,
       "image_queries": [
         "Richard-Toll Sénégal",
         "fleuve Sénégal Richard Toll"
-      ]
+      ],
+      "sources": [
+        "https://fr.wikipedia.org/wiki/Richard-Toll",
+        "https://en.wikipedia.org/wiki/Richard_Toll"
+      ],
+      "access": "Sur la rive sud du fleuve Sénégal, juste à l'est de Rosso (Wikipédia) ; le lac de Guiers est tout proche. Route et durée depuis Saint-Louis à vérifier."
     },
     {
       "id": "matam-fleuve",
@@ -2224,14 +2336,22 @@
       "region": "Matam",
       "locality": "Matam",
       "summary": "Paysage fluvial majeur du Fouta-Toro.",
-      "history": "Le fleuve structure les activités agricoles, les mobilités et les paysages de la vallée.",
+      "history": "Le fleuve structure les activités agricoles, les mobilités et les paysages de la vallée. Selon une tradition orale rapportée par Le Soleil (janvier 2025), Matam aurait été fondée en 1512 par Farba Boubou Samba Gaye, un pêcheur venu de Koukani, près de Bakel, sous le nom de Sinthiou Jamm Hara (« village de paix et d'abondance ») ; sous le gouverneur Faidherbe, une escale y fut établie face aux forces d'El Hadj Omar Tall. Matam est aujourd'hui la capitale d'une région de trois départements : Kanel, Matam et Ranérou Ferlo.",
       "what_to_see": "fleuve; agriculture; paysages",
       "latitude": 15.655,
       "longitude": -13.255,
       "image_queries": [
         "Fleuve Sénégal Matam",
         "Matam Sénégal"
-      ]
+      ],
+      "sources": [
+        "https://fr.wikipedia.org/wiki/Matam_(S%C3%A9n%C3%A9gal)",
+        "https://en.wikipedia.org/wiki/Matam,_Senegal",
+        "https://en.wikipedia.org/wiki/Ourossogui",
+        "https://lesoleil.sn/actualites/arts-et-culture/video-les-origines-de-matam-de-sinthiou-jamm-hara-a-la-ville-actuelle/",
+        "https://en.wikipedia.org/wiki/Matam_Region"
+      ],
+      "access": "À Matam, capitale régionale au bord du fleuve Sénégal, à la frontière mauritanienne ; Ourossogui, juste au sud-ouest, est au croisement des routes N2 et N3 (Wikipédia). Durée depuis Dakar à vérifier."
     },
     {
       "id": "bakel",
@@ -2247,7 +2367,12 @@
       "image_queries": [
         "Bakel Sénégal",
         "fort Bakel Sénégal"
-      ]
+      ],
+      "sources": [
+        "https://fr.wikipedia.org/wiki/Bakel_(S%C3%A9n%C3%A9gal)",
+        "https://en.wikipedia.org/wiki/Bakel,_Senegal"
+      ],
+      "access": "Dans la région de Tambacounda, sur la rive gauche du fleuve Sénégal, à 65 km de la frontière malienne ; une pirogue relie Bakel à Gouraye, en Mauritanie (Wikipédia). Route et durée depuis Tambacounda à vérifier."
     },
     {
       "id": "kidira",
@@ -2255,14 +2380,20 @@
       "type": "locality",
       "region": "Tambacounda",
       "locality": "Kidira",
-      "summary": "Localité frontalière de l'est du Sénégal sur le fleuve Sénégal.",
-      "history": "Zone de passage et d'échanges entre Sénégal et Mali.",
+      "summary": "Localité frontalière de l'est du Sénégal, au bord de la Falémé, affluent du fleuve Sénégal.",
+      "history": "Principal point de passage entre le Sénégal et le Mali, où le commerce tient une grande place. La ville est à la croisée des routes N1 et N2, de la voie ferrée Dakar–Bamako et de la Falémé : un pont routier et un pont ferroviaire la relient à Diboli, au Mali (Wikipédia).",
       "what_to_see": "fleuve; frontière; échanges",
       "latitude": 14.45,
       "longitude": -12.21,
       "image_queries": [
         "Kidira Sénégal"
-      ]
+      ],
+      "sources": [
+        "https://fr.wikipedia.org/wiki/Kidira",
+        "https://en.wikipedia.org/wiki/Kidira",
+        "https://fr.allafrica.com/stories/202601270249.html"
+      ],
+      "access": "À environ 600 km à l'est de Dakar, sur les routes N1 et N2 et la voie ferrée Dakar–Bamako ; deux ponts, l'un routier, l'autre ferroviaire, franchissent la Falémé vers Diboli, au Mali (Wikipédia). Des travaux étaient en cours sur la route Bakel–Kidira en janvier 2026 (APS) : à vérifier."
     },
     {
       "id": "bandafassi",
@@ -2271,14 +2402,22 @@
       "region": "Kédougou",
       "locality": "Bandafassi",
       "summary": "Territoire culturel du Pays Bassari.",
-      "history": "Village et paysage associés aux communautés bédik et aux reliefs du Sénégal oriental.",
+      "history": "Cœur de la zone bédik du Pays Bassari, inscrit au patrimoine mondial de l'UNESCO en 2012 avec la zone bassari de Salémata et la zone peule de Dindéfello. La zone de Bandafassi couvre 181 km² ; les peuples bassari, peul et bédik se sont installés dans la région entre le XIᵉ et le XIXᵉ siècle (Au Sénégal, juillet 2012).",
       "what_to_see": "culture bédik; collines; villages",
       "latitude": 12.53,
       "longitude": -12.32,
       "image_queries": [
         "Bandafassi Sénégal",
         "Pays Bassari Bandafassi"
-      ]
+      ],
+      "sources": [
+        "https://fr.wikipedia.org/wiki/Bandafassi",
+        "https://www.routard.com/fr/guide/afrique/senegal/senegal-oriental",
+        "https://au-senegal.com/les-bassaris-et-les-bediks,3616.html?lang=fr",
+        "https://au-senegal.com/les-paysages-culturels-bassari-peul-et-bedik-classes-par-l-unesco,3539.html",
+        "https://en.wikipedia.org/wiki/Bassari_Country"
+      ],
+      "access": "À une quinzaine de kilomètres de Kédougou ; porte d'entrée du pays Bassari, avec un centre d'interprétation culturel (Routard). Depuis Dakar, la région se rejoint par la route en plus de 8 heures, par Tambacounda puis Kédougou. Les villages bédik, sur les collines, sont difficiles d'accès : un guide local est fortement conseillé. À vérifier."
     },
     {
       "id": "salemata",
@@ -2287,14 +2426,22 @@
       "region": "Kédougou",
       "locality": "Salémata",
       "summary": "Territoire culturel du Pays Bassari.",
-      "history": "Zone de villages, reliefs et pratiques culturelles du sud-est sénégalais.",
+      "history": "Centre de la zone bassari du Pays Bassari, inscrit au patrimoine mondial de l'UNESCO en 2012 ; cette zone couvre 242 km² au sud de Salémata. Le nom « Bassari » vient des Peuls : les Bassari se nomment eux-mêmes Beliyan (Au Sénégal, juillet 2012).",
       "what_to_see": "culture bassari; paysages; villages",
       "latitude": 12.71,
       "longitude": -12.82,
       "image_queries": [
         "Salémata Sénégal",
         "Pays Bassari Salémata"
-      ]
+      ],
+      "sources": [
+        "https://fr.wikipedia.org/wiki/Sal%C3%A9mata",
+        "https://www.seneweb.com/news/Video/desenclavement-de-la-region-orientale-la_n_425679.html",
+        "https://au-senegal.com/fetes-bassari-a-ethiolo-et-oubadji-en-mai,6761.html",
+        "https://au-senegal.com/les-paysages-culturels-bassari-peul-et-bedik-classes-par-l-unesco,3539.html",
+        "https://en.wikipedia.org/wiki/Bassari_Country"
+      ],
+      "access": "À 77,6 km de Kédougou par la route bitumée Kédougou–Salémata, ouverte en novembre 2023 (Seneweb). Le village bassari d'Éthiolo est à quelques kilomètres de Salémata, Oubadji à 30 km à l'ouest (Au Sénégal). État de la route et durées à vérifier."
     },
     {
       "id": "oussouye",
@@ -2310,7 +2457,13 @@
       "image_queries": [
         "Oussouye Sénégal",
         "culture diola Oussouye"
-      ]
+      ],
+      "sources": [
+        "https://fr.wikipedia.org/wiki/Oussouye",
+        "https://www.au-senegal.com/campement-villageois-d-oussouye,086.html?lang=fr",
+        "https://fr.allafrica.com/stories/202512070080.html"
+      ],
+      "access": "À 43 km de Ziguinchor par une route goudronnée (environ 35 minutes), ou 30 km depuis Cap Skirring, selon Au Sénégal ; taxi-brousse depuis Ziguinchor. Elinkine, d'où partent les pirogues pour l'île de Karabane, est proche, mais l'axe Oussouye–Elinkine était signalé très dégradé en décembre 2025. État des routes à vérifier."
     },
     {
       "id": "carabane",
@@ -2319,7 +2472,7 @@
       "region": "Ziguinchor",
       "locality": "Carabane",
       "summary": "Île historique de Basse-Casamance.",
-      "history": "Ancien comptoir français fondé en 1836 à l'embouchure de la Casamance, l'île garde les ruines de sa mission catholique, de son ancienne église et de son cimetière ; elle est accessible en pirogue depuis Elinkine ou Ziguinchor. L'île figure sur la liste indicative de l'UNESCO, à distinguer des biens inscrits.",
+      "history": "Cédée à la France en 1836, à l'embouchure de la Casamance, l'île garde son ancienne mission catholique (devenue un hôtel), son église désaffectée et son cimetière ; elle est accessible en pirogue depuis Elinkine ou Ziguinchor. L'île figure sur la liste indicative de l'UNESCO, à distinguer des biens inscrits.",
       "what_to_see": "île; patrimoine; plage; Casamance",
       "latitude": 12.79,
       "longitude": -16.72,
@@ -2327,7 +2480,10 @@
         "Carabane Sénégal",
         "île de Carabane Sénégal"
       ],
-      "access": "En pirogue depuis Elinkine ; le ferry Dakar–Ziguinchor y fait aussi escale."
+      "access": "En pirogue depuis Elinkine ; le ferry Dakar–Ziguinchor y fait aussi escale.",
+      "sources": [
+        "https://en.wikipedia.org/wiki/Carabane"
+      ]
     },
     {
       "id": "diembering",
@@ -2336,14 +2492,21 @@
       "region": "Ziguinchor",
       "locality": "Diembering",
       "summary": "Village côtier de Casamance connu pour son architecture et son environnement.",
-      "history": "Paysage culturel et littoral de Basse-Casamance.",
+      "history": "Village diola à quelques kilomètres de Cap Skirring, entre plages, rizières et bolongs, où la culture diola, la nature et la spiritualité se mêlent. Il doit faire face à l'érosion côtière et au manque d'infrastructures touristiques durables (Au Sénégal, novembre 2025).",
       "what_to_see": "cases; plage; culture diola",
       "latitude": 12.404,
       "longitude": -16.772,
       "image_queries": [
         "Diembering Sénégal",
         "cases traditionnelles Casamance"
-      ]
+      ],
+      "sources": [
+        "https://fr.wikipedia.org/wiki/Diemb%C3%A9ring",
+        "https://www.routard.com/fr/guide/afrique/senegal/casamance/djembering",
+        "https://au-senegal.com/diembering-perle-naturelle-et-culturelle-de-la-casamance,17884.html",
+        "https://fr.allafrica.com/stories/202610190505.html"
+      ],
+      "access": "À une dizaine de kilomètres au nord de Cap Skirring, en taxi-brousse depuis Cap Skirring ou Ziguinchor ; l'aéroport de Cap Skirring est à environ 20 km (Routard). Les 70 km de route entre Ziguinchor et Cap Skirring peuvent prendre plus de deux heures, selon les acteurs du tourisme en octobre 2026. Le parc national de Basse-Casamance voisin est fermé au public depuis plusieurs années. À vérifier."
     },
     {
       "id": "ziguinchor",
@@ -2360,23 +2523,39 @@
         "Ziguinchor Sénégal",
         "fleuve Casamance Ziguinchor"
       ],
-      "access": "Ferry de nuit depuis Dakar, vols intérieurs, ou route via la Gambie (pont de Farafenni)."
+      "access": "Ferry de nuit depuis Dakar, vols intérieurs, ou route via la Gambie (pont de Farafenni).",
+      "sources": [
+        "https://en.wikipedia.org/wiki/Ziguinchor"
+      ]
     },
     {
       "id": "sine-ngayene",
       "name": "Sine Ngayène",
+      "aliases": [
+        "Cercles mégalithiques",
+        "Mégalithes",
+        "Senegambian stone circles",
+        "Stone circles"
+      ],
       "type": "heritage",
       "region": "Fatick",
       "locality": "Sine Ngayène",
       "summary": "Ensemble de cercles mégalithiques de Sénégambie.",
-      "history": "Fait partie des Cercles mégalithiques de Sénégambie, inscrits au patrimoine mondial en 2006 : des centaines de pierres dressées, taillées en latérite et élevées il y a plus d'un millénaire, souvent associées à des sépultures.",
+      "history": "Fait partie des Cercles mégalithiques de Sénégambie, inscrits au patrimoine mondial en 2006 : environ 29 000 pierres réparties sur près de 2 000 sites en Gambie et au Sénégal, taillées surtout en latérite et élevées entre le IIIᵉ siècle avant notre ère et le XVIᵉ siècle, souvent associées à des sépultures.",
       "what_to_see": "mégalithes; archéologie; paysage",
       "latitude": 14.51,
       "longitude": -15.45,
       "image_queries": [
         "Sine Ngayène Sénégal",
         "cercles mégalithiques Sénégal"
-      ]
+      ],
+      "sources": [
+        "https://en.wikipedia.org/wiki/List_of_World_Heritage_Sites_in_Senegal",
+        "https://en.wikipedia.org/wiki/Senegambian_stone_circles",
+        "https://au-senegal.com/les-cercles-megalithiques,2582.html",
+        "https://au-senegal.com/l-autre-visage-du-sine-saloum,17231.html"
+      ],
+      "access": "Depuis Kaolack, la Transgambienne (N4) mène vers la région de Nioro du Rip ; le site se rejoint ensuite par une piste de latérite, souvent dans un circuit au départ de Toubacouta ou de Kaolack (Au Sénégal, novembre 2024). Horaires, tarifs et état de la piste à vérifier."
     },
     {
       "id": "wanar",
@@ -2392,7 +2571,13 @@
       "image_queries": [
         "Wanar Sénégal",
         "cercles mégalithiques Wanar"
-      ]
+      ],
+      "sources": [
+        "https://en.wikipedia.org/wiki/List_of_World_Heritage_Sites_in_Senegal",
+        "https://en.wikipedia.org/wiki/Senegambian_stone_circles",
+        "https://au-senegal.com/les-cercles-megalithiques,2582.html"
+      ],
+      "access": "Petit village au sud de Kaffrine ; un centre d'interprétation des cercles mégalithiques y a été inauguré en janvier 2023 (Au Sénégal). Horaires et tarifs à vérifier."
     },
     {
       "id": "fadiouth",
@@ -2408,7 +2593,13 @@
       "image_queries": [
         "Île de Fadiouth Sénégal",
         "Fadiouth Sénégal"
-      ]
+      ],
+      "sources": [
+        "https://fr.wikipedia.org/wiki/Joal-Fadiouth",
+        "https://www.routard.com/fr/guide/afrique/senegal/petite-cote/ile-de-fadiouth",
+        "https://lepetitjournal.com/dakar/a-voir-a-faire/fadiouth-la-decouverte-de-lile-aux-coquillages-245194"
+      ],
+      "access": "Depuis Joal, qu'on rejoint en voiture ou en taxi depuis Dakar ou la Petite-Côte, un pont en bois de 632 m (construit en 2006) mène à l'île, fermée aux voitures. Selon Le Petit Journal (janvier 2026), la visite passe par le Syndicat d'initiative de Joal-Fadiouth : 5 000 FCFA guide compris, 6 000 FCFA de plus pour une balade en pirogue. Tarifs à vérifier."
     },
     {
       "id": "saly",
@@ -2425,7 +2616,10 @@
         "Saly Sénégal",
         "plage Saly Sénégal"
       ],
-      "access": "À environ 80 km au sud de Dakar par l'autoroute, près de Mbour ; environ 1 h 30 depuis Dakar hors embouteillages."
+      "access": "À environ 80 km au sud de Dakar par l'autoroute, près de Mbour ; environ 1 h 30 depuis Dakar hors embouteillages.",
+      "sources": [
+        "https://en.wikipedia.org/wiki/Saly"
+      ]
     },
     {
       "id": "niokolo-gambie",
@@ -2433,14 +2627,22 @@
       "type": "natural_site",
       "region": "Kédougou",
       "locality": "Niokolo-Koba",
-      "summary": "Paysage fluvial au cœur du parc national.",
-      "history": "La rivière et ses affluents structurent une partie des habitats du parc.",
-      "what_to_see": "rivière; savane; biodiversité",
+      "summary": "Le fleuve Gambie traverse le parc national du Niokolo-Koba avec ses affluents, la Koulountou et le Niokolo-Koba : forêts-galeries, hippopotames et crocodiles.",
+      "history": "Le fleuve Gambie coule à travers le parc national du Niokolo-Koba, comme ses deux affluents, la rivière Koulountou et le cours d'eau Niokolo-Koba. Le long des cours d'eau poussent des forêts-galeries denses : le parc abrite 78 % de celles du pays. Hippopotames et crocodiles vivent dans les cours d'eau, et la mare de Simenti, seule mare permanente du parc, attire les animaux qui viennent boire. Le parc, inscrit au patrimoine mondial en 1981, a été retiré de la liste du patrimoine en péril en 2024.",
+      "what_to_see": "fleuve Gambie et ses rives escarpées; forêts-galeries le long des cours d'eau; hippopotames et crocodiles; mare de Simenti, où les animaux viennent boire",
       "latitude": 13.15,
       "longitude": -12.45,
       "image_queries": [
         "rivière Gambie Niokolo Koba Sénégal"
-      ]
+      ],
+      "coordinates_precision": "approximate",
+      "sources": [
+        "https://fr.wikipedia.org/wiki/Parc_national_du_Niokolo-Koba",
+        "https://au-senegal.com/le-parc-national-du-niokolo-koba,009.html",
+        "https://www.routard.com/fr/guide/afrique/senegal/senegal-oriental/parc-du-niokolo-koba",
+        "https://en.wikipedia.org/wiki/Niokolo-Koba_National_Park"
+      ],
+      "access": "Comme pour le parc du Niokolo-Koba : accès par Tambacounda, avec un guide et un véhicule adapté, en saison sèche, car pendant l'hivernage une grande partie des pistes est impraticable. À vérifier avant de partir."
     },
     {
       "id": "desert-de-lompoul",
@@ -2459,12 +2661,13 @@
       ],
       "sources": [
         "https://en.wikipedia.org/wiki/Lompoul_desert",
-        "https://au-senegal.com/le-desert-de-lompoul,15569.html"
+        "https://au-senegal.com/le-desert-de-lompoul,15569.html",
+        "https://www.routard.com/fr/guide/afrique/senegal/saint-louis-et-le-nord/desert-de-lompoul"
       ],
       "aliases": [
         "Lompoul desert"
       ],
-      "access": "Entre Dakar et Saint-Louis, à l'intérieur des terres depuis Kébémer ; on termine souvent en 4×4 jusqu'aux campements dans les dunes."
+      "access": "Entre Dakar et Saint-Louis, à l'intérieur des terres entre Lompoul-sur-Mer et Kébémer. Les campements dans les dunes se rejoignent en général en 4x4 depuis le village de Lompoul ; réserver l'hébergement et les activités, surtout en haute saison. Depuis 2025, un projet d'exploitation de zircon menace le site historique (Routard) : vérifier l'état du site et des campements avant de partir. Baignade très dangereuse sur la Grande Côte voisine (forts courants)."
     },
     {
       "id": "langue-de-barbarie",
@@ -2473,7 +2676,7 @@
       "region": "Saint-Louis",
       "locality": "Gandiol",
       "summary": "Parc national d'environ 2 000 hectares à l'embouchure du fleuve Sénégal, au sud de Saint-Louis.",
-      "history": "Créé par décret du 9 janvier 1976 dans le terroir historique du Gandiol ; l'un des principaux sites de conservation des oiseaux marins du pays, avec un îlot accueillant une cinquantaine d'espèces.",
+      "history": "Créé en 1976 (décret n° 76-0016) ; l'un des plus importants sites de conservation des oiseaux marins du pays : l'îlot aux oiseaux, sur le fleuve, accueille une cinquantaine d'espèces, dont onze se reproduisent toute l'année (Ndarinfo, 2013).",
       "what_to_see": "Îlot aux oiseaux; sternes et goélands; estuaire du fleuve Sénégal; balades en pirogue",
       "latitude": 15.885,
       "longitude": -16.508,
@@ -2482,10 +2685,12 @@
         "Langue de Barbarie Saint-Louis Sénégal"
       ],
       "sources": [
-        "https://rsisd10.unepgrid.ch/RISapp/files/RISrep/SN2467RIS_2202_fr.pdf",
-        "https://www.ndarinfo.com/Connais-tu-le-Parc-national-de-la-Langue-de-Barbarie_a5904.html"
+        "https://faolex.fao.org/docs/pdf/sen60697.pdf",
+        "https://www.ndarinfo.com/Connais-tu-le-Parc-national-de-la-Langue-de-Barbarie_a5904.html",
+        "https://fr.wikipedia.org/wiki/Parc_national_de_la_Langue_de_Barbarie",
+        "https://www.routard.com/fr/guide/afrique/senegal/saint-louis-et-le-nord"
       ],
-      "access": "En pirogue depuis Gandiol ou Mouit, au sud de Saint-Louis."
+      "access": "Le parc commence à une vingtaine de kilomètres au sud de Saint-Louis, vers l'embouchure du fleuve Sénégal. On le visite en pirogue depuis Gandiol ou Mouit. Horaires, tarifs et saison de visite à vérifier."
     },
     {
       "id": "lac-de-guiers",
@@ -2504,9 +2709,10 @@
       ],
       "sources": [
         "https://en.wikipedia.org/wiki/Lac_de_Guiers",
-        "https://www.ndarinfo.com/Protection-de-l-environnement-Le-lac-de-Guiers-un-ecosysteme-fragile-au-coeur-de-toutes-les-convoitises-foncieres_a6956.html"
+        "https://www.ndarinfo.com/Protection-de-l-environnement-Le-lac-de-Guiers-un-ecosysteme-fragile-au-coeur-de-toutes-les-convoitises-foncieres_a6956.html",
+        "https://fr.wikipedia.org/wiki/Lac_de_Guiers"
       ],
-      "access": "Près de Richard-Toll, à environ 100 km à l'est de Saint-Louis."
+      "access": "À environ 10 km au sud-ouest de Richard-Toll, elle-même à environ 100 km à l'est de Saint-Louis. Le lac mesure 35 km de long ; au sud, Keur Momar Sarr, où l'eau est pompée pour Dakar, est à environ 52 km de Louga. Routes et pistes des rives à vérifier sur place."
     },
     {
       "id": "reserve-de-bandia",
@@ -2514,9 +2720,9 @@
       "type": "natural_site",
       "region": "Thiès",
       "locality": "Mbour",
-      "summary": "Réserve animalière de 3 500 hectares entre Sindia et Nguékokh, à environ 65 km de Dakar.",
-      "history": "Fondée en 1986 sur une partie d'un espace classé dès 1933 ; elle abrite rhinocéros blancs, girafes, zèbres, buffles, élands de Derby et plus de 120 espèces d'oiseaux.",
-      "what_to_see": "Safari en véhicule; girafes et rhinocéros; baobabs; oiseaux",
+      "summary": "Réserve animalière privée de 3 500 hectares à 65 km de Dakar, sur la route de Mbour : girafes, rhinocéros blancs, zèbres et élands de Derby.",
+      "history": "Née d'un projet de reboisement achevé en 1986, sur une partie d'un espace classé dès 1933, la réserve a été officiellement créée en 1990, première réserve privée du Sénégal. Elle abrite rhinocéros blancs, girafes, zèbres, buffles, élands de Derby, crocodiles du Nil, tortues sillonnées et plus de 120 espèces d'oiseaux ; il n'y a ni lions ni éléphants en liberté. On y voit aussi des tumulus classés et des baobabs creux qui servaient autrefois de sépulture aux griots.",
+      "what_to_see": "Safari en véhicule avec un guide; girafes, rhinocéros blancs et élands de Derby; crocodiles et buffles au point d'eau, visibles depuis le bar-restaurant; baobab-sépulture des griots et tumulus; plus de 120 espèces d'oiseaux",
       "latitude": 14.56,
       "longitude": -17.03,
       "image_queries": [
@@ -2525,12 +2731,15 @@
       ],
       "sources": [
         "https://lesoleil.sn/enquetes/reserve-de-bandia-un-joyau-ecologique-exceptionnel/",
-        "https://au-senegal.com/reserve-de-bandia,2865.html"
+        "https://au-senegal.com/reserve-de-bandia,2865.html",
+        "https://www.breizh-info.com/2026/01/26/256205/senegal-la-reserve-de-bandia-un-safari-inattendu-aux-portes-de-dakar/"
       ],
       "aliases": [
-        "Bandia"
+        "Bandia",
+        "Bandia Reserve",
+        "Réserve Bandia"
       ],
-      "access": "À environ 65 km de Dakar sur la route de Mbour ; visite en véhicule avec un guide de la réserve."
+      "access": "Sur la RN1 Dakar–Mbour, entre Sindia et Nguékokh (vers le km 64 depuis Dakar), à environ 15 km de Saly. Ouvert tous les jours de 8 h à 19 h. Visite uniquement en véhicule (le vôtre ou un 4x4 loué sur place) avec un guide obligatoire ; on ne descend pas du véhicule hors des arrêts prévus. Tarifs indiqués par Au Sénégal : entrée 12 000 FCFA par adulte et 7 000 FCFA par enfant de 3 à 12 ans, 10 000 FCFA pour un véhicule personnel, 6 500 FCFA de guide par véhicule, location d'un véhicule de safari de 40 000 à 60 000 FCFA. Horaires et tarifs à vérifier avant la visite."
     },
     {
       "id": "ile-de-ngor",
@@ -2569,8 +2778,10 @@
         "Diourbel Sénégal mosquée"
       ],
       "sources": [
-        "https://au-senegal.com/grande-mosquee-de-diourbel,2958.html"
-      ]
+        "https://au-senegal.com/grande-mosquee-de-diourbel,2958.html",
+        "https://en.wikipedia.org/wiki/Diourbel"
+      ],
+      "access": "À Diourbel, à l'est de Thiès, sur la route N3 qui relie la ville à Dakar (Wikipédia). Lieu de culte : conditions de visite et tenue à vérifier sur place."
     },
     {
       "id": "fort-pinet-laprade-sedhiou",
@@ -2589,8 +2800,10 @@
       ],
       "sources": [
         "https://en.wikipedia.org/wiki/S%C3%A9dhiou",
-        "https://au-senegal.com/a-sedhiou-le-fort-pinet-laprade-menace-par-l-oubli,17990.html"
-      ]
+        "https://au-senegal.com/a-sedhiou-le-fort-pinet-laprade-menace-par-l-oubli,17990.html",
+        "https://au-senegal.com/comment-rallier-la-casamance-sans-prendre-le-bateau,16597.html"
+      ],
+      "access": "À Sédhiou, au bord du fleuve Casamance (Wikipédia). Sédhiou est une étape possible sur la route de l'est vers la Casamance, par Tambacounda (Au Sénégal, juillet 2023). Conditions de visite à vérifier."
     },
     {
       "id": "arbre-moussa-molo-kolda",
@@ -2608,8 +2821,10 @@
         "Kolda Haute Casamance"
       ],
       "sources": [
-        "https://au-senegal.com/les-lieux-incontournables-a-visiter-a-kolda-et-ses-environs,17383.html"
-      ]
+        "https://au-senegal.com/les-lieux-incontournables-a-visiter-a-kolda-et-ses-environs,17383.html",
+        "https://au-senegal.com/comment-rallier-la-casamance-sans-prendre-le-bateau,16597.html"
+      ],
+      "access": "À Kolda, sur la route de l'est vers la Casamance (Dakar–Tambacounda–Kolda–Ziguinchor), selon Au Sénégal (juillet 2023). À vérifier."
     },
     {
       "id": "marche-de-diaobe",
@@ -2629,7 +2844,8 @@
       "sources": [
         "https://au-senegal.com/les-lieux-incontournables-a-visiter-a-kolda-et-ses-environs,17383.html",
         "https://fr.vikidia.org/wiki/March%C3%A9_de_Diaob%C3%A9"
-      ]
+      ],
+      "access": "Dans la région de Kolda. Le marché hebdomadaire sous-régional, fondé en 1974, se tient chaque mercredi et attire des milliers de marchands (Au Sénégal, avril 2025). Route à vérifier."
     },
     {
       "id": "kaffrine",
@@ -2637,9 +2853,9 @@
       "type": "locality",
       "region": "Kaffrine",
       "locality": "Kaffrine",
-      "summary": "Capitale régionale au cœur du bassin arachidier, sur l'axe Kaolack–Tambacounda.",
-      "history": "La région de Kaffrine a été créée en 2008 ; elle regroupe les départements de Birkelane, Kaffrine, Koungheul et Malem-Hodar. Kaffrine est la capitale du Ndoucoumane ; le mil et l'arachide y dominent l'agriculture.",
-      "what_to_see": "Marché de Kaffrine; vie rurale du bassin arachidier; journées culturelles",
+      "summary": "Capitale du Ndoucoumane et de la région de Kaffrine, au cœur du bassin arachidier, sur la route nationale 1 entre Kaolack et Tambacounda.",
+      "history": "Kaffrine est la capitale du Ndoucoumane, ancienne province du royaume du Saloum. La région de Kaffrine, créée en 2008, regroupe les départements de Birkelane, Kaffrine, Koungheul et Malem-Hodar. Le mil puis l'arachide dominent l'agriculture ; la commune comptait 57 307 habitants au recensement de 2023.",
+      "what_to_see": "Médina Baye de Kaffrine, quartier religieux fondé par Cheikh Abdou Barham Wilane, sur la route de Nganda; marché central; vie rurale du bassin arachidier",
       "latitude": 14.1014,
       "longitude": -15.5432,
       "image_queries": [
@@ -2648,7 +2864,17 @@
       ],
       "sources": [
         "https://en.wikipedia.org/wiki/Kaffrine_region",
-        "https://en.wikipedia.org/wiki/Kaffrine"
+        "https://en.wikipedia.org/wiki/Kaffrine",
+        "https://en.wikipedia.org/wiki/Ndoucoumane",
+        "https://fr.allafrica.com/stories/202607220200.html",
+        "https://en.wikipedia.org/wiki/N1_road_(Senegal)",
+        "https://www.rome2rio.com/s/Kaffrine/Dakar"
+      ],
+      "access": "Sur la route nationale 1 (Dakar–Mbour–Fatick–Kaolack–Tambacounda) : environ 250 km de Dakar par la route, soit à peu près 3 heures de voiture, et 56 km de Kaolack à vol d'oiseau. Sans voiture, passer par Kaolack puis prendre un taxi-brousse ; en ville, vélos-taxis et motos-taxis. Durées et tarifs à vérifier.",
+      "aliases": [
+        "Kafrin",
+        "Ndoucoumane",
+        "Ndoukoumane"
       ]
     },
     {
@@ -2668,8 +2894,10 @@
       ],
       "sources": [
         "https://en.wikipedia.org/wiki/Kaolack",
-        "https://www.britannica.com/place/Kaolack"
-      ]
+        "https://www.britannica.com/place/Kaolack",
+        "https://au-senegal.com/que-faire-autour-de-kaolack,17322.html"
+      ],
+      "access": "À environ 192 km au sud-est de Dakar ; la RN1 dessert Médina Baye, à 3 km du centre (Au Sénégal, février 2025). Durée et état de la route à vérifier."
     },
     {
       "id": "mbacke",
@@ -2678,15 +2906,24 @@
       "region": "Diourbel",
       "locality": "Mbacké",
       "summary": "Ville du Baol fondée en 1796, berceau de la famille de Cheikh Ahmadou Bamba, qui forme avec Touba la deuxième agglomération du Sénégal.",
-      "history": "Mbacké (ou Mbacké-Baol) a été fondée en 1796 par Mame Maram, arrière-grand-père de Cheikh Ahmadou Bamba, sur une terre accordée par le damel du Baol Amari Ngoné Ndella Fall. Chef-lieu de département de la région de Diourbel, à environ 190 km à l'est de Dakar, elle est aujourd'hui soudée à Touba.",
-      "what_to_see": "Quartiers historiques de Mbacké; marché; proximité de Touba et de sa Grande Mosquée",
+      "history": "Mbacké (ou Mbacké-Baol) a été fondée en 1796 par Mame Maram, arrière-grand-père de Cheikh Ahmadou Bamba, sur une terre accordée par le damel du Baol Amari Ngoné Ndella Fall. Centre réputé d'enseignement islamique dès la première moitié du XIXᵉ siècle, elle est la ville natale de Cheikh Ahmadou Bamba, fondateur du mouridisme ; dans le quartier de Mbacké Khéwar, une petite mosquée blanche marque son lieu de naissance. Commune depuis 1952 et chef-lieu de département de la région de Diourbel depuis 1958, à environ 190 km à l'est de Dakar, elle est aujourd'hui soudée à Touba ; la route N3 la relie à Dakar et à Touba. La commune comptait 101 451 habitants au recensement de 2023.",
+      "what_to_see": "Mbacké Khéwar, quartier où une petite mosquée marque le lieu de naissance de Cheikh Ahmadou Bamba; Grande Mosquée Touba-Mbacké, ouverte au culte en 2023 sur la route de Touba, au croisement de Darou Salam; marché de Mbacké; Grande Mosquée de Touba, à quelques kilomètres",
       "latitude": 14.7917,
       "longitude": -15.9083,
       "image_queries": [
         "Mbacké Sénégal"
       ],
       "sources": [
-        "https://en.wikipedia.org/wiki/Mback%C3%A9"
+        "https://en.wikipedia.org/wiki/Mback%C3%A9",
+        "https://senego.com/sur-les-traces-de-bamba-mbacke-khewar-la-part-dheritage_1593388.html",
+        "https://www.seneplus.com/node/185170",
+        "https://au-senegal.com/l-autoroute-ila-touba-officiellement-inauguree,15564.html"
+      ],
+      "access": "À environ 190 km à l'est de Dakar. Le plus rapide : l'autoroute à péage Ila Touba (113 km de Thiès à Touba, ouverte en décembre 2018), sortie Touba, puis la route qui relie Touba à Mbacké. Tarif du péage à vérifier.",
+      "aliases": [
+        "Mbacke",
+        "Mbacké Baol",
+        "Mbacké-Baol"
       ]
     },
     {
@@ -2730,8 +2967,11 @@
       ],
       "sources": [
         "https://au-senegal.com/kafountine-un-village-de-casamance,2424.html",
-        "https://fr.allafrica.com/stories/202507010242.html"
-      ]
+        "https://fr.allafrica.com/stories/202507010242.html",
+        "https://www.routard.com/guide_voyage_lieu/17819-kafountine.htm",
+        "https://fr.allafrica.com/stories/202512070080.html"
+      ],
+      "access": "Environ 110 km depuis Ziguinchor : vers le nord par Bignona, puis Diouloulou ; l'axe Bignona–Diouloulou était signalé très dégradé en décembre 2025. Depuis la Gambie, compter environ 1 h 30 depuis l'aéroport international de Banjul. Le Routard conseille de voyager de jour et de rester sur les routes goudronnées. À vérifier avant de partir."
     },
     {
       "id": "mlomp",
@@ -2750,8 +2990,12 @@
         "Mlomp Casamance"
       ],
       "sources": [
-        "https://lepetitjournal.com/dakar/oussouye-mlomp-pointe-saint-georges-la-casamance-en-velo-258311"
-      ]
+        "https://lepetitjournal.com/dakar/oussouye-mlomp-pointe-saint-georges-la-casamance-en-velo-258311",
+        "https://au-senegal.com/cases-a-etage-de-mlomp,2850.html",
+        "https://lesoleil.sn/regions/focus-hebdomadaire-sur-une-region/cases-a-etage-de-mlomp-un-patrimoine-qui-attire-les-touristes/",
+        "https://fr.allafrica.com/stories/202512070080.html"
+      ],
+      "access": "Sur la route d'Elinkine, entre Oussouye et Elinkine, à hauteur de la place publique de Djicomole. Des cases à étage en banco se visitent avec un guide ou avec la famille qui les garde (Au Sénégal ; Le Soleil, septembre 2026). L'axe Oussouye–Elinkine était signalé très dégradé en décembre 2025 : à vérifier."
     },
     {
       "id": "musee-theodore-monod",
@@ -2776,7 +3020,8 @@
       "aliases": [
         "Musée Théodore-Monod",
         "Musée de l'IFAN"
-      ]
+      ],
+      "access": "Place de Soweto, à Dakar (musée rattaché à l'université Cheikh-Anta-Diop). Ouvert du mardi au dimanche de 9 h à 17 h, fermé le lundi et les jours fériés. Tarifs indiqués par Au Sénégal : 5 000 FCFA pour un adulte non résident, 2 000 FCFA pour un résident, 1 000 FCFA pour un enfant ; visites libres ou guidées. À vérifier avant la visite (site musee-monod.sn)."
     },
     {
       "id": "manufactures-thies",
@@ -2796,12 +3041,15 @@
       ],
       "sources": [
         "https://au-senegal.com/au-coeur-des-manufactures-senegalaises-des-arts-decoratifs,10763.html",
-        "https://www.dakaractu.com/Senegal-le-nouveau-souffle-des-manufactures-de-Thies-fleuron-culturel-de-Senghor_a247804.html"
+        "https://www.dakaractu.com/Senegal-le-nouveau-souffle-des-manufactures-de-Thies-fleuron-culturel-de-Senghor_a247804.html",
+        "https://au-senegal.com/manufactures-senegalaises-des-arts-decoratifs,2837.html?utm_campain=2837",
+        "https://en.wikipedia.org/wiki/Thi%C3%A8s"
       ],
       "aliases": [
         "MSAD",
         "Manufactures de Thiès"
-      ]
+      ],
+      "access": "Quartier 10e RIAOM, à Thiès (Au Sénégal) ; Thiès est à environ 1 heure de Dakar par l'autoroute à péage. Jours et horaires de visite à vérifier auprès des Manufactures."
     },
     {
       "id": "louga",
@@ -2820,7 +3068,8 @@
       "sources": [
         "https://en.wikipedia.org/wiki/Louga",
         "https://en.wikipedia.org/wiki/Louga_region"
-      ]
+      ],
+      "access": "À 203 km de Dakar, reliée par la route à Saint-Louis au nord-ouest et à Dakar au sud-ouest (Wikipédia). Durée à vérifier."
     },
     {
       "id": "ourossogui",
@@ -2839,8 +3088,10 @@
       ],
       "sources": [
         "https://en.wikipedia.org/wiki/Ouro_Sogui",
-        "https://citypopulation.de/en/senegal/mun/admin/matam/SN09025200__ourossogui/"
-      ]
+        "https://citypopulation.de/en/senegal/mun/admin/matam/SN09025200__ourossogui/",
+        "https://en.wikipedia.org/wiki/Ourossogui"
+      ],
+      "access": "Sur les routes N2 et N3, juste au sud-ouest de Matam (Wikipédia). Durée depuis Dakar à vérifier."
     },
     {
       "id": "kolda",
@@ -2859,8 +3110,11 @@
       ],
       "sources": [
         "https://en.wikipedia.org/wiki/Kolda",
-        "https://en.wikipedia.org/wiki/Fuladu"
-      ]
+        "https://en.wikipedia.org/wiki/Fuladu",
+        "https://au-senegal.com/comment-rallier-la-casamance-sans-prendre-le-bateau,16597.html",
+        "https://au-senegal.com/les-lieux-incontournables-a-visiter-a-kolda-et-ses-environs,17383.html"
+      ],
+      "access": "Sur la route de l'est vers la Casamance (Dakar–Tambacounda–Kolda–Ziguinchor, environ 900 km au total, en bon état selon Au Sénégal en juillet 2023) : une très grosse journée de route, ou deux jours avec une étape à Tambacounda, Kolda ou Sédhiou. Le marché central de Kolda est ouvert tous les jours. État des routes à vérifier."
     },
     {
       "id": "sedhiou",
@@ -2879,8 +3133,10 @@
       ],
       "sources": [
         "https://en.wikipedia.org/wiki/S%C3%A9dhiou",
-        "https://en.wikipedia.org/wiki/S%C3%A9dhiou_region"
-      ]
+        "https://en.wikipedia.org/wiki/S%C3%A9dhiou_region",
+        "https://au-senegal.com/comment-rallier-la-casamance-sans-prendre-le-bateau,16597.html"
+      ],
+      "access": "Étape possible sur la route de l'est vers la Casamance : le trajet Dakar–Ziguinchor par Tambacounda (environ 900 km) se fait en deux jours avec une escale à Tambacounda, Kolda ou Sédhiou (Au Sénégal, juillet 2023). État des routes à vérifier."
     },
     {
       "id": "koungheul",
@@ -2898,8 +3154,10 @@
       ],
       "sources": [
         "https://en.wikipedia.org/wiki/Koungheul",
-        "https://en.wikipedia.org/wiki/Kaffrine_region"
-      ]
+        "https://en.wikipedia.org/wiki/Kaffrine_region",
+        "https://au-senegal.com/les-cercles-megalithiques,2582.html"
+      ],
+      "access": "Entre Kaolack et Tambacounda, sur la route de l'est : à 142 km de Kaolack et 60 km de Kaffrine (Au Sénégal ; Wikipédia). Durée à vérifier."
     },
     {
       "id": "phare-des-mamelles",
@@ -2917,8 +3175,10 @@
         "Phare des Mamelles Dakar"
       ],
       "sources": [
-        "https://fr.wikipedia.org/wiki/Phare_des_Mamelles"
-      ]
+        "https://fr.wikipedia.org/wiki/Phare_des_Mamelles",
+        "https://au-senegal.com/le-phare-des-mamelles,3256.html"
+      ],
+      "access": "Sur l'une des deux collines des Mamelles, qui dominent Dakar. Ouvert du mardi au dimanche de 10 h 30 à 18 h selon Au Sénégal ; entrée indiquée à 3 000 FCFA (200 FCFA pour les élèves), visite guidée complète avec la plate-forme à 3 000 FCFA. Horaires et tarifs à vérifier."
     },
     {
       "id": "grande-mosquee-dakar",
@@ -2936,8 +3196,10 @@
         "Grande Mosquée de Dakar"
       ],
       "sources": [
-        "https://fr.wikipedia.org/wiki/Grande_Mosqu%C3%A9e_de_Dakar"
-      ]
+        "https://fr.wikipedia.org/wiki/Grande_Mosqu%C3%A9e_de_Dakar",
+        "https://en.wikipedia.org/wiki/Grand_Mosque_of_Dakar"
+      ],
+      "access": "Allée Pape Gueye Fall, dans la Médina de Dakar (Wikipédia). Lieu de culte en activité : horaires de visite et tenue demandée à vérifier sur place."
     },
     {
       "id": "cathedrale-dakar",
@@ -2955,8 +3217,10 @@
         "Cathédrale du Souvenir africain Dakar"
       ],
       "sources": [
-        "https://fr.wikipedia.org/wiki/Cath%C3%A9drale_du_Souvenir_africain_de_Dakar"
-      ]
+        "https://fr.wikipedia.org/wiki/Cath%C3%A9drale_du_Souvenir_africain_de_Dakar",
+        "https://www.au-senegal.com/cathedrale-de-dakar,2846.html?lang=fr"
+      ],
+      "access": "Boulevard de la République, à Dakar ; messe chantée le dimanche (Au Sénégal). Horaires de visite en dehors des offices à vérifier."
     },
     {
       "id": "iles-de-la-madeleine",
@@ -2974,8 +3238,11 @@
         "Îles de la Madeleine Dakar"
       ],
       "sources": [
-        "https://fr.wikipedia.org/wiki/Parc_national_des_%C3%AEles_de_la_Madeleine"
-      ]
+        "https://fr.wikipedia.org/wiki/Parc_national_des_%C3%AEles_de_la_Madeleine",
+        "https://au-senegal.com/parc-des-iles-de-la-madeleine,2814.html",
+        "https://lepetitjournal.com/dakar/lile-de-la-madeleine-la-nature-preservee-4-km-de-soumbedioune-252851"
+      ],
+      "access": "Seulement en pirogue du parc national : l'embarcadère est sur la Corniche ouest, à l'ouest de la plage de Soumbédioune, juste après la Cour de cassation. Départs de 9 h à 17 h ; guide et gilet de sauvetage obligatoires, 4 heures au plus sur l'île. Tarifs indiqués par Au Sénégal : entrée 1 000 FCFA et pirogue 4 000 FCFA par personne, guide 5 000 FCFA par groupe (Le Petit Journal donne 5 000 FCFA pour la traversée et l'entrée). À vérifier sur place."
     },
     {
       "id": "soumbedioune",
@@ -2993,8 +3260,11 @@
         "Soumbédioune Dakar pirogues"
       ],
       "sources": [
-        "https://fr.wikipedia.org/wiki/Soumb%C3%A9dioune"
-      ]
+        "https://fr.wikipedia.org/wiki/Village_artisanal_de_Soumbedioune",
+        "https://lesoleil.sn/actualites/societe-fait-divers/plage-de-soumbediouneespace-de-detente-et-carrefour-des-noctambules/",
+        "https://lepetitjournal.com/dakar/lile-de-la-madeleine-la-nature-preservee-4-km-de-soumbedioune-252851"
+      ],
+      "access": "Sur la Corniche ouest de Dakar. Le soir, des grillades de poisson s'installent sur la plage (une table à 1 000 FCFA, le repas selon la taille du poisson, Le Soleil, septembre 2025) ; l'embarcadère des îles de la Madeleine est juste à l'ouest de la plage. Prix à vérifier."
     },
     {
       "id": "marche-kermel",
@@ -3003,7 +3273,7 @@
       "region": "Dakar",
       "locality": "Plateau",
       "summary": "Marché couvert du Plateau : fruits, fleurs, poissons et artisanat sous une halle métallique d'époque coloniale.",
-      "history": "Sa halle métallique de style colonial a été ravagée par un incendie en 1993 puis reconstruite à l'identique. Plus calme que Sandaga, on y trouve produits frais, fleurs et étals d'artisanat autour du bâtiment.",
+      "history": "Sa halle métallique au dôme central a été ravagée par un incendie dans la nuit du 23 septembre 1993, puis reconstruite à l'identique ; les travaux se sont achevés en 1997 (Le Soleil). Plus calme que Sandaga, on y trouve produits frais, fleurs et étals d'artisanat autour du bâtiment.",
       "what_to_see": "Halle métallique; étals de fruits et de fleurs; artisanat autour du marché",
       "latitude": 14.6693,
       "longitude": -17.4303,
@@ -3012,8 +3282,11 @@
         "Marché Kermel Dakar"
       ],
       "sources": [
-        "https://fr.wikipedia.org/wiki/March%C3%A9_Kermel"
-      ]
+        "https://lesoleil.sn/actualites/economie/entre-mysteres-coloniaux-et-memoire-collective-les-origines-de-kermel-2-5/",
+        "https://www.routard.com/fr/guide/afrique/senegal/dakar/marche-kermel",
+        "https://lesoleil.sn/actualites/economie/kermel-un-marche-historique-en-quete-de-nouveau-souffle-5-5/"
+      ],
+      "access": "Au Plateau, au centre de Dakar, à pied ou en taxi ; entrée libre. Ouvert du lundi au samedi et fermé le dimanche, mais les horaires varient selon les sources (Routard) : à vérifier sur place."
     },
     {
       "id": "marche-sandaga",
@@ -3022,7 +3295,7 @@
       "region": "Dakar",
       "locality": "Plateau",
       "summary": "Le grand marché historique du centre de Dakar : tissus, chaussures, électronique, épices, dans les rues du Plateau.",
-      "history": "Cœur commercial de Dakar depuis l'époque coloniale, Sandaga s'étend bien au-delà de son bâtiment historique, dans les rues voisines (avenues Lamine Guèye et Pompidou). C'est l'endroit le plus animé — et le plus intense — pour négocier : gardez vos affaires près de vous.",
+      "history": "Bâtiment de style néo-soudanais construit entre 1933 et 1935 au centre du Plateau, inscrit sur la liste des sites classés du Sénégal en 2006, puis démoli dans la nuit du 12 au 13 août 2021 en vue d'une reconstruction (Au Sénégal). Le commerce s'étend dans les rues autour : c'est l'endroit le plus animé, et le plus intense, pour négocier ; gardez vos affaires près de vous.",
       "what_to_see": "Rues commerçantes; tissus et tailleurs; ambiance du centre-ville",
       "latitude": 14.673,
       "longitude": -17.436,
@@ -3031,8 +3304,11 @@
         "Marché Sandaga Dakar"
       ],
       "sources": [
-        "https://fr.wikipedia.org/wiki/March%C3%A9_Sandaga"
-      ]
+        "https://au-senegal.com/marche-sandaga,2794.html",
+        "https://au-senegal.com/le-batiment-du-marche-sandaga-n-existe-plus,15999.html",
+        "https://fr.allafrica.com/stories/202609290352.html"
+      ],
+      "access": "Au Plateau, à Dakar. Le bâtiment historique est en reconstruction ; en septembre 2026, les commerçants vendaient sur les trottoirs autour, avenues Lamine-Gueye, Blaise-Diagne, Jean-Jaurès et Émile-Badiane (Le Soleil). État du chantier à vérifier."
     },
     {
       "id": "marche-hlm",
@@ -3040,15 +3316,20 @@
       "type": "cultural_site",
       "region": "Dakar",
       "locality": "HLM",
-      "summary": "Le marché des tissus de Dakar : wax, bazin, voiles brodés, avec des tailleurs à proximité.",
-      "history": "Rendez-vous des Dakaroises pour les tissus de fête (Tabaski, Korité, mariages) : wax, bazin riche, broderies. On achète le tissu au mètre ou en pièce de 6 yards, puis on le confie à un tailleur voisin pour une tenue sur mesure.",
-      "what_to_see": "Étals de wax et de bazin; tailleurs; tissus brodés",
+      "summary": "Le marché des tissus de Dakar : wax, bazin, voile, broderies et batik, avec un coin des tailleurs pour faire coudre sa tenue.",
+      "history": "Le marché HLM (prononcé « assélem ») est sur la rue qui relie Colobane à l'avenue Bourguiba. Ses boutiques éclairées au néon vendent wax, bazin, voile, legos, broderies et batik. Derrière la pharmacie Léopold, le « coin des tailleurs » réunit des dizaines d'ateliers : on y choisit son tissu puis on le confie à un tailleur.",
+      "what_to_see": "Boutiques de wax et de bazin; voiles, broderies et batik; coin des tailleurs",
       "latitude": 14.7105,
       "longitude": -17.449,
       "coordinates_precision": "approximate",
       "image_queries": [
         "Marché HLM Dakar tissus"
-      ]
+      ],
+      "sources": [
+        "https://au-senegal.com/les-marches-du-senegal,064.html",
+        "https://fr.allafrica.com/stories/202601120402.html"
+      ],
+      "access": "Sur la rue qui relie Colobane à l'avenue Bourguiba, à Dakar (Au Sénégal). Horaires à vérifier."
     },
     {
       "id": "pointe-des-almadies",
@@ -3066,8 +3347,10 @@
         "Almadies coucher de soleil Dakar"
       ],
       "sources": [
-        "https://fr.wikipedia.org/wiki/Pointe_des_Almadies"
-      ]
+        "https://fr.wikipedia.org/wiki/Pointe_des_Almadies",
+        "https://en.wikipedia.org/wiki/Pointe_des_Almadies"
+      ],
+      "access": "À l'extrémité nord-ouest de la presqu'île du Cap-Vert, à environ 30 minutes du centre de Dakar, desservie par les transports locaux (Wikipédia). Durée à vérifier selon la circulation."
     },
     {
       "id": "parc-de-hann",
@@ -3205,8 +3488,11 @@
         "Langue de Barbarie Gandiol"
       ],
       "sources": [
-        "https://fr.wikipedia.org/wiki/Gandiol"
-      ]
+        "https://fr.wikipedia.org/wiki/Gandiol",
+        "https://au-senegal.com/teranga-gandiole,1845.html",
+        "https://www.ndarinfo.com/Axe-Dakar-Saint-Louis-il-est-maintenant-possible-de-passer-par-Lompoul-_a26270.html"
+      ],
+      "access": "À une vingtaine de kilomètres au sud de Saint-Louis, face à la Langue de Barbarie (Au Sénégal). Une route goudronnée relie Saint-Louis à Dakar par Gandiol, Potou, Lompoul et Mboro, praticable depuis juillet 2019 (Ndarinfo). État de la route à vérifier."
     },
     {
       "id": "enampore",
@@ -3224,8 +3510,10 @@
         "Enampore Casamance"
       ],
       "sources": [
-        "https://fr.wikipedia.org/wiki/Enampore"
-      ]
+        "https://fr.wikipedia.org/wiki/Enampore",
+        "https://au-senegal.com/campement-villageois-d-enampore,084.html"
+      ],
+      "access": "À 25 km de Ziguinchor : environ 15 minutes de route goudronnée puis 30 minutes de piste en forêt ; en taxi-brousse depuis la gare routière de Ziguinchor, ou en pirogue (1 h 30, puis 15 minutes à pied). Le campement villageois occupe une case à impluvium (Au Sénégal). Tarifs à vérifier."
     },
     {
       "id": "elinkine",
@@ -3243,8 +3531,11 @@
         "pirogues Elinkine Carabane"
       ],
       "sources": [
-        "https://fr.wikipedia.org/wiki/Elinkine"
-      ]
+        "https://fr.wikipedia.org/wiki/Elinkine",
+        "https://www.au-senegal.com/campement-villageois-d-oussouye,086.html?lang=fr",
+        "https://fr.allafrica.com/stories/202512070080.html"
+      ],
+      "access": "D'Elinkine partent les pirogues pour l'île de Karabane ; le village est facile d'accès depuis Oussouye (Au Sénégal), mais l'axe Oussouye–Elinkine était signalé très dégradé en décembre 2025 (APS). À vérifier."
     },
     {
       "id": "abene",
@@ -3262,8 +3553,11 @@
         "Abéné Festivalo"
       ],
       "sources": [
-        "https://fr.wikipedia.org/wiki/Abéné"
-      ]
+        "https://fr.wikipedia.org/wiki/Abéné",
+        "https://au-senegal.com/abene-et-kafountine-une-autre-idee-de-la-casamance,18325.html",
+        "https://fr.allafrica.com/stories/202512070080.html"
+      ],
+      "access": "À quelques kilomètres de Kafountine. Depuis Dakar, compter 8 à 10 heures de route par la Transgambienne et Bignona, ou un vol jusqu'à Ziguinchor ou Cap Skirring puis 2 h 30 à 3 h 30 de route ; depuis la Gambie, 1 h 30 à 2 h 30 (Au Sénégal, avril 2026). L'axe Bignona–Diouloulou était signalé très dégradé en décembre 2025. À vérifier."
     },
     {
       "id": "nioro-du-rip",
@@ -3281,8 +3575,10 @@
         "cercles mégalithiques Nioro"
       ],
       "sources": [
-        "https://fr.wikipedia.org/wiki/Nioro_du_Rip"
-      ]
+        "https://fr.wikipedia.org/wiki/Nioro_du_Rip",
+        "https://en.wikipedia.org/wiki/Nioro_du_Rip"
+      ],
+      "access": "Sur la route nationale N4, qui relie Kaolack à Ziguinchor par la Gambie, à environ 60 km de Kaolack et 27 km de la frontière gambienne (Wikipédia). À vérifier."
     },
     {
       "id": "thilogne",
@@ -3300,8 +3596,10 @@
         "Thilogne Fouta"
       ],
       "sources": [
-        "https://fr.wikipedia.org/wiki/Thilogne"
-      ]
+        "https://fr.wikipedia.org/wiki/Thilogne",
+        "https://en.wikipedia.org/wiki/Thilogne"
+      ],
+      "access": "Reliée à Dakar par la route N2, à 20 km de Kaédi, en Mauritanie (Wikipédia). Durée à vérifier."
     },
     {
       "id": "ile-a-morphil",
@@ -3319,8 +3617,10 @@
         "mosquée banco Podor"
       ],
       "sources": [
-        "https://fr.wikipedia.org/wiki/Morfil_(île)"
-      ]
+        "https://fr.wikipedia.org/wiki/Morfil_(île)",
+        "https://www.au-senegal.com/podor-et-l-ile-a-morphil,1615.html?lang=fr"
+      ],
+      "access": "Par une piste depuis Podor, ou par bac depuis Ndioum, sur la route nationale 2 ; Podor est à 490 km de Dakar (Au Sénégal). À vérifier avant de partir."
     },
     {
       "id": "aere-lao",
@@ -3357,8 +3657,11 @@
         "Kaskas Fouta"
       ],
       "sources": [
-        "https://fr.wikipedia.org/wiki/Cas-Cas"
-      ]
+        "https://fr.wikipedia.org/wiki/Cas-Cas",
+        "https://www.ndarinfo.com/ile-a-Morphil-Macky-Sall-Inaugure-la-route-Carrefour-Rn2-Medina-Ndiathbe-Cas-Cas-Salde-Pete_a31647.html",
+        "https://www.au-senegal.com/podor-et-l-ile-a-morphil,1615.html?lang=fr"
+      ],
+      "access": "Sur l'île à Morphil : la route Carrefour RN2–Médina Ndiathbé–Cas-Cas–Saldé–Pété a été inaugurée en juin 2021, et il restait alors 33 km à bitumer entre Demett et Cas-Cas (Ndarinfo). L'île se rejoint aussi par piste depuis Podor ou par bac depuis Ndioum (Au Sénégal). État des routes à vérifier."
     },
     {
       "id": "sinthiou-bamambe",
@@ -3404,7 +3707,7 @@
       "type": "locality",
       "region": "Thiès",
       "locality": "Thiès",
-      "summary": "Deuxième agglomération du pays, ville du rail et des tapisseries, à environ 70 km à l'est de Dakar.",
+      "summary": "Troisième ville du pays après Dakar et Touba (391 253 habitants au recensement de 2023), ville du rail et des tapisseries, à environ 70 km à l'est de Dakar.",
       "history": "Nœud ferroviaire de la ligne Dakar–Niger, Thiès a été le centre de la grande grève des cheminots de 1947-1948, racontée par Ousmane Sembène dans « Les Bouts de bois de Dieu ». La ville abrite les Manufactures sénégalaises des arts décoratifs, créées sous Léopold Sédar Senghor, où l'on tisse des tapisseries d'après des œuvres d'artistes.",
       "what_to_see": "Manufactures des arts décoratifs; ancienne gare et quartier du rail; marchés",
       "latitude": 14.791,
@@ -3414,7 +3717,11 @@
         "Thiès Sénégal",
         "Manufactures sénégalaises des arts décoratifs Thiès"
       ],
-      "access": "À environ 1 heure de Dakar par l'autoroute à péage ; nombreux « 7 places » et bus depuis Dakar."
+      "access": "À environ 1 heure de Dakar par l'autoroute à péage ; nombreux « 7 places » et bus depuis Dakar.",
+      "sources": [
+        "https://en.wikipedia.org/wiki/Thi%C3%A8s",
+        "https://www.citypopulation.de/en/senegal/cities/"
+      ]
     },
     {
       "id": "tambacounda",
@@ -3423,7 +3730,7 @@
       "region": "Tambacounda",
       "locality": "Tambacounda",
       "summary": "Grande ville carrefour de l'est du Sénégal, porte d'entrée du parc du Niokolo-Koba et du Sénégal oriental.",
-      "history": "Née autour de la ligne de chemin de fer Dakar–Niger, « Tamba » est devenue le carrefour des routes vers le Mali, la Guinée et Kédougou. C'est l'étape naturelle avant le Niokolo-Koba et le Pays Bassari ; la chaleur y est forte en saison sèche.",
+      "history": "Fondée au XVIIIᵉ siècle par des Mandingues et rejointe en 1913 par le chemin de fer Dakar–Niger, « Tamba » est devenue le carrefour des routes vers le Mali, la Guinée et Kédougou. C'est l'étape naturelle avant le Niokolo-Koba et le Pays Bassari ; la chaleur y est forte en saison sèche.",
       "what_to_see": "Marché central; départ vers le Niokolo-Koba; ambiance de ville carrefour",
       "latitude": 13.7707,
       "longitude": -13.6673,
@@ -3431,7 +3738,10 @@
       "image_queries": [
         "Tambacounda Sénégal"
       ],
-      "access": "À environ 460 km à l'est de Dakar, une journée de route ; bus et « 7 places » depuis Dakar."
+      "access": "À environ 400 km au sud-est de Dakar, une journée de route ; bus et « 7 places » depuis Dakar.",
+      "sources": [
+        "https://fr.wikipedia.org/wiki/Tambacounda"
+      ]
     },
     {
       "id": "kedougou",
@@ -3449,7 +3759,10 @@
         "Kédougou Sénégal",
         "Pays Bassari Kédougou"
       ],
-      "access": "À environ 700 km de Dakar, via Tambacounda ; prévoir deux jours de route ou une étape. Meilleure période : saison sèche, de novembre à mai."
+      "access": "À environ 700 km de Dakar, via Tambacounda ; prévoir deux jours de route ou une étape. Meilleure période : saison sèche, de novembre à mai.",
+      "sources": [
+        "https://fr.wikipedia.org/wiki/K%C3%A9dougou"
+      ]
     },
     {
       "id": "fatick",
@@ -3466,7 +3779,10 @@
       "image_queries": [
         "Fatick Sénégal"
       ],
-      "access": "À environ 150 km au sud-est de Dakar, par la route de Kaolack."
+      "access": "À environ 150 km au sud-est de Dakar, par la route de Kaolack.",
+      "sources": [
+        "https://fr.wikipedia.org/wiki/Fatick"
+      ]
     },
     {
       "id": "mosquee-divinite",
@@ -3475,7 +3791,7 @@
       "region": "Dakar",
       "locality": "Ouakam",
       "summary": "Mosquée blanche posée au bord de l'océan, au pied des falaises de Ouakam.",
-      "history": "Construite dans les années 1990 au bord de la mer à Ouakam, la mosquée de la Divinité est devenue l'une des images de la côte dakaroise, avec ses deux minarets face à l'Atlantique. On la voit bien depuis la corniche et le Monument de la Renaissance voisin.",
+      "history": "Construite entre 1992 et 1997 au bord de la mer à Ouakam, la mosquée de la Divinité est devenue l'une des images de la côte dakaroise, avec ses deux minarets face à l'Atlantique. On la voit bien depuis la corniche et le Monument de la Renaissance voisin.",
       "what_to_see": "Mosquée face à l'océan; falaises de Ouakam; coucher de soleil",
       "latitude": 14.718,
       "longitude": -17.498,
@@ -3483,7 +3799,10 @@
       "image_queries": [
         "Mosquée de la Divinité Ouakam Dakar"
       ],
-      "access": "À Ouakam, à l'ouest de Dakar, près du Monument de la Renaissance ; tenue couverte pour approcher, et demander avant d'entrer ou de photographier les fidèles."
+      "access": "À Ouakam, à l'ouest de Dakar, près du Monument de la Renaissance ; tenue couverte pour approcher, et demander avant d'entrer ou de photographier les fidèles.",
+      "sources": [
+        "https://fr.wikipedia.org/wiki/Mosqu%C3%A9e_de_la_Divinit%C3%A9"
+      ]
     },
     {
       "id": "mausolee-layene",
@@ -3500,7 +3819,141 @@
       "image_queries": [
         "Mausolée Seydina Limamou Laye Yoff"
       ],
-      "access": "À Yoff, au nord de Dakar ; tenue couverte et discrétion, se renseigner sur place avant d'entrer."
+      "access": "À Yoff, au nord de Dakar ; tenue couverte et discrétion, se renseigner sur place avant d'entrer.",
+      "sources": [
+        "https://fr.wikipedia.org/wiki/Layeniyya",
+        "https://fr.wikipedia.org/wiki/Limamou_Thiaw"
+      ]
+    },
+    {
+      "id": "reserve-de-guembeul",
+      "name": "Réserve spéciale de faune de Guembeul",
+      "type": "natural_site",
+      "region": "Saint-Louis",
+      "locality": "Gandiol",
+      "summary": "Réserve de 720 ha au sud de Saint-Louis, consacrée à la reproduction surveillée et à l'élevage d'espèces menacées, notamment les oryx et les gazelles dama ; c'est aussi un centre de réintroduction de gazelles.",
+      "history": "Créée en 1983 dans un but scientifique, classée réserve de faune (catégorie IV de l'UICN) la même année. Inscrite sur la liste Ramsar des zones humides d'importance internationale le 29 septembre 1986.",
+      "what_to_see": "Oryx et gazelles dama; tortues sillonnées; phacochères, patas et varans; lagunes saumâtres; environ 200 espèces d'oiseaux dont des flamants; plus grand site de nidification d'avocettes du Sénégal",
+      "latitude": 15.9219,
+      "longitude": -16.4646,
+      "image_queries": [
+        "Réserve de Guembeul Sénégal",
+        "Guembeul gazelles Saint-Louis"
+      ],
+      "sources": [
+        "https://en.wikipedia.org/wiki/Guembeul_Natural_Reserve",
+        "https://au-senegal.com/reserve-speciale-de-faune-de-guembeul,2866.html"
+      ],
+      "aliases": [
+        "Guembeul",
+        "Gueumbeul",
+        "Réserve de Guembeul",
+        "Guembeul Natural Reserve"
+      ],
+      "access": "À une douzaine de kilomètres au sud de Saint-Louis, sur la route de Gandiol. Horaires, tarif et guide : à vérifier sur place."
+    },
+    {
+      "id": "reserve-de-kalissaye",
+      "name": "Réserve ornithologique de Kalissaye",
+      "type": "natural_site",
+      "region": "Ziguinchor",
+      "locality": "Kafountine",
+      "summary": "Réserve à l'embouchure du marigot de Kalissaye, dans le delta de la Casamance, entre les îles du Bliss et de Karones, pour les oiseaux marins et les tortues marines.",
+      "history": "Créée en juillet 1978 pour protéger les colonies d'oiseaux marins et les tortues marines. Jusqu'à 10 000 sternes caspiennes y ont été comptées dans les années 1980.",
+      "what_to_see": "Îles du Bliss et de Karones; sternes caspiennes et royales; pélicans; limicoles; tortues marines; lamantins",
+      "latitude": 12.667,
+      "longitude": -16.75,
+      "coordinates_precision": "approximate",
+      "image_queries": [
+        "Réserve ornithologique de Kalissaye Sénégal",
+        "Kalissaye Casamance oiseaux"
+      ],
+      "sources": [
+        "https://fr.wikipedia.org/wiki/R%C3%A9serve_ornithologique_de_Kalissaye",
+        "https://en.wikipedia.org/wiki/Kalissaye_Avifaunal_Reserve",
+        "https://fr.allafrica.com/stories/202406050184.html"
+      ],
+      "aliases": [
+        "Kalissaye",
+        "Kalyssaye",
+        "Réserve de Kalissaye"
+      ],
+      "access": "Dans la commune de Kafountine (Bignona). Wikipédia la dit fermée à cause du conflit en Casamance, un article de 2024 décrit une visite en pirogue par les bolongs : ouverture et accès à vérifier sur place."
+    },
+    {
+      "id": "grand-theatre-national",
+      "name": "Grand Théâtre national Doudou Ndiaye Rose",
+      "type": "cultural_site",
+      "region": "Dakar",
+      "locality": "Dakar-Plateau",
+      "summary": "Grande salle de spectacle de Dakar, de 1 800 places, au carrefour Cyrnos et du boulevard de l'Arsenal.",
+      "history": "Inauguré le 15 avril 2011, il fait partie du projet des « sept merveilles » du parc culturel de Dakar. Sa construction a mobilisé plus de 400 ouvriers sénégalais et chinois pendant plus de 27 mois. Il porte le nom de Doudou Ndiaye Rose.",
+      "what_to_see": "Représentations d'œuvres du répertoire sénégalais, africain et mondial; programmation à vérifier avant de venir",
+      "latitude": 14.6831,
+      "longitude": -17.4383,
+      "image_queries": [
+        "Grand Théâtre national Dakar",
+        "Grand Théâtre Doudou Ndiaye Rose Dakar"
+      ],
+      "sources": [
+        "https://au-senegal.com/grand-theatre-national-doudou-ndiaye-rose,3330.html",
+        "https://www.au-senegal.com/le-grand-theatre-national-une-des-7-merveilles-du-senegal,3120.html"
+      ],
+      "aliases": [
+        "Grand Théâtre national",
+        "Grand Théâtre"
+      ],
+      "access": "Carrefour Cyrnos et boulevard de l'Arsenal, entre le Plateau et la Médina. Programme et billets : à vérifier auprès du théâtre."
+    },
+    {
+      "id": "musee-senghor",
+      "name": "Musée Léopold Sédar Senghor (maison de Senghor)",
+      "type": "museum",
+      "region": "Dakar",
+      "locality": "Fann Résidence",
+      "summary": "Ancienne maison du président-poète Léopold Sédar Senghor, devenue musée, près de la Corniche Ouest.",
+      "history": "Maison construite à la fin des années 1970 sur une parcelle d'environ 8 000 m². Rachetée par l'État et réhabilitée, elle a été inaugurée comme musée le 30 novembre 2014, lors du XVe sommet de la Francophonie.",
+      "what_to_see": "Pièces de réception, salon blanc avec sculptures et collections personnelles, bureau et bibliothèque de Senghor, chambres de la famille, jardin avec piscine; visite guidée",
+      "latitude": 14.6935,
+      "longitude": -17.4705,
+      "image_queries": [
+        "Musée Léopold Sédar Senghor Fann",
+        "Maison de Senghor musée"
+      ],
+      "sources": [
+        "https://au-senegal.com/la-maison-de-senghor-est-devenue-musee,10713.html",
+        "https://lepetitjournal.com/dakar/a-voir-a-faire/musee-senghor-dakar-la-rencontre-de-lhomme-de-culture-244339"
+      ],
+      "aliases": [
+        "Musée Senghor",
+        "Maison de Senghor",
+        "Maison Senghor"
+      ],
+      "access": "Rue Léo Frobenius, Fann Résidence. Jours, horaires et tarifs : à vérifier avant de venir."
+    },
+    {
+      "id": "village-des-arts",
+      "name": "Village des Arts",
+      "type": "cultural_site",
+      "region": "Dakar",
+      "locality": "Yoff",
+      "summary": "Lieu d'ateliers d'artistes sur environ 4 hectares, avec la galerie Léopold Sédar Senghor, près du stade Léopold Sédar Senghor.",
+      "history": "Les ateliers logeaient d'abord les ouvriers chinois qui ont construit le stade Léopold Sédar Senghor. Après leur départ en 1998, le ministère de la Culture les a attribués à des artistes, issus de l'École des Beaux-Arts de Dakar ou autodidactes. La galerie a été réhabilitée avec la Fondation Sonatel.",
+      "what_to_see": "Galerie Léopold Sédar Senghor, ateliers d'artistes, sculptures en plein air; expositions et programmation à vérifier",
+      "latitude": 14.7455,
+      "longitude": -17.4525,
+      "image_queries": [
+        "Village des Arts Dakar",
+        "Galerie Léopold Sédar Senghor Village des Arts"
+      ],
+      "sources": [
+        "https://au-senegal.com/le-village-des-arts-fait-peau-neuve,15755.html",
+        "https://www.seneplus.com/node/32813"
+      ],
+      "aliases": [
+        "Village des Arts"
+      ],
+      "access": "À Yoff, à environ 500 m du stade Léopold Sédar Senghor. Horaires et expositions : à vérifier."
     }
   ],
   "authoritative_sources": [
@@ -4314,7 +4767,8 @@
         "thieb",
         "tieb",
         "tiep",
-        "riz au poisson"
+        "riz au poisson",
+        "plat national"
       ],
       "kind": "plat",
       "text": "Riz cuit dans un bouillon de poisson et de tomate, servi avec le poisson farci au « roof » (persil, ail, piment) et des légumes : manioc, chou, carotte, aubergine, navet, gombo. Le riz croustillant du fond de la marmite s'appelle le xoon. Plat national, inscrit au patrimoine culturel immatériel de l'UNESCO en 2021. Traditionnellement associé à Saint-Louis ; on le mange souvent à midi, dans un grand plat partagé.",
