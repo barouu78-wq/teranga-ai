@@ -28,7 +28,9 @@ def add_security_headers(
     stale_version: bool = False,
     ads: bool = False,
 ):
-    script_src = f"'self' 'nonce-{nonce}'" if nonce else "'self' 'unsafe-inline'"
+    # Aucun script en ligne sans nonce (plus de 'unsafe-inline') : un script injecté dans une page ne s'exécute pas.
+    # Les pages qui ont un script en ligne lui donnent un nonce ; les autres n'ont que des fichiers de /static/.
+    script_src = f"'self' 'nonce-{nonce}'" if nonce else "'self'"
     # Origines optionnelles (mesure d'audience) : autorisées pour le script et ses envois.
     extra = "".join(" " + origin for origin in extra_script_origins if origin)
     frames = "https://www.google.com https://maps.google.com https://www.openstreetmap.org"

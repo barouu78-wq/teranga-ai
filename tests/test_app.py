@@ -899,6 +899,9 @@ def test_explorer_image_gallery_has_direct_fallback():
     from app import app
 
     html = app.test_client().get("/explorer").get_data(as_text=True)
+    assert '<script src="/static/explorer.js?v=' in html
+    # Script de la page en fichier statique (CSP sans 'unsafe-inline').
+    html = (Path(__file__).resolve().parents[1] / "static" / "explorer.js").read_text(encoding="utf-8")
 
     assert "dataset.directUrl" in html
     assert "fallbackUsed" in html

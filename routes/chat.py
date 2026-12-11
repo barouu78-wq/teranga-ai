@@ -128,8 +128,10 @@ def register_chat_route(app, deps):
         identity = abuse_key(ip)
         if abuse_blocked(ip) or abuse_blocked(identity):
             return jsonify({"error": "Trop de demandes rapprochées. Réessaie dans quelques minutes."}), 429, {"Retry-After": "120"}
-        if not allowed_request(ip, request_log[ip], RATE_LIMIT, RATE_WINDOW, "chat"):
+        # Par adresse (plus large pour une adresse partagée, voir SHARED_IP_FACTOR) et par visiteur.
+        if not allowed_request(ip, request_log[ip], RATE_LIMIT, RATE_WINDOW, "chat") or not allowed_request(identity, request_log[identity], RATE_LIMIT, RATE_WINDOW, "chat_identity_minute"):
             record_abuse(ip, "chat_rate", 2)
+            record_abuse(identity, "chat_identity_rate", 1)
             return jsonify({"error": "Trop de demandes. Attends quelques secondes puis réessaie."}), 429, {"Retry-After": "8"}
         if not allowed_request(ip, chat_hourly_log[ip], CHAT_HOURLY_LIMIT, 3600, "chat_hour") or not allowed_request(identity, chat_hourly_log[identity], CHAT_HOURLY_LIMIT, 3600, "chat_identity"):
             record_abuse(ip, "chat_hourly", 3)

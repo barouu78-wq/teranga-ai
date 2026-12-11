@@ -83,3 +83,30 @@ def test_chat_stream_ends_with_a_share_token(monkeypatch):
     shared = open_token(app_module.app.config["SECRET_KEY"], share)
     assert shared["question"] == "Dis bonjour"
     assert shared["answer"] == "Bonjour de Dakar."
+
+
+def test_share_link_expires_after_180_days(monkeypatch):
+    from services import shared_answers
+
+    created = 1_800_000_000
+    monkeypatch.setattr(shared_answers.time, "time", lambda: created)
+    token = sign_answer(SECRET, "Prix du ferry ?", "À vérifier sur place.")
+    day = 24 * 3600
+    assert open_token(SECRET, token, now=created + 179 * day)["answer"] == "À vérifier sur place."
+    assert open_token(SECRET, token, now=created + 181 * day) == {"expired": True}
+    # Date dans le futur (horloge falsifiée ou jeton fabriqué) : refusé.
+    assert open_token(SECRET, token, now=created - 3600) is None
+
+
+def test_open_api_says_410_for_an_expired_link(monkeypatch):
+    from services import shared_answers
+
+    app_module, client = _client()
+    monkeypatch.setattr(shared_answers.time, "time", lambda: 1_000_000_000)
+    token = sign_answer(app_module.app.config["SECRET_KEY"], "q", "Vieille réponse.")
+    monkeypatch.undo()
+    response = client.post("/api/share/open", json={"token": token}, base_url="https://teranga-ai.fr")
+    assert response.status_code == 410 and response.get_json() == {"error": "expired"}
+    assert "Vieille réponse" not in response.get_data(as_text=True)
+    page = client.get("/partage", base_url="https://teranga-ai.fr").get_data(as_text=True)
+    assert "r.status===410" in page and "fail('expired')" in page
