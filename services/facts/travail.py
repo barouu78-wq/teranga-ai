@@ -19,6 +19,10 @@ extraits renvoyés par le moteur de recherche, d'où les formulations « selon l
   sites de ressources humaines) ; les montants relevés sur ces sites se contredisent, aucun n'est repris.
 Congés payés, préavis, indemnités, période d'essai, durée du travail : non confirmés dans le texte de 2026 (source
 manquante : le texte de la loi n° 2026-18 au Journal officiel) ; le sujet les renvoie à l'inspection du travail.
+Texte officiel repéré le 11 décembre 2026 par recherche web (page non ouverte, réseau de la session refusé) : la loi
+n° 2026-18 telle que publiée au Journal officiel, mise en ligne par la Direction générale du Travail et de la Sécurité
+sociale (https://dgtss.gouv.sn/wp-content/uploads/simple-file-list/Cadre-juridique/Lois/JO-Loi-n%C2%B0-2026-18-du-03-septembre-2026-portant-Code-du-Travail.pdf).
+À lire pour trancher les points laissés « à vérifier » (CDD, congés, préavis).
 """
 
 TOPICS = (
