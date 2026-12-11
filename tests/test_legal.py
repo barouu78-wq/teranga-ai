@@ -21,6 +21,49 @@ def test_privacy_contact_email_is_configurable(monkeypatch):
     assert "Google Play" in render_privacy("fr", "")
 
 
+PROVIDER_KEYS = ("TAVILY_API_KEY", "EXA_API_KEY", "FIRECRAWL_API_KEY")
+
+
+def _privacy(lang, monkeypatch, **keys):
+    from routes.legal import render_privacy
+
+    for name in PROVIDER_KEYS:
+        monkeypatch.delenv(name, raising=False)
+    for name, value in keys.items():
+        monkeypatch.setenv(name, value)
+    return render_privacy(lang, "")
+
+
+def test_privacy_names_no_optional_provider_when_none_is_enabled(monkeypatch):
+    for lang in ("fr", "en"):
+        page = _privacy(lang, monkeypatch)
+        for name in ("Tavily", "Firecrawl"):
+            assert name not in page, (lang, name)
+        assert "Exa " not in page and "via Exa" not in page
+
+
+def test_privacy_names_each_optional_provider_only_when_its_key_is_present(monkeypatch):
+    secret = "valeur-secrete-123"
+    fr = _privacy("fr", monkeypatch, TAVILY_API_KEY=secret)
+    assert "via Tavily" in fr and "via Exa" not in fr and "via Firecrawl" not in fr
+    fr = _privacy("fr", monkeypatch, TAVILY_API_KEY=secret, EXA_API_KEY=secret, FIRECRAWL_API_KEY=secret)
+    assert "via Tavily" in fr and "via Exa" in fr and "via Firecrawl" in fr
+    en = _privacy("en", monkeypatch, TAVILY_API_KEY=secret, FIRECRAWL_API_KEY=secret)
+    assert "via Tavily" in en and "via Firecrawl" in en and "via Exa" not in en
+    # Seule la présence d'une clé est lue : sa valeur ne figure jamais dans la page.
+    assert secret not in fr and secret not in en
+
+
+def test_privacy_route_follows_the_environment(monkeypatch):
+    from app import app
+
+    for name in PROVIDER_KEYS:
+        monkeypatch.delenv(name, raising=False)
+    monkeypatch.setenv("FIRECRAWL_API_KEY", "valeur-secrete-123")
+    page = app.test_client().get("/confidentialite").get_data(as_text=True)
+    assert "via Firecrawl" in page and "valeur-secrete-123" not in page
+
+
 def test_asset_links_declare_the_android_app(monkeypatch):
     from app import app
     from routes.legal import ANDROID_CERT_SHA256, asset_links
@@ -60,7 +103,9 @@ def test_manifest_uses_the_new_brand_colors():
     from app import app
 
     manifest = app.test_client().get("/manifest.webmanifest").get_json()
-    assert manifest["theme_color"] == "#b5451b" and manifest["background_color"] == "#fbf3e6"
+    # Version 3.0 « Nuit dorée » : l'écran de lancement de l'application montre le logo sur le noir de la nuit
+    # (tests/test_design_nuit_doree.py).
+    assert manifest["theme_color"] == "#0b0d10" and manifest["background_color"] == "#0b0d10"
 
 
 def test_manifest_has_store_ready_screenshots_and_shortcuts():
@@ -110,3 +155,32 @@ def test_report_reason_is_restricted_to_known_values(caplog):
         )
     lines = [r.getMessage() for r in caplog.records if "ai-report" in r.getMessage()]
     assert lines and all(line.startswith("ai-report reason=other ") and "forged" not in line for line in lines)
+
+
+def test_privacy_does_not_contradict_itself_when_firecrawl_is_enabled(monkeypatch):
+    # Relecture Codex (#421) : « seule la question ou le nom du lieu » est faux si Firecrawl reçoit aussi une adresse.
+    alone = {"fr": "Seule la question ou le nom du lieu leur est transmis.", "en": "Only the question or place name is sent."}
+    for lang, sentence in alone.items():
+        assert sentence in _privacy(lang, monkeypatch)
+        assert sentence in _privacy(lang, monkeypatch, TAVILY_API_KEY="k", EXA_API_KEY="k")
+        page = _privacy(lang, monkeypatch, FIRECRAWL_API_KEY="k")
+        assert sentence not in page and "Firecrawl" in page, lang
+
+
+def test_les_pages_legales_ont_description_canonique_et_langues():
+    """Audit SEO du 27 novembre 2026 : pas de description ni de canonique sur les pages légales, et pas de lien entre
+    /confidentialite et /privacy, qui sont la même page en deux langues."""
+    import re
+
+    from app import SITE_URL, app
+
+    client = app.test_client()
+    pages = {path: client.get(path).get_data(as_text=True) for path in ("/confidentialite", "/privacy", "/mentions-legales")}
+    for path, page in pages.items():
+        description = re.search(r'<meta name="description" content="([^"]+)"', page)
+        assert description and 50 <= len(description.group(1)) <= 160, path
+        assert f'<link rel="canonical" href="{SITE_URL}{path}">' in page, path
+    for path in ("/confidentialite", "/privacy"):
+        assert f'hreflang="fr" href="{SITE_URL}/confidentialite"' in pages[path]
+        assert f'hreflang="en" href="{SITE_URL}/privacy"' in pages[path]
+    assert "hreflang" not in pages["/mentions-legales"]

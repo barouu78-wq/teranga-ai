@@ -32,7 +32,8 @@ def extract_sources(*objs):
             return
         seen.add(key)
         host = urlparse(url).netloc.replace("www.", "").lower()
-        if not host or host.endswith("openai.com") or host in {"localhost"}:
+        # Domaine exact ou sous-domaine : « notopenai.com » n'est pas OpenAI (alerte CodeQL #12).
+        if not host or host == "openai.com" or host.endswith(".openai.com") or host in {"localhost"}:
             return
         title = sanitize_text(title, 72) or host or "Source"
         found.append({"title": title, "url": url})

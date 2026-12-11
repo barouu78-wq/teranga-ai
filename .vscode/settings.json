@@ -1,0 +1,27 @@
+{
+  // Réglages partagés de l'éditeur (VS Code). Aucun effet sur le site ni sur la CI.
+
+  // Onglet « Tests » : la même suite que `pytest -q` (AGENTS.md), hors e2e (qui demandent Chromium,
+  // à lancer avec E2E_REQUIRED=1 pytest -q tests/e2e -rs).
+  "python.testing.pytestEnabled": true,
+  "python.testing.unittestEnabled": false,
+  "python.testing.pytestArgs": ["tests", "--ignore=tests/e2e", "-p", "no:cacheprovider"],
+
+  // Ruff souligne exactement ce que la CI refuse (.github/workflows/tests.yml). Pas de reformatage
+  // automatique : le dépôt n'utilise pas `ruff format`, il réécrirait des fichiers entiers.
+  "ruff.lint.select": ["E9", "F63", "F7", "F82", "F401", "F811", "F841"],
+  "[python]": {
+    "editor.formatOnSave": false
+  },
+
+  // Modèles de pages Flask : coloration Jinja (extension samuelcolvin.jinjahtml).
+  "files.associations": {
+    "templates/**/*.html": "jinja-html"
+  },
+
+  // Orthographe des textes du site (français d'abord). Simple indication discrète : le wolof, le pulaar
+  // et les noms de lieux ne sont pas dans le dictionnaire.
+  "cSpell.language": "fr,en",
+  "cSpell.diagnosticLevel": "Hint",
+  "cSpell.words": ["Teranga", "Sénégal", "Gorée", "Casamance", "Dakar", "wolof", "pulaar", "FCFA"]
+}

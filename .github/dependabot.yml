@@ -16,3 +16,11 @@ updates:
     schedule:
       interval: "monthly"
     open-pull-requests-limit: 2
+    groups:
+      # « init » et « analyze » de CodeQL doivent garder la même version, sinon l'analyse échoue (#719).
+      codeql:
+        patterns: ["github/codeql-action*"]
+      # Idem pour les mises à jour de sécurité : sans ce groupe, une alerte pourrait ne monter que « init » (relecture de #723).
+      codeql-securite:
+        applies-to: security-updates
+        patterns: ["github/codeql-action*"]
