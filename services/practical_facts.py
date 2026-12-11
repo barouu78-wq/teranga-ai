@@ -70,8 +70,9 @@ _SUR = (r"\b(?:pays|endroit|quartier|ville|zone|lieu|plage|dakar|senegal|casaman
 #   https://www.diplomatie.gouv.fr/files/files/pdf/cav/S%C3%A9n%C3%A9gal%20-%20Minist%C3%A8re%20de%20l%27Europe%20et%20des%20Affaires%20%C3%A9trang%C3%A8res.pdf) :
 #   police 17, sapeurs-pompiers 18, gendarmerie « +221 800 00 20 20 », « SOS Médecin : +221 33 889 15 15 ». Le SAMU n'y
 #   figure pas. SAMU 1515 : « Existence d'un Numéro Gratuit : le 1515 » (plan stratégique 2013-2017 du SAMU national,
-#   informationsanitaire.sec.gouv.sn). À trancher par le propriétaire, non tranché ici : France Diplomatie cite aussi
-#   « gendarmerie nationale (123) » et « tous secours (112) », et voyage.gc.ca (15 octobre 2026) « assistance médicale : 15 ».
+#   informationsanitaire.sec.gouv.sn). France Diplomatie cite aussi « gendarmerie nationale (123) » et « tous secours
+#   (112) », et voyage.gc.ca (15 octobre 2026) « assistance médicale : 15 » : décision du propriétaire le 11 décembre 2026,
+#   le site garde 17, 18 et 1515 et ne cite ni le 112, ni le 123, ni le 15 (une seule source chacun).
 #   La gratuité « même sans crédit » depuis tous les téléphones n'est confirmée par aucune de ces pages.
 # - Visa : France Diplomatie (même PDF, 25 novembre 2026 : sans visa moins de 3 mois, passeport valable plus de 6 mois
 #   après la sortie prévue, carnets de vaccination plus obligatoires « à compter du 9 mars 2026 ») ; gov.uk (mis à jour
