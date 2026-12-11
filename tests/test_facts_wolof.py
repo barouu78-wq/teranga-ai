@@ -1,7 +1,9 @@
 """Repères « wolof » (services/facts/wolof.py) : bases de débutant, à faire relire par un locuteur."""
 
+import json
 import os
 import re
+from pathlib import Path
 
 import pytest
 
@@ -77,16 +79,26 @@ def test_the_languages_topic_keeps_its_own_questions():
     assert matching_topics("Quelles langues parle-t-on au Sénégal ?") == ["langue"]
 
 
-def test_the_ai_is_told_the_expressions_are_unreviewed_and_spelling_varies():
-    assert "n'ont pas été relues par un locuteur" in ALL_FACTS
+def test_the_ai_is_told_the_numbers_are_unreviewed_and_spelling_varies():
+    assert "pas encore relus par un locuteur" in ALL_FACTS
     assert "l'orthographe varie" in ALL_FACTS
     assert "conseiller de les faire confirmer par un locuteur" in ALL_FACTS
+
+
+def test_greetings_are_the_same_as_the_wolof_phrases_of_the_base():
+    """Les salutations ne contredisent pas la base (« PHRASES WOLOF SÛRES ») : chaque expression y figure telle quelle."""
+    base = " ".join(item["wo"] for item in json.loads(Path("data/senegal_knowledge.json").read_text(encoding="utf-8"))["wolof_phrases"])
+    greetings = wolof.TOPICS[0][2][0]
+    for expression in ("Salaam aleekum", "Maalekum salaam", "Na nga def ?", "Maa ngi fi rekk", "Jërëjëf", "Baal ma", "Waaw",
+                       "Déedéet", "Ba beneen yoon"):
+        assert expression in base, expression
+        assert f"« {expression} »" in greetings, expression
 
 
 def test_numbers_one_to_ten_are_complete_and_nothing_beyond_is_invented():
     for word in ("benn", "ñaar", "ñett", "ñeent", "juróom", "juróom-benn", "juróom-ñaar", "juróom-ñett", "juróom-ñeent", "fukk"):
         assert word in ALL_FACTS, word
-    # Au-delà de 10 et les prix : explicitement non confirmés, aucune expression inventée.
-    assert "Au-delà de 10 et pour les prix : non confirmé" in ALL_FACTS
-    for invented in ("ñaata", "fukk ak", "téeméer", "junni", "s'il vous plaît"):
+    # Au-delà de 10 : explicitement non confirmés, aucune expression inventée.
+    assert "Au-delà de 10 : non confirmé" in ALL_FACTS
+    for invented in ("fukk ak", "téeméer", "junni", "s'il vous plaît"):
         assert invented not in ALL_FACTS, invented
