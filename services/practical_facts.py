@@ -65,6 +65,22 @@ _SUR = (r"\b(?:pays|endroit|quartier|ville|zone|lieu|plage|dakar|senegal|casaman
         r"(?:vraiment |bien |tres |assez |plutot )?surs?" + _SUR_FIN + r"|"
         r"\b(?:est|sont) (?:ce|il|elle|ils|elles) (?:vraiment |bien |tres |assez |plutot )?surs?" + _SUR_FIN)
 
+# Contrôle de fraîcheur du 1er décembre 2026 (pages officielles ouvertes ce jour-là) :
+# - Urgences : France Diplomatie, fiche Sénégal (PDF, rubriques mises à jour le 25 novembre 2026,
+#   https://www.diplomatie.gouv.fr/files/files/pdf/cav/S%C3%A9n%C3%A9gal%20-%20Minist%C3%A8re%20de%20l%27Europe%20et%20des%20Affaires%20%C3%A9trang%C3%A8res.pdf) :
+#   police 17, sapeurs-pompiers 18, gendarmerie « +221 800 00 20 20 », « SOS Médecin : +221 33 889 15 15 ». Le SAMU n'y
+#   figure pas. SAMU 1515 : « Existence d'un Numéro Gratuit : le 1515 » (plan stratégique 2013-2017 du SAMU national,
+#   informationsanitaire.sec.gouv.sn). France Diplomatie cite aussi « gendarmerie nationale (123) » et « tous secours
+#   (112) », et voyage.gc.ca (15 octobre 2026) « assistance médicale : 15 » : décision du propriétaire le 11 décembre 2026,
+#   le site garde 17, 18 et 1515 et ne cite ni le 112, ni le 123, ni le 15 (une seule source chacun).
+#   La gratuité « même sans crédit » depuis tous les téléphones n'est confirmée par aucune de ces pages.
+# - Visa : France Diplomatie (même PDF, 25 novembre 2026 : sans visa moins de 3 mois, passeport valable plus de 6 mois
+#   après la sortie prévue, carnets de vaccination plus obligatoires « à compter du 9 mars 2026 ») ; gov.uk (mis à jour
+#   le 26 novembre 2026 : jusqu'à 3 mois, 6 mois de validité à l'arrivée, certificat de fièvre jaune si l'on arrive d'un
+#   pays à risque) ; voyage.gc.ca (15 octobre 2026 : moins de 90 jours). Aucune des trois ne parle d'une carte d'arrivée.
+# - Argent : « 655.957 FCFA = 1 euro » (ministère du Tourisme, https://tourisme.gouv.sn/currency-exchange/).
+# - JOJ : olympics.com (sites, dossier de presse, article du 31 octobre 2026 sur l'ouverture au stade Abdoulaye Wade).
+
 # (identifiant, déclencheurs sur la question sans accents, repères)
 TOPICS = (
     ("urgences", r"urgen|police|pompier|samu|ambulance|secours|accident|agress|\bvole\b|\bvolee?s?\b|perdu|danger|"
@@ -311,8 +327,9 @@ TOPICS = (
       "autres pays n'ont en général pas besoin de visa pour un court séjour (moins de 90 jours) ; passeport valide "
       "plus de 6 mois obligatoire (France Diplomatie pour les Français ; autres nationalités : même règle en général, "
       "à confirmer). Toujours faire vérifier auprès de l'ambassade du Sénégal : les règles peuvent changer.",
-      # APS reprise par AllAfrica, 10 mars 2026 ; « carte d'arrivée » : seuls des sites privés en parlent (revérifié le
-      # 7 décembre 2026 : la fiche « Entrée / séjour » de France Diplomatie, mise à jour le 25 novembre 2026, n'en dit rien).
+      # APS reprise par AllAfrica, 10 mars 2026 ; France Diplomatie (25 novembre 2026) : plus obligatoires « à compter du
+      # 9 mars 2026 ». « Carte d'arrivée » : seuls des sites privés en parlent ; gov.uk et voyage.gc.ca n'en disent rien
+      # (vérifié le 1er décembre 2026), la fiche « Entrée / séjour » de France Diplomatie non plus (revérifié le 7 décembre 2026).
       "Carnet de vaccination : le 10 mars 2026, le ministère des Affaires étrangères a annoncé qu'il n'était plus exigé "
       "à l'entrée ; la règle a changé plusieurs fois en 2026, à revérifier avant le départ. « Carte d'arrivée "
       "numérique » (Senegal Digital Arrival Card) : au 7 décembre 2026, aucune source officielle trouvée ne l'exige ; "
