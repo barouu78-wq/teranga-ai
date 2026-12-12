@@ -17,7 +17,7 @@ FICHIER = RACINE / "gunicorn.conf.py"
 
 
 def _lire(monkeypatch, **env):
-    for nom in ("GUNICORN_WORKERS", "GUNICORN_THREADS"):
+    for nom in ("GUNICORN_WORKERS", "GUNICORN_THREADS", "GUNICORN_MAX_REQUESTS"):
         monkeypatch.delenv(nom, raising=False)
     for nom, valeur in env.items():
         monkeypatch.setenv(nom, valeur)
@@ -29,8 +29,30 @@ def test_valeurs_par_defaut(monkeypatch):
     assert conf["workers"] == 2
     assert conf["threads"] == 4
     assert conf["timeout"] == 120
-    assert conf["graceful_timeout"] == 30
+    assert conf["graceful_timeout"] == 120
     assert conf["keepalive"] == 30
+    assert conf["max_requests"] == 2000
+    assert conf["max_requests_jitter"] == 200
+
+
+def test_processus_renouveles_pour_borner_la_memoire(monkeypatch):
+    # Métriques Render du 6 au 12 décembre 2026 : la mémoire d'une instance monte d'environ 210 Mo à 380–410 Mo
+    # (limite 512 Mo) en une journée, et ne redescend qu'au déploiement suivant, même avec MALLOC_ARENA_MAX=2.
+    # Un processus est remplacé après max_requests requêtes (±jitter, pour ne pas remplacer les deux à la fois).
+    conf = _lire(monkeypatch)
+    assert 0 < conf["max_requests_jitter"] < conf["max_requests"]
+
+
+def test_un_processus_remplace_finit_ses_reponses_longues(monkeypatch):
+    # Un processus remplacé n'attend que graceful_timeout ses requêtes en cours : avec 30 s, un plan de voyage
+    # (jusqu'à timeout = 120 s) aurait pu être coupé au milieu.
+    conf = _lire(monkeypatch)
+    assert conf["graceful_timeout"] >= conf["timeout"]
+
+
+@pytest.mark.parametrize("valeur, attendu", [("500", 500), ("", 2000), ("abc", 2000), ("50", 2000), ("2000000", 2000)])
+def test_max_requests_reglable(monkeypatch, valeur, attendu):
+    assert _lire(monkeypatch, GUNICORN_MAX_REQUESTS=valeur)["max_requests"] == attendu
 
 
 def test_le_delai_depasse_le_defaut_de_gunicorn(monkeypatch):
@@ -85,6 +107,8 @@ def test_les_trois_demarrages_du_depot_disent_la_meme_chose(nom, monkeypatch):
     assert _option(texte, "threads") == conf["threads"]
     assert _option(texte, "timeout") == conf["timeout"]
     assert _option(texte, "graceful-timeout") == conf["graceful_timeout"]
+    assert _option(texte, "max-requests") == conf["max_requests"]
+    assert _option(texte, "max-requests-jitter") == conf["max_requests_jitter"]
 
 
 class _Reponse:
