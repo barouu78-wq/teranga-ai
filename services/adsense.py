@@ -9,8 +9,8 @@ privées, ni sur une page ajoutée plus tard sans être un guide.
 
 Google ne prend en charge qu'une CSP « stricte » (nonce + 'strict-dynamic') : ses domaines changent. Cette CSP ne
 s'applique qu'aux pages qui portent une annonce (services/http_headers.py, ads=True), et seuls nos propres
-scripts y reçoivent le nonce : ceux du site (/static/), ceux d'une origine déjà autorisée (mesure d'audience), et
-les scripts en ligne d'une page qui les autorisait déjà sans nonce ('unsafe-inline').
+scripts y reçoivent le nonce : ceux du site (/static/) et ceux d'une origine déjà autorisée (mesure d'audience). Un
+script en ligne sans nonce n'est autorisé sur aucune page (pas de 'unsafe-inline') : il n'en reçoit pas ici non plus.
 """
 
 from __future__ import annotations
@@ -60,7 +60,7 @@ def page_takes_ad(path: str) -> bool:
     return path.startswith("/") and slug in SEO_PAGES and slug not in _NOT_GUIDES
 
 
-def _add_nonce(body: str, nonce: str, inline_allowed: bool, trusted_origins: tuple[str, ...]) -> str:
+def _add_nonce(body: str, nonce: str, trusted_origins: tuple[str, ...]) -> str:
     def replace(match):
         attributes = match.group(1)
         lowered = attributes.lower()
@@ -71,7 +71,9 @@ def _add_nonce(body: str, nonce: str, inline_allowed: bool, trusted_origins: tup
             url = src.group(1)
             ours = url.startswith("/static/") or any(url.startswith(origin + "/") for origin in trusted_origins if origin)
         else:
-            ours = inline_allowed
+            # Script en ligne sans nonce : la CSP ne l'autorise sur aucune page, il ne reçoit pas le nonce
+            # (un script injecté dans la page ne doit pas devenir exécutable).
+            ours = False
         return f'<script{attributes} nonce="{nonce}">' if ours else match.group(0)
 
     return _SCRIPT_TAG.sub(replace, body)
@@ -88,8 +90,6 @@ def inject_adsense(response, config: dict[str, str] | None, path: str = "", nonc
     main_end = body.rfind("</main>")
     if "</head>" not in body.lower() or main_end == -1 or 'class="site-footer"' not in body[main_end:]:
         return response, ""
-    # Une page déjà protégée par un nonce n'acceptait pas les scripts en ligne sans nonce : ça ne change pas.
-    inline_allowed = not nonce
     nonce = nonce or secrets.token_urlsafe(16)
     lang = re.search(r'<html[^>]*\blang="([a-z]{2})', body)
     label = _LABELS.get(lang.group(1) if lang else "fr", _LABELS["fr"])
@@ -100,7 +100,7 @@ def inject_adsense(response, config: dict[str, str] | None, path: str = "", nonc
         'data-full-width-responsive="true"></ins>'
         f'<script nonce="{nonce}">(window.adsbygoogle=window.adsbygoogle||[]).push({{}});</script></aside>'
     )
-    body = _add_nonce(body, nonce, inline_allowed, trusted_origins)
+    body = _add_nonce(body, nonce, trusted_origins)
     # Dans la carte de l'article quand elle ferme <main> (comme sur la maquette), sinon juste avant </main>.
     main_end = body.rfind("</main>")
     before = body[:main_end].rstrip()

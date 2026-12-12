@@ -56,7 +56,8 @@ def test_tts_is_rate_limited_per_minute(monkeypatch):
     codes = [client.post("/tts", json={"text": "Bonjour"}, base_url=B, headers=headers, environ_base=env).status_code
              for _ in range(app_module.TTS_RATE_LIMIT + 2)]
     assert codes[0] == 200 and 429 in codes
-    assert len(calls) <= app_module.TTS_RATE_LIMIT
+    # +1 : la toute première requête arrive sans cookie d'identité (il est posé par sa réponse) et compte à part.
+    assert len(calls) <= app_module.TTS_RATE_LIMIT + 1
 
 
 class _Upstream:

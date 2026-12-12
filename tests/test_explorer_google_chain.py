@@ -1,3 +1,5 @@
+from pathlib import Path
+
 from flask import Flask
 
 from routes.explorer import register_explorer_routes
@@ -79,7 +81,9 @@ def test_explorer_cards_show_french_type_and_send_the_place_name():
 
     html = main_app.test_client().get("/explorer").get_data(as_text=True)
     assert "Patrimoine · Dakar" in html and "heritage ·" not in html
-    assert 'data-title="Île de Gorée"' in html and "&title='" in html
+    assert 'data-title="Île de Gorée"' in html
+    script = (Path(__file__).resolve().parents[1] / "static" / "explorer.js").read_text(encoding="utf-8")
+    assert "&title='" in script
 
 
 def _knowledge():

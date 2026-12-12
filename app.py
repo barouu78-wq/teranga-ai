@@ -12,7 +12,7 @@ from urllib.error import HTTPError
 from urllib.request import build_opener, urlopen
 
 from dotenv import load_dotenv
-from flask import Flask, g, jsonify, redirect, request
+from flask import Flask, g, has_request_context, jsonify, redirect, request
 from openai import OpenAI, Timeout as OpenAITimeout
 from werkzeug.middleware.proxy_fix import ProxyFix
 from config import env_bool, env_list
@@ -325,6 +325,11 @@ WEB_RATE_WINDOW = 60
 ABUSE_SCORE_WINDOW = 600
 ABUSE_BLOCK_SECONDS = 600
 ABUSE_SCORE_THRESHOLD = 8
+# Adresse IP partagée : au Sénégal, les opérateurs mobiles (et les wifi d'hôtel, de bureau, de cybercafé) mettent
+# beaucoup de visiteurs derrière une même adresse (NAT). Les limites par adresse sont multipliées par ce facteur
+# pour un visiteur qui a son cookie d'identité (ses propres limites par identité restent les mêmes), et une adresse
+# n'est bloquée pour tous qu'après un score d'abus multiplié d'autant. Un client sans cookie garde la limite stricte.
+SHARED_IP_FACTOR = max(1, min(20, int(os.getenv("IP_PARTAGEE_FACTEUR", "4")) if os.getenv("IP_PARTAGEE_FACTEUR", "4").isdigit() else 4))
 RATE_LOCK = threading.Lock()
 CSRF_COOKIE = "teranga_csrf"
 CSRF_HEADER = "X-CSRF-Token"
@@ -589,7 +594,21 @@ def abuse_key(ip):
     return _abuse_key(ip, _rate_limit_identity(request.cookies.get(IDENTITY_COOKIE, "")))
 
 
+def _is_request_ip(key):
+    return has_request_context() and str(key) == client_ip()
+
+
+def _shared_ip_limit(key, limit):
+    """Limite d'une clé : plus large pour l'adresse IP d'un visiteur qui a son cookie d'identité (NAT partagé)."""
+    if _is_request_ip(key) and _rate_limit_identity(request.cookies.get(IDENTITY_COOKIE, "")) != "anonymous":
+        return limit * SHARED_IP_FACTOR
+    return limit
+
+
 def record_abuse(identity, kind, weight=1):
+    # Le score d'une adresse IP réunit tous ceux qui la partagent : il faut un score plus élevé pour bloquer
+    # l'adresse entière. Le fautif, lui, est bloqué au seuil normal par son identité (adresse + cookie).
+    threshold = ABUSE_SCORE_THRESHOLD * (SHARED_IP_FACTOR if _is_request_ip(identity) else 1)
     return _record_abuse(
         identity,
         kind,
@@ -601,7 +620,7 @@ def record_abuse(identity, kind, weight=1):
         lock=RATE_LOCK,
         score_window=ABUSE_SCORE_WINDOW,
         block_seconds=ABUSE_BLOCK_SECONDS,
-        score_threshold=ABUSE_SCORE_THRESHOLD,
+        score_threshold=threshold,
     )
 
 
@@ -621,7 +640,7 @@ def allowed_request(ip, log, limit, window, bucket="chat"):
         logger=app.logger,
         ip=ip,
         log=log,
-        limit=limit,
+        limit=_shared_ip_limit(ip, limit),
         window=window,
         bucket=bucket,
         lock=RATE_LOCK,

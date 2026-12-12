@@ -23,6 +23,11 @@ MAX_QUESTION = 500
 MAX_ANSWER = 6000
 MAX_SOURCES = 5
 MAX_TOKEN = 12000
+# Un lien de partage s'ouvre pendant 180 jours : une réponse (prix, horaires, démarches) vieillit, et un lien qui
+# circule sans fin garde une réponse signée par le site. Au-delà, la page dit que le lien a expiré.
+SHARE_TTL = 180 * 24 * 3600
+# Marge pour une horloge de serveur un peu en avance au moment de la signature.
+_CLOCK_SKEW = 300
 _MAX_INFLATED = 32000
 
 
@@ -69,7 +74,8 @@ def sign_answer(secret: str, question: str, answer: str, sources=None, language:
     return f"{data}.{_mac(secret, data)}"
 
 
-def open_token(secret: str, token: object) -> dict | None:
+def open_token(secret: str, token: object, now: float | None = None) -> dict | None:
+    """Contenu d'un lien de partage valide ; {"expired": True} s'il est authentique mais trop ancien ; None sinon."""
     token = str(token or "").strip()
     if not secret or not token or len(token) > MAX_TOKEN or token.count(".") != 1 or not token.isascii():
         return None
@@ -86,12 +92,18 @@ def open_token(secret: str, token: object) -> dict | None:
         return None
     if not isinstance(body, dict) or body.get("v") != 1 or not body.get("a"):
         return None
+    created = body.get("t")
+    now = time.time() if now is None else now
+    if not isinstance(created, int) or isinstance(created, bool) or created > now + _CLOCK_SKEW:
+        return None
+    if now - created > SHARE_TTL:
+        return {"expired": True}
     return {
         "question": str(body.get("q") or ""),
         "answer": str(body.get("a") or ""),
         "sources": _clean_sources(body.get("s")),
         "language": "en" if body.get("l") == "en" else "fr",
-        "created_at": int(body.get("t") or 0),
+        "created_at": created,
     }
 
 
@@ -105,6 +117,7 @@ _TEXT = {
         "ask": "Poser ma propre question",
         "loading": "Chargement de la réponse…",
         "invalid": "Ce lien de partage est invalide ou incomplet. Vérifie qu’il a été copié en entier.",
+        "expired": "Ce lien de partage a expiré : les réponses partagées restent visibles 180 jours. Pose la question à nouveau pour une réponse à jour.",
         "note": "Réponse générée par une IA à la date indiquée : vérifie les informations importantes (prix, horaires, démarches).",
         "date": "Générée le",
     },
@@ -117,6 +130,7 @@ _TEXT = {
         "ask": "Ask my own question",
         "loading": "Loading the answer…",
         "invalid": "This share link is invalid or incomplete. Check that it was copied in full.",
+        "expired": "This share link has expired: shared answers stay visible for 180 days. Ask the question again for an up-to-date answer.",
         "note": "AI-generated answer as of the date shown: double-check important details (prices, hours, procedures).",
         "date": "Generated on",
     },
@@ -133,11 +147,12 @@ def render_share_page(site_url: str, nonce: str, lang: str = "fr") -> str:
     script = (
         f"<script{nonce_attr}>addEventListener('hashchange',()=>location.reload());(async()=>{{const TX={texts};"
         "const box=document.getElementById('shared');const tok=location.hash.slice(1);"
-        "const fail=()=>{box.replaceChildren();const p=document.createElement('p');p.className='muted';"
-        "p.textContent=TX[document.documentElement.lang==='en'?'en':'fr'].invalid;box.appendChild(p)};"
+        "const fail=(key='invalid')=>{box.replaceChildren();const p=document.createElement('p');p.className='muted';"
+        "p.textContent=TX[document.documentElement.lang==='en'?'en':'fr'][key];box.appendChild(p);"
+        "if(key==='expired'){const c=document.createElement('a');c.className='cta';c.href='/';c.textContent=TX[document.documentElement.lang==='en'?'en':'fr'].ask;box.appendChild(c)}};"
         "if(!tok){fail();return}"
         "try{const r=await fetch('/api/share/open',{method:'POST',headers:{'Content-Type':'application/json'},body:JSON.stringify({token:tok})});"
-        "if(!r.ok){fail();return}const d=await r.json();const t=TX[d.language]||TX.fr;document.documentElement.lang=d.language;"
+        "if(r.status===410){fail('expired');return}if(!r.ok){fail();return}const d=await r.json();const t=TX[d.language]||TX.fr;document.documentElement.lang=d.language;"
         "document.title=t.title;box.replaceChildren();"
         "const el=(tag,cls,txt)=>{const n=document.createElement(tag);if(cls)n.className=cls;if(txt!=null)n.textContent=txt;return n};"
         "box.appendChild(el('div','kicker',t.kicker));"
