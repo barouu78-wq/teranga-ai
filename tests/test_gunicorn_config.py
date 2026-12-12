@@ -78,7 +78,8 @@ def test_gunicorn_applique_le_fichier_sans_option_en_ligne_de_commande():
         "sys.argv = ['gunicorn', 'app:app']\n"
         "from gunicorn.app.wsgiapp import WSGIApplication\n"
         "cfg = WSGIApplication('%(prog)s [OPTIONS] [APP_MODULE]').cfg\n"
-        "print(cfg.workers, cfg.threads, cfg.timeout, cfg.worker_class.__name__)\n"
+        "print(cfg.workers, cfg.threads, cfg.timeout, cfg.worker_class.__name__,\n"
+        "      cfg.max_requests, cfg.max_requests_jitter, cfg.graceful_timeout)\n"
     )
     env = {"PATH": "/usr/bin:/bin", "HOME": str(RACINE)}
     resultat = subprocess.run(
@@ -86,7 +87,7 @@ def test_gunicorn_applique_le_fichier_sans_option_en_ligne_de_commande():
         cwd=RACINE, env=env, capture_output=True, text=True, timeout=60, check=False,
     )
     assert resultat.returncode == 0, resultat.stderr
-    assert resultat.stdout.split() == ["2", "4", "120", "ThreadWorker"]
+    assert resultat.stdout.split() == ["2", "4", "120", "ThreadWorker", "2000", "200", "120"]
 
 
 def _option(texte, nom):
@@ -107,8 +108,10 @@ def test_les_trois_demarrages_du_depot_disent_la_meme_chose(nom, monkeypatch):
     assert _option(texte, "threads") == conf["threads"]
     assert _option(texte, "timeout") == conf["timeout"]
     assert _option(texte, "graceful-timeout") == conf["graceful_timeout"]
-    assert _option(texte, "max-requests") == conf["max_requests"]
-    assert _option(texte, "max-requests-jitter") == conf["max_requests_jitter"]
+    # Une option en ligne de commande l'emporte sur le fichier : un --max-requests-jitter fixe y casserait le
+    # calcul (jitter = max_requests // 10) quand GUNICORN_MAX_REQUESTS change. Ces deux réglages restent donc
+    # au seul gunicorn.conf.py, que Gunicorn lit toujours depuis le dossier de démarrage.
+    assert "--max-requests" not in texte
 
 
 class _Reponse:
