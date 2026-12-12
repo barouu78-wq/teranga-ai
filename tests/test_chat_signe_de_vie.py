@@ -9,6 +9,7 @@ Aucun appel réseau : le fournisseur est simulé, le délai réduit à 0,1 s.
 import json
 import os
 import time
+from concurrent.futures import Future
 from types import SimpleNamespace
 
 os.environ.setdefault("OPENAI_API_KEY", "test-key")
@@ -20,14 +21,18 @@ B = "https://teranga-ai.fr"
 _N = [0]
 
 
-def _post(message):
+def _ouvrir_flux(message):
     _N[0] += 1
     client = app_module.app.test_client()
     token = client.get("/csrf", base_url=B).get_json()["token"]
     client.set_cookie("teranga_csrf", token, domain="teranga-ai.fr")
     body = {"message": message, "history": [{"role": "user", "content": message}], "language": "fr", "audience": "tourist"}
-    reponse = client.post("/chat", json=body, headers={"X-CSRF-Token": token, "Origin": B}, base_url=B,
-                          environ_base={"REMOTE_ADDR": f"198.51.100.{140 + _N[0]}"})
+    return client.post("/chat", json=body, headers={"X-CSRF-Token": token, "Origin": B}, base_url=B,
+                       environ_base={"REMOTE_ADDR": f"198.51.100.{140 + _N[0]}"})
+
+
+def _post(message):
+    reponse = _ouvrir_flux(message)
     return [json.loads(line) for line in reponse.get_data(as_text=True).splitlines() if line.strip()]
 
 
@@ -62,6 +67,8 @@ def test_sans_silence_aucun_signe_de_vie(monkeypatch):
 
 
 def test_une_erreur_du_fournisseur_garde_le_secours(monkeypatch):
+    recherche = Future()
+    monkeypatch.setitem(app_module._CHAT_SERVICE, "start_enrichments", lambda payload: recherche)
     monkeypatch.setattr(chat_route, "CHAT_HEARTBEAT_SECONDS", 0.1)
 
     def panne(payload, stream=False):
@@ -74,3 +81,17 @@ def test_une_erreur_du_fournisseur_garde_le_secours(monkeypatch):
     assert [e for e in events if e.get("st") == "wait"]
     # Rien n'était écrit : la base vérifiée répond (secours), ou une erreur claire, jamais un flux muet.
     assert events[-1].get("done") is True or events[-1].get("error")
+    assert recherche.cancelled()
+
+
+def test_fermeture_du_flux_annule_la_recherche_en_attente(monkeypatch):
+    recherche = Future()
+    monkeypatch.setitem(app_module._CHAT_SERVICE, "start_enrichments", lambda payload: recherche)
+    monkeypatch.setitem(app_module._CHAT_SERVICE, "create_response", _fournisseur_lent(0))
+    reponse = _ouvrir_flux("Signe de vie : trajet vers l'AIBD depuis Dakar ? 4")
+    try:
+        assert json.loads(next(iter(reponse.response)))["d"]
+        assert not recherche.done()
+    finally:
+        reponse.close()
+    assert recherche.cancelled()
