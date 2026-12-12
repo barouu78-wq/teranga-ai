@@ -1005,7 +1005,7 @@ def test_production_startup_contract():
 
     assert "runtime: python" in render
     assert "buildCommand: pip install -r requirements.txt" in render
-    assert "startCommand: gunicorn --bind 0.0.0.0:$PORT --workers 2 --threads 4 --timeout 120 --graceful-timeout 30 wsgi:app" in render
+    assert "startCommand: gunicorn --bind 0.0.0.0:$PORT --workers 2 --threads 4 --timeout 120 --graceful-timeout 120 wsgi:app" in render
     assert "healthCheckPath: /health" in render
     # La taille de la production (0,5 processeur, 512 Mo) : jamais une machine plus chère par erreur.
     assert "plan: 0.5c-512mb" in render

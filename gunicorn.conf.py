@@ -29,8 +29,18 @@ threads = _entier("GUNICORN_THREADS", 4)
 
 # Une réponse de l'IA ou un plan de voyage peut durer plus de 30 s (le défaut de Gunicorn).
 timeout = 120
-graceful_timeout = 30
 keepalive = 30
+
+# Mémoire bornée : métriques Render du 6 au 12 décembre 2026, une instance passe d'environ 210 Mo à 380–410 Mo
+# (limite 512 Mo) en une journée et ne redescend qu'au déploiement suivant, même avec MALLOC_ARENA_MAX=2.
+# Un processus est remplacé après max_requests requêtes (les contrôles /health de Render, toutes les 5 s, en
+# font déjà ~8 600 par processus et par jour : un renouvellement toutes les ~5 h). Le jitter évite de
+# remplacer les deux processus en même temps ; l'autre continue de servir pendant le remplacement.
+max_requests = _entier("GUNICORN_MAX_REQUESTS", 2000, minimum=100, maximum=100000)
+max_requests_jitter = max_requests // 10
+# Un processus remplacé (ou arrêté) attend graceful_timeout ses requêtes en cours : autant que timeout, pour
+# qu'un plan de voyage ou une réponse longue ne soit pas coupé au milieu d'un renouvellement.
+graceful_timeout = timeout
 
 
 class _JournalSansControleDeSante(Logger):

@@ -6,7 +6,7 @@ services:
     # un Blueprint créé un jour avec ce fichier ferait monter la facture.
     plan: 0.5c-512mb
     buildCommand: pip install -r requirements.txt
-    startCommand: gunicorn --bind 0.0.0.0:$PORT --workers 2 --threads 4 --timeout 120 --graceful-timeout 30 wsgi:app
+    startCommand: gunicorn --bind 0.0.0.0:$PORT --workers 2 --threads 4 --timeout 120 --graceful-timeout 120 wsgi:app
     healthCheckPath: /health
     envVars:
       - key: OPENAI_API_KEY
