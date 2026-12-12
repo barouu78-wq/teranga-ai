@@ -473,7 +473,14 @@ def register_chat_route(app, deps):
                     answer_cache.set(key, reply=final_reply, sources=sources, image=image, maps=maps)
                 trace.ok()
                 yield json.dumps({"done": True}) + "\n"
+            except GeneratorExit:
+                # Le navigateur a fermé le flux avant la fin de la réponse.
+                if enrichments is not None:
+                    enrichments.cancel()
+                raise
             except Exception as exc:
+                if enrichments is not None:
+                    enrichments.cancel()
                 logger.exception("Erreur stream /chat")
                 trace.end("fournisseur")
                 trace.model = payload.get(PAYLOAD_KEY)

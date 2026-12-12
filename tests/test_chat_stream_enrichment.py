@@ -1,3 +1,10 @@
+from concurrent.futures import Future, ThreadPoolExecutor
+from threading import Event
+from unittest.mock import Mock
+
+import pytest
+
+from services import chat_service
 from services.chat_service import build_chat_service
 
 
@@ -130,3 +137,72 @@ def test_chat_route_starts_enrichments_before_streaming():
 
     source = (Path(__file__).resolve().parents[1] / "routes" / "chat.py").read_text(encoding="utf-8")
     assert source.index("start_chat_enrichments(payload)") < source.index("create_response(payload, stream=True)")
+
+
+def test_file_saturee_texte_immediat_et_recherche_expiree_annulee(monkeypatch):
+    depart = [Event() for _ in range(8)]
+    fin = Event()
+    images = Mock()
+    service = _service(images, Mock())
+
+    def occuper_place(signal):
+        signal.set()
+        fin.wait(timeout=10)
+
+    with ThreadPoolExecutor(max_workers=len(depart)) as pool:
+        monkeypatch.setattr(chat_service, "_ENRICHMENT_EXECUTOR", pool)
+        monkeypatch.setattr(chat_service, "ENRICHMENT_TIMEOUT", 0.01)
+        try:
+            for signal in depart:
+                pool.submit(occuper_place, signal)
+            assert all(signal.wait(timeout=3) for signal in depart)
+            texte = service["start_enrichments"]({"message": "Bonjour"})
+            assert texte.done() and texte.result() == (None, None)
+            photo = service["start_enrichments"](dict(PHOTO_PAYLOAD))
+            assert not photo.done()
+            assert service["enrichment_result"](photo) == (None, None)
+            assert photo.cancelled()
+        finally:
+            fin.set()
+    images.assert_not_called()
+
+
+def test_echec_du_modele_annule_la_recherche_et_conserve_l_erreur(monkeypatch):
+    attente = Future()
+    monkeypatch.setattr(chat_service._ENRICHMENT_EXECUTOR, "submit", Mock(return_value=attente))
+    monkeypatch.setattr(chat_service, "claude_is_primary", lambda: False)
+    erreur = RuntimeError("panne simulée")
+    service = _service(Mock(), Mock(side_effect=erreur))
+    with pytest.raises(RuntimeError) as exc:
+        service["complete_reply"](dict(PHOTO_PAYLOAD))
+    assert exc.value is erreur
+    assert attente.cancelled()
+
+
+def test_fichier_sans_fournisseur_ne_lance_aucune_recherche(monkeypatch):
+    soumettre = Mock()
+    monkeypatch.setattr(chat_service._ENRICHMENT_EXECUTOR, "submit", soumettre)
+    monkeypatch.setattr(chat_service, "backup_enabled", lambda: False)
+    service = _service(Mock(), Mock())
+    with pytest.raises(RuntimeError, match="fichier joint sans Claude"):
+        service["complete_reply"]({**PHOTO_PAYLOAD, "fichier": {"bloc": {"type": "image"}}})
+    soumettre.assert_not_called()
+
+
+def test_recherche_deja_en_cours_ne_bloque_pas_le_texte(monkeypatch):
+    monkeypatch.setattr(chat_service, "ENRICHMENT_TIMEOUT", 0)
+    recherche = Future()
+    assert recherche.set_running_or_notify_cancel()
+    assert _service(Mock(), Mock())["enrichment_result"](recherche) == (None, None)
+    assert recherche.running()
+    recherche.set_result(("img", None))
+
+
+def test_echec_du_plan_des_images_preserve_le_texte_de_claude(monkeypatch):
+    from types import SimpleNamespace
+
+    monkeypatch.setattr(chat_service, "build_agent_plan", Mock(side_effect=RuntimeError("plan indisponible")))
+    monkeypatch.setattr(chat_service, "claude_is_primary", lambda: True)
+    monkeypatch.setattr(chat_service, "claude_response", Mock(return_value=SimpleNamespace(output_text="Réponse")))
+    service = _service(Mock(), Mock())
+    assert service["complete_reply"](dict(PHOTO_PAYLOAD)) == ("Réponse", [], None, None)

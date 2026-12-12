@@ -2,7 +2,7 @@
 
 import time
 from collections import OrderedDict
-from concurrent.futures import ThreadPoolExecutor
+from concurrent.futures import Future, ThreadPoolExecutor
 
 from .backup_ai import backup_enabled, claude_events, claude_is_primary, claude_model, claude_response
 from .latency import note_model
@@ -115,8 +115,11 @@ def build_chat_service(
         if relais:
             yield from openai_response(payload, True)
 
+    def fichier_sans_fournisseur(payload):
+        return bool(piece_pour_claude(payload)) and not backup_enabled()
+
     def create_response(payload, stream):
-        if piece_pour_claude(payload) and not backup_enabled():
+        if fichier_sans_fournisseur(payload):
             raise RuntimeError("fichier joint sans Claude configuré")
         if claude_is_primary() or piece_pour_claude(payload):
             note_model(payload, claude_model())  # pour la ligne de latence ; openai_response le remplace si OpenAI prend le relais
@@ -181,12 +184,28 @@ def build_chat_service(
         return result
 
     def start_enrichments(payload):
-        """Start image/map enrichment in the background; returns a future."""
-        return _ENRICHMENT_EXECUTOR.submit(complete_enrichments, payload)
+        """Les réponses sans image ni carte ne doivent pas attendre une place dans la file."""
+        try:
+            plan = agent_plan(payload)
+            if (plan.use_images or plan.use_map) and not fichier_sans_fournisseur(payload):
+                return _ENRICHMENT_EXECUTOR.submit(complete_enrichments, payload)
+        except Exception:
+            # La préparation des images et de la carte est facultative, comme leur récupération.
+            if hasattr(logger, "exception"):
+                logger.exception("chat_enrichment_failed")
+        empty = Future()
+        empty.set_result((None, None))
+        return empty
 
     def enrichment_result(future):
         try:
             return future.result(timeout=ENRICHMENT_TIMEOUT)
+        except TimeoutError:
+            # Seule une recherche encore en attente peut être annulée.
+            future.cancel()
+            if hasattr(logger, "warning"):
+                logger.warning("chat_enrichment_timeout")
+            return None, None
         except Exception:
             if hasattr(logger, "exception"):
                 logger.exception("chat_enrichment_failed")
@@ -194,10 +213,14 @@ def build_chat_service(
 
     def complete_reply(payload):
         enrichments = start_enrichments(payload)
-        response = create_response(payload, stream=False)
-        # Coupée par la limite de longueur : la route ne la met pas en cache et ajoute la mention « Réponse coupée ».
-        mark_incomplete(payload, response)
-        text = clean_answer(getattr(response, "output_text", "") or "")
+        try:
+            response = create_response(payload, stream=False)
+            # Coupée par la limite de longueur : la route ne la met pas en cache et ajoute la mention « Réponse coupée ».
+            mark_incomplete(payload, response)
+            text = clean_answer(getattr(response, "output_text", "") or "")
+        except Exception:
+            enrichments.cancel()
+            raise
         image, map_result = enrichment_result(enrichments)
         return (
             text,
