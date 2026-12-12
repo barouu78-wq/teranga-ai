@@ -7,6 +7,7 @@ from __future__ import annotations
 import json
 import os
 import re
+from datetime import datetime, timedelta, timezone
 from html import escape
 
 from flask import Response, current_app, jsonify, redirect, request
@@ -253,6 +254,24 @@ def register_legal_routes(app, deps):
         # des réseaux et du widget (routes/monetization.py) ne sont pas concernés.
         return Response(json.dumps([{"user_agent": "prefetch-proxy", "fraction": 1.0}]),
                         mimetype="application/trafficadvice+json", headers={"Cache-Control": "public, max-age=86400"})
+
+    @app.get("/.well-known/security.txt")
+    def security_txt():
+        # RFC 9116 : où signaler une faille. Demandé en 404 par des robots de sécurité (journaux du 10 décembre 2026).
+        # Contact : l'adresse publique des mentions légales. Expires doit rester à moins d'un an : recalculé à chaque
+        # demande, il ne périme jamais tant que le site tourne.
+        expires = (datetime.now(timezone.utc) + timedelta(days=180)).strftime("%Y-%m-%dT00:00:00Z")
+        body = (
+            "Contact: mailto:terangaais@gmail.com\n"
+            f"Expires: {expires}\n"
+            "Preferred-Languages: fr, en\n"
+            f"Canonical: {site_url.rstrip('/')}/.well-known/security.txt\n"
+        )
+        return Response(body, mimetype="text/plain", headers={"Cache-Control": "public, max-age=86400"})
+
+    @app.get("/security.txt")
+    def security_txt_legacy():
+        return redirect("/.well-known/security.txt", code=301)
 
     @app.post("/api/report")
     @require_json_post
