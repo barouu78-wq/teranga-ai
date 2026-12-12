@@ -233,6 +233,25 @@ def register_legal_routes(app, deps):
     def legal_redirect():
         return redirect("/mentions-legales", code=301)
 
+    # Adresses usuelles des pages légales, demandées en 404 (journaux Render du 10 décembre 2026).
+    # Pas de /cgv : le site ne vend rien aux visiteurs.
+    legal_aliases = {
+        "/politique-de-confidentialite": "/confidentialite",
+        "/politique-confidentialite": "/confidentialite",
+        "/cgu": "/mentions-legales",
+        "/mentions_legales": "/mentions-legales",
+        "/informations-legales": "/mentions-legales",
+    }
+    def _redirect_to(target):
+        # Vue sans paramètre : la cible est une constante du tableau ci-dessus, jamais une valeur du visiteur.
+        def view():
+            return redirect(target, code=301)
+        return view
+
+    for alias, target in legal_aliases.items():
+        app.add_url_rule(alias, f"legal_alias_{alias.strip('/').replace('-', '_')}",
+                         _redirect_to(target), methods=["GET"])
+
     @app.get("/.well-known/assetlinks.json")
     def android_asset_links():
         # Prouve à Android que l'application Google Play appartient à ce site
