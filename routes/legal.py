@@ -242,9 +242,15 @@ def register_legal_routes(app, deps):
         "/mentions_legales": "/mentions-legales",
         "/informations-legales": "/mentions-legales",
     }
+    def _redirect_to(target):
+        # Vue sans paramètre : la cible est une constante du tableau ci-dessus, jamais une valeur du visiteur.
+        def view():
+            return redirect(target, code=301)
+        return view
+
     for alias, target in legal_aliases.items():
         app.add_url_rule(alias, f"legal_alias_{alias.strip('/').replace('-', '_')}",
-                         lambda target=target: redirect(target, code=301), methods=["GET"])
+                         _redirect_to(target), methods=["GET"])
 
     @app.get("/.well-known/assetlinks.json")
     def android_asset_links():
