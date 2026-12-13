@@ -89,31 +89,33 @@ def build_chat_service(
     def claude_stream(payload):
         """Flux Claude ; si Claude échoue ou finit sans rien écrire, OpenAI prend le relais."""
         wrote = False
-        relais = False
         try:
             for event in claude_events(payload.get("input_text") or payload.get("message", ""), **claude_kwargs(payload)):
                 if event.type == "response.output_text.delta":
+                    if not wrote and not (event.delta or "").strip():
+                        continue
                     wrote = True
-                elif event.type in ("response.completed", "response.incomplete") and not wrote \
-                        and not piece_pour_claude(payload):
-                    # Réponse vide (limite atteinte pendant la recherche, tour sans texte) : sans ce relais, la route
-                    # redemandait la même chose à Claude (appel payé en double) puis annonçait l'IA indisponible,
-                    # alors qu'OpenAI fonctionne (audit du 27 novembre 2026).
-                    if hasattr(logger, "warning"):
-                        logger.warning("chat_claude_primary_empty")
-                    relais = True
+                elif event.type in ("response.completed", "response.incomplete"):
+                    texte_final = getattr(getattr(event, "response", None), "output_text", "")
+                    if wrote or (texte_final or "").strip() or piece_pour_claude(payload):
+                        yield event
+                        return
                     break
                 yield event
+            # Un flux peut aussi se fermer sans événement final.
+            if wrote or piece_pour_claude(payload):
+                return
+            if hasattr(logger, "warning"):
+                logger.warning("chat_claude_primary_empty")
         except Exception:
             if wrote or piece_pour_claude(payload):
                 raise  # une photo ou un PDF n'est jamais envoyé sans lui à une autre IA, qui répondrait sans l'avoir vu
             if hasattr(logger, "exception"):
                 logger.exception("chat_claude_primary_failed")
-            relais = True
         # Hors du bloc ci-dessus : une erreur d'OpenAI n'est pas prise pour une erreur de Claude, et OpenAI n'est
         # jamais appelé deux fois (relecture Codex de la PR #687).
-        if relais:
-            yield from openai_response(payload, True)
+        payload["chat_openai_relay"] = True
+        yield from openai_response(payload, True)
 
     def fichier_sans_fournisseur(payload):
         return bool(piece_pour_claude(payload)) and not backup_enabled()

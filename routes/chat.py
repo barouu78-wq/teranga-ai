@@ -107,6 +107,12 @@ def register_chat_route(app, deps):
                 logger.exception("chat_backup_ai")
         return knowledge_reply(payload)
 
+    def empty_reply(payload, *, filtered=False):
+        # Un arrêt explicite autre que la limite de longueur ne justifie pas un nouvel appel.
+        if filtered or (payload.get("reply_incomplete") and not payload.get("reply_cut")):
+            return "I can’t answer this request." if payload.get("language") == "en" else "Je ne peux pas répondre à cette demande."
+        return fallback_for(payload) or "Je n'ai pas réussi à répondre. Réessaie."
+
     def places_with_booking(message, language):
         """Fiches citées ; la première porte ses liens « Réserver » (affiliés) s'ils sont configurés."""
         places = mentioned_places(message, knowledge_places)
@@ -318,6 +324,11 @@ def register_chat_route(app, deps):
             return events
 
         if request.headers.get("X-Teranga-Mode", "").lower() == "json":
+            def json_secours(texte):
+                trace.status = "secours"
+                places = places_with_booking(payload.get("message", ""), payload.get("language", "fr"))
+                return jsonify({"reply": texte, "degraded": True, "places": places})
+
             try:
                 if cached:
                     reply, sources, image, maps = cached["reply"], cached.get("sources") or [], cached.get("image"), cached.get("map")
@@ -334,7 +345,7 @@ def register_chat_route(app, deps):
                         reply = with_cut_notice(reply, payload.get("language", "fr"))
                 sources = merged_sources(sources)
                 if not reply:
-                    reply = "Je n'ai pas réussi à répondre. Réessaie."
+                    return json_secours(empty_reply(payload))
                 share = sign_answer(share_secret, payload.get("message", ""), reply, sources, payload.get("language", "fr"))
                 return jsonify({"reply": reply, "share": share, "places": places_with_booking(payload.get("message", ""), payload.get("language", "fr")), "sources": sources, "image": image, "map": maps, "itinerary_edit": payload.get("trip_edit_proposal"), "ux": ux_with_reply_choices(payload.get("ux_hints"), reply), "action": payload.get("action_request")})
             except Exception as exc:
@@ -343,8 +354,7 @@ def register_chat_route(app, deps):
                 fallback = fallback_for(payload)
                 if fallback:
                     logger.warning("chat_fallback_used mode=json")
-                    trace.status = "secours"
-                    return jsonify({"reply": fallback, "degraded": True, "places": places_with_booking(payload.get("message", ""), payload.get("language", "fr"))})
+                    return json_secours(fallback)
                 return jsonify({"error": public_error(exc, payload.get("language", "fr"))}), 503, {"Retry-After": "10"}
 
         if cached:
@@ -368,6 +378,7 @@ def register_chat_route(app, deps):
             searching_announced = False
             completed = False  # réponse terminée par le modèle (pas coupée, pas de secours)
             cut = False  # arrêtée par la limite de longueur : la mention « Réponse coupée » est ajoutée
+            filtered = False
             sources = []
             answer_parts = []
             # Les enrichissements (images, carte) tournent pendant que le modèle écrit.
@@ -406,7 +417,18 @@ def register_chat_route(app, deps):
                         if extra:
                             sources = extra
                     delta = event_delta(event)
-                    if delta:
+                    if etype in ("response.completed", "response.incomplete"):
+                        resp = getattr(event, "response", None)
+                        completed = etype == "response.completed"
+                        cut = not completed and is_cut_by_length(resp)
+                        filtered = not completed and field(field(resp, "incomplete_details"), "reason") == "content_filter"
+                        if resp is not None and (completed or cut):
+                            sources = extract_sources(resp, event) or sources
+                            # Une réponse peut arriver tout entière à la fin, même à la limite de longueur.
+                            if not yielded:
+                                delta = clean_answer(getattr(resp, "output_text", "") or "")
+                    # Les espaces entre deux mots comptent, un flux de blancs ne constitue pas une réponse.
+                    if delta and (yielded or delta.strip()):
                         if not first_output_logged:
                             first_output_logged = True
                             logger.info("chat_ttfb_ms %.2f", (time.perf_counter() - started_at) * 1000)
@@ -414,25 +436,13 @@ def register_chat_route(app, deps):
                         answer_parts.append(delta)
                         first_word()
                         yield json.dumps({"d": delta}, ensure_ascii=False) + "\n"
-                    elif etype == "response.completed":
-                        completed = True
-                        if not first_output_logged:
-                            first_output_logged = True
-                            logger.info("chat_ttfb_ms %.2f", (time.perf_counter() - started_at) * 1000)
-                        text = ""
-                        resp = getattr(event, "response", None)
-                        if resp is not None:
-                            text = getattr(resp, "output_text", "") or ""
-                            sources = extract_sources(resp, event) or sources
-                        if text and not yielded:
-                            yielded = True
-                            answer_parts.append(clean_answer(text))
-                            first_word()
-                            yield json.dumps({"d": answer_parts[-1]}, ensure_ascii=False) + "\n"
-                    elif etype == "response.incomplete" and is_cut_by_length(getattr(event, "response", None)):
-                        cut = True
                 if not yielded:
-                    if enrichments is not None:
+                    if filtered or payload.get("chat_openai_relay") or (payload.get("fichier") or {}).get("bloc"):
+                        # Ne pas relancer un refus, refaire le relais ou renvoyer la même pièce.
+                        if enrichments is not None:
+                            enrichments.cancel()
+                        reply, sources, image, maps = "", [], None, None
+                    elif enrichments is not None:
                         # Les enrichissements déjà lancés servent encore : un seul appel texte en plus.
                         response = create_response(payload, stream=False)
                         reply = clean_answer(getattr(response, "output_text", "") or "")
@@ -446,7 +456,7 @@ def register_chat_route(app, deps):
                     # Jamais de bulle vide : la base de connaissances, sinon un message clair.
                     if not reply:
                         trace.status = "secours"
-                    reply = reply or fallback_for(payload) or "Je n'ai pas réussi à répondre. Réessaie."
+                        reply = empty_reply(payload, filtered=filtered)
                     if cut:
                         reply = with_cut_notice(reply, payload.get("language", "fr"))
                     answer_parts.append(reply)

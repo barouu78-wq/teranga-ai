@@ -173,6 +173,71 @@ def test_a_cut_stream_with_no_visible_text_retries_and_says_so(provider):
     assert text == CUT_TEXT + "\n\n" + FR and fake.calls == [True, False]
 
 
+def test_texte_coupe_dans_le_seul_evenement_final_sans_nouvel_appel(provider):
+    fake = provider([incomplete_event(CUT_TEXT)])
+    for _ in range(2):
+        events = events_of(post("Texte final partiel sans fragments à ne pas cacher"))
+        assert text_of(events) == CUT_TEXT + "\n\n" + FR
+        assert events[-1]["done"]
+    assert fake.calls == [True, True]
+
+
+def test_flux_blanc_ne_masque_pas_la_reponse_complete(provider):
+    fake = provider([delta("\n"), completed_event("   ")], full=response("Texte de la seconde tentative."))
+    assert text_of(events_of(post("Seulement des espaces dans le flux"))) == "Texte de la seconde tentative."
+    assert fake.calls == [True, False]
+
+
+def test_espaces_interieurs_et_texte_final_sans_doublon(provider):
+    fake = provider([delta("\n"), delta("Bonjour"), delta(" "), delta("Dakar"), completed_event("Bonjour Dakar")])
+    assert text_of(events_of(post("Un espace dans sa propre tranche de texte"))) == "Bonjour Dakar"
+    assert fake.calls == [True]
+
+
+def test_arret_par_filtre_sans_texte_visible_ne_redemande_pas_le_texte(provider):
+    fake = provider([incomplete_event("Texte filtré", reason="content_filter")])
+    events = events_of(post("Question interrompue sans fragment visible"))
+    assert fake.calls == [True]
+    assert text_of(events).strip() and "Texte filtré" not in text_of(events) and FR not in text_of(events)
+
+
+def test_arret_par_filtre_en_json_ne_sollicite_pas_un_autre_fournisseur(monkeypatch, provider):
+    from unittest.mock import Mock
+
+    import routes.chat as route
+
+    secours = Mock(return_value="Autre réponse")
+    monkeypatch.setattr(route, "backup_enabled", lambda: True)
+    monkeypatch.setattr(route, "claude_is_primary", lambda: False)
+    monkeypatch.setattr(route, "backup_complete", secours)
+    provider([], full=response("", status="incomplete", reason="content_filter"))
+    data = post("Arrêt explicite en JSON", json_mode=True).get_json()
+    secours.assert_not_called()
+    assert data.get("degraded") and data["reply"].strip() and FR not in data["reply"]
+
+
+def test_relais_muet_ne_relance_pas_les_deux_fournisseurs(monkeypatch, provider):
+    from services import chat_service
+
+    monkeypatch.setattr(chat_service, "claude_is_primary", lambda: True)
+    monkeypatch.setattr(chat_service, "claude_events", lambda *a, **k: iter([completed_event("")]))
+    appels = []
+    monkeypatch.setattr(chat_service, "claude_response", lambda *a, **k: appels.append(1) or response(""))
+    fake = provider([completed_event("")])
+    for _ in range(2):
+        events = events_of(post("Que visiter à Gorée quand les deux services restent muets ?"))
+        assert text_of(events).strip() and events[-1].get("done")
+    assert not appels and fake.calls == [True, True]
+
+
+def test_reponse_json_vide_utilise_le_secours_sans_le_mettre_en_cache(provider):
+    fake = provider([], full=response("   "))
+    for _ in range(2):
+        data = post("Que visiter à Gorée en cas de réponse vide en JSON ?", json_mode=True).get_json()
+        assert data.get("degraded") and data["reply"].strip()
+    assert fake.calls == [False, False]
+
+
 def test_a_cut_stream_with_no_visible_text_whose_retry_completes_has_no_notice(provider):
     full = "Le car part de la gare routière de Pompiers, compter environ quatre heures de route."
     provider([incomplete_event("")], full=response(full))

@@ -277,6 +277,24 @@ def test_sans_claude_le_site_dit_qu_il_ne_peut_pas_lire_le_fichier(monkeypatch):
     assert "lire ce fichier" in texte
 
 
+@pytest.mark.parametrize("piece", [fichier(), fichier(JPEG, "image/jpeg", "photo.jpg")])
+def test_fichier_sans_texte_ni_second_envoi_ni_relais(monkeypatch, piece):
+    from unittest.mock import Mock
+
+    monkeypatch.setenv("ANTHROPIC_API_KEY", "sk-test")
+    monkeypatch.setenv("AI_PRINCIPALE", "openai")
+    flux = Mock(return_value=iter([SimpleNamespace(type="response.completed", response=SimpleNamespace(output_text=""))]))
+    relance, relais = Mock(), Mock()
+    monkeypatch.setattr(chat_service_module, "claude_events", flux)
+    monkeypatch.setattr(chat_service_module, "claude_response", relance)
+    monkeypatch.setattr(app_module.client.responses, "create", relais)
+    _, texte = chat("203.0.113.194", {"message": "Peux-tu me lire ce fichier joint ?", "fichier": piece})
+    assert "lire ce fichier" in texte
+    flux.assert_called_once()
+    relance.assert_not_called()
+    relais.assert_not_called()
+
+
 def test_un_fichier_refuse_par_la_route_donne_400():
     reponse, _ = chat("203.0.113.93", {"message": "Lis ça", "fichier": {"nom": "x.html", "type": "text/html", "donnees": b64(b"<p>")}})
     assert reponse.status_code == 400
