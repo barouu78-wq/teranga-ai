@@ -122,6 +122,24 @@ def test_flux_claude_qui_ecrit_n_appelle_pas_openai(monkeypatch, claude_principa
     assert calls == [] and events[-1].type == "response.completed"
 
 
+@pytest.mark.parametrize("fin", [[], [_fin("response.completed")]])
+def test_flux_blanc_passe_une_seule_fois_a_openai(monkeypatch, claude_principal, fin):
+    blanc = SimpleNamespace(type="response.output_text.delta", delta=" \n")
+    monkeypatch.setattr(chat_service_module, "claude_events", lambda *a, **k: iter([blanc, *fin]))
+    calls = []
+    events = list(_service(calls)["create_response"]({"message": "Question"}, True))
+    assert calls == [True]
+    assert [e.delta for e in events] == ["Réponse OpenAI de relais."]
+
+
+def test_texte_final_de_claude_sans_fragments_evite_un_relais(monkeypatch, claude_principal):
+    fin = _fin("response.completed", "Réponse déjà disponible.")
+    monkeypatch.setattr(chat_service_module, "claude_events", lambda *a, **k: iter([fin]))
+    calls = []
+    assert list(_service(calls)["create_response"]({"message": "Question"}, True)) == [fin]
+    assert calls == []
+
+
 def test_flux_photo_et_claude_vide_ne_part_pas_a_openai(monkeypatch, claude_principal):
     monkeypatch.setattr(chat_service_module, "claude_events", lambda prompt, **kw: iter([_fin("response.completed")]))
     calls = []
