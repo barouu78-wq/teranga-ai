@@ -1,3 +1,5 @@
+import gc
+import weakref
 from concurrent.futures import Future, ThreadPoolExecutor
 from threading import Event
 from unittest.mock import Mock
@@ -100,6 +102,31 @@ PHOTO_PAYLOAD = {
     "contextual_query": "Dakar",
     "intent_context": {"intent": "photos", "needs_images": True, "location": "dakar"},
 }
+
+
+def test_le_service_ne_retient_pas_la_piece_jointe_apres_la_requete():
+    class BlocDocument(dict):
+        pass
+
+    service = _service(Mock(), Mock())
+    bloc = BlocDocument(type="document")
+    reference = weakref.ref(bloc)
+    demande = {"message": "Résume ce PDF", "fichier": {"bloc": bloc}}
+    assert service["start_enrichments"](demande).result() == (None, None)
+    del demande, bloc
+    gc.collect()
+    assert reference() is None
+
+
+def test_le_plan_est_calcule_une_fois_par_requete(monkeypatch):
+    calcul = Mock(wraps=chat_service.build_agent_plan)
+    monkeypatch.setattr(chat_service, "build_agent_plan", calcul)
+    service = _service(Mock(), Mock())
+    for _ in range(2):
+        demande = {"message": "Bonjour"}
+        service["start_enrichments"](demande)
+        service["model_kwargs"](demande, stream=True)
+    assert calcul.call_count == 2
 
 
 def test_complete_reply_fetches_images_while_model_answers():

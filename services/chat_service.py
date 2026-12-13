@@ -1,7 +1,6 @@
 """Chat response orchestration extracted from the Flask application."""
 
 import time
-from collections import OrderedDict
 from concurrent.futures import Future, ThreadPoolExecutor
 
 from .backup_ai import backup_enabled, claude_events, claude_is_primary, claude_model, claude_response
@@ -39,23 +38,15 @@ def build_chat_service(
     model = clean_model_name(model, openai_model())
     complex_model = clean_model_name(complex_model, openai_complex_model())
 
-    # Le plan est déterministe pour une requête : calculé une fois, puis réutilisé
-    # par create_response, model_kwargs et les enrichissements.
-    plans = OrderedDict()
+    # La requête garde son plan, sans que le service retienne le texte ni les pièces jointes.
+    plan_owner = object()
 
     def agent_plan(payload):
-        key = id(payload)
-        hit = plans.get(key)
-        if hit is not None and hit[0] is payload:
-            return hit[1]
-        plan = build_agent_plan(
-            payload,
-            model=model,
-            complex_model=complex_model,
-        )
-        plans[key] = (payload, plan)
-        while len(plans) > 32:
-            plans.popitem(last=False)
+        cached = payload.get("_chat_service_plan")
+        if cached is not None and cached[0] is plan_owner:
+            return cached[1]
+        plan = build_agent_plan(payload, model=model, complex_model=complex_model)
+        payload["_chat_service_plan"] = (plan_owner, plan)
         return plan
 
     def model_kwargs(payload, stream):
