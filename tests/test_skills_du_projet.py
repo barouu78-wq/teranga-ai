@@ -71,6 +71,7 @@ def test_aucun_script_ni_crochet_de_superpowers():
 # et ponytail (code minimal, DietrichGebert/ponytail), toutes deux sous licence MIT. Texte seulement : ni script, ni
 # image, ni génération d'images payante (Together AI) ; les règles d'AGENTS.md priment.
 REPRISES = {
+    "LICENCE-wshobson-agents.txt": ("wshobson/agents", ("python-performance-optimization", "llm-evaluation")),
     "LICENCE-hallmark.txt": ("Nutlope/hallmark", ("hallmark",)),
     "LICENCE-ponytail.txt": ("DietrichGebert/ponytail", ("ponytail", "ponytail-review", "ponytail-audit", "ponytail-debt")),
     # 13 novembre 2026 (« installe ce skill », propriétaire) : find-skills de vercel-labs/skills, texte seulement ; le
