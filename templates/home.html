@@ -1262,6 +1262,95 @@ body:not([data-fete]) .hero-signature{display:none}
   #heroTitle{font-size:30px;line-height:1.12}
   #journeyStrip,#cards{display:none}
 }
+/* Découverte : le décor d’origine reste disponible pour les fêtes et hors connexion. */
+.escale-frame{display:contents}
+.escale-cover,#autresEscales{display:none}
+[data-escale="saint-louis"]{--jour:url(/static/escale-saint-louis.webp);--nuit:url(/static/escale-saint-louis-nuit.webp)}
+[data-escale="dakar"]{--jour:url(/static/escale-dakar.webp);--nuit:url(/static/escale-dakar-nuit.webp)}
+[data-escale="casamance"]{--jour:url(/static/escale-casamance.webp);--nuit:url(/static/escale-casamance-nuit.webp)}
+[data-escale]{--paysage:var(--jour)}
+body[data-theme="dark"] [data-escale]{--paysage:var(--nuit)}
+@media(min-height:541px) and (forced-colors:none){
+  body:not([data-fete]):not(.has-chat){--escale-gap:18px;--bord:clamp(34px,6.6vw,78px)}
+  body:not([data-fete]):not(.has-chat)[data-theme="light"]{
+    --bg:#fffaf3;--ink:#172c44;--link:#994525;--gold:#a44c27;--accent:#192e47;--accent-ink:#fff;
+    --surface:#fff;--line:#e7ded2;--line-strong:#d4cbbe;--muted:#545e6d;background:var(--bg)}
+  body:not([data-fete]):not(.has-chat)[data-theme="dark"]{--bg:#111d2a;--surface:#1c2a3a;--line:#384659;--link:#ffc099;background:var(--bg)}
+  body:not(.has-chat):not([data-fete]) .sky{display:none}
+  body:not([data-fete]):not(.has-chat) #stage{padding:0 var(--bord) 20px}
+  body:not([data-fete]) #hero{gap:var(--escale-gap);padding-top:0}
+  body:not([data-fete]) :is(#heroTitle,#heroGreet,#heroText){position:absolute;width:1px;height:1px;margin:-1px;overflow:hidden;clip-path:inset(50%);white-space:nowrap}
+  body:not([data-fete]) .escale-frame{
+    display:block;position:relative;order:-1;isolation:isolate;overflow:hidden;border-radius:20px;
+    margin:0 calc(0px - var(--bord)) calc(-30px - var(--escale-gap));height:clamp(240px,36vh,340px)}
+  body:not([data-fete]) .hero-scene,body:not([data-fete]) .scene-sky{height:100%;margin:0;border-radius:0}
+  body:not([data-fete]) .scene-logo{bottom:14px;left:auto;right:18px}
+  body:not([data-fete]) .escale-cover{
+    display:flex;align-items:flex-end;position:absolute;inset:0;padding:0 var(--bord) 54px;color:#fffcf4;
+    background:linear-gradient(90deg,rgba(9,24,44,.78),rgba(12,28,48,.58) 32%,transparent 68%),
+      linear-gradient(0deg,rgba(9,24,44,.59),transparent 60%),var(--paysage) 72% 48% / cover no-repeat}
+  .escale-caption{display:flex;flex-direction:column;align-items:flex-start}
+  #escaleRubrique{display:flex;gap:10px;align-items:center;font:700 12px/1.3 var(--font);text-transform:uppercase;letter-spacing:.15em;color:#ffe0a6}
+  #escaleRubrique::before{content:"";height:2px;width:23px;background:#ffbd73}
+  #escaleNom{font:400 clamp(50px,7vw,80px)/1.08 Georgia,serif;letter-spacing:-.05em;margin:6px 0 16px}
+  #escaleLien,#escalePause{display:inline-flex;align-items:center;justify-content:center;min-height:44px;border-radius:32px}
+  #escaleLien{padding:0 18px;gap:14px;background:#ffbd73;color:#14263e;text-decoration:none;font-weight:700;font-size:15px}
+  #escaleLien:hover{background:#ffcf97}
+  #escalePause{position:absolute;top:14px;right:16px;width:44px;background:rgba(10,26,45,.75);color:white;cursor:pointer;border:1px solid #ffffff63}
+  #escalePause:not(.paused) .en-pause,#escalePause.paused .en-cours{display:none}
+  .escale-cover svg,.escale-grid svg{width:19px;height:19px;fill:none;stroke:currentColor;stroke-width:2;stroke-linecap:round;stroke-linejoin:round}
+  #escalePause svg{stroke-width:3}
+  .escale-cover :focus-visible{outline:3px solid white;outline-offset:3px;box-shadow:0 0 0 7px #162c46}
+  body:not([data-fete]) #heroAsk,.hero .dock{position:relative;order:4;z-index:1}
+  .hero .dock{padding:0;background:none}
+  body:not([data-fete]) #heroAsk,.hero .composer{border:1px solid var(--line);border-radius:18px;box-shadow:0 6px 20px #18263214;padding:7px;gap:2px}
+  .hero .composer,.hero .meta{max-width:none}
+  .hero #heroInput{padding:0 6px}
+  .hero :is(#heroJoindre,#heroMic,#joindre,#mic){background:transparent;border:none}
+  body.voice-active .hero #heroMic{background:var(--sen-red)}
+  .hero :is(#heroSend,#send){border-radius:50%;width:44px;padding:0;display:grid;place-items:center}
+  .hero #send .send-label{position:absolute;clip-path:inset(50%);width:1px;height:1px;overflow:hidden}
+  .hero #send:not([data-mode=stop]) .send-go,.hero #send[data-mode=stop] .send-stop{display:block}
+  .hero .send-go,.hero #heroSend svg{transform:rotate(-90deg)}
+  body:not([data-fete]) #autresEscales{order:4;display:block}
+  #titreEscales{font:400 27px/1.2 Georgia,serif;letter-spacing:-.035em;margin:0 0 12px}
+  .escale-grid{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:16px}
+  .escale-grid button{display:flex;align-items:flex-end;justify-content:space-between;border:0;border-radius:16px;
+    cursor:pointer;min-height:clamp(108px,15vh,148px);padding:16px;color:#fff;font:400 26px/1.1 Georgia,serif;letter-spacing:-.03em;
+    background:linear-gradient(to top,#081b2cec,transparent 83%),var(--paysage) 72% 50% / cover no-repeat,#204863}
+  .escale-grid button:hover{box-shadow:inset 0 0 0 3px #ffbd73}
+  .escale-grid svg{margin-bottom:3px}
+  @media(min-width:950px){
+    body:not(.has-chat) #tabbar{display:flex;position:absolute;top:12px;left:46%;transform:translateX(-50%);gap:clamp(12px,2vw,28px)}
+    #tabbar :is(a,button){min-height:44px;min-width:44px;justify-content:center;font-size:15px}
+    #tabbar svg{display:none}
+    #tabbar button.on::after{top:auto;bottom:0;background:#e69c56}
+  }
+  @media(max-width:1120px){body:not([data-fete]) .escale-frame{border-radius:0}}
+  @media(max-width:720px){
+    body:not([data-fete]):not(.has-chat){--escale-gap:13px;--bord:16px}
+    body:not([data-fete]) .escale-frame{height:clamp(196px,28vh,268px)}
+    body:not([data-fete]) .escale-cover{padding:0 22px 47px;background-image:linear-gradient(90deg,#0b192dcc,#11243f85 47%,transparent 85%),linear-gradient(0deg,#0a182eab,transparent 62%),var(--paysage)}
+    #escaleNom{font-size:clamp(40px,12vw,55px);margin:5px 0 10px}
+    #escaleLien{font-size:14px;padding:0 14px}
+    #escaleRubrique{font-size:11px}
+    #escalePause{top:10px;right:12px}
+    #titreEscales{font-size:23px;margin-bottom:9px}
+    .escale-grid{gap:10px}
+    .escale-grid button{min-height:clamp(86px,12vh,114px);padding:11px;font-size:clamp(18px,5vw,22px)}
+    .escale-grid svg{width:16px;height:16px}
+    body:not([data-fete]) #audienceMode{margin-inline:calc(0px - var(--bord));padding-inline:var(--bord)}
+    body:not([data-fete]) #cvCta{padding-block:10px}
+  }
+  @media(max-width:370px){
+    body:not([data-fete]) .brand{gap:3px}
+    body:not([data-fete]) .brand strong{font-size:15px}
+    .escale-grid svg{display:none}
+    body:not([data-fete]) header{padding-inline:8px;gap:4px}
+    body:not([data-fete]) .hero-chips{gap:5px}
+    body:not([data-fete]) .hero-chips button{padding-inline:10px}
+  }
+}
 </style>
 
 </head>
@@ -1304,7 +1393,19 @@ body:not([data-fete]) .hero-signature{display:none}
 </header>
 <main id="stage" tabindex="-1">
   <div id="hero" class="hero">
-    <div class="hero-scene" aria-hidden="true"><div class="scene-sky"><span class="scene-sun"></span><svg class="scene-tree scene-far" viewBox="0 0 100 100"><use href="#sn-baobab"/></svg><svg class="scene-tree" viewBox="0 0 100 100"><use href="#sn-baobab"/></svg><span class="scene-ground"></span><span class="scene-flag"><i></i><i></i><i></i></span></div><span class="scene-logo"><svg viewBox="0 0 100 100"><use href="#sn-logo"/></svg></span></div>
+    <section class="escale-frame" id="escales" aria-label="Découvrir le Sénégal">
+      <div class="hero-scene" aria-hidden="true"><div class="scene-sky"><span class="scene-sun"></span><svg class="scene-tree scene-far" viewBox="0 0 100 100"><use href="#sn-baobab"/></svg><svg class="scene-tree" viewBox="0 0 100 100"><use href="#sn-baobab"/></svg><span class="scene-ground"></span><span class="scene-flag"><i></i><i></i><i></i></span></div><span class="scene-logo"><svg viewBox="0 0 100 100"><use href="#sn-logo"/></svg></span></div>
+      <div class="escale-cover" data-escale="saint-louis">
+        <div class="escale-caption">
+          <span id="escaleRubrique">Escale du jour</span>
+          <strong id="escaleNom" translate="no">Saint-Louis</strong>
+          <a id="escaleLien" href="/lieux/saint-louis"><span>Découvrir la ville</span><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M4 12h16m-6-6 6 6-6 6"/></svg></a>
+        </div>
+        <button id="escalePause" type="button" aria-label="Mettre en pause le défilement" hidden>
+          <svg viewBox="0 0 24 24" aria-hidden="true"><path class="en-cours" d="M8 5v14M16 5v14"/><path class="en-pause" d="M7 4l12 8-12 8Z"/></svg>
+        </button>
+      </div>
+    </section>
     <div class="hero-signature" aria-hidden="true"><span class="hero-flag"><i></i><i></i><i></i><b>★</b></span></div><p class="fete-banner" id="feteBanner"></p>
     <p class="hero-greet" id="heroGreet">Salaam aleekum</p>
     <h1 id="heroTitle">Une question sur le Sénégal ?</h1>
@@ -1317,6 +1418,14 @@ body:not([data-fete]) .hero-signature{display:none}
   <button id="heroSend" type="submit" aria-label="Envoyer"><svg viewBox="0 0 24 24" fill="none" aria-hidden="true"><path d="M5 12h14M13 6l6 6-6 6" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"/></svg></button>
 </form>
 <div class="piece-zone" id="heroPiece" hidden></div>
+<section id="autresEscales" aria-labelledby="titreEscales">
+  <h2 id="titreEscales">D’autres escapades</h2>
+  <div class="escale-grid">
+    <button type="button" data-escale="dakar"><span translate="no">Dakar</span><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M5 19 19 5M6 5h13v13"/></svg></button>
+    <button type="button" data-escale="casamance"><span translate="no">Casamance</span><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M5 19 19 5M6 5h13v13"/></svg></button>
+  </div>
+  <span id="escaleAnnonce" class="sr-only" role="status"></span>
+</section>
 <p class="hero-label" id="audienceLabel">Je suis…</p>
     <div class="audience-mode" id="audienceMode" role="group" aria-label="Profil d'utilisation">
   <button type="button" class="audience-btn on" data-audience="general" aria-pressed="true"><span aria-hidden="true">✦</span><b id="audienceGeneral">Tout le Sénégal</b><small id="audienceGeneralHint">Toutes tes questions</small></button>
