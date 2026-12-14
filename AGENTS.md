@@ -62,6 +62,7 @@ un contrôle qui n'a pas tourné.
 | `ajouter-des-reperes` | nouveau sujet de repères pratiques vérifiés |
 | `ajouter-un-lieu` | nouveau lieu sourcé dans la base |
 | `banc-ia` | après toute modification du contexte de l'IA |
+| `llm-evaluation` | comparer les réponses finales en français, anglais et wolof, avec une note humaine par langue |
 | `audit-seo` | après toute modification de page (`python scripts/audit_seo.py`) |
 | `publier-android` | Google Play : test interne, test fermé, lien `assetlinks.json` |
 | `carte-du-code` | carte du code (graphify, local, sans IA) avant de toucher un endroit mal connu ; jamais `graphify install` |
@@ -100,6 +101,7 @@ un contrôle qui n'a pas tourné.
 | `sharp-edges` | réglages et usages dangereux dans le code ou la configuration, avant de toucher à la sécurité |
 | `core-web-vitals` | vitesse vue par Google (LCP, INP, CLS) : corriger à partir de mesures réelles (PageSpeed) |
 | `performance` | site plus rapide sur téléphone : mesurer avant et après, sans script ni CDN externe |
+| `python-performance-optimization` | premier mot lent, mémoire du serveur ou pièces jointes conservées par le chat |
 | `accessibility` | accessibilité WCAG 2.2 (lecteur d'écran, clavier, contrastes), en complément de `revue-interface` |
 | `ad-creative` | textes des annonces (titres, accroches, variantes) : rien d'inventé, aucun changement dans Google Ads sans accord |
 | `site-architecture` | organisation des pages et liens internes ; jamais d'adresse cassée sans redirection 301 |
