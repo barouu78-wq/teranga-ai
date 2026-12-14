@@ -2306,3 +2306,100 @@ if(urlQuestion&&!input.value){input.value=urlQuestion;input.dispatchEvent(new Ev
 // Seule exception : la question écrite ou choisie par le visiteur sur la page d'une maison d'hôtes part tout de
 // suite ; l'adresse est nettoyée pour qu'un rechargement ne la renvoie pas.
 if(urlQuestion&&/^[a-z0-9-]{2,40}$/.test(urlHote)){input.value='';const hi=$('heroInput');if(hi)hi.value='';try{window.history.replaceState(null,'',location.pathname);}catch(_){}  /* « history » est la conversation */ask(urlQuestion);}
+
+// Accueil Découverte. Le même champ et ses gestionnaires restent disponibles pendant le chat.
+(function accueilDecouverte(){
+  const cadre = $('escales');
+  if (!cadre || document.body.dataset.fete) return;
+  const couverture = cadre.querySelector('.escale-cover');
+  const autres = $('autresEscales');
+  const cartes = autres.querySelectorAll('button');
+  const lien = $('escaleLien');
+  const pause = $('escalePause');
+  const dock = document.querySelector('.dock');
+  const grand = matchMedia('(min-width:721px) and (min-height:541px) and (forced-colors:none)');
+  const reduire = matchMedia('(prefers-reduced-motion: reduce)');
+  const destinations = [
+    {id:'saint-louis', nom:'Saint-Louis', url:'/lieux/saint-louis'},
+    {id:'dakar', nom:'Dakar', url:'/visiter-dakar'},
+    {id:'casamance', nom:'Casamance', url:'/regions/ziguinchor'}
+  ];
+  const traductions = {
+    fr:['Escale du jour','Découvrir la ville','Explorer la région','D’autres escapades','Mettre en pause le défilement','Reprendre le défilement','Où veux-tu aller ?'],
+    en:['Today’s destination','Discover the city','Explore the region','More destinations','Pause slideshow','Play slideshow','Where would you like to go?'],
+    wo:['Bés bi','Xool dëkk bi','Xool gox bi','Yeneen dëkk','Taxawal','Kontineel','Fan nga bëgg a dem ?']
+  };
+  let numero = 0, minuteur, arret = false, visible = true, survol = false;
+  function libelles(){
+    return traductions[document.documentElement.lang] || traductions.fr;
+  }
+  function afficher(index){
+    numero = index;
+    const choix = destinations[index];
+    const textes = libelles();
+    couverture.dataset.escale = choix.id;
+    $('escaleRubrique').textContent = textes[0];
+    $('escaleNom').textContent = choix.nom;
+    lien.href = choix.url;
+    lien.querySelector('span').textContent = textes[choix.id === 'casamance' ? 2 : 1];
+    $('titreEscales').textContent = textes[3];
+    cartes.forEach((carte, i) => {
+      const autre = destinations[(index + i + 1) % destinations.length];
+      carte.dataset.escale = autre.id;
+      carte.querySelector('span').textContent = autre.nom;
+    });
+  }
+  function programmer(){
+    clearTimeout(minuteur);
+    pause.hidden = reduire.matches;
+    pause.classList.toggle('paused', arret);
+    pause.setAttribute('aria-label', libelles()[arret ? 5 : 4]);
+    const cible = document.activeElement;
+    if (arret || reduire.matches || !visible || document.hidden || survol ||
+        document.body.classList.contains('has-chat') || document.body.classList.contains('voice-active') ||
+        cible === lien || autres.contains(cible) || cible === input || cible === $('heroInput') ||
+        input.value.trim() || $('heroInput').value.trim()) return;
+    minuteur = setTimeout(() => {
+      afficher((numero + 1) % destinations.length);
+      programmer();
+    }, 8000);
+  }
+  function placerQuestion(){
+    const accueil = !document.body.classList.contains('has-chat');
+    if (grand.matches && accueil){
+      if (dock.parentNode !== hero) autres.before(dock);
+    } else if (dock.parentNode === hero) $('tabbar').before(dock);
+    if (accueil){
+      $('heroInput').placeholder = libelles()[6];
+      input.placeholder = libelles()[6];
+    } else input.placeholder = T[lang].ph;
+    programmer();
+  }
+  pause.hidden = false;
+  pause.addEventListener('click', () => { arret = !arret; programmer(); });
+  cartes.forEach(carte => carte.addEventListener('click', () => {
+    afficher(destinations.findIndex(d => d.id === carte.dataset.escale));
+    $('escaleAnnonce').textContent = $('escaleNom').textContent;
+    programmer();
+  }));
+  [lien, autres].forEach(zone => {
+    zone.addEventListener('pointerenter', e => { if (e.pointerType === 'mouse') { survol = true; programmer(); } });
+    zone.addEventListener('pointerleave', () => { survol = false; programmer(); });
+  });
+  document.addEventListener('visibilitychange', programmer);
+  document.addEventListener('focusin', programmer);
+  document.addEventListener('focusout', () => queueMicrotask(programmer));
+  [input, $('heroInput')].forEach(champ => champ.addEventListener('input', programmer));
+  reduire.addEventListener('change', programmer);
+  grand.addEventListener('change', placerQuestion);
+  new MutationObserver(placerQuestion).observe(document.body,{attributes:true,attributeFilter:['class']});
+  new MutationObserver(() => { afficher(numero); placerQuestion(); }).observe(document.documentElement,{attributes:true,attributeFilter:['lang']});
+  if ('IntersectionObserver' in window){
+    new IntersectionObserver(([entree]) => {
+      visible = entree.isIntersecting;
+      programmer();
+    }).observe(cadre);
+  }
+  afficher(0);
+  placerQuestion();
+})();
