@@ -210,8 +210,10 @@ def redirect_alias_hosts():
     if request.host.split(":", 1)[0].lower() in _ALIAS_HOSTS:
         return redirect(SITE_URL + request.full_path.rstrip("?"), code=301)
     return None
-GOOGLE_API_KEY = os.getenv("GOOGLE_API_KEY", "").strip()
-GOOGLE_CSE_ID = os.getenv("GOOGLE_CSE_ID", "").strip()
+# Les anciennes clés de l'hébergeur ne doivent pas réactiver les recherches Google.
+LEGACY_GOOGLE_IMAGES = env_bool("TERANGA_LEGACY_GOOGLE_IMAGES", False)
+GOOGLE_API_KEY = os.getenv("GOOGLE_API_KEY", "").strip() if LEGACY_GOOGLE_IMAGES else ""
+GOOGLE_CSE_ID = os.getenv("GOOGLE_CSE_ID", "").strip() if LEGACY_GOOGLE_IMAGES else ""
 BASE_DIR = Path(__file__).resolve().parent
 KNOWLEDGE_PATH = BASE_DIR / "data" / "senegal_knowledge.json"
 
@@ -469,6 +471,8 @@ def google_images_paused() -> bool:
 
 def google_images_status() -> str:
     """État de la recherche Google pour /health et le choix de la source des photos."""
+    if not LEGACY_GOOGLE_IMAGES:
+        return "disabled"
     if time.time() >= GOOGLE_IMAGES_END:
         return "retired"
     if not GOOGLE_API_KEY or not GOOGLE_CSE_ID:
@@ -1104,7 +1108,7 @@ register_system_routes(app, {
     "indexnow_key": INDEXNOW_KEY,
     "redis_client": redis_client,
     "redis_configured": bool(REDIS_URL),
-    "google_images_configured": bool(GOOGLE_API_KEY and GOOGLE_CSE_ID),
+    "google_images_configured": bool(LEGACY_GOOGLE_IMAGES and GOOGLE_API_KEY and GOOGLE_CSE_ID),
     "google_images_status": google_images_status,
     "issue_csrf": issue_csrf,
     "csrf_ttl": CSRF_TTL,

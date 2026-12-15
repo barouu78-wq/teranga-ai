@@ -14,6 +14,7 @@ import app as app_module  # noqa: E402
 
 @pytest.fixture(autouse=True)
 def avant_fermeture(monkeypatch):
+    monkeypatch.setattr(app_module, "LEGACY_GOOGLE_IMAGES", True)
     # Rejouer le comportement des refus avant la fermeture du service.
     monkeypatch.setattr(app_module.time, "time", lambda: datetime(2026, 12, 15, tzinfo=timezone.utc).timestamp())
 
