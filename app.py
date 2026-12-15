@@ -210,8 +210,15 @@ def redirect_alias_hosts():
     if request.host.split(":", 1)[0].lower() in _ALIAS_HOSTS:
         return redirect(SITE_URL + request.full_path.rstrip("?"), code=301)
     return None
-# Les anciennes clés de l'hébergeur ne doivent pas réactiver les recherches Google.
-LEGACY_GOOGLE_IMAGES = env_bool("TERANGA_LEGACY_GOOGLE_IMAGES", False)
+
+
+def google_images_enabled():
+    """Utiliser la configuration existante, sauf désactivation explicite."""
+    configured = bool(os.getenv("GOOGLE_API_KEY", "").strip() and os.getenv("GOOGLE_CSE_ID", "").strip())
+    return env_bool("TERANGA_LEGACY_GOOGLE_IMAGES", configured)
+
+
+LEGACY_GOOGLE_IMAGES = google_images_enabled()
 GOOGLE_API_KEY = os.getenv("GOOGLE_API_KEY", "").strip() if LEGACY_GOOGLE_IMAGES else ""
 GOOGLE_CSE_ID = os.getenv("GOOGLE_CSE_ID", "").strip() if LEGACY_GOOGLE_IMAGES else ""
 BASE_DIR = Path(__file__).resolve().parent

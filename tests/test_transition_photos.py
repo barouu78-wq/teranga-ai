@@ -1,4 +1,4 @@
-"""Photos sans Google par défaut et fin de la compatibilité des anciennes installations."""
+"""Priorité à Google Images si le projet est autorisé, puis relais par Wikipédia et Commons."""
 
 from datetime import datetime, timezone
 
@@ -49,7 +49,8 @@ def test_transition_des_photos_sans_redemarrage(monkeypatch, source):
     assert etat["status"] == "ok" and etat["google_images"] == "retired"
 
 
-def test_chat_et_vignettes_sans_google_meme_avec_les_anciennes_cles(monkeypatch):
+def test_chat_et_vignettes_sans_google_si_desactive(monkeypatch):
+    monkeypatch.setattr(app_module, "LEGACY_GOOGLE_IMAGES", False)
     from services import image_topics
 
     monkeypatch.setattr(image_topics, "_TOPIC_IMAGE_CACHE", {})
@@ -74,8 +75,21 @@ def test_chat_et_vignettes_sans_google_meme_avec_les_anciennes_cles(monkeypatch)
 
     photos = app_module.fetch_topic_images("Montre-moi des photos de Dakar")
     assert photos and photos[0]["url"].endswith("/Dakar.jpg")
+    assert photos[0]["gallery_query"] == "Dakar"
     client = app_module.app.test_client()
     vignette = client.get("/explorer-image?query=Dakar+test+transition&title=Dakar&w=500")
     assert vignette.get_json()["images"][0]["url"].endswith("/Dakar.jpg")
     assert "google" not in appels
     assert client.get("/health").get_json()["google_images"] == "disabled"
+
+
+def test_google_prioritaire_si_configure_sauf_desactivation(monkeypatch):
+    monkeypatch.delenv("TERANGA_LEGACY_GOOGLE_IMAGES", raising=False)
+    monkeypatch.setenv("GOOGLE_API_KEY", "cle-de-test")
+    monkeypatch.setenv("GOOGLE_CSE_ID", "cx-test")
+    assert app_module.google_images_enabled()
+    monkeypatch.setenv("TERANGA_LEGACY_GOOGLE_IMAGES", "false")
+    assert not app_module.google_images_enabled()
+    monkeypatch.delenv("TERANGA_LEGACY_GOOGLE_IMAGES")
+    monkeypatch.setenv("GOOGLE_CSE_ID", " ")
+    assert not app_module.google_images_enabled()
