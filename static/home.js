@@ -577,8 +577,9 @@ function addActs(col,text,itineraryEdit,shareToken,question){
 function addCityImage(col,image){
   const list=Array.isArray(image)?image:(image&&image.url?[image]:[]);
   const gallery=document.createElement('div');gallery.className='city-gallery';
+  // Ignorer les anciennes vignettes externes lors de la restauration de l’historique.
   list.slice(0,8).forEach(item=>{
-    if(!item||!item.url)return;
+    if(!item||!item.url||item.credit==='Google Images')return;
     const box=document.createElement('figure');box.className='city-pic';
     const img=document.createElement('img');
     const proxy=item.display_url||('/image-proxy?url='+encodeURIComponent(item.url));
@@ -590,17 +591,7 @@ function addCityImage(col,image){
     };
     box.append(img);gallery.appendChild(box);
   });
-  if(!gallery.children.length)return;
-  const query=String(list[0]?.gallery_query||'').trim();
-  if(query){
-    const link=document.createElement('a');
-    link.href='https://www.google.com/search?udm=2&q='+encodeURIComponent(query);
-    link.target='_blank';link.rel='noopener noreferrer';
-    link.textContent='Google Images';
-    link.setAttribute('aria-label',lang==='en'?'Google Images for '+query+' (new tab)':'Google Images pour '+query+' (nouvel onglet)');
-    gallery.appendChild(link);
-  }
-  col.appendChild(gallery);
+  if(gallery.children.length)col.appendChild(gallery);
 }
 // « Mon projet » intégré au chat : après une réponse sur un projet, un bouton
 // construit le plan (étapes, progression, pistes) directement dans la conversation.

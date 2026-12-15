@@ -12,7 +12,7 @@ from routes.explorer import register_explorer_routes
 from services.explorer import render_explorer_page
 from services.http_headers import add_security_headers
 from services.identity import rate_limit_identity
-from services.images import fetch_google_images, safe_image_fetch
+from services.images import safe_image_fetch
 from services.rate_limit import BoundedStore, allowed_request
 import services.trip_planner as trip_planner
 
@@ -143,37 +143,6 @@ def test_image_proxy_response_is_sandboxed_and_cacheable():
     assert response.headers["Cache-Control"] == "public, max-age=86400"
 
 
-# --- Google images URL hygiene ----------------------------------------------
-
-def test_google_images_drop_non_https_thumbnails_and_unsafe_pages():
-    import io
-    import json
-
-    payload = {
-        "items": [
-            {"title": "Dakar plage", "link": "https://a.example/1.jpg",
-             "image": {"thumbnailLink": "http://t.example/1", "contextLink": "https://a.example/dakar"}},
-            {"title": "Dakar corniche", "link": "https://a.example/2.jpg",
-             "image": {"thumbnailLink": "https://t.example/2", "contextLink": "javascript:alert(1)"}},
-            {"title": "Dakar ville", "link": "https://a.example/3.jpg",
-             "image": {"thumbnailLink": "https://t.example/3", "contextLink": "https://a.example/dakar-ville"}},
-        ]
-    }
-
-    class Resp(io.BytesIO):
-        def __enter__(self):
-            return self
-
-        def __exit__(self, *exc):
-            return False
-
-    def fake_urlopen(req, timeout=None):
-        return Resp(json.dumps(payload).encode())
-
-    images = fetch_google_images("Dakar", "key", "cx", limit=4, urlopen_fn=fake_urlopen)
-    assert [item["display_url"] for item in images] == ["https://t.example/3"]
-
-
 # --- Explorer ----------------------------------------------------------------
 
 def test_explorer_page_escapes_knowledge_values():
@@ -187,10 +156,10 @@ def test_explorer_page_escapes_knowledge_values():
 
 
 def test_explorer_image_results_are_cached_and_rate_guarded():
-    calls = {"google": 0, "guard": 0}
+    calls = {"commons": 0, "guard": 0}
 
-    def google(query, limit=4):
-        calls["google"] += 1
+    def commons(query, limit=4):
+        calls["commons"] += 1
         return [{"url": "https://x/1.jpg", "display_url": "https://x/1.jpg"}]
 
     def guard(bucket):
@@ -198,23 +167,23 @@ def test_explorer_image_results_are_cached_and_rate_guarded():
         return None
 
     flask_app = Flask(__name__)
-    register_explorer_routes(flask_app, {"places": [], "regions": []}, google, lambda *a, **k: [], lambda u: u, rate_guard=guard)
+    register_explorer_routes(flask_app, {"places": [], "regions": []}, commons, lambda u: u, rate_guard=guard)
     client = flask_app.test_client()
     for _ in range(3):
         assert client.get("/explorer-image?query=Goree").get_json()["images"]
-    assert calls == {"google": 1, "guard": 1}
+    assert calls == {"commons": 1, "guard": 1}
 
 
 def test_explorer_image_blocked_by_rate_guard():
     flask_app = Flask(__name__)
 
-    def google(query, limit=4):
-        raise AssertionError("Google should not be called when rate limited")
+    def commons(query, limit=4):
+        raise AssertionError("Commons ne doit pas être appelé après une limite de débit")
 
     def guard(bucket):
         return jsonify({"error": "limit"}), 429
 
-    register_explorer_routes(flask_app, {"places": [], "regions": []}, google, lambda *a, **k: [], lambda u: u, rate_guard=guard)
+    register_explorer_routes(flask_app, {"places": [], "regions": []}, commons, lambda u: u, rate_guard=guard)
     assert flask_app.test_client().get("/explorer-image?query=Goree").status_code == 429
 
 

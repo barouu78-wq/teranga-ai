@@ -37,7 +37,7 @@ def test_jamais_agrandie_ni_inventee():
 def _client():
     app = Flask(__name__)
     register_explorer_routes(
-        app, {"places": [], "regions": []}, lambda query, limit=4: [], lambda query, limit=4: [{"url": GRANDE}],
+        app, {"places": [], "regions": []}, lambda query, limit=4: [{"url": GRANDE}],
         image_proxy_url,
     )
     return app.test_client()

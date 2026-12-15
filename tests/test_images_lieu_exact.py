@@ -2,12 +2,10 @@
 
 Ces tests suivent le vrai chemin du chat (`app.fetch_topic_images`, base de connaissances
 réelle) avec des fournisseurs simulés qui ne renvoient rien : toutes les requêtes que
-Teranga enverrait à Google, Wikipédia et Commons sont enregistrées, puis vérifiées.
+Teranga enverrait à Wikipédia et Commons sont enregistrées, puis vérifiées.
 Aucun appel réseau.
 """
 
-import io
-import json
 import os
 import unicodedata
 
@@ -28,7 +26,13 @@ def requetes(monkeypatch):
     import services.image_topics as image_topics
 
     image_topics._TOPIC_IMAGE_CACHE.clear()
-    journal = {"google": [], "article": [], "commons": [], "city": []}
+    journal = {"article": [], "commons": [], "city": []}
+
+    # Simuler les sources dans l’ordre prévu sans dépendre de l’ordonnancement des threads.
+    def executer(jobs, logger, budget=None):
+        return {(source, titre): appel() for source, titre, appel in jobs}
+
+    monkeypatch.setattr(image_topics, "_run_parallel", executer)
 
     def fake(source):
         def call(title, limit=4):
@@ -36,7 +40,6 @@ def requetes(monkeypatch):
             return []
         return call
 
-    monkeypatch.setattr(app_module, "fetch_google_images", fake("google"))
     monkeypatch.setattr(app_module, "fetch_article_images", fake("article"))
     monkeypatch.setattr(app_module, "fetch_commons_images", fake("commons"))
     monkeypatch.setattr(app_module, "fetch_city_image", lambda title: journal["city"].append(title))
@@ -62,7 +65,7 @@ def _toutes(journal):
 
 def test_demande_dakar_ne_cherche_aucun_autre_lieu(requetes):
     journal = requetes("Montre-moi des photos de Dakar")
-    assert journal["google"] == ["Dakar"]
+    assert journal["commons"] == ["Dakar"]
     # Avant : les articles Wikipédia de Gorée et les recherches Commons de Rufisque
     # et Pikine complétaient la galerie de Dakar.
     for autre in ("goree", "rufisque", "pikine", "saly", "mbour"):
@@ -71,13 +74,13 @@ def test_demande_dakar_ne_cherche_aucun_autre_lieu(requetes):
 
 def test_demande_saly_ne_cherche_pas_dakar(requetes):
     journal = requetes("photos de la plage de Saly")
-    assert _norm(journal["google"][0]).startswith("saly")
+    assert _norm(journal["commons"][0]).startswith("saly")
     assert not any("dakar" in titre for titre in _toutes(journal)), journal
 
 
 def test_demande_goree_ne_cherche_pas_dakar(requetes):
     journal = requetes("montre-moi des photos de l'île de Gorée")
-    assert "goree" in _norm(journal["google"][0])
+    assert "goree" in _norm(journal["commons"][0])
     assert not any("dakar" in titre for titre in _toutes(journal)), journal
 
 
@@ -96,7 +99,7 @@ def test_demande_goree_ne_cherche_pas_dakar(requetes):
 ])
 def test_sous_localite_de_region_garde_son_nom(requetes, demande, attendu):
     journal = requetes(demande)
-    premiere = _norm(journal["google"][0])
+    premiere = _norm(journal["commons"][0])
     assert attendu in premiere, journal
     # Ni la région entière, ni un voisin de la même région.
     for region_ou_voisin in ("dakar", "thies", "fatick", "mbour", "saly", "tivaouane", "sokone"):
@@ -113,7 +116,7 @@ def test_theme_generique_reste_une_recherche_libre(requetes, demande, attendu):
     # Avant : « plages » (mot de la région Ziguinchor) renvoyait Ziguinchor, « savane »
     # Tambacounda… Un nom commun n'est ni un lieu ni un article Wikipédia du monde entier.
     journal = requetes(demande)
-    assert journal["google"] == [attendu]
+    assert journal["commons"] == [attendu]
     assert journal["article"] == []
     for region in ("ziguinchor", "tambacounda", "fatick", "sedhiou", "oussouye"):
         assert not any(region in titre for titre in _toutes(journal)), journal
@@ -149,7 +152,7 @@ def test_titres_de_la_base_pour_dakar_et_pikine():
     ("photos de Ziguinchor", "Ziguinchor Sénégal"),
 ])
 def test_alias_et_accents_donnent_le_meme_lieu(requetes, demande, attendu):
-    assert requetes(demande)["google"][0] == attendu
+    assert requetes(demande)["commons"][0] == attendu
 
 
 # ---------------------------------------------------------------------------
@@ -169,20 +172,20 @@ def test_alias_et_accents_donnent_le_meme_lieu(requetes, demande, attendu):
 ])
 def test_lieu_voisin_ne_prend_pas_le_dessus(requetes, demande, voulu, voisin):
     journal = requetes(demande)
-    assert voulu in _norm(journal["google"][0]), journal
+    assert voulu in _norm(journal["commons"][0]), journal
     assert not any(voisin in titre for titre in _toutes(journal)), journal
 
 
 def test_deux_lieux_demandes_suivent_l_ordre_de_la_phrase(requetes):
     # Avant : l'ordre du fichier de données décidait (Mbour avant Saly).
-    assert _norm(requetes("photos de Saly et de Mbour")["google"][0]).startswith("saly")
-    assert _norm(requetes("photos de Mbour et de Saly")["google"][0]).startswith("mbour")
+    assert _norm(requetes("photos de Saly et de Mbour")["commons"][0]).startswith("saly")
+    assert _norm(requetes("photos de Mbour et de Saly")["commons"][0]).startswith("mbour")
 
 
 def test_lieu_unique_apres_un_marqueur_reste_le_lieu_demande(requetes):
     # « près de Saly » est le seul lieu cité : on ne le perd pas.
-    assert _norm(requetes("photos près de Saly")["google"][0]).startswith("saly")
-    assert _norm(requetes("montre-moi des photos depuis Dakar")["google"][0]).startswith("dakar")
+    assert _norm(requetes("photos près de Saly")["commons"][0]).startswith("saly")
+    assert _norm(requetes("montre-moi des photos depuis Dakar")["commons"][0]).startswith("dakar")
 
 
 # ---------------------------------------------------------------------------
@@ -196,12 +199,11 @@ def test_cache_ne_melange_pas_dakar_et_pikine(monkeypatch):
     image_topics._TOPIC_IMAGE_CACHE.clear()
     appels = []
 
-    def google(title, limit=4):
+    def article(title, limit=4):
         appels.append(title)
         return [{"url": f"https://upload.wikimedia.org/{_norm(title).replace(' ', '_')}.jpg", "alt": title}]
 
-    monkeypatch.setattr(app_module, "fetch_google_images", google)
-    monkeypatch.setattr(app_module, "fetch_article_images", lambda title, limit=6: [])
+    monkeypatch.setattr(app_module, "fetch_article_images", article)
     monkeypatch.setattr(app_module, "fetch_commons_images", lambda title, limit=4: [])
     monkeypatch.setattr(app_module, "fetch_city_image", lambda title: None)
 
@@ -209,64 +211,11 @@ def test_cache_ne_melange_pas_dakar_et_pikine(monkeypatch):
     pikine = app_module.fetch_topic_images("photos de Pikine")
     assert [p["url"] for p in dakar] != [p["url"] for p in pikine]
     assert "pikine" in pikine[0]["url"] and "dakar" not in pikine[0]["url"]
-    assert len(appels) == 2
+    assert app_module.fetch_topic_images("photos de Dakar") == dakar
+    assert app_module.fetch_topic_images("photos de Pikine") == pikine
+    # Pikine a deux titres distincts. Aucune des recherches n'est relancée.
+    assert sorted(appels) == ["Dakar", "Pikine", "Pikine Sénégal"]
     image_topics._TOPIC_IMAGE_CACHE.clear()
-
-
-# ---------------------------------------------------------------------------
-# Classement Google : la photo du lieu précis passe avant la photo de la ville
-# ---------------------------------------------------------------------------
-
-def _google(requete, elements):
-    from services.images import fetch_google_images
-
-    corps = {"items": [
-        {"title": titre, "link": "https://img.example/" + titre.replace(" ", "_") + ".jpg",
-         "image": {"thumbnailLink": "https://encrypted-tbn0.gstatic.com/" + titre.replace(" ", "_"),
-                   "contextLink": page}}
-        for titre, page in elements
-    ]}
-    photos = fetch_google_images(requete, "k", "cx", limit=4,
-                                 urlopen_fn=lambda req, timeout=8: io.BytesIO(json.dumps(corps).encode()))
-    return [p["alt"] for p in photos]
-
-
-@pytest.mark.parametrize("requete,lieu,page", [
-    ("Marché Sandaga Dakar", "Marché Sandaga", "https://example.com/sandaga-market"),
-    ("Monument Renaissance africaine Dakar", "Monument de la Renaissance africaine", "https://example.com/monument"),
-    ("Pointe des Almadies Dakar", "Pointe des Almadies", "https://example.com/almadies"),
-    ("Musée Civilisations Noires Dakar", "Musée des Civilisations Noires", "https://example.com/mcn"),
-])
-def test_photo_du_lieu_precis_n_est_pas_ecartee_par_une_photo_de_la_ville(requete, lieu, page):
-    photos = _google(requete, [
-        ("Dakar skyline at night", "https://example.com/dakar-skyline"),
-        (lieu, page),
-        ("Plateau Dakar vue aérienne", "https://example.com/plateau-dakar"),
-    ])
-    # Avant : la photo du lieu (sans le mot « Dakar ») était éliminée et seules
-    # des photos générales de Dakar restaient.
-    assert lieu in photos
-    assert photos[0] == lieu
-
-
-def test_google_reconnait_st_louis_comme_saint_louis():
-    # « St Louis » est un lieu précis comme « Saint-Louis » : une photo d'une autre ville
-    # sans lien avec lui est écartée.
-    photos = _google("St Louis Sénégal", [
-        ("Dakar skyline at night", "https://example.com/dakar-skyline"),
-        ("St Louis du Sénégal, pirogues", "https://example.com/st-louis-pirogues"),
-    ])
-    assert photos == ["St Louis du Sénégal, pirogues"]
-
-
-def test_ville_seule_garde_son_classement():
-    # Sans lieu précis dans la requête, comportement inchangé : Dakar avant Saly.
-    photos = _google("Dakar", [
-        ("Plage de Saly", "https://www.flickr.com/photos/x/2"),
-        ("Corniche de Dakar", "https://commons.wikimedia.org/wiki/Corniche"),
-        ("Belle plage du Sénégal", "https://example.com/senegal"),
-    ])
-    assert photos == ["Corniche de Dakar"]
 
 
 # ---------------------------------------------------------------------------

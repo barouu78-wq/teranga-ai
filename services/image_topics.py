@@ -230,13 +230,7 @@ def _run_parallel(jobs, logger, budget=None):
     global _PHOTO_POOL
     if not jobs:
         return {}
-    if len(jobs) == 1:
-        kind, title, call = jobs[0]
-        try:
-            return {(kind, title): call()}
-        except Exception:
-            logger.exception("Erreur recherche photos %s pour %s", kind, title)
-            return {}
+    # Même un article seul doit respecter le délai pour laisser une chance à Commons.
     from concurrent.futures import ThreadPoolExecutor, wait
 
     if _PHOTO_POOL is None:
@@ -304,7 +298,6 @@ def fetch_topic_images(
     topic_wikipedia_titles: Callable[[object, int], Sequence[str]],
     knowledge_image_titles: Callable[[object, int], Sequence[str]] | None = None,
     fetch_commons_images: Callable[..., list[dict]],
-    fetch_google_images: Callable[..., list[dict]] | None = None,
     fetch_article_images: Callable[..., list[dict]] | None = None,
     fetch_city_image: Callable[[str], dict | None],
     image_proxy_url: Callable[[object], str],
@@ -324,7 +317,7 @@ def fetch_topic_images(
         previous = fetch_topic_images(
             message, knowledge, normalize=normalize, should_fetch_images=should_fetch_images,
             topic_wikipedia_titles=topic_wikipedia_titles, knowledge_image_titles=knowledge_image_titles,
-            fetch_commons_images=fetch_commons_images, fetch_google_images=fetch_google_images,
+            fetch_commons_images=fetch_commons_images,
             fetch_article_images=fetch_article_images, fetch_city_image=fetch_city_image,
             image_proxy_url=image_proxy_url, logger=logger, max_photos=max_photos, page=earlier,
         )
@@ -364,7 +357,6 @@ def fetch_topic_images(
         tuple(normalize(title) for title in titles[:4]),
         max_photos,
         page,
-        id(fetch_google_images),
         id(fetch_article_images),
         id(fetch_commons_images),
         id(fetch_city_image),
@@ -373,17 +365,13 @@ def fetch_topic_images(
     if cached is not None:
         return cached
 
-    def add(candidates, query, proxied):
+    def add(candidates, query):
         for photo in candidates or []:
             src = (photo or {}).get("url", "")
             if not src or src in seen_urls or len(photos) >= max_photos:
                 continue
             photo["search_query"] = query
-            # Le lien externe reprend un lieu identifié, jamais la question libre.
-            if specific_titles or discovered_titles:
-                photo["gallery_query"] = primary_title
-            if proxied:
-                photo["display_url"] = image_proxy_url(src)
+            photo["display_url"] = image_proxy_url(src)
             seen_urls.add(src)
             photos.append(photo)
 
@@ -393,7 +381,7 @@ def fetch_topic_images(
             return [dict(photo) for photo in photos]
         return None
 
-    # Étape 1, en parallèle : Google et les photos des articles Wikipédia des
+    # Étape 1, en parallèle pour les photos des articles Wikipédia des
     # lieux reconnus (choisies par des rédacteurs ; jamais pour une requête
     # libre comme « plage », dont l'article montrerait le monde entier).
     # Budget total (étapes 1 et 2) sous le délai d'attente du chat (12 s) : des
@@ -402,14 +390,11 @@ def fetch_topic_images(
     article_titles = [str(t or "").strip() for t in list(specific_titles or discovered_titles)[:2]]
     article_titles = [t for t in dict.fromkeys(article_titles) if t] if fetch_article_images else []
     jobs = []
-    if fetch_google_images:
-        jobs.append(("google", primary_title, lambda: fetch_google_images(primary_title, limit=pool)))
     for title in article_titles:
         jobs.append(("article", title, lambda title=title: fetch_article_images(title, limit=pool)))
     results = _run_parallel(jobs, logger)
-    add(results.get(("google", primary_title)), primary_title, proxied=False)
     for title in article_titles:
-        add(results.get(("article", title)), title, proxied=True)
+        add(results.get(("article", title)), title)
     if len(photos) >= 4:
         return finish()
 
@@ -422,7 +407,7 @@ def fetch_topic_images(
     jobs = [("commons", t, lambda t=t: fetch_commons_images(t, limit=4 * (page + 1))) for t in commons_titles]
     results = _run_parallel(jobs, logger, budget=min(PHOTO_SEARCH_BUDGET_SECONDS, remaining))
     for title in commons_titles:
-        add(results.get(("commons", title)), title, proxied=True)
+        add(results.get(("commons", title)), title)
     for title in commons_titles:
         if photos or time.monotonic() >= deadline:
             break
@@ -431,5 +416,5 @@ def fetch_topic_images(
         except Exception:
             logger.exception("Erreur fallback photo pour %s", title)
             fallback = None
-        add([fallback] if fallback else [], title, proxied=True)
+        add([fallback] if fallback else [], title)
     return finish()

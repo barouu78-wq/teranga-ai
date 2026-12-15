@@ -12,12 +12,10 @@ from services.explorer import render_explorer_page
 from services.images import THUMB_STEPS, smaller_thumb
 
 IMAGE_CACHE_TTL = 6 * 60 * 60
-# Aucune photo trouvée : on ne réinterroge pas Google/Wikipédia pendant 15 min
-# (quota Google préservé), sans figer une panne passagère trop longtemps.
 EMPTY_CACHE_TTL = 15 * 60
 IMAGE_CACHE_MAX = 512
 # Ne pas resservir les anciennes photos Google après la transition.
-_REDIS_PREFIX = "teranga:explorer-img:v2:"
+_REDIS_PREFIX = "teranga:explorer-img:v3:"
 
 
 def article_titles(title, region_names=()):
@@ -38,14 +36,12 @@ def article_titles(title, region_names=()):
     return titles
 
 
-def register_explorer_routes(app, knowledge, fetch_google_images, fetch_commons_images, image_proxy_url, rate_guard=None, fetch_article_images=None, redis_client=None):
+def register_explorer_routes(app, knowledge, fetch_commons_images, image_proxy_url, rate_guard=None, fetch_article_images=None, redis_client=None):
     region_names = [str(r.get("name", "")) for r in knowledge.get("regions", []) if isinstance(r, dict)]
     places_by_name = {
         str(p.get("name", "")).casefold(): p for p in knowledge.get("places", []) if isinstance(p, dict) and p.get("name")
     }
-    # Chaque visite de l'Explorer demande une galerie par lieu : le cache évite
-    # de dépenser le quota Google sur les mêmes recherches. Avec Redis, il est
-    # partagé entre les workers et survit aux redéploiements.
+    # Redis partage les galeries entre les workers et les conserve après un déploiement.
     cache = OrderedDict()
     cache_lock = threading.Lock()
 
@@ -108,17 +104,13 @@ def register_explorer_routes(app, knowledge, fetch_google_images, fetch_commons_
             return []
 
     def find_images(query, title):
-        # 1. Compatibilité des installations qui utilisent encore Google Images.
-        images = _try("google", fetch_google_images, query)
-        if images:
-            return images, "google"
-        # 2. Photos de l'article Wikipédia du lieu (nom complet, puis nom court).
+        # 1. Photos de l'article Wikipédia du lieu (nom complet, puis nom court).
         if title and fetch_article_images:
             for article in article_titles(title, region_names):
                 images = _try("article", fetch_article_images, article)
                 if images:
                     return images, "article"
-        # 3. Recherche Commons : la requête demandée, puis les autres requêtes
+        # 2. Recherche Commons : la requête demandée, puis les autres requêtes
         #    prévues pour ce lieu dans la base, puis « <nom> Sénégal ».
         place = places_by_name.get(str(title or "").casefold())
         queries = [query]

@@ -10,7 +10,7 @@ Teranga AI combine une conversation courte et naturelle avec des données struct
 ## ✨ Ce que fait Teranga AI
 
 - 🗺️ **Explorer le Sénégal** — 14 régions et des fiches de lieux avec coordonnées et liens cartographiques.
-- 📸 **Photos de lieux** — Google Images en priorité quand le projet y a accès, avec Wikipédia et Wikimedia Commons en secours. Les galeries de lieux proposent aussi un lien direct vers Google Images.
+- 📸 **Photos de lieux** — Les photos du chat et des galeries proviennent de Wikipédia et Wikimedia Commons.
 - 🍲 **Cuisine sénégalaise** — spécialités et repères par région ou quartier.
 - 🏛️ **Culture & histoire** — personnalités, patrimoine, traditions et repères historiques.
 - 🤖 **Assistant IA** — réponses en français, anglais et wolof (le pulaar reste compris côté serveur mais n’est plus proposé dans le sélecteur).
@@ -86,7 +86,7 @@ Voir .env.example pour les variables attendues :
 - ALLOWED_ORIGINS, SITE_URL, TRUST_PROXY
 - OPENAI_MODEL
 - REDIS_URL
-- Avec `GOOGLE_API_KEY` et `GOOGLE_CSE_ID`, les recherches utilisent Google avant le 1er janvier 2027 à 00 h UTC. `TERANGA_LEGACY_GOOGLE_IMAGES=false` permet de désactiver ces appels. Dans `/health`, `configured` indique une configuration présente, sans prouver le droit d'accès. Un refus d'accès (`access_denied`, pause de 7 jours) ou un quota atteint (`paused`, 6 heures) laisse les photos à Wikipédia et Commons. À [la fermeture annoncée par Google](https://developers.google.com/custom-search/v1/overview), les appels cessent automatiquement (`retired`). Le lien Google Images reste disponible sans clé et ne lance la recherche externe qu'au clic.
+- Les galeries utilisent Wikipédia et Wikimedia Commons sans clé d’API.
 - quotas optionnels : TRIP_*, PRACTICAL_*, EXPLORER_IMAGE_*
 - ANALYTICS_SCRIPT_URL, ANALYTICS_SITE_ID : mesure d’audience sans cookie (Plausible, Umami), désactivée par défaut
 
