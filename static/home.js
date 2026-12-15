@@ -590,7 +590,17 @@ function addCityImage(col,image){
     };
     box.append(img);gallery.appendChild(box);
   });
-  if(gallery.children.length)col.appendChild(gallery);
+  if(!gallery.children.length)return;
+  const query=String(list[0]?.gallery_query||'').trim();
+  if(query){
+    const link=document.createElement('a');
+    link.href='https://www.google.com/search?udm=2&q='+encodeURIComponent(query);
+    link.target='_blank';link.rel='noopener noreferrer';
+    link.textContent='Google Images';
+    link.setAttribute('aria-label',lang==='en'?'Google Images for '+query+' (new tab)':'Google Images pour '+query+' (nouvel onglet)');
+    gallery.appendChild(link);
+  }
+  col.appendChild(gallery);
 }
 // « Mon projet » intégré au chat : après une réponse sur un projet, un bouton
 // construit le plan (étapes, progression, pistes) directement dans la conversation.

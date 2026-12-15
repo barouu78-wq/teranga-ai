@@ -379,6 +379,9 @@ def fetch_topic_images(
             if not src or src in seen_urls or len(photos) >= max_photos:
                 continue
             photo["search_query"] = query
+            # Le lien externe reprend un lieu identifié, jamais la question libre.
+            if specific_titles or discovered_titles:
+                photo["gallery_query"] = primary_title
             if proxied:
                 photo["display_url"] = image_proxy_url(src)
             seen_urls.add(src)
