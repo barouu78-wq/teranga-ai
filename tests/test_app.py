@@ -295,6 +295,11 @@ def test_photo_request_prefers_google_images_and_returns_multiple(monkeypatch):
 
 def test_photo_request_routes_to_wikimedia_image(monkeypatch):
     import app as app_module
+    from services import image_topics
+
+    # Atteindre le dernier recours sans réutiliser une réponse de Dakar du test précédent.
+    monkeypatch.setattr(image_topics, "_TOPIC_IMAGE_CACHE", {})
+    monkeypatch.setattr(app_module, "fetch_article_images", lambda title, limit=4: [])
 
     calls = []
 
@@ -512,6 +517,11 @@ def test_image_proxy_url_is_same_origin():
 
 def test_photo_request_continues_after_wikimedia_lookup_error(monkeypatch):
     import app as app_module
+    from services import image_topics
+
+    # Atteindre le dernier recours sans réutiliser une réponse de Dakar du test précédent.
+    monkeypatch.setattr(image_topics, "_TOPIC_IMAGE_CACHE", {})
+    monkeypatch.setattr(app_module, "fetch_article_images", lambda title, limit=4: [])
 
     calls = []
 
@@ -659,7 +669,7 @@ def test_system_routes_expose_expected_contracts():
     health = client.get("/health")
     assert health.status_code == 200
     assert {k: v for k, v in health.get_json().items() if k != "google_images"} == {"status": "ok", "service": "teranga-ai", "redis": "disabled"}
-    assert health.get_json()["google_images"] in {"configured", "missing"}
+    assert health.get_json()["google_images"] == "disabled"
 
     manifest = client.get("/manifest.webmanifest")
     assert manifest.status_code == 200

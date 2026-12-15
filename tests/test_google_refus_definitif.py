@@ -11,6 +11,7 @@ import io
 import json
 import logging
 import os
+from datetime import datetime, timezone
 from urllib.error import HTTPError
 
 import pytest
@@ -57,6 +58,9 @@ class FakeRedis:
 
 @pytest.fixture
 def google(monkeypatch):
+    monkeypatch.setattr(app_module, "LEGACY_GOOGLE_IMAGES", True)
+    # Rejouer le comportement des refus avant la fermeture du service.
+    monkeypatch.setattr(app_module.time, "time", lambda: datetime(2026, 12, 15, tzinfo=timezone.utc).timestamp())
     redis = FakeRedis()
     monkeypatch.setattr(app_module, "GOOGLE_API_KEY", "cle-de-test-123")
     monkeypatch.setattr(app_module, "GOOGLE_CSE_ID", "cx-test")
@@ -196,6 +200,6 @@ def test_la_fin_de_la_pause_dans_redis_est_vue_dans_la_minute(monkeypatch, googl
     assert not app_module.google_images_paused()
 
 
-def test_sans_cle_google_le_statut_reste_missing(monkeypatch):
+def test_sans_cle_google_le_statut_reste_missing(monkeypatch, google):
     monkeypatch.setattr(app_module, "GOOGLE_API_KEY", "")
     assert app_module.google_images_status() == "missing"

@@ -16,7 +16,8 @@ IMAGE_CACHE_TTL = 6 * 60 * 60
 # (quota Google préservé), sans figer une panne passagère trop longtemps.
 EMPTY_CACHE_TTL = 15 * 60
 IMAGE_CACHE_MAX = 512
-_REDIS_PREFIX = "teranga:explorer-img:"
+# Ne pas resservir les anciennes photos Google après la transition.
+_REDIS_PREFIX = "teranga:explorer-img:v2:"
 
 
 def article_titles(title, region_names=()):
@@ -107,7 +108,7 @@ def register_explorer_routes(app, knowledge, fetch_google_images, fetch_commons_
             return []
 
     def find_images(query, title):
-        # 1. Google Images (meilleures photos).
+        # 1. Compatibilité des installations qui utilisent encore Google Images.
         images = _try("google", fetch_google_images, query)
         if images:
             return images, "google"
