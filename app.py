@@ -6,6 +6,7 @@ import re
 import secrets
 import threading
 import time
+from datetime import datetime, timezone
 from functools import lru_cache, wraps
 from pathlib import Path
 from urllib.error import HTTPError
@@ -409,6 +410,9 @@ def fetch_article_images(title, limit=6):
     return _fetch_article_images(title, limit, usable_wiki_image, image_proxy_url, urlopen)
 
 
+# Fin de Custom Search JSON API. Vérifier la date à chaque demande, même sans redémarrage.
+# https://developers.google.com/custom-search/v1/overview
+GOOGLE_IMAGES_END = datetime(2027, 1, 1, tzinfo=timezone.utc).timestamp()
 GOOGLE_PAUSE_SECONDS = 6 * 60 * 60
 # Refus d'accès au projet (« This project does not have the access to Custom Search JSON API ») : l'API est
 # fermée aux nouveaux clients (fin annoncée au 1er janvier 2027). Réessayer toutes les 6 h ne change rien ;
@@ -464,7 +468,9 @@ def google_images_paused() -> bool:
 
 
 def google_images_status() -> str:
-    """État lisible pour /health : missing, configured, paused (quota) ou access_denied (projet refusé)."""
+    """État de la recherche Google pour /health et le choix de la source des photos."""
+    if time.time() >= GOOGLE_IMAGES_END:
+        return "retired"
     if not GOOGLE_API_KEY or not GOOGLE_CSE_ID:
         return "missing"
     if google_images_paused():
@@ -503,7 +509,7 @@ def _pause_google_images(exc) -> None:
 
 
 def fetch_google_images(title, limit=4):
-    if not GOOGLE_API_KEY or not GOOGLE_CSE_ID or google_images_paused():
+    if google_images_status() != "configured":
         return []
     try:
         return _fetch_google_images(title, GOOGLE_API_KEY, GOOGLE_CSE_ID, limit, urlopen)

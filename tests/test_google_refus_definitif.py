@@ -11,6 +11,7 @@ import io
 import json
 import logging
 import os
+from datetime import datetime, timezone
 from urllib.error import HTTPError
 
 import pytest
@@ -57,6 +58,8 @@ class FakeRedis:
 
 @pytest.fixture
 def google(monkeypatch):
+    # Rejouer le comportement des refus avant la fermeture du service.
+    monkeypatch.setattr(app_module.time, "time", lambda: datetime(2026, 12, 15, tzinfo=timezone.utc).timestamp())
     redis = FakeRedis()
     monkeypatch.setattr(app_module, "GOOGLE_API_KEY", "cle-de-test-123")
     monkeypatch.setattr(app_module, "GOOGLE_CSE_ID", "cx-test")
