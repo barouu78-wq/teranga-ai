@@ -16,16 +16,14 @@ def photo_client(monkeypatch):
     image_topics._TOPIC_IMAGE_CACHE.clear()
     state = {"photos": True, "queries": []}
 
-    def fake_google(title, limit=4):
+    def fake_commons(title, limit=4):
         state["queries"].append(title)
         if not state["photos"]:
             return []
         return [{"url": f"https://upload.wikimedia.org/{i}.jpg", "display_url": f"/og.png?{i}", "alt": title} for i in range(3)]
 
-    monkeypatch.setattr(app_module, "GOOGLE_API_KEY", "k")
-    monkeypatch.setattr(app_module, "GOOGLE_CSE_ID", "cx")
-    monkeypatch.setattr(app_module, "fetch_google_images", fake_google)
-    monkeypatch.setattr(app_module, "fetch_commons_images", lambda title, limit=4: [])
+    monkeypatch.setattr(app_module, "fetch_article_images", lambda title, limit=4: [])
+    monkeypatch.setattr(app_module, "fetch_commons_images", fake_commons)
     monkeypatch.setattr(app_module, "fetch_city_image", lambda title: None)
     client = app_module.app.test_client()
     token = client.get("/csrf", base_url="https://teranga-ai.fr").get_json()["token"]

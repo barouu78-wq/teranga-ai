@@ -3,7 +3,7 @@
 Signalé par le propriétaire le 24 octobre 2026 : « Quand je lui demande plus de photos, il me renvoie la même chose ».
 Deux causes : le bouton « Plus de photos » (et « D'autres photos ») envoyait une demande sans sujet, cherchée telle
 quelle (« Voici quelques photos pour « Plus de photos » ») ; et « Encore des photos de Gorée » refaisait la même
-recherche, donc la même galerie. Comme en production (Google refusé, photos des articles Wikipédia), les faux
+recherche, donc la même galerie. Comme pour les photos des articles Wikipédia, les faux
 fournisseurs ci-dessous n'ont qu'un nombre fini de photos.
 """
 
@@ -102,7 +102,6 @@ def galerie(monkeypatch):
         return [{"url": f"https://upload.wikimedia.org/commons/{slug}/{i}.jpg", "alt": title}
                 for i in range(min(limit, state["commons"]))]
 
-    monkeypatch.setattr(app_module, "fetch_google_images", lambda title, limit=4: [])
     monkeypatch.setattr(app_module, "fetch_article_images", fake_article)
     monkeypatch.setattr(app_module, "fetch_commons_images", fake_commons)
     monkeypatch.setattr(app_module, "fetch_city_image", lambda title: None)

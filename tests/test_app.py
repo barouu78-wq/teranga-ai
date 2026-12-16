@@ -271,26 +271,30 @@ def test_commons_image_lookup_returns_real_wikimedia_url(monkeypatch):
     assert result["alt"] == "Vue de Dakar"
 
 
-def test_photo_request_prefers_google_images_and_returns_multiple(monkeypatch):
+def test_photo_request_prefers_wikipedia_and_returns_multiple(monkeypatch):
     import app as app_module
 
-    google_calls = []
-    def fake_google(title, limit=4):
-        google_calls.append((title, limit))
+    from services import image_topics
+
+    monkeypatch.setattr(image_topics, "_TOPIC_IMAGE_CACHE", {})
+    article_calls = []
+
+    def fake_article(title, limit=4):
+        article_calls.append((title, limit))
         return [
-            {"url": f"https://images.example/{i}.jpg", "alt": f"Dakar {i}", "credit": "Google Images"}
+            {"url": f"https://upload.wikimedia.org/{i}.jpg", "alt": f"Dakar {i}", "credit": "Wikimédia Commons"}
             for i in range(8)
         ]
 
-    monkeypatch.setattr(app_module, "fetch_google_images", fake_google)
+    monkeypatch.setattr(app_module, "fetch_article_images", fake_article)
     monkeypatch.setattr(app_module, "fetch_commons_images", lambda *args, **kwargs: [])
     monkeypatch.setattr(app_module, "fetch_city_image", lambda title: None)
     monkeypatch.setattr(app_module, "topic_wikipedia_titles", lambda message, limit=4: [])
 
     images = app_module.fetch_topic_images("Montre-moi des photos de Dakar")
     assert len(images) == 8
-    assert google_calls == [("Dakar", 8)]
-    assert all(item["credit"] == "Google Images" for item in images)
+    assert article_calls == [("Dakar", 8)]
+    assert all(item["credit"] == "Wikimédia Commons" for item in images)
 
 
 def test_photo_request_routes_to_wikimedia_image(monkeypatch):
@@ -668,8 +672,7 @@ def test_system_routes_expose_expected_contracts():
 
     health = client.get("/health")
     assert health.status_code == 200
-    assert {k: v for k, v in health.get_json().items() if k != "google_images"} == {"status": "ok", "service": "teranga-ai", "redis": "disabled"}
-    assert health.get_json()["google_images"] == "disabled"
+    assert health.get_json() == {"status": "ok", "service": "teranga-ai", "redis": "disabled"}
 
     manifest = client.get("/manifest.webmanifest")
     assert manifest.status_code == 200

@@ -60,12 +60,12 @@ def test_fetch_topic_images_prefers_specific_place_queries_and_deduplicates():
     assert all(item["search_query"] == "Île de Gorée waterfront" for item in result)
 
 
-def test_fetch_topic_images_prefers_google_and_can_return_eight_images():
-    google_calls = []
+def test_fetch_topic_images_prefers_article_and_can_return_eight_images():
+    article_calls = []
     commons_calls = []
 
-    def google(title, limit=8):
-        google_calls.append((title, limit))
+    def article(title, limit=8):
+        article_calls.append((title, limit))
         return [{"url": f"https://images.example/{i}.jpg", "display_url": f"https://thumb.example/{i}.jpg"} for i in range(8)]
 
     def commons(title, limit=4):
@@ -80,13 +80,13 @@ def test_fetch_topic_images_prefers_google_and_can_return_eight_images():
         should_fetch_images=lambda value: True,
         topic_wikipedia_titles=lambda value, limit: [],
         fetch_commons_images=commons,
-        fetch_google_images=google,
+        fetch_article_images=article,
         fetch_city_image=lambda title: None,
         image_proxy_url=lambda src: src,
         logger=type("Logger", (), {"exception": lambda *args: None})(),
     )
 
-    assert google_calls == [("Dakar", 8)]
+    assert article_calls == [("Dakar", 8)]
     assert commons_calls == []
     assert len(result) == 8
     assert {item["search_query"] for item in result} == {"Dakar"}
@@ -125,7 +125,6 @@ def test_article_photos_come_before_raw_commons_search():
         topic_wikipedia_titles=lambda m, n: ["Dakar"],
         knowledge_image_titles=lambda m, n: [],
         fetch_commons_images=commons,
-        fetch_google_images=lambda t, limit=4: [],
         fetch_article_images=article,
         fetch_city_image=lambda t: None,
         image_proxy_url=lambda u: "/image-proxy?url=" + u,
@@ -180,17 +179,16 @@ def test_photo_sources_run_in_parallel_within_budget():
         should_fetch_images=lambda m: True,
         topic_wikipedia_titles=lambda m, n: ["Kaolack", "Saloum"],
         knowledge_image_titles=lambda m, n: [],
-        fetch_commons_images=slow(0.1, []),
-        fetch_google_images=slow(0.4, [{"url": "https://g/1.jpg"}]),
+        fetch_commons_images=slow(0.1, [{"url": "https://upload.wikimedia.org/4.jpg"}]),
         fetch_article_images=slow(0.4, [{"url": "https://upload.wikimedia.org/k%d.jpg" % i} for i in range(3)]),
         fetch_city_image=lambda t: None,
         image_proxy_url=lambda u: u,
         logger=__import__("logging").getLogger("test"),
     )
     elapsed = time.perf_counter() - started
-    # Google + 2 articles en parallèle : ~0,4 s et non 1,2 s.
+    # Les deux articles sont cherchés en parallèle puis Commons complète la galerie.
     assert elapsed < 0.9
-    assert photos[0]["url"] == "https://g/1.jpg" and len(photos) == 4
+    assert photos[-1]["url"] == "https://upload.wikimedia.org/4.jpg" and len(photos) == 4
 
 
 def test_slow_photo_source_is_abandoned_after_budget(monkeypatch):
@@ -208,8 +206,7 @@ def test_slow_photo_source_is_abandoned_after_budget(monkeypatch):
         topic_wikipedia_titles=lambda m, n: ["Thiès"],
         knowledge_image_titles=lambda m, n: [],
         fetch_commons_images=lambda t, limit=4: [{"url": "https://upload.wikimedia.org/c.jpg"}],
-        fetch_google_images=lambda t, limit=4: time.sleep(2) or [],
-        fetch_article_images=lambda t, limit=4: [],
+        fetch_article_images=lambda t, limit=4: time.sleep(2) or [],
         fetch_city_image=lambda t: None,
         image_proxy_url=lambda u: u,
         logger=__import__("logging").getLogger("test"),

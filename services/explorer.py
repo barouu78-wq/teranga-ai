@@ -10,15 +10,13 @@ from services.site_layout import HEAD_ASSETS, asset_url, site_footer, site_heade
 def render_explorer_page(places, regions, selected_region=""):
     cards = []
     for place in places:
-        photo = str((place.get("image_queries") or [place.get("name", "")])[0])
         cards.append(
-            '<article data-place="{name}" data-region="{region}" data-summary="{summary}" data-lat="{lat}" data-lon="{lon}"><div class="gallery" data-query="{photo}" data-title="{name}"><div class="gallery-track"></div><div class="gallery-info"><span class="gallery-credit">Wikimedia Commons</span>'
-            '<a href="https://www.google.com/search?udm=2&amp;q={search}" target="_blank" rel="noopener noreferrer" aria-label="Google Images pour {name} (nouvel onglet)">Google Images</a></div></div><small>{type} · {region}</small><h2>{name}</h2><p>{summary}</p>'
+            '<article data-place="{name}" data-region="{region}" data-summary="{summary}" data-lat="{lat}" data-lon="{lon}"><div class="gallery" data-query="{photo}" data-title="{name}"><div class="gallery-track"></div><div class="gallery-credit">Wikimedia Commons</div></div><small>{type} · {region}</small><h2>{name}</h2><p>{summary}</p>'
             '<div class="place-actions"><a class="primary" href="/lieux/{pid}">Fiche du lieu</a><a href="/?q={query}" data-place-action="chat">Demander à Teranga</a><a href="/trip-planner" data-place-action="plan">Planifier</a>'
             '<a href="https://www.openstreetmap.org/?mlat={lat}&mlon={lon}" target="_blank" rel="noopener">Carte</a></div></article>'.format(
                 type=escape(TYPE_LABELS.get(str(place.get("type", "")), "Lieu")), region=escape(str(place.get("region", ""))),
                 name=escape(str(place.get("name", ""))),
-                photo=escape(photo), search=quote(photo, safe=""),
+                photo=escape(str((place.get("image_queries") or [place.get("name", "")])[0])),
                 summary=escape(str(place.get("summary", ""))),
                 query=escape(quote("Parle-moi de " + str(place.get("name", "")))),
                 lat=escape(str(place.get("latitude", ""))), lon=escape(str(place.get("longitude", ""))),
@@ -58,9 +56,7 @@ def render_explorer_page(places, regions, selected_region=""):
 .gallery.empty .gallery-track{align-items:center;justify-content:center;background:linear-gradient(135deg,var(--surface-2),var(--bg))}
 .gallery.empty .gallery-track::after{content:"Photo indisponible";color:var(--muted);font-size:13px}
 .gallery.empty .gallery-credit{visibility:hidden}
-.gallery-info{display:flex;align-items:center;justify-content:space-between;gap:8px;padding:0 14px}
-.gallery-info a{display:inline-flex;align-items:center;min-height:44px;white-space:nowrap;color:var(--ink);font-size:13px;text-underline-offset:3px}
-.gallery-credit{color:var(--muted);font-size:11px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.gallery-credit{padding:5px 14px;color:var(--muted);font-size:11px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
 .grid article small{padding:12px 16px 0;color:var(--gold);font-size:12px;font-weight:700;letter-spacing:.06em;text-transform:uppercase}
 .grid article h2{margin:4px 16px 6px;font-size:21px}
 .grid article p{flex:1;margin:0 16px 14px;color:var(--muted);font-size:15px}
