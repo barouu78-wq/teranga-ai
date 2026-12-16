@@ -43,8 +43,6 @@ _INTENT_PATTERNS = {
     "finance": ("argent", "financement", "budget", "revenus", "salaire", "épargne", "epargne", "investir", "crédit", "credit", "prêt", "pret"),
 }
 
-_DYNAMIC_INTENTS = {"trip_planning", "weather", "transport", "restaurant", "photos", "career", "finance", "project", "health"}
-
 _LOCATION_ALIASES = {
     "dakar": ("dakar", *WOLOF_PLACE_NAMES),
     "goree": ("goree", "gorée", "ile de goree", "île de gorée"),

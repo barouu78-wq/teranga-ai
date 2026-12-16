@@ -4,11 +4,12 @@
 .github
 
 # Python
-__pycache__/
-*.py[cod]
-*.pyo
+**/__pycache__/
+**/*.py[cod]
 .pytest_cache/
 .coverage
+.coverage.*
+coverage.xml
 htmlcov/
 .mypy_cache/
 .ruff_cache/
@@ -19,9 +20,13 @@ venv/
 env/
 .env
 .env.*
-!.env.example
 
-# Tests and local tooling
+# Documentation et outils de développement hors du serveur
+.claude/
+docs/
+AGENTS.md
+CLAUDE.md
+graphify-out/
 tests/
 pytest.ini
 

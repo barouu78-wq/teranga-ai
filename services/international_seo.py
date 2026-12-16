@@ -252,9 +252,6 @@ def localized_sitemap_urls(site_url):
         if not (lang == "fr" and topic in FR_EQUIVALENTS)
     ]
 
-def localized_routes():
-    return {(lang, topic) for lang in LANGS for topic in TOPICS if not (lang == "fr" and topic in FR_EQUIVALENTS)}
-
 
 # --- Rich topic-specific content layer ---
 TOPIC_VALUE = {

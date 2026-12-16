@@ -37,6 +37,15 @@ def test_dockerignore_excludes_local_and_test_files():
     assert ".github" in dockerignore
 
 
+def test_contexte_docker_sans_guides_internes_ni_caches_de_developpement():
+    exclusions = (ROOT / ".dockerignore").read_text(encoding="utf-8").splitlines()
+    for chemin in (".claude/", "docs/", "graphify-out/", ".coverage.*", "coverage.xml", "**/__pycache__/"):
+        assert chemin in exclusions
+    assert "!.env.example" not in exclusions
+    for dossier in ("data/", "templates/", "static/", "services/", "routes/"):
+        assert dossier not in exclusions
+
+
 def test_production_secret_contract_is_present():
     from pathlib import Path
 
