@@ -13,6 +13,7 @@ from services.images import THUMB_STEPS, smaller_thumb
 
 IMAGE_CACHE_TTL = 6 * 60 * 60
 EMPTY_CACHE_TTL = 15 * 60
+ERROR_CACHE_TTL = 60
 IMAGE_CACHE_MAX = 512
 # Ne pas resservir les anciennes photos Google après la transition.
 _REDIS_PREFIX = "teranga:explorer-img:v3:"
@@ -64,13 +65,13 @@ def register_explorer_routes(app, knowledge, fetch_commons_images, image_proxy_u
                     if isinstance(images, list):
                         images = [dict(item) for item in images if isinstance(item, dict)]
                         # Copie locale : les visites suivantes évitent un aller-retour Redis.
-                        ttl = IMAGE_CACHE_TTL if images else EMPTY_CACHE_TTL
                         try:
-                            remaining = int(redis_client.ttl(_redis_key(key)))
-                            ttl = remaining if remaining > 0 else ttl
-                        # La durée Redis est facultative : on garde la valeur par défaut.
-                        except Exception:  # nosec B110
-                            pass
+                            ttl = int(redis_client.ttl(_redis_key(key)))
+                        except Exception:
+                            # Sans durée fiable, servir la réponse sans prolonger la panne en mémoire.
+                            return images
+                        if ttl <= 0:
+                            return images
                         with cache_lock:
                             cache[key] = (now + ttl, [dict(item) for item in images])
                             cache.move_to_end(key)
@@ -81,9 +82,8 @@ def register_explorer_routes(app, knowledge, fetch_commons_images, image_proxy_u
                 app.logger.warning("explorer-image redis get failed")
         return None
 
-    def store_images(query, images):
+    def store_images(query, images, ttl):
         key = query.casefold()
-        ttl = IMAGE_CACHE_TTL if images else EMPTY_CACHE_TTL
         with cache_lock:
             cache[key] = (time.time() + ttl, [dict(item) for item in images])
             cache.move_to_end(key)
@@ -95,21 +95,24 @@ def register_explorer_routes(app, knowledge, fetch_commons_images, image_proxy_u
             except Exception:
                 app.logger.warning("explorer-image redis set failed")
 
-    def _try(source, fn, *args):
-        try:
-            return fn(*args, limit=4) or []
-        except Exception as exc:
-            # Code HTTP inclus (403 = accès refusé, 429 = quota) pour le diagnostic.
-            app.logger.warning("explorer-image %s: %s %s", source, type(exc).__name__, getattr(exc, "code", ""))
-            return []
-
     def find_images(query, title):
+        failed = False
+
+        def _try(source, fn, term):
+            nonlocal failed
+            try:
+                return fn(term, limit=4) or []
+            except Exception as exc:
+                failed = True
+                app.logger.warning("explorer-image %s: %s %s", source, type(exc).__name__, getattr(exc, "code", ""))
+                return []
+
         # 1. Photos de l'article Wikipédia du lieu (nom complet, puis nom court).
         if title and fetch_article_images:
             for article in article_titles(title, region_names):
                 images = _try("article", fetch_article_images, article)
                 if images:
-                    return images, "article"
+                    return images, IMAGE_CACHE_TTL
         # 2. Recherche Commons : la requête demandée, puis les autres requêtes
         #    prévues pour ce lieu dans la base, puis « <nom> Sénégal ».
         place = places_by_name.get(str(title or "").casefold())
@@ -122,8 +125,12 @@ def register_explorer_routes(app, knowledge, fetch_commons_images, image_proxy_u
             if images:
                 for item in images:
                     item["display_url"] = image_proxy_url(item.get("url", ""))
-                return images, "commons"
-        return [], "none"
+                return images, IMAGE_CACHE_TTL
+        if failed:
+            # Laisser souffler la source sans conclure que le lieu est sans photo.
+            return [], ERROR_CACHE_TTL
+        app.logger.info("explorer-image none query=%r title=%r", query, title)
+        return [], EMPTY_CACHE_TTL
 
     def sized(images):
         """Vignettes plus étroites quand la page le demande (?w=500 : cartes de l'accueil) ; le cache garde la grande."""
@@ -158,11 +165,8 @@ def register_explorer_routes(app, knowledge, fetch_commons_images, image_proxy_u
             blocked = rate_guard("explorer_image")
             if blocked is not None:
                 return blocked
-        images, source = find_images(query, title)
-        if source == "none":
-            # Visible dans les journaux : quels lieux n'ont aucune photo.
-            app.logger.info("explorer-image none query=%r title=%r", query, title)
-        store_images(cache_name, images)
+        images, ttl = find_images(query, title)
+        store_images(cache_name, images, ttl)
         return jsonify({"images": sized(images)})
 
     @app.get("/explorer")
