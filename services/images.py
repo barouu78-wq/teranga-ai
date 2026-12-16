@@ -63,6 +63,14 @@ def _photo_matches_query(query, page_title, description):
     return True
 
 
+def _mediawiki_response(resp):
+    """MediaWiki peut signaler une erreur dans le JSON même avec un statut HTTP 200."""
+    data = json.loads(resp.read().decode("utf-8"))
+    if data.get("error") or data.get("errors"):
+        raise OSError("Erreur de recherche MediaWiki")
+    return data
+
+
 def fetch_commons_images(title, limit=4, image_validator=None, display_url_builder=None, urlopen_fn=None):
     query = normalize_place_query(title)
     if not query:
@@ -99,7 +107,7 @@ def fetch_commons_images(title, limit=4, image_validator=None, display_url_build
     )
     opener = urlopen_fn or urlopen
     with opener(req, timeout=5) as resp:
-        data = json.loads(resp.read().decode("utf-8"))
+        data = _mediawiki_response(resp)
 
     validate = image_validator or (lambda src: str(src or ""))
     out, seen = [], set()
@@ -172,7 +180,7 @@ def _lead_image_page_url(article, opener, lang="fr"):
                   headers={"User-Agent": wikimedia_user_agent()})
     try:
         with opener(req, timeout=3) as resp:
-            data = json.loads(resp.read().decode("utf-8"))
+            data = _mediawiki_response(resp)
     except Exception:
         return ""  # sans photo principale, l'ordre de l'API reste valable
     for page in ((data.get("query") or {}).get("pages") or {}).values():
@@ -201,7 +209,7 @@ def fetch_article_images(title, limit=6, image_validator=None, display_url_build
     opener = urlopen_fn or urlopen
     validate = image_validator or (lambda src: str(src or ""))
     out = []
-    failures = 0
+    failed = False
     for article in candidates:
         params = {
             "action": "query",
@@ -221,9 +229,9 @@ def fetch_article_images(title, limit=6, image_validator=None, display_url_build
         # Un échec sur « X (Sénégal) » ne doit pas empêcher d'essayer « X ».
         try:
             with opener(req, timeout=5) as resp:
-                data = json.loads(resp.read().decode("utf-8"))
+                data = _mediawiki_response(resp)
         except Exception as exc:
-            failures += 1
+            failed = True
             logger.warning("Wikipédia images %r : %s %s", article, type(exc).__name__, getattr(exc, "code", ""))
             continue
         pages = ((data.get("query") or {}).get("pages") or {}).values()
@@ -266,11 +274,9 @@ def fetch_article_images(title, limit=6, image_validator=None, display_url_build
             out.sort(key=lambda item: item["page_url"] != lead)
         if out:
             break
-    if not out and failures:
-        # Panne réseau : ne pas mémoriser un faux « aucune photo ».
-        if failures == len(candidates):
-            raise OSError("Wikipédia injoignable")
-        return []
+    if not out and failed:
+        # Un titre sans résultat ne garantit rien si l'autre n'a pas pu être vérifié.
+        raise OSError("Recherche Wikipédia incomplète")
     if len(_ARTICLE_CACHE) >= _IMAGE_CACHE_MAX_ENTRIES and cache_key not in _ARTICLE_CACHE:
         _ARTICLE_CACHE.pop(min(list(_ARTICLE_CACHE.items()), key=lambda entry: entry[1][0])[0], None)
     _ARTICLE_CACHE[cache_key] = (time.monotonic(), [dict(item) for item in out])
