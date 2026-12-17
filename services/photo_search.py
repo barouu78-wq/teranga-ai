@@ -109,9 +109,14 @@ def normalize_place_query(query: str) -> str:
 
 def relevant_image_evidence(query: str, title: str, description: str = "") -> bool:
     low = _normalize(query)
+    evidence = _normalize(f"{title} {description}").replace("_", " ")
+    # Une photo de la ville ou un document sur Pinet-Laprade à Dakar ne montre pas le fort.
+    if _has_term(low, "fort") and _has_term(low, "sedhiou"):
+        return _has_term(evidence, "fort") and _has_term(evidence, "sedhiou")
+    if _has_term(low, "sedhiou waterfront"):
+        return _has_term(evidence, "sedhiou")
     match = _match_place(low)
     if not match or _extra_words(low, match):
         return True
-    evidence = _normalize(f"{title} {description}")
     specific_aliases = tuple(alias for alias in match[1] if _normalize(alias) != "senegal")
     return any(_has_term(evidence, _normalize(alias)) for alias in specific_aliases)

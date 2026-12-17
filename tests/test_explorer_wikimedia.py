@@ -99,6 +99,41 @@ def test_commons_tries_the_other_queries_of_the_place():
     assert calls == ["Touba Sénégal Grande Mosquée", "Grande Mosquée de Touba"]
 
 
+def test_la_vue_du_fleuve_est_reservee_a_sedhiou_et_non_au_fort():
+    import json
+
+    knowledge = json.loads((Path(__file__).resolve().parents[1] / "data/senegal_knowledge.json").read_text("utf-8"))
+    app = Flask(__name__)
+
+    def commons(query, limit=4):
+        if query in ("Sedhiou Waterfront", "Sédhiou Sénégal fleuve Casamance"):
+            return [{"url": "https://upload.wikimedia.org/Sedhiou_Waterfront.jpg"}]
+        return []
+
+    register_explorer_routes(app, knowledge, commons, lambda url: "/image-proxy")
+    client = app.test_client()
+
+    def galerie(nom):
+        lieu = next(p for p in knowledge["places"] if p["name"] == nom)
+        params = {"title": nom, "query": lieu["image_queries"][0], "w": 500}
+        return client.get("/explorer-image", query_string=params).get_json()["images"]
+
+    assert not galerie("Fort Pinet-Laprade de Sédhiou")
+    assert galerie("Sédhiou")[0]["url"].endswith("Sedhiou_Waterfront.jpg")
+
+
+def test_les_photos_de_la_ville_et_de_dakar_ne_representent_pas_le_fort():
+    from services.photo_search import relevant_image_evidence
+
+    query = "Fort Pinet-Laprade Sédhiou"
+    assert not relevant_image_evidence(query, "File:Sedhiou Waterfront.jpg")
+    assert not relevant_image_evidence(query, "File:Dakar en 1850 et 1880.jpg", "Pinet-Laprade")
+    assert relevant_image_evidence(query, "File:Fort de Sédhiou.jpg")
+    assert relevant_image_evidence(query, "File:Fort Pinet-Laprade.jpg", "Sédhiou")
+    for voisin in ("Toubab Dialaw", "Toubacouta"):
+        assert not relevant_image_evidence("Touba Sénégal Grande Mosquée", voisin)
+
+
 def test_no_photo_is_remembered_briefly_to_limit_requests():
     app = Flask(__name__)
     calls = []
