@@ -56,6 +56,22 @@ def test_other_lines_are_ignored(text):
 # --- Calculs ---------------------------------------------------------------------------------------------------
 
 
+def test_detail_recherche_separe_connecteur_web_et_reponses_sans_modele():
+    lines = [
+        chat(10), chat(20).replace("recherche_ms=-", "recherche_ms=0.0"),
+        chat(30).replace("web=non", "web=oui"),
+        chat(40).replace("recherche_ms=-", "recherche_ms=12").replace("web=non", "web=oui"),
+        chat(50, cache="oui"), chat(60, extra=" pret=oui"),
+        chat(70).replace(" recherche_ms=-", ""),
+    ]
+    code, out, err = run("\n".join(lines), "--par-recherche")
+    assert code == 0 and not err
+    for label in ("sans recherche", "connecteur externe", "web intégré", "connecteur puis web", "recherche inconnue"):
+        assert f"chat, cache=non, {label} : 1 requête" in out
+    assert "chat, cache=oui : 1 requête" in out
+    assert "chat, réponse prête : 1 requête" in out
+
+
 def test_median_by_hand():
     assert median([5.0]) == 5.0
     assert median([3.0, 1.0, 2.0]) == 2.0

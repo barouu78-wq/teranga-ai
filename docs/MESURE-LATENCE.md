@@ -87,7 +87,13 @@ Ne collez pas deux fois la même période : chaque ligne comptée deux fois faus
 python scripts/lire_latence.py < export.txt
 python scripts/lire_latence.py --tout < export.txt                   # garde aussi secours, erreurs, abandons…
 python scripts/lire_latence.py --garder mode=flux --garder web=oui < export.txt
+python scripts/lire_latence.py --par-recherche --garder mode=flux < export.txt
 ```
+
+Avec `--par-recherche`, les appels au modèle hors cache sont séparés selon le chemin emprunté.
+Une durée `recherche_ms` numérique, même nulle, indique un passage par le connecteur externe.
+Si `web=oui` également, le modèle a ensuite reçu l’outil web. Cela ne prouve pas qu’il l’a utilisé.
+Les lignes incomplètes restent dans « recherche inconnue ». Le rapport habituel reste disponible sans cette option.
 
 Le script lit l'entrée standard (collée dans un terminal avec Ctrl+D à la fin, ou redirigée), ignore ce qui
 n'est pas une ligne `latence`, et affiche par route : le nombre de requêtes, la médiane et le p95 de chaque
