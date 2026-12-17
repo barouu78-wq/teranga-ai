@@ -2796,7 +2796,7 @@
       "longitude": -15.5569,
       "image_queries": [
         "Fort Pinet-Laprade Sédhiou",
-        "Sédhiou Sénégal fleuve Casamance"
+        "Fort de Sédhiou"
       ],
       "sources": [
         "https://en.wikipedia.org/wiki/S%C3%A9dhiou",
@@ -3128,6 +3128,7 @@
       "latitude": 12.7086,
       "longitude": -15.5558,
       "image_queries": [
+        "Sedhiou Waterfront",
         "Sédhiou Sénégal",
         "fleuve Casamance Sédhiou"
       ],
