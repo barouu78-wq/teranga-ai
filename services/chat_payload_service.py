@@ -433,6 +433,10 @@ def build_chat_payload(data, *, sanitize, normalize_chat_input, max_message_leng
         if starts_new_subject(message, own_subject=_has_own_subject(message, senegal_knowledge, own_context)):
             enriched_context = own_context["query"]
             intents_shown = own_context.get("intents", [])
+        elif own_context.get("place") and fold_text(message).strip(" .!?") == "et a " + fold_text(own_context["place"]):
+            # « Et à Saint-Louis ? » garde l'intention et la conversation, mais change de fiches.
+            # Une comparaison ou un trajet entre deux lieux continue de garder les deux.
+            enriched_context = own_context["query"]
     if context["has_place"]:
         if selected_place_from_ui:
             place_line = (
