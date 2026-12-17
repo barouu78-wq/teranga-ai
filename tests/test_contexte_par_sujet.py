@@ -96,6 +96,18 @@ def test_une_question_sur_un_plat_ne_recoit_pas_les_lieux_des_tours_precedents()
     assert not {"El Hadji Omar Tall", "Baaba Maal", "Mansour Seck"} & set(people(payload))
 
 
+def test_une_nouvelle_destination_remplace_les_fiches_sans_perdre_la_relance():
+    trajet = ("Que voir à Gorée ?", "Et pour y aller ?")
+    assert "Île de Gorée" in places(site(*trajet))
+    suite = (*trajet, "Et à Saint-Louis ?")
+    destination = places(site(*suite))
+    assert "Île de Saint-Louis" in destination
+    assert "Île de Gorée" not in destination
+    recette = site(*suite, "Comment préparer le yassa ?")
+    assert "Yassa" in dishes(recette)
+    assert not {"Île de Gorée", "Île de Saint-Louis"} & set(places(recette))
+
+
 def test_une_vraie_relance_garde_le_lieu_du_tour_precedent():
     # Cas positif voisin : « Et à Podor ? » se comprend avec « que voir » du tour d'avant.
     payload = site("que voir a kedougou", "et a podor ?")
