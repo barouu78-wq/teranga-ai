@@ -66,27 +66,39 @@ def percentile(values: list[float], pct: int) -> float:
     return ordered[rank - 1]
 
 
-def group_name(record: dict[str, str]) -> str:
+def group_name(record: dict[str, str], *, par_recherche: bool = False) -> str:
     route = record.get("route", "?")
     if route != "chat":
         return route
     # Réponse prête (sans le modèle) : un groupe à part, pour compter ce que Teranga sert seul.
     if record.get("pret") == "oui":
         return "chat, réponse prête"
-    return f"{route}, cache={record.get('cache', '-')}"
+    group = f"{route}, cache={record.get('cache', '-')}"
+    if not par_recherche or record.get("cache") != "non":
+        return group
+    duration = record.get("recherche_ms")
+    web = record.get("web")
+    if web not in ("oui", "non") or (duration != "-" and number(duration) is None):
+        label = "recherche inconnue"
+    elif duration != "-":
+        label = "connecteur puis web" if web == "oui" else "connecteur externe"
+    else:
+        label = "web intégré" if web == "oui" else "sans recherche"
+    return f"{group}, {label}"
 
 
 def read_records(lines: Iterable[str]) -> list[dict[str, str]]:
     return [record for record in map(parse_line, lines) if record]
 
 
-def summarize(records: list[dict[str, str]], *, keep_all: bool = False, filters: dict[str, str] | None = None) -> list[dict]:
+def summarize(records: list[dict[str, str]], *, keep_all: bool = False, filters: dict[str, str] | None = None,
+              par_recherche: bool = False) -> list[dict]:
     """Un résumé par groupe (route, et cache pour le chat), dans l'ordre alphabétique."""
     filters = filters or {}
     selected = [r for r in records if all(r.get(key) == value for key, value in filters.items())]
     groups: dict[str, list[dict[str, str]]] = {}
     for record in selected:
-        groups.setdefault(group_name(record), []).append(record)
+        groups.setdefault(group_name(record, par_recherche=par_recherche), []).append(record)
     summaries = []
     for name, members in sorted(groups.items()):
         kept = members if keep_all else [r for r in members if r.get("statut") == "ok"]
@@ -137,6 +149,7 @@ def main(argv: list[str] | None = None, stdin: TextIO | None = None, stdout: Tex
     parser.add_argument("--tout", action="store_true", help="garder tous les statuts (par défaut : ok seulement)")
     parser.add_argument("--garder", action="append", type=_filter, default=[], metavar="CLE=VALEUR",
                         help="ne garder que les lignes où CLE vaut VALEUR (répétable), par exemple mode=flux")
+    parser.add_argument("--par-recherche", action="store_true", help="distinguer le connecteur externe et le web intégré au chat")
     args = parser.parse_args(argv)
     if stdin is None:
         stdin = sys.stdin
@@ -148,7 +161,7 @@ def main(argv: list[str] | None = None, stdin: TextIO | None = None, stdout: Tex
         print("Aucune ligne « latence route=… » trouvée dans l'entrée.", file=sys.stderr)
         return 1
     filters = dict(args.garder)
-    summaries = summarize(records, keep_all=args.tout, filters=filters)
+    summaries = summarize(records, keep_all=args.tout, filters=filters, par_recherche=args.par_recherche)
     stdout.write(render(summaries, total=len(records), keep_all=args.tout, filters=filters))
     return 0
 
