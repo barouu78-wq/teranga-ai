@@ -2337,6 +2337,7 @@ if(urlQuestion&&/^[a-z0-9-]{2,40}$/.test(urlHote)){input.value='';const hi=$('he
     wo:['Bés bi','Xool dëkk bi','Xool gox bi','Yeneen dëkk','Taxawal','Kontineel','Fan nga bëgg a dem ?']
   };
   let numero = 0, minuteur, arret = false, visible = true, survol = false;
+  let depart = null;
   function libelles(){
     return traductions[document.documentElement.lang] || traductions.fr;
   }
@@ -2362,9 +2363,11 @@ if(urlQuestion&&/^[a-z0-9-]{2,40}$/.test(urlHote)){input.value='';const hi=$('he
     pause.classList.toggle('paused', arret);
     pause.setAttribute('aria-label', libelles()[arret ? 5 : 4]);
     const cible = document.activeElement;
-    if (arret || reduire.matches || !visible || document.hidden || survol ||
+    // Un bouton touché peut garder le focus après le geste. Préserver la pause au clavier.
+    const carteAuClavier = autres.contains(cible) && cible.matches(':focus-visible');
+    if (depart || arret || reduire.matches || !visible || document.hidden || survol ||
         document.body.classList.contains('has-chat') || document.body.classList.contains('voice-active') ||
-        cible === lien || autres.contains(cible) || cible === input || cible === $('heroInput') ||
+        cible === lien || carteAuClavier || cible === input || cible === $('heroInput') ||
         input.value.trim() || $('heroInput').value.trim()) return;
     minuteur = setTimeout(() => {
       afficher((numero + 1) % destinations.length);
@@ -2384,11 +2387,43 @@ if(urlQuestion&&/^[a-z0-9-]{2,40}$/.test(urlHote)){input.value='';const hi=$('he
   }
   pause.hidden = false;
   pause.addEventListener('click', () => { arret = !arret; programmer(); });
-  cartes.forEach(carte => carte.addEventListener('click', () => {
-    afficher(destinations.findIndex(d => d.id === carte.dataset.escale));
+  function choisir(index){
+    afficher((index + destinations.length) % destinations.length);
     $('escaleAnnonce').textContent = $('escaleNom').textContent;
     programmer();
+  }
+  cartes.forEach(carte => carte.addEventListener('click', () => {
+    choisir(destinations.findIndex(d => d.id === carte.dataset.escale));
   }));
+  [couverture, autres].forEach(zone => {
+    zone.addEventListener('keydown', e => {
+      if (e.altKey || e.ctrlKey || e.metaKey || e.shiftKey) return;
+      if (e.key !== 'ArrowLeft' && e.key !== 'ArrowRight') return;
+      e.preventDefault();
+      choisir(numero + (e.key === 'ArrowRight' ? 1 : -1));
+    });
+    zone.addEventListener('touchstart', e => {
+      depart = e.touches.length === 1 ? e.touches[0] : null;
+      clearTimeout(minuteur);
+    }, {passive:true});
+    zone.addEventListener('touchcancel', () => { depart = null; programmer(); });
+    zone.addEventListener('touchend', e => {
+      const debut = depart;
+      depart = null;
+      if (debut && !e.touches.length){
+        const fin = e.changedTouches[0];
+        const dx = fin.clientX - debut.clientX;
+        const dy = fin.clientY - debut.clientY;
+        // Laisser le défilement vertical et le zoom au navigateur.
+        if (Math.abs(dx) >= 45 && Math.abs(dx) > 1.5 * Math.abs(dy)){
+          if (e.cancelable) e.preventDefault();
+          choisir(numero + (dx < 0 ? 1 : -1));
+          return;
+        }
+      }
+      programmer();
+    });
+  });
   [lien, autres].forEach(zone => {
     zone.addEventListener('pointerenter', e => { if (e.pointerType === 'mouse') { survol = true; programmer(); } });
     zone.addEventListener('pointerleave', () => { survol = false; programmer(); });
