@@ -2332,13 +2332,77 @@ if(urlQuestion&&/^[a-z0-9-]{2,40}$/.test(urlHote)){input.value='';const hi=$('he
     {id:'mbour', nom:'Mbour', url:'/lieux/mbour'}
   ];
   const traductions = {
-    fr:['Escale du jour','Découvrir la ville','Explorer la région','D’autres escapades','Mettre en pause le défilement','Reprendre le défilement','Où veux-tu aller ?'],
-    en:['Today’s destination','Discover the city','Explore the region','More destinations','Pause slideshow','Play slideshow','Where would you like to go?'],
-    wo:['Bés bi','Xool dëkk bi','Xool gox bi','Yeneen dëkk','Taxawal','Kontineel','Fan nga bëgg a dem ?']
+    fr:['Escale du jour','Découvrir la ville','Explorer la région','D’autres escapades','Mettre en pause le défilement','Reprendre le défilement'],
+    en:['Today’s destination','Discover the city','Explore the region','More destinations','Pause slideshow','Play slideshow'],
+    wo:['Bés bi','Xool dëkk bi','Xool gox bi','Yeneen dëkk','Taxawal','Kontineel']
   };
   let numero = 0, minuteur, arret = false, visible = true, survol = false;
   let depart = null;
   const doigts = new Set();
+  const accueilConversation = {
+    fr: {
+      titre:'Que veux-tu savoir sur le Sénégal ?', plus:'Autres idées de questions',
+      idees:[
+        ['Créer mon CV','Comment faire mon premier CV ?'],
+        ['Parler wolof','Comment saluer quelqu’un en wolof ?'],
+        ['Aller à Gorée','Où prendre la chaloupe pour Gorée ?'],
+        ['Lettre de motivation','Comment rédiger ma lettre de motivation ?'],
+        ['Apprendre à compter','Comment compter de un à dix en wolof ?'],
+        ['Se déplacer à Dakar','Comment préparer mon trajet à Dakar ?']
+      ]
+    },
+    en: {
+      titre:'What would you like to know about Senegal?', plus:'More question ideas',
+      idees:[
+        ['Create my CV','How do I write my first CV?'],
+        ['Speak Wolof','How do I greet someone in Wolof?'],
+        ['Visit Gorée','Where can I take the ferry to Gorée?'],
+        ['Cover letter','How do I write a cover letter?'],
+        ['Learn to count','How do I count from one to ten in Wolof?'],
+        ['Getting around Dakar','How do I plan my journey in Dakar?']
+      ]
+    },
+    wo: {
+      titre:'Lan nga bëgg a xam ci Senegaal ?', plus:'Yeneen laaj',
+      idees:[
+        ['Def sama CV','Naka laay defe sama CV bu njëkk ?'],
+        ['Làkk wolof','Naka lañuy nuyoo ci wolof ?'],
+        ['Dem Gore','Fan laay jële gaalu Gore ?'],
+        ['Bataaxalu liggéey','Naka laay binde bataaxalu ñaan liggéey ?'],
+        ['Jàng waññ','Naka lañuy waññe benn ba fukk ci wolof ?'],
+        ['Doxantu ci Ndakaaru','Naka laay waajale sama tukki ci Ndakaaru ?']
+      ]
+    }
+  };
+  const idees = $('idees');
+  const raccourcis = idees.querySelectorAll('button');
+  const plus = document.querySelectorAll('.plus-idees');
+  let debutIdees = 0;
+  function afficherIdees(){
+    const textes = accueilConversation[lang] || accueilConversation.fr;
+    $('questionSenegal').textContent = textes.titre;
+    plus.forEach(b => b.setAttribute('aria-label', textes.plus));
+    raccourcis.forEach((b,i) => {
+      const [nom,question] = textes.idees[debutIdees+i];
+      b.querySelector('span').textContent = nom;
+      b.dataset.question = question;
+    });
+  }
+  plus.forEach(b => b.addEventListener('click', () => {
+    debutIdees = debutIdees ? 0 : raccourcis.length;
+    afficherIdees();
+  }));
+  raccourcis.forEach(b => b.addEventListener('click', () => {
+    const champ = grand.matches ? input : $('heroInput');
+    const question = b.dataset.question;
+    const brouillon = champ.value.trim();
+    const texte = brouillon ? brouillon + ' ' + question : question;
+    if (!brouillon.endsWith(question) && texte.length <= champ.maxLength){
+      champ.value = texte;
+      champ.dispatchEvent(new Event('input',{bubbles:true}));
+    }
+    champ.focus();
+  }));
   function libelles(){
     return traductions[document.documentElement.lang] || traductions.fr;
   }
@@ -2378,12 +2442,10 @@ if(urlQuestion&&/^[a-z0-9-]{2,40}$/.test(urlHote)){input.value='';const hi=$('he
   function placerQuestion(){
     const accueil = !document.body.classList.contains('has-chat');
     if (grand.matches && accueil){
-      if (dock.parentNode !== hero) autres.before(dock);
+      if (dock.parentNode !== hero) idees.before(dock);
     } else if (dock.parentNode === hero) $('tabbar').before(dock);
-    if (accueil){
-      $('heroInput').placeholder = libelles()[6];
-      input.placeholder = libelles()[6];
-    } else input.placeholder = T[lang].ph;
+    $('heroInput').placeholder = T[lang].ph;
+    input.placeholder = T[lang].ph;
     programmer();
   }
   pause.hidden = false;
@@ -2439,7 +2501,7 @@ if(urlQuestion&&/^[a-z0-9-]{2,40}$/.test(urlHote)){input.value='';const hi=$('he
   reduire.addEventListener('change', programmer);
   grand.addEventListener('change', placerQuestion);
   new MutationObserver(placerQuestion).observe(document.body,{attributes:true,attributeFilter:['class']});
-  new MutationObserver(() => { afficher(numero); placerQuestion(); }).observe(document.documentElement,{attributes:true,attributeFilter:['lang']});
+  new MutationObserver(() => { afficher(numero); afficherIdees(); placerQuestion(); }).observe(document.documentElement,{attributes:true,attributeFilter:['lang']});
   if ('IntersectionObserver' in window){
     new IntersectionObserver(([entree]) => {
       visible = entree.isIntersecting;
@@ -2447,5 +2509,6 @@ if(urlQuestion&&/^[a-z0-9-]{2,40}$/.test(urlHote)){input.value='';const hi=$('he
     }).observe(cadre);
   }
   afficher(0);
+  afficherIdees();
   placerQuestion();
 })();

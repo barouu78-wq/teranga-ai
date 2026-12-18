@@ -88,7 +88,10 @@ def geste(page, zone, dx=0, dy=0, *, attente=0):
     """Envoyer un vrai toucher Chromium pour couvrir aussi le clic généré après l'appui."""
     session = page.context.new_cdp_session(page)
     session.send("Emulation.setTouchEmulationEnabled", {"enabled": True})
+    page.locator(zone).scroll_into_view_if_needed()
     boite = page.locator(zone).bounding_box()
+    cadre = page.locator("#stage").bounding_box()
+    assert cadre["y"] < boite["y"] + boite["height"] / 2 < cadre["y"] + cadre["height"]
     x, y = boite["x"] + boite["width"] / 2, boite["y"] + boite["height"] / 2
     try:
         session.send("Input.dispatchTouchEvent", {"type": "touchStart", "touchPoints": [{"x": x, "y": y}]})

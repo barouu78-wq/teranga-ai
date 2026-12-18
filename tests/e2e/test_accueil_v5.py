@@ -49,7 +49,12 @@ def test_la_question_d_abord_puis_les_profils_puis_les_themes(page, base_url):
     assert profils["bottom"] <= themes_titre["top"] <= themes["top"], (profils, themes_titre, themes)
     assert page.get_by_text("Je suis…").is_visible() and page.get_by_role("heading", name="Thèmes rapides").is_visible()
     assert page.locator("#heroChips button").count() == 4
-    assert themes["bottom"] <= _boite(page, "#stage")["bottom"]  # les quatre thèmes tiennent dans le premier écran
+    # L'accueil Conversation met les trois idées en premier et garde les thèmes sous les escales.
+    assert _boite(page, "#idees")["bottom"] <= _boite(page, "#stage")["bottom"]
+    assert _boite(page, "#autresEscales")["bottom"] <= je_suis["top"]
+    page.locator("#heroChips").scroll_into_view_if_needed()
+    assert _boite(page, "#stage")["top"] <= _boite(page, "#heroChips")["top"]
+    assert _boite(page, "#heroChips")["bottom"] <= _boite(page, "#stage")["bottom"]
     assert page.evaluate("document.documentElement.scrollWidth") <= PHONE["width"]
     assert page.errors == []
 
