@@ -2323,7 +2323,13 @@ if(urlQuestion&&/^[a-z0-9-]{2,40}$/.test(urlHote)){input.value='';const hi=$('he
   const destinations = [
     {id:'saint-louis', nom:'Saint-Louis', url:'/lieux/saint-louis'},
     {id:'dakar', nom:'Dakar', url:'/visiter-dakar'},
-    {id:'casamance', nom:'Casamance', url:'/regions/ziguinchor'}
+    {id:'casamance', nom:'Casamance', url:'/regions/ziguinchor'},
+    {id:'touba', nom:'Touba', url:'/lieux/touba'},
+    {id:'saly', nom:'Saly', url:'/lieux/saly'},
+    {id:'thies', nom:'Thiès', url:'/lieux/thies'},
+    {id:'ziguinchor', nom:'Ziguinchor', url:'/lieux/ziguinchor'},
+    {id:'kedougou', nom:'Kédougou', url:'/lieux/kedougou'},
+    {id:'mbour', nom:'Mbour', url:'/lieux/mbour'}
   ];
   const traductions = {
     fr:['Escale du jour','Découvrir la ville','Explorer la région','D’autres escapades','Mettre en pause le défilement','Reprendre le défilement','Où veux-tu aller ?'],
