@@ -2338,6 +2338,7 @@ if(urlQuestion&&/^[a-z0-9-]{2,40}$/.test(urlHote)){input.value='';const hi=$('he
   };
   let numero = 0, minuteur, arret = false, visible = true, survol = false;
   let depart = null;
+  const doigts = new Set();
   function libelles(){
     return traductions[document.documentElement.lang] || traductions.fr;
   }
@@ -2365,7 +2366,7 @@ if(urlQuestion&&/^[a-z0-9-]{2,40}$/.test(urlHote)){input.value='';const hi=$('he
     const cible = document.activeElement;
     // Un bouton touché peut garder le focus après le geste. Préserver la pause au clavier.
     const carteAuClavier = autres.contains(cible) && cible.matches(':focus-visible');
-    if (depart || arret || reduire.matches || !visible || document.hidden || survol ||
+    if (doigts.size || arret || reduire.matches || !visible || document.hidden || survol ||
         document.body.classList.contains('has-chat') || document.body.classList.contains('voice-active') ||
         cible === lien || carteAuClavier || cible === input || cible === $('heroInput') ||
         input.value.trim() || $('heroInput').value.trim()) return;
@@ -2395,6 +2396,23 @@ if(urlQuestion&&/^[a-z0-9-]{2,40}$/.test(urlHote)){input.value='';const hi=$('he
   cartes.forEach(carte => carte.addEventListener('click', () => {
     choisir(destinations.findIndex(d => d.id === carte.dataset.escale));
   }));
+  function terminerGeste(e){
+    for (const doigt of e.changedTouches) doigts.delete(doigt.identifier);
+    const debut = depart;
+    depart = null;
+    if (e.type === 'touchend' && debut && !e.touches.length){
+      const fin = e.changedTouches[0];
+      const dx = fin.clientX - debut.clientX;
+      const dy = fin.clientY - debut.clientY;
+      // Laisser le défilement vertical et le zoom au navigateur.
+      if (Math.abs(dx) >= 45 && Math.abs(dx) > 1.5 * Math.abs(dy)){
+        if (e.cancelable) e.preventDefault();
+        choisir(numero + (dx < 0 ? 1 : -1));
+        return;
+      }
+    }
+    programmer();
+  }
   [couverture, autres].forEach(zone => {
     zone.addEventListener('keydown', e => {
       if (e.altKey || e.ctrlKey || e.metaKey || e.shiftKey) return;
@@ -2403,26 +2421,12 @@ if(urlQuestion&&/^[a-z0-9-]{2,40}$/.test(urlHote)){input.value='';const hi=$('he
       choisir(numero + (e.key === 'ArrowRight' ? 1 : -1));
     });
     zone.addEventListener('touchstart', e => {
+      for (const doigt of e.changedTouches) doigts.add(doigt.identifier);
       depart = e.touches.length === 1 ? e.touches[0] : null;
       clearTimeout(minuteur);
     }, {passive:true});
-    zone.addEventListener('touchcancel', () => { depart = null; programmer(); });
-    zone.addEventListener('touchend', e => {
-      const debut = depart;
-      depart = null;
-      if (debut && !e.touches.length){
-        const fin = e.changedTouches[0];
-        const dx = fin.clientX - debut.clientX;
-        const dy = fin.clientY - debut.clientY;
-        // Laisser le défilement vertical et le zoom au navigateur.
-        if (Math.abs(dx) >= 45 && Math.abs(dx) > 1.5 * Math.abs(dy)){
-          if (e.cancelable) e.preventDefault();
-          choisir(numero + (dx < 0 ? 1 : -1));
-          return;
-        }
-      }
-      programmer();
-    });
+    zone.addEventListener('touchcancel', terminerGeste);
+    zone.addEventListener('touchend', terminerGeste);
   });
   [lien, autres].forEach(zone => {
     zone.addEventListener('pointerenter', e => { if (e.pointerType === 'mouse') { survol = true; programmer(); } });

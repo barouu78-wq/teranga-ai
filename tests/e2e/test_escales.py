@@ -127,8 +127,8 @@ def test_balayer_les_escapades_dans_les_deux_sens_meme_en_pause(page, base_url):
 
 def test_la_carte_ne_change_pas_sous_le_doigt(page, base_url):
     ouvrir(page, base_url, 390)
-    page.clock.fast_forward(7800)
-    geste(page, "#autresEscales button:first-child", attente=500)
+    # Traverser une échéance entière, indépendamment de la durée du chargement.
+    geste(page, "#autresEscales button:first-child", attente=8100)
     assert page.locator("#escaleNom").inner_text() == "Dakar"
 
 
@@ -143,3 +143,21 @@ def test_les_fleches_gardent_la_pause_du_clavier(page, base_url):
     assert page.locator("#escaleNom").inner_text() == "Saint-Louis"
     assert page.locator("#escaleAnnonce").inner_text() == "Saint-Louis"
     assert carte.evaluate("el => document.activeElement === el")
+
+
+def test_le_zoom_ne_relance_pas_le_minuteur_entre_deux_doigts(page, base_url):
+    ouvrir(page, base_url, 390)
+    zone = page.locator(".escale-cover")
+    zone.evaluate("""el => {
+        const doigts = [1, 2].map(id => new Touch({identifier:id, target:el, clientX:90 * id, clientY:135}));
+        el.dispatchEvent(new TouchEvent('touchstart', {touches:doigts, changedTouches:doigts, bubbles:true}));
+        el.dispatchEvent(new TouchEvent('touchend', {touches:[doigts[0]], changedTouches:[doigts[1]], bubbles:true}));
+    }""")
+    page.clock.fast_forward(9000)
+    assert page.locator("#escaleNom").inner_text() == "Saint-Louis"
+    zone.evaluate("""el => el.dispatchEvent(new TouchEvent('touchend', {
+        touches:[], changedTouches:[new Touch({identifier:1, target:el, clientX:10, clientY:135})], bubbles:true
+    }))""")
+    assert page.locator("#escaleNom").inner_text() == "Saint-Louis"
+    page.clock.fast_forward(8100)
+    assert page.locator("#escaleNom").inner_text() == "Dakar"
