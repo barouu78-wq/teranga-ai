@@ -47,3 +47,38 @@ def test_reduction_des_animations_et_choix_manuel(page, base_url):
     page.clock.fast_forward(18000)
     assert page.locator("#escaleNom").inner_text() == "Casamance"
     assert page.errors == []
+
+
+@pytest.mark.parametrize("largeur", [390, 1280])
+def test_les_deux_escapades_tournent_sans_doublon_et_menent_aux_bonnes_fiches(page, base_url, largeur):
+    ouvrir(page, base_url, largeur)
+    cartes = page.locator("#autresEscales button")
+    destinations = [
+        ("Saint-Louis", "/lieux/saint-louis"), ("Dakar", "/visiter-dakar"),
+        ("Casamance", "/regions/ziguinchor"), ("Touba", "/lieux/touba"),
+        ("Saly", "/lieux/saly"), ("Thiès", "/lieux/thies"),
+        ("Ziguinchor", "/lieux/ziguinchor"), ("Kédougou", "/lieux/kedougou"),
+        ("Mbour", "/lieux/mbour"),
+    ]
+    for i, (nom, lien) in enumerate(destinations):
+        assert page.locator("#escaleNom").inner_text() == nom
+        assert page.locator("#escaleLien").get_attribute("href") == lien
+        assert cartes.all_text_contents() == [destinations[(i + j) % len(destinations)][0] for j in (1, 2)]
+        assert cartes.evaluate_all("els => els.every(el => el.scrollWidth <= el.clientWidth)")
+        page.clock.fast_forward(8100)
+    assert page.locator("#escaleNom").inner_text() == "Saint-Louis"
+    assert page.errors == []
+
+
+def test_une_nouvelle_carte_reste_selectionnable_en_pause(page, base_url):
+    ouvrir(page, base_url, 390)
+    page.clock.fast_forward(8100)
+    page.locator("#escalePause").click()
+    cartes = page.locator("#autresEscales button")
+    page.clock.fast_forward(17000)
+    assert cartes.all_text_contents() == ["Casamance", "Touba"]
+    cartes.last.click()
+    assert page.locator("#escaleNom").inner_text() == "Touba"
+    assert page.locator("#escaleLien").get_attribute("href") == "/lieux/touba"
+    assert cartes.all_text_contents() == ["Saly", "Thiès"]
+    assert page.errors == []
