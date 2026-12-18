@@ -1289,8 +1289,7 @@ body[data-theme="dark"] [data-escale]{--paysage:var(--nuit)}
   body:not([data-fete]) .escale-frame{
     display:block;position:relative;order:4;isolation:isolate;overflow:hidden;border-radius:20px;
     height:clamp(195px,28vh,245px)}
-  body:not([data-fete]) .hero-scene,body:not([data-fete]) .scene-sky{height:100%;margin:0;border-radius:0}
-  body:not([data-fete]) .scene-logo{bottom:14px;left:auto;right:18px}
+  body:not([data-fete]) .hero-scene{display:none}
   body:not([data-fete]) .escale-cover{
     display:flex;align-items:flex-end;position:absolute;inset:0;padding:0 var(--bord) 26px;color:#fffcf4;
     background:linear-gradient(90deg,rgba(9,24,44,.78),rgba(12,28,48,.58) 32%,transparent 68%),
@@ -1363,7 +1362,7 @@ body[data-theme="dark"] [data-escale]{--paysage:var(--nuit)}
     body:not([data-fete]) #idees{display:grid;grid-template-columns:1fr;gap:0}
     #idees button{background:transparent;border:none;border-radius:0;padding:0 8px;gap:12px}
     #idees button+button{border-top:1px solid var(--line)}
-    #idees button::after{content:"↗";font:18px var(--font);margin-left:auto;color:var(--muted)}
+    #idees button::after{content:"↗" / "";font:18px var(--font);margin-left:auto;color:var(--muted)}
   }
   @media(max-width:720px){
     body:not([data-fete]):not(.has-chat){--escale-gap:13px;--bord:16px}
@@ -1432,6 +1431,7 @@ body[data-theme="dark"] [data-escale]{--paysage:var(--nuit)}
 <main id="stage" tabindex="-1">
   <div id="hero" class="hero">
     <div class="savane" aria-hidden="true"></div>
+    <div class="hero-scene" aria-hidden="true"><div class="scene-sky"><span class="scene-sun"></span><svg class="scene-tree scene-far" viewBox="0 0 100 100"><use href="#sn-baobab"/></svg><svg class="scene-tree" viewBox="0 0 100 100"><use href="#sn-baobab"/></svg><span class="scene-ground"></span><span class="scene-flag"><i></i><i></i><i></i></span></div><span class="scene-logo"><svg viewBox="0 0 100 100"><use href="#sn-logo"/></svg></span></div>
     <div class="hero-signature" aria-hidden="true"><span class="hero-flag"><i></i><i></i><i></i><b>★</b></span></div><p class="fete-banner" id="feteBanner"></p>
     <div id="bonjour">
       <p class="hero-greet" id="heroGreet" translate="no">Salaam aleekum</p>
@@ -1454,7 +1454,6 @@ body[data-theme="dark"] [data-escale]{--paysage:var(--nuit)}
   <button type="button"><svg aria-hidden="true" viewBox="0 0 24 24"><path d="M12 2v12H4l8-12zm3 4 5 8h-5V6zM2 17h20l-3 4H5z"/></svg><span>Aller à Gorée</span></button>
 </div>
     <section class="escale-frame" id="escales" aria-label="Découvrir le Sénégal">
-      <div class="hero-scene" aria-hidden="true"><div class="scene-sky"><span class="scene-sun"></span><svg class="scene-tree scene-far" viewBox="0 0 100 100"><use href="#sn-baobab"/></svg><svg class="scene-tree" viewBox="0 0 100 100"><use href="#sn-baobab"/></svg><span class="scene-ground"></span><span class="scene-flag"><i></i><i></i><i></i></span></div><span class="scene-logo"><svg viewBox="0 0 100 100"><use href="#sn-logo"/></svg></span></div>
       <div class="escale-cover" data-escale="saint-louis">
         <div class="escale-caption">
           <span id="escaleRubrique">Escale du jour</span>
