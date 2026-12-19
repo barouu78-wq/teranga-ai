@@ -37,3 +37,23 @@ def test_conversation_prepare_une_question_modifiable(page, base_url, largeur, c
     page.locator('#langs [data-lang="wo"]').click()
     assert page.locator("#idees button").nth(1).inner_text() == "Làkk wolof"
     assert not requetes and not page.errors
+
+
+@pytest.mark.parametrize("largeur", [390, 1280])
+def test_la_saisie_des_fetes_reste_sur_une_ligne(page, base_url, largeur):
+    page.set_viewport_size({"width": largeur, "height": 844})
+    page.clock.install(time=datetime.datetime(2026, 11, 7, 11))
+    page.goto(base_url + "/")
+    assert page.locator("body").get_attribute("data-fete") == "joj"
+    assert page.locator("#idees").is_hidden()
+    assert page.locator(".plus-idees:visible").count() == 0
+    assert page.locator("#hero .dock").count() == 0
+    champ, envoi = ("#heroInput", "#heroSend") if largeur == 390 else ("#input", "#send")
+    boite = page.locator(champ).bounding_box()
+    bouton = page.locator(envoi).bounding_box()
+    assert boite["height"] >= 43.5
+    assert bouton["height"] >= 43.5
+    assert boite["x"] + boite["width"] <= bouton["x"]
+    assert bouton["x"] + bouton["width"] <= largeur
+    assert boite["y"] <= bouton["y"] + bouton["height"] / 2 <= boite["y"] + boite["height"]
+    assert not page.errors
