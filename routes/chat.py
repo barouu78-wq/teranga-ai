@@ -192,8 +192,16 @@ def register_chat_route(app, deps):
             def photo_lead(image):
                 # Le texte nomme le sujet réellement cherché et ne promet jamais
                 # des photos absentes.
-                subject = str(((image or [{}])[0] or {}).get("search_query") or "").strip()
-                subject = photo_subject(subject)
+                first = (image or [{}])[0] or {}
+                queries = first.get("gallery_subjects") or [first.get("search_query")]
+                subject = ", ".join(photo_subject(str(query).strip()) for query in queries if query)
+                if language == "wo":
+                    if image:
+                        intro = "Yeneen nataal" if photo_page else "Nataal yi"
+                        return f"{intro} — {subject}." if subject else f"{intro}."
+                    if photo_page:
+                        return "Gisuma yeneen nataal yu wóor."
+                    return "Gisuma nataal yu wóor. Waxal turu bérab bi, ni Gore walla Ndar."
                 if language == "en":
                     if image and photo_page:
                         return f"Here are more photos for “{subject}”." if subject else "Here are more photos."

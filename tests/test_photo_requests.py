@@ -124,3 +124,24 @@ def test_yes_after_offer_in_a_normal_answer_shows_the_place(photo_client):
     ]
     text, images = ask("oui", history=history)
     assert images and text == "Voici quelques photos pour « Saly »."
+
+
+def test_nataal_en_wolof_avec_et_sans_resultat(photo_client):
+    state, ask = photo_client
+    texte, images = ask("Nataal yu Ndakaaru", language="wo")
+    assert images and "Dakar" in texte and "nataal" in texte.lower()
+    state["photos"] = False
+    texte, images = ask("Nataal yu Tuubaa", language="wo")
+    assert not images and "nataal" in texte.lower()
+
+
+def test_la_legende_nomme_les_deux_lieux_affiches(photo_client, monkeypatch):
+    import app
+
+    _, ask = photo_client
+    monkeypatch.setattr(app, "fetch_article_images", lambda title, limit: [
+        {"url": f"https://upload.wikimedia.org/{title}/{i}.jpg"} for i in range(limit)
+    ])
+    texte, images = ask("Photos de Dakar et Saly")
+    assert len(images) == 8
+    assert "Dakar" in texte and "Saly" in texte
