@@ -1341,12 +1341,12 @@ body[data-theme="dark"] [data-escale]{--paysage:var(--nuit)}
   body:not([data-fete]) #heroGreet{margin:0;color:var(--ink);font:700 clamp(32px,5.1vw,48px)/1.1 var(--font-display);letter-spacing:-.05em}
   body:not([data-fete]) #heroGreet::after{content:"\a0!";color:var(--link)}
   body:not([data-fete]) #questionSenegal{display:block;margin:6px 0 0;color:var(--muted);font-size:clamp(15px,2.1vw,18px)}
-  body:not([data-fete]) #heroAsk,.hero .dock{width:100%;max-width:620px;align-self:center}
-  body:not([data-fete]) #heroAsk,.hero .row{flex-wrap:wrap;gap:4px}
-  body:not([data-fete]) #heroAsk,.hero .composer{padding:9px 12px;border-radius:20px;box-shadow:0 10px 28px #633f1214}
-  .hero #input,.hero #heroInput{order:-1;flex:0 0 100%;min-height:40px;padding:8px 6px}
-  .hero #heroInput::placeholder{color:var(--muted);opacity:1}
-  .hero :is(#heroJoindre,#joindre){margin-left:auto}
+  body:not([data-fete]) :is(#heroAsk,.hero .dock){width:100%;max-width:620px;align-self:center}
+  body:not([data-fete]) :is(#heroAsk,.hero .row){flex-wrap:wrap;gap:4px}
+  body:not([data-fete]) :is(#heroAsk,.hero .composer){padding:9px 12px;border-radius:20px;box-shadow:0 10px 28px #633f1214}
+  body:not([data-fete]) .hero :is(#input,#heroInput){order:-1;flex:0 0 100%;min-height:44px;padding:8px 6px}
+  body:not([data-fete]) .hero #heroInput::placeholder{color:var(--muted);opacity:1}
+  body:not([data-fete]) .hero :is(#heroJoindre,#joindre){margin-left:auto}
   body:not([data-fete]) .hero .plus-idees{display:grid;place-items:center;width:44px;height:44px;
     background:transparent;border:1px solid var(--line);border-radius:50%;color:var(--ink);cursor:pointer}
   .plus-idees svg,#idees svg{fill:none;stroke:currentColor;stroke-width:1.8;stroke-linecap:round;stroke-linejoin:round;width:20px;height:20px}
