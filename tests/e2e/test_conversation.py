@@ -13,6 +13,7 @@ def test_conversation_prepare_une_question_modifiable(page, base_url, largeur, c
     page.goto(base_url + "/")
     saisie = page.locator(champ)
     saisie.wait_for()
+    assert saisie.bounding_box()["height"] >= 43.5
     assert page.locator("#idees button").all_text_contents() == ["Créer mon CV", "Parler wolof", "Aller à Gorée"]
     assert page.locator("#bonjour").is_visible()
     assert page.locator("#bonjour").bounding_box()["y"] < saisie.bounding_box()["y"]
