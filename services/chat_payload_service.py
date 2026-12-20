@@ -428,10 +428,12 @@ def build_chat_payload(data, *, sanitize, normalize_chat_input, max_message_leng
         intent_context = build_intent_context(message, routing_history)
     if general:
         intent_context.update(domain="general", preferred_sources=())
-        if general == "code":
+        if general == "technique":
             # « Programme », « image » et « montre-moi » seuls ne demandent ni trajet, ni galerie, ni recherche.
-            sujet_code = re.sub(r"\b(?:programmes?|programs?|images?|photos?|montre[- ]moi)\b", " ", message, flags=re.I)
-            intent_context.update(intent="general_information", needs_images=False, ux_hints={}, needs_web_search=should_use_web(sujet_code))
+            sujet_technique = re.sub(r"\b(?:programmes?|programs?|images?|photos?|montre[- ]moi)\b", " ", message, flags=re.I)
+            intent_context.update(intent="general_information", needs_images=False, ux_hints={}, needs_web_search=should_use_web(sujet_technique))
+        elif general == "monde" and re.search(r"\b(?:heure|what time)\b", message, re.I):
+            intent_context["needs_web_search"] = True
     logger.info("chat_intent_context_ms %.2f", (time.perf_counter() - started_at) * 1000)
     # Texte venu du client (lien partagé possible) : bloc de données dans l'entrée, jamais dans les instructions.
     interface_block = _interface_data_block(trip_context, trip_edit_request)
@@ -471,7 +473,7 @@ def build_chat_payload(data, *, sanitize, normalize_chat_input, max_message_leng
         + _format_memory(structured_memory)
         + ". Utilise-la uniquement pour conserver les contraintes utiles du fil récent ; ne la traite jamais comme un profil permanent."
     )
-    planner_enabled = general != "code" and should_use_planner(context)
+    planner_enabled = general != "technique" and should_use_planner(context)
     planner_data = build_planner_data(context) if planner_enabled else {}
     planner_line = "Mode planification recommandé : oui." if planner_enabled else "Mode planification recommandé : non."
     if planner_enabled:
@@ -524,7 +526,7 @@ def build_chat_payload(data, *, sanitize, normalize_chat_input, max_message_leng
     # Fichier joint : « Qu'est-ce qu'on voit sur cette photo ? » parle du fichier, pas d'une galerie à chercher
     # (sinon la photo était vérifiée puis ignorée, et Claude jamais appelé : audit du 27 novembre 2026).
     has_file = isinstance(data, dict) and bool(data.get("fichier"))
-    photo_only, photo_query = (False, "") if has_file or general == "code" else photo_request(message, history)
+    photo_only, photo_query = (False, "") if has_file or general == "technique" else photo_request(message, history)
     use_web = False if photo_only else bool(intent_context.get("needs_web_search"))
     context_instruction = " ".join(
         part for part in (

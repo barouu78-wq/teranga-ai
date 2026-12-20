@@ -90,3 +90,56 @@ def test_reperes_locaux_et_comparaisons_restent_accessibles():
 def test_presentation_signale_les_autres_sujets():
     p = demande("Que peux-tu faire ?")
     assert "mathématiques" in quick_answer(p, {})["reply"]
+
+
+@pytest.mark.parametrize("texte", [
+    "Comment compresser une photo sans perdre en qualité ?",
+    "How do I resize an image?",
+    "Comment prendre une photo d'un coucher de soleil ?",
+    "Raconte-moi une histoire pour mes enfants",
+    "Combien font 17 x 13 ?",
+    "Comment faire des crêpes ?",
+    "Que sais-tu sur les trous noirs ?",
+    "Can you help me learn English?",
+])
+def test_questions_ouvertes_et_creation_de_texte(texte):
+    p = demande(texte)
+    assert not p["photo_only"] and not p["intent_context"]["needs_images"]
+    assert not p["use_web"]
+    assert "MODE GUIDE LOCAL" not in p["instructions"]
+    assert "BASE DE CONNAISSANCES NATIONALE" not in p["instructions"]
+
+
+@pytest.mark.parametrize("texte", [
+    "Quels sont les derniers résultats de la Ligue des champions ?",
+    "Donne-moi les dernières actualités sur l'IA",
+    "quelle météo à madrid demain ?",
+    "What time is it in London?",
+])
+def test_faits_changeants_sans_ajouter_un_pays(texte):
+    p = demande(texte)
+    assert p["use_web"]
+    assert research_query(p) == texte
+
+
+def test_lieu_de_banlieue_et_demande_implicite():
+    p = demande("Où acheter des livres à Guédiawaye ?")
+    assert "BASE DE CONNAISSANCES NATIONALE" in p["instructions"]
+    p = demande("Quel est le prix du ferry ?")
+    assert "transports.gouv.sn" in p["instructions"]
+
+
+def test_changement_de_sujet_vers_une_urgence_locale():
+    p = demande("Explique la photosynthèse", "Numéro des pompiers ?")
+    assert "Sapeurs-pompiers 18" in p["instructions"]
+
+
+def test_quota_epuise_ne_donne_pas_les_formalites_senegalaises_pour_un_autre_pays(monkeypatch):
+    from services.fallback_answer import no_ready_answer
+    from tests.test_fallback_answer import _client_post
+
+    monkeypatch.setattr(serveur.AI_BUDGET, "take", lambda: False)
+    question = "Faut-il un visa pour le Canada ?"
+    reponse = _client_post(question, json_mode=True, ip="203.0.113.177").get_json()
+    assert reponse["degraded"]
+    assert reponse["reply"] == no_ready_answer(question)

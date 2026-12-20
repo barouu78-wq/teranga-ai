@@ -131,6 +131,7 @@ def should_use_web(message, context=""):
         "pour aujourd'hui", "pour demain", "ce soir", "demain", "s'est passe hier", "s est passe hier",
         "latest", "current", "right now", "as of", "verify", "check",
         "actualite", "actualites", "news", "quoi de nouveau", "dernieres nouvelles",
+        "derniers resultats", "latest results", "derniere coupe du monde",
     )
     if _contains_any(lowered, current_markers):
         return True
