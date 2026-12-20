@@ -71,6 +71,7 @@ def test_aucun_script_ni_crochet_de_superpowers():
 # et ponytail (code minimal, DietrichGebert/ponytail), toutes deux sous licence MIT. Texte seulement : ni script, ni
 # image, ni génération d'images payante (Together AI) ; les règles d'AGENTS.md priment.
 REPRISES = {
+    "LICENCE-taste-skill.txt": ("Leonxlnx/taste-skill", ("design-taste-frontend",)),
     "LICENCE-wshobson-agents.txt": ("wshobson/agents", ("python-performance-optimization", "llm-evaluation")),
     "LICENCE-hallmark.txt": ("Nutlope/hallmark", ("hallmark",)),
     "LICENCE-ponytail.txt": ("DietrichGebert/ponytail", ("ponytail", "ponytail-review", "ponytail-audit", "ponytail-debt")),
@@ -279,3 +280,31 @@ def test_annuaires_et_schema_gardent_les_regles_du_projet():
     assert "agent-registry-files.md" not in fichiers and not any(f.endswith(".csv") for f in fichiers)
     schema = (SKILLS / "schema" / "SKILL.md").read_text(encoding="utf-8").split("# Schema Markup", 1)[0]
     assert "Ne décrire que ce que la page montre" in schema and "audit_seo.py" in schema
+
+
+APACHE = {
+    "openai/skills": ("define-goal", "openai-docs", "speech", "transcribe"),
+    "anthropics/skills": ("frontend-design", "pdf"),
+    "vercel-labs/agent-browser": ("agent-browser",),
+}
+
+
+def test_guides_apache_avec_origines_et_licence():
+    licence = (SKILLS / "LICENCE-apache-2.0.txt").read_text(encoding="utf-8")
+    assert "Apache License" in licence and "END OF TERMS AND CONDITIONS" in licence
+    for depot, noms in APACHE.items():
+        for nom in noms:
+            champs, texte = en_tete(nom)
+            assert champs.get("license") == "Apache-2.0"
+            assert re.search(rf"github.com/{re.escape(depot)}/blob/[0-9a-f]{{40}}/[^)]+/SKILL.md", texte)
+            assert "LICENCE-apache-2.0.txt" in texte
+
+
+@pytest.mark.parametrize("nom", ["find-skills", "design-taste-frontend", *sum(APACHE.values(), ())])
+def test_guides_texte_identiques_dans_codex_et_claude(nom):
+    dossier = ROOT / ".agents" / "skills" / nom
+    assert (dossier / "SKILL.md").samefile(SKILLS / nom / "SKILL.md")
+    assert sorted(p.name for p in dossier.iterdir()) == ["SKILL.md"]
+    champs, texte = en_tete(nom)
+    assert set(champs) == {"name", "description", "license"}
+    assert "AGENTS.md" in texte

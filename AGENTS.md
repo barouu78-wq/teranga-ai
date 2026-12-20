@@ -56,6 +56,13 @@ un contrôle qui n'a pas tourné.
 
 ## Skills du projet (`.claude/skills/`)
 
+Les huit guides de `frontend-design` à `define-goal` et `find-skills` sont aussi accessibles
+à Codex dans `.agents/skills/` par liens relatifs. Les guides sont adaptés en français et
+renvoient à leur version source. Les licences Apache 2.0 et MIT sont conservées dans
+`.claude/skills/LICENCE-apache-2.0.txt` et `.claude/skills/LICENCE-taste-skill.txt`.
+Le guide `agent-browser` utilise Playwright. Aucun script tiers, déclencheur ou service
+externe n’est installé avec ces guides.
+
 | Skill | Quand l'utiliser |
 |---|---|
 | `preparer-une-pr` | avant chaque commit, PR ou fusion ; mises à jour Dependabot |
@@ -79,6 +86,14 @@ un contrôle qui n'a pas tourné.
 | `ponytail-review` | relire une PR ou un changement, chaque remarque expliquée simplement |
 | `ponytail-audit` | audit de tout le dépôt (bugs, failles, charge, code inutile), sans rien changer |
 | `ponytail-debt` | liste des raccourcis notés `shortcut:` dans le code |
+| `frontend-design` | Concevoir un écran ou un composant Teranga AI en respectant les thèmes, les langues et les contraintes mobiles. |
+| `design-taste-frontend` | Relire une maquette ou une page existante pour améliorer sa hiérarchie visuelle et son identité sur téléphone. |
+| `agent-browser` | Reproduire un parcours utilisateur et mesurer les défauts de mise en page dans Chromium avec les tests Playwright locaux. |
+| `pdf` | Lire, remplir ou produire un PDF de CV, de lettre ou de voyage et contrôler le rendu de chaque page. |
+| `transcribe` | Transcrire un enregistrement autorisé ou vérifier la dictée vocale du site en français, anglais et wolof. |
+| `speech` | Préparer une narration ou vérifier la synthèse vocale de Teranga AI, sa prononciation et son comportement en cas d’erreur. |
+| `openai-docs` | Vérifier dans la documentation officielle OpenAI un modèle, un paramètre ou une évolution du SDK utilisé par Teranga AI. |
+| `define-goal` | Transformer une demande de travail long en objectif mesurable avec périmètre, critères de réussite et preuves. |
 | `find-skills` | « y a-t-il un skill pour… » : chercher et proposer un skill existant (skills.sh) ; rien ne s'installe sans lecture et accord du propriétaire |
 | `revue-interface` | « vérifie l'accessibilité », après un changement visible : relire une page (accessibilité, focus, formulaires, mobile, thème sombre) avec des règles figées, adaptées au français |
 | `cv-senegal` | CV ou lettre de motivation pour un emploi au Sénégal, et consigne de l'IA pour « Adapter mon CV » : mettre en valeur sans rien inventer |
