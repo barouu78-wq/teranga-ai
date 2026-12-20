@@ -12,11 +12,14 @@ import datetime
 PHONE = {"width": 390, "height": 844}
 FINIES = """() => document.getAnimations().filter((a) => a.effect && a.effect.getComputedTiming().iterations !== Infinity)
   .every((a) => a.playState === 'finished')"""
-VISIBLES = """() => [...document.querySelectorAll('a,button,summary,input,select,textarea')].filter((e) => {
+VISIBLES = """() => {
+  const visibles = [...document.querySelectorAll('a,button,summary,input,select,textarea')].filter((e) => {
   const r = e.getBoundingClientRect();
   return r.width > 0 && r.height > 0 && e.checkVisibility({visibilityProperty: true});
-}).length"""
-
+  });
+  const escales = visibles.filter(e => e.closest('#escales, #autresEscales')).length;
+  return { autres: visibles.length - escales, escales };
+}"""
 
 def _accueil(page, base_url):
     page.set_viewport_size(PHONE)
@@ -81,6 +84,9 @@ def test_huit_guides_visibles_les_autres_s_ouvrent_et_restent_dans_la_page(page,
 def test_l_accueil_est_plus_court_et_a_moins_de_boutons(page, base_url):
     # Mesure de la maquette : 53 contrôles et 2 460 px avant, 42 et 1 850 px après.
     _accueil(page, base_url)
-    assert page.evaluate(VISIBLES) <= 44
+    counts = page.evaluate(VISIBLES)
+    # Le panorama ajoute son lien, sa commande de pause et les deux escapades.
+    assert 0 < counts["escales"] <= 4
+    assert counts["autres"] <= 44
     bas = page.eval_on_selector("#feedbackLink", "e => e.getBoundingClientRect().bottom + document.getElementById('stage').scrollTop")
     assert bas <= 2000
