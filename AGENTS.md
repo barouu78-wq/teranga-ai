@@ -151,6 +151,9 @@ seulement) et les règles de `revue-interface` de vercel-labs/web-interface-guid
   sur les boutons-icônes, pas d'émoji comme icône d'interface, pages lisibles à 390 px de large.
 - **Partenaires.** Tout lien affilié passe par `/go/<type>` et reste marqué « Lien partenaire ».
 - **Petites PR** : un sujet par PR, description en français (Résumé + Tests).
+- **Relecture croisée** : Claude relit les PR de Codex (branches `codex/`, `.github/workflows/relecture-claude.yml`)
+  et Codex relit celles de Claude. Traiter chaque remarque avec `recevoir-une-relecture` ; aucun agent n'approuve
+  ni ne fusionne à la place du propriétaire (`docs/RELECTURE-CROISEE.md`).
 
 ## Variables d'environnement (Render)
 
