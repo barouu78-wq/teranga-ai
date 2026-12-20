@@ -126,9 +126,12 @@ const src = fs.readFileSync(process.argv[2], 'utf8');
 const store = {};
 global.localStorage = {getItem: k => store[k] ?? null, setItem: (k, v) => { store[k] = String(v); }, removeItem: k => { delete store[k]; }};
 global.location = {search: ''};
-global.document = {documentElement: {dataset: {}}};
-global.window = global;
-global.setInterval = () => 0;
+global.document = Object.assign(new EventTarget(), {documentElement: {dataset: {}}});
+global.window = new EventTarget();
+global.CustomEvent ??= class extends Event {
+  constructor(type, options) { super(type); this.detail = options.detail; }
+};
+global.setTimeout = () => 0;  // Ne pas attendre la prochaine bascule de 6 h ou 18 h dans Node.
 eval(src);
 const t = window.terangaTheme;
 const out = {};

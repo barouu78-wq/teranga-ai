@@ -1073,8 +1073,7 @@ document.querySelectorAll('.audience-btn').forEach(btn=>btn.addEventListener('cl
 function themeInit(){
   applyTheme();
   applyFete();
-  // Bascule jour/nuit automatique pendant que la page reste ouverte.
-  setInterval(()=>{if((document.body.dataset.themeMode||'auto')==='auto')applyTheme();},5*60*1000);
+  window.addEventListener('teranga-theme-change',applyTheme);
 }
 
 function renderProjectTracking(container,project){
@@ -1743,9 +1742,8 @@ $('themeBtn').onclick=()=>{
   const order=['auto','light','dark'];
   const current=document.body.dataset.themeMode||'auto';
   const next=order[(order.indexOf(current)+1)%order.length];
-  LS.setItem('teranga-theme',next);
   if(window.terangaTheme)window.terangaTheme.saveMode(next);
-  applyTheme();
+  else{LS.setItem('teranga-theme',next);applyTheme();}
 };
 input.addEventListener('keydown',e=>{if(e.key==='Enter'&&!e.shiftKey){e.preventDefault();ask();}});
 let countRaf=0;

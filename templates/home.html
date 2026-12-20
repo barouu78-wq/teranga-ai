@@ -1398,7 +1398,18 @@ body[data-theme="dark"] [data-escale]{--paysage:var(--nuit)}
 <script nonce="__CSP_NONCE__">
 // Thème appliqué avant le premier affichage (sinon éclair clair → sombre le soir).
 // Même règle que static/theme.js : auto = sombre de 18 h à 6 h.
-(function(){try{var m='auto';if(localStorage.getItem('teranga-theme-v')==='2'){var v=localStorage.getItem('teranga-theme');if(v==='light'||v==='dark')m=v;}var h=new Date().getHours(),d=m==='dark'||(m==='auto'&&(h>=18||h<6));document.body.setAttribute('data-theme',d?'dark':'light');var c=document.getElementById('themeColor');if(c)c.content=d?'#0b0d10':'#fbf8f1';}catch(e){}})();
+(function(){
+  var m='auto';
+  try{
+    if(localStorage.getItem('teranga-theme-v')==='2'){
+      var v=localStorage.getItem('teranga-theme'),until=Number(localStorage.getItem('teranga-theme-until'));
+      if((v==='light'||v==='dark')&&(!until||Date.now()<until))m=v;
+    }
+  }catch(e){}
+  var h=new Date().getHours(),d=m==='dark'||(m==='auto'&&(h>=18||h<6));
+  document.body.setAttribute('data-theme',d?'dark':'light');
+  var c=document.getElementById('themeColor');if(c)c.content=d?'#0b0d10':'#fbf8f1';
+})();
 </script>
 <a class="skip-link" id="skipLink" href="#stage">Aller au contenu</a>
 <svg class="svg-defs" aria-hidden="true" focusable="false"><symbol id="sn-logo" viewBox="0 0 100 100"><circle cx="50" cy="50" r="44" fill="#e8b04b"/><path d="M19.8 82 Q50 75 80.2 82 A44 44 0 0 1 19.8 82 Z" fill="#0b0d10"/><path d="M37 85 Q44 72 43 57 L57 57 Q56 72 63 85 Z" fill="#0b0d10"/><g fill="none" stroke="#0b0d10" stroke-width="5.5" stroke-linecap="round" stroke-linejoin="round"><path d="M46 58 L36 46 L28 42"/><path d="M36 46 L34 37"/><path d="M50 57 L50 37"/><path d="M50 45 L43 35"/><path d="M50 43 L57 33"/><path d="M54 58 L64 46 L72 42"/><path d="M64 46 L66 37"/></g></symbol><symbol id="sn-baobab" viewBox="0 0 100 100"><path d="M45,47 C39,38 30,34 17,33" stroke="currentColor" stroke-width="5.5" fill="none" stroke-linecap="round"/><path d="M31,35 C29,30 27,26 22,22" stroke="currentColor" stroke-width="3.2" fill="none" stroke-linecap="round"/><path d="M17,33 L11,29" stroke="currentColor" stroke-width="2.2" fill="none" stroke-linecap="round"/><path d="M47,45 C45,36 42,28 37,20" stroke="currentColor" stroke-width="4.4" fill="none" stroke-linecap="round"/><path d="M37,20 L33,14" stroke="currentColor" stroke-width="2.2" fill="none" stroke-linecap="round"/><path d="M40,25 L34,24" stroke="currentColor" stroke-width="2" fill="none" stroke-linecap="round"/><path d="M50,45 L50,22" stroke="currentColor" stroke-width="3.8" fill="none" stroke-linecap="round"/><path d="M50,22 L48,15" stroke="currentColor" stroke-width="2" fill="none" stroke-linecap="round"/><path d="M50,27 L55,21" stroke="currentColor" stroke-width="2" fill="none" stroke-linecap="round"/><path d="M53,45 C55,36 58,28 63,20" stroke="currentColor" stroke-width="4.4" fill="none" stroke-linecap="round"/><path d="M63,20 L67,14" stroke="currentColor" stroke-width="2.2" fill="none" stroke-linecap="round"/><path d="M60,25 L66,24" stroke="currentColor" stroke-width="2" fill="none" stroke-linecap="round"/><path d="M55,47 C61,38 70,34 83,33" stroke="currentColor" stroke-width="5.5" fill="none" stroke-linecap="round"/><path d="M69,35 C71,30 73,26 78,22" stroke="currentColor" stroke-width="3.2" fill="none" stroke-linecap="round"/><path d="M83,33 L89,29" stroke="currentColor" stroke-width="2.2" fill="none" stroke-linecap="round"/><path d="M34,93 C30,78 33,60 41,46 L59,46 C67,60 70,78 66,93 Z" fill="currentColor"/></symbol></svg>
