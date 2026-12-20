@@ -694,6 +694,7 @@ _ABOUT_REPLY = "\n".join([
     "les commerçants et les voyageurs.",
     "Je réponds aux questions de tous les jours : démarches, santé, argent, transport, téléphone, emploi, études, "
     "création d'entreprise, mais aussi culture, histoire, cuisine et lieux à visiter.",
+    "Je peux aussi répondre sur d'autres pays, expliquer un exercice de mathématiques, rédiger un texte, traduire ou aider à programmer.",
     "Vous pouvez aussi :",
     "- me parler avec le micro et écouter la réponse ;",
     "- convertir des euros en francs CFA ;",
@@ -720,7 +721,7 @@ def quick_answer(payload: dict[str, Any], raw: dict[str, Any] | None) -> dict[st
     raw = raw if isinstance(raw, dict) else {}
     language = str(payload.get("language") or "fr")
     message = str(payload.get("message") or "")
-    if language not in ("fr", "en") or payload.get("photo_only"):
+    if language not in ("fr", "en") or payload.get("photo_only") or payload.get("general_subject"):
         return None
     if _has_earlier_turns(raw.get("history"), message):
         return None
