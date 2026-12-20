@@ -2342,7 +2342,7 @@ if(urlQuestion&&/^[a-z0-9-]{2,40}$/.test(urlHote)){input.value='';const hi=$('he
       titre:'Que veux-tu savoir sur le Sénégal ?', plus:'Autres idées de questions',
       idees:[
         ['Créer mon CV','Comment faire mon premier CV ?'],
-        ['Parler wolof','Comment saluer quelqu’un en wolof ?'],
+        ['Trouver un emploi','Où chercher des offres d’emploi au Sénégal ?'],
         ['Aller à Gorée','Où prendre la chaloupe pour Gorée ?'],
         ['Lettre de motivation','Comment rédiger ma lettre de motivation ?'],
         ['Apprendre à compter','Comment compter de un à dix en wolof ?'],
@@ -2353,7 +2353,7 @@ if(urlQuestion&&/^[a-z0-9-]{2,40}$/.test(urlHote)){input.value='';const hi=$('he
       titre:'What would you like to know about Senegal?', plus:'More question ideas',
       idees:[
         ['Create my CV','How do I write my first CV?'],
-        ['Speak Wolof','How do I greet someone in Wolof?'],
+        ['Find a job','Where can I find job listings in Senegal?'],
         ['Visit Gorée','Where can I take the ferry to Gorée?'],
         ['Cover letter','How do I write a cover letter?'],
         ['Learn to count','How do I count from one to ten in Wolof?'],
@@ -2364,7 +2364,7 @@ if(urlQuestion&&/^[a-z0-9-]{2,40}$/.test(urlHote)){input.value='';const hi=$('he
       titre:'Lan nga bëgg a xam ci Senegaal ?', plus:'Yeneen laaj',
       idees:[
         ['Def sama CV','Naka laay defe sama CV bu njëkk ?'],
-        ['Làkk wolof','Naka lañuy nuyoo ci wolof ?'],
+        ['Wut liggéey','Fan laa man a wut liggéey ci Senegaal ?'],
         ['Dem Gore','Fan laay jële gaalu Gore ?'],
         ['Bataaxalu liggéey','Naka laay binde bataaxalu ñaan liggéey ?'],
         ['Jàng waññ','Naka lañuy waññe benn ba fukk ci wolof ?'],
