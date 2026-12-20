@@ -262,9 +262,10 @@
 
   // Réduction qui fait tenir le CV sur une page A4 (largeur et hauteur utiles avec les marges de 14 mm de @page) :
   // mesurée sur une copie hors écran, à la largeur imprimée, sans descendre sous 0,6 (texte encore lisible ; un CV de 5 expériences et 12 compétences en a besoin, vu le 24 novembre 2026). Plus long : deux pages.
-  // Hauteur visée : 90 % de la page, marge pour Safari sur iPhone (vu le 24 novembre 2026 : quelques lignes en page 2
-  // alors que Chromium tenait sur une page).
-  const A4_LARGEUR=688,A4_HAUTEUR=900;
+  // Marge pour Safari sur iPhone, qui imprime plus long que Chromium (vu le 24 novembre 2026 : quelques lignes en page 2).
+  // 20 décembre 2026 (iPhone, Moderne) : à 88 %, une rubrique entière (Formation) partait encore en page 2. Cible : ~80 %
+  // de la hauteur utile (A4_CIBLE) ; un CV qui n'y arrive pas à 0,6 garde 0,6 s'il tient dans l'ancienne limite (A4_HAUTEUR).
+  const A4_LARGEUR=688,A4_CIBLE=820,A4_HAUTEUR=900;
   function echelleUnePage(){
     const boite=document.createElement('div');
     boite.className='cv-resultat';
@@ -275,7 +276,7 @@
     boite.appendChild(copie);
     document.body.appendChild(boite);
     let echelle=1;
-    while(echelle>0.6&&boite.getBoundingClientRect().height>A4_HAUTEUR){
+    while(echelle>0.6&&boite.getBoundingClientRect().height>A4_CIBLE){
       echelle=Math.round((echelle-0.05)*100)/100;
       copie.style.zoom=echelle;
     }

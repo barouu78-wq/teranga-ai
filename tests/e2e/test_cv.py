@@ -269,6 +269,71 @@ def test_le_pdf_garde_une_marge_pour_safari(page, base_url):
     assert hauteur <= 900, (echelle, hauteur)
 
 
+# CV du propriétaire (20 décembre 2026, modèle Moderne, iPhone) : réduit à 70 %, il prenait 880 px sur ~1 017 et la
+# rubrique Formation, qui ne se coupe pas, partait entière en page 2 avec un morceau de la colonne. Coordonnées fictives.
+CV_IPHONE = dict(
+    CV, nom="Prénom NOM", titre="Vendeur", ville="Mantes-la-Ville",
+    profil=("Vendeur en formation BTS Management commercial opérationnel en alternance (2023-2025). Plus de cinq ans en "
+            "libre-service chez Action, après des missions intérim comme conseiller à la vente chez LIDL. Accueille, "
+            "conseille et fidélise les clients, tient les rayons et gère les stocks."),
+    experiences=[
+        {"poste": "Conseiller à la vente (10 missions d'intérim)", "employeur": "LIDL, via ADECCO",
+         "lieu": "Mantes-la-Jolie (78), sur différents sites du département", "dates": "Depuis juin 2017",
+         "taches": ["Accueillait la clientèle et travaillait à la fidélisation des clients.",
+                    "Mettait les produits en rayon et valorisait les têtes de gondoles.",
+                    "Réceptionnait les marchandises et vérifiait les arrivages.",
+                    "Préparait les commandes, gérait les stocks et rangeait les produits.",
+                    "Travaillait dans une équipe de 7 salariés."]},
+        {"poste": "Employé libre-service", "employeur": "Action", "lieu": "", "dates": "Mars 2019 – 2023",
+         "taches": ["Mettait en rayon, respectait l'emplacement des produits et étiquetait les ruptures.",
+                    "Accompagnait et conseillait les clients.", "Passait les commandes et assurait le réapprovisionnement.",
+                    "Réalisait les inventaires mensuels.", "Préparait les commandes clients.",
+                    "Vérifiait les prix et les promotions en cours."]},
+        {"poste": "Alternant, BTS Management commercial opérationnel", "employeur": "Entreprise", "lieu": "",
+         "dates": "2023 – 2025", "taches": []},
+        {"poste": "Stagiaire électrotechnicien (6 semaines)", "employeur": "Entreprise", "lieu": "Limay (78)",
+         "dates": "Oct 2015",
+         "taches": ["Entretenait, dépannait et réparait des installations, au sein d'une équipe de techniciens.",
+                    "Installait des canalisations électriques et posait des réseaux de câbles.",
+                    "Raccordait des équipements industriels et informatiques.", "Effectuait les essais et les réglages."]},
+        {"poste": "Stagiaire électricien", "employeur": "Entreprise", "lieu": "Magnanville (78)", "dates": "Oct 2014",
+         "taches": ["Posait des appareillages.", "Tirait des câbles.", "Contrôlait les installations."]},
+    ],
+    formations=[
+        {"diplome": "BTS Management commercial opérationnel (alternance)", "etablissement": "CFA", "dates": "2023 – 2025"},
+        {"diplome": "Bac Pro ELEEC (Électrotechnique, Énergie, Équipements Communicants)",
+         "etablissement": "Lycée, Les Mureaux (78)", "dates": "2015 – 2017"},
+        {"diplome": "BEP", "etablissement": "Lycée, Les Mureaux (78)", "dates": "2014 – 2015"},
+        {"diplome": "CAP Maintenance de bâtiments de collectivités (MBC)", "etablissement": "Lycée (78)",
+         "dates": "2010 – 2014"},
+    ],
+    competences=["Accueil et conseil client", "Fidélisation de la clientèle", "Mise en rayon et valorisation des produits",
+                 "Gestion des stocks et inventaires", "Préparation de commandes", "Contrôle des prix et des promotions",
+                 "Word", "Excel", "PowerPoint", "AutoCAD"],
+    langues=["Français", "Pulaar", "Anglais : correct"],
+)
+
+
+def test_un_cv_d_iphone_garde_une_marge_de_20_pour_cent(page, base_url):
+    """Safari sur iPhone imprime plus long que Chromium : le CV réduit vise environ 80 % de la hauteur utile A4."""
+    page.set_viewport_size({"width": 390, "height": 844})
+    page.add_init_script("localStorage.setItem('teranga-cv', %s);"
+                         "window.print = () => { window.__echelle = getComputedStyle(document.getElementById('cvFeuille'))"
+                         ".getPropertyValue('--cv-echelle').trim(); };"
+                         % json.dumps(json.dumps({"cv": CV_IPHONE, "modele": "moderne"})))
+    page.goto(base_url + "/cv")
+    page.get_by_role("button", name="Télécharger en PDF").click()
+    page.wait_for_function("window.__echelle !== undefined")
+    echelle = float(page.evaluate("window.__echelle") or 1)
+    hauteur = page.evaluate("""(z) => {
+        const boite = document.createElement('div'); boite.className = 'cv-resultat';
+        boite.style.cssText = 'position:absolute;left:-10000px;top:0;width:688px;margin:0';
+        const copie = document.getElementById('cvFeuille').cloneNode(true); copie.removeAttribute('id');
+        copie.style.zoom = z; boite.appendChild(copie); document.body.appendChild(boite);
+        const h = boite.getBoundingClientRect().height; boite.remove(); return h; }""", echelle)
+    assert 0.6 <= echelle < 1 and hauteur <= 820, (echelle, hauteur)
+
+
 def test_la_lettre_seule_sort_sur_une_page(page, base_url):
     # Le reste de la page, même invisible, ajoutait des pages blanches au PDF.
     envois = []
