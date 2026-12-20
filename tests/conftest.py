@@ -54,6 +54,24 @@ def _fresh_ai_budget():
 
 
 @pytest.fixture(autouse=True)
+def _fresh_rate_limits():
+    """Compteurs des limites de débit et des abus (BoundedStore d'app.py) : vides au début de chaque test.
+
+    Tous les tests parlent depuis la même adresse : sans remise à zéro, un test recevait un 429 « Trop de demandes »
+    selon les tests passés avant lui (constaté le 20 décembre 2026 sur la PR #791). Les limites restent testées : un test
+    qui les vérifie fait lui-même ses demandes, à partir de zéro.
+    """
+    from services.rate_limit import BoundedStore
+
+    module = sys.modules.get("app")
+    if module is not None:
+        for value in list(vars(module).values()):
+            if isinstance(value, BoundedStore):
+                value.clear()
+    yield
+
+
+@pytest.fixture(autouse=True)
 def _fresh_answer_cache():
     """Le cache de réponses ne doit jamais faire dépendre un test d'un autre."""
     module = sys.modules.get("app")
