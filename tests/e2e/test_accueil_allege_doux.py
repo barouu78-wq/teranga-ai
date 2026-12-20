@@ -89,4 +89,10 @@ def test_l_accueil_est_plus_court_et_a_moins_de_boutons(page, base_url):
     assert 0 < counts["escales"] <= 4
     assert counts["autres"] <= 44
     bas = page.eval_on_selector("#feedbackLink", "e => e.getBoundingClientRect().bottom + document.getElementById('stage').scrollTop")
-    assert bas <= 2000
+    panorama = page.evaluate("""() => {
+      const height = s => document.querySelector(s).getBoundingClientRect().height;
+      return height('#escales') + height('#autresEscales') + 2 * parseFloat(getComputedStyle(document.querySelector('#hero')).rowGap);
+    }""")
+    # Les deux sections du panorama s’ajoutent à la hauteur de la maquette initiale.
+    assert panorama <= 360
+    assert bas - panorama <= 2000
