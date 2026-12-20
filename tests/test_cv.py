@@ -233,10 +233,10 @@ def test_plafond_ia_atteint_le_cv_n_est_pas_cree(claude, monkeypatch):
 # 1er décembre 2026 (« d'autres modèles », propriétaire) : passe-partout, compact et sahel, d'après le skill
 # resume-formatter (une version simple pour les logiciels de tri, des versions visuelles pour le CV remis en main propre).
 MODELES = ("sobre", "moderne", "teranga", "classique", "minimal", "creatif", "ocean", "baobab", "elegant",
-           "passe-partout", "compact", "sahel")
+           "passe-partout", "compact", "sahel", "campus", "parcours", "signature")
 
 
-def test_douze_modeles_proposes_chacun_avec_son_style():
+def test_quinze_modeles_proposes_chacun_avec_son_style():
     html = app_module.app.test_client().get("/cv", base_url=B).get_data(as_text=True)
     js = (app_module.BASE_DIR / "static" / "cv.js").read_text(encoding="utf-8")
     css = (app_module.BASE_DIR / "static" / "site.css").read_text(encoding="utf-8")

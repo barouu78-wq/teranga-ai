@@ -1,4 +1,4 @@
-// Mon CV (Teranga Emploi) : envoie le CV ou le parcours à /api/cv, affiche le CV rendu dans un des neuf modèles
+// Mon CV (Teranga Emploi) : envoie le CV ou le parcours à /api/cv, affiche le CV rendu dans le modèle choisi
 // (MODELES suit les boutons de services/cv.py),
 // le laisse corriger, et l'enregistre en PDF par l'impression du navigateur. Le CV créé reste dans ce navigateur
 // (localStorage) : le serveur ne garde rien. Tout le texte venu de l'IA passe par textContent, jamais par innerHTML.
@@ -7,7 +7,12 @@
   const $=id=>document.getElementById(id);
   const CLE='teranga-cv',MAX=2*1024*1024;
   const DOCX='application/vnd.openxmlformats-officedocument.wordprocessingml.document';
-  const MODELES=['sobre','moderne','teranga','classique','minimal','creatif','ocean','baobab','elegant','passe-partout','compact','sahel'];
+  const MODELES=['sobre','campus','parcours','signature','moderne','teranga','classique','minimal','creatif','ocean','baobab','elegant','passe-partout','compact','sahel'];
+  const conseils={
+    campus:'Campus place la formation avant les expériences. Utile pour un stage ou un premier emploi.',
+    parcours:'Parcours relie les dates et les postes pour montrer ton évolution.',
+    signature:'Signature associe tes initiales et une typographie classique pour un envoi par e-mail ou sur papier.'
+  };
   const ERREUR='Le CV n’a pas pu être créé. Réessaie dans un moment.';
   const AIDE_PARCOURS='Écris une ou deux phrases : tes études, puis un travail, un stage ou un petit job. Les boutons sous la case t’aident à commencer.';
   let piece=null,cv=null,modele='sobre';
@@ -128,8 +133,10 @@
     }
     tete.append(mono,ident);
     if(cv.profil)section(corps,'Profil','profil').appendChild(champ('p','cv-texte',cv.profil,'profil'));
+    let experience;
     if(cv.experiences&&cv.experiences.length){
       const s=section(corps,'Expérience','experience'),frise=el('div','cv-frise');
+      experience=s;
       cv.experiences.forEach((x,i)=>{
         const bloc=el('div','cv-bloc');
         const quand=[x.dates,x.lieu].filter(Boolean).join(' · ');
@@ -146,6 +153,7 @@
     }
     if(cv.formations&&cv.formations.length){
       const s=section(corps,'Formation','formation'),frise=el('div','cv-frise');
+      if(modele==='campus'&&experience)experience.before(s);
       cv.formations.forEach((x,i)=>{
         const bloc=el('div','cv-bloc');
         if(x.dates)bloc.appendChild(el('p','cv-quand',x.dates));
@@ -169,6 +177,8 @@
     liste('cvManque',cv.manque);
     const alerte=$('cvAlerte');alerte.textContent=cv.alerte||'';alerte.hidden=!cv.alerte;
     const lettre=$('cvLettre');lettre.replaceChildren();
+    lettre.dataset.style=modele;
+    $('cvStyleConseil').textContent=conseils[modele]||conseilInitial;
     $('cvLettreBloc').hidden=!cv.lettre;
     if(cv.lettre)lettre.appendChild(champModifiable('div','cv-lettre-texte',cv.lettre,'lettre'));
     document.querySelectorAll('.cv-modele').forEach(b=>b.setAttribute('aria-pressed',String(b.dataset.modele===modele)));
@@ -332,6 +342,7 @@
   $('cvLettrePdf').addEventListener('click',()=>imprimer('imprime-lettre'));
   $('cvRecommencer').addEventListener('click',()=>{
     cv=null;piece=null;oublier();
+    modele=choix.value||'sobre';
     $('cvResultat').hidden=true;$('cvForm').hidden=false;$('cvExemple').hidden=false;$('cvAller').hidden=false;$('cvForm').reset();
     $('cvBlocFichier').hidden=true;$('cvBlocParcours').hidden=false;$('cvFichierEtat').textContent='';
     preremplirPoste();  // reset() vient de vider le poste venu de la page des offres (relecture Codex de #710)
@@ -343,6 +354,20 @@
     try{const p=(new URLSearchParams(location.search).get('poste')||'').trim().slice(0,120);if(p&&!$('cvPoste').value)$('cvPoste').value=p;}catch(_){}
   }
   preremplirPoste();
+  const conseilInitial=$('cvStyleConseil').textContent;
+  const choix=$('cvApercuModele'),agrandir=$('cvAgrandir');
+  document.querySelectorAll('.cv-modele').forEach(b=>choix.add(new Option(b.textContent.trim(),b.dataset.modele)));
+  choix.addEventListener('change',()=>{
+    if(!MODELES.includes(choix.value))return;
+    modele=choix.value;
+    dessiner($('cvExempleFeuille'),EXEMPLE,modele,false);
+    $('cvConseil').textContent=conseils[modele]||conseilInitial;
+  });
+  agrandir.addEventListener('click',()=>{
+    const ouvert=$('cvExempleFeuille').parentElement.classList.toggle('deplie');
+    agrandir.setAttribute('aria-expanded',String(ouvert));
+    agrandir.textContent=ouvert?'Réduire':'Voir en entier';
+  });
   dessiner($('cvExempleFeuille'),EXEMPLE,'teranga',false);
   // Un CV déjà créé sur ce téléphone revient tel quel.
   const garde=relire();

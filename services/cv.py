@@ -233,8 +233,12 @@ def page_cv(site_url: str) -> str:
 <a class="cv-bouton cv-principal" id="cvAller" href="#cvForm">Faire mon CV</a></section>
 <section class="cv-exemple" id="cvExemple" aria-labelledby="cvExempleTitre">
 <h2 id="cvExempleTitre">Exemple de CV fait avec Teranga</h2>
+<div class="cv-comparer">
+<select id="cvApercuModele" aria-label="Choisir le modèle de mon CV"><option value="" disabled selected>Voir les 15 modèles</option></select>
+<button id="cvAgrandir" type="button" aria-controls="cvExempleFeuille" aria-expanded="false">Voir en entier</button>
+</div>
 <div class="cv-exemple-cadre"><article id="cvExempleFeuille" class="cv-feuille teranga" aria-label="Exemple de CV"></article></div>
-<p class="cv-aide">Awa est une personne fictive. Ton CV reprend seulement ce que tu donnes, dans le modèle de ton choix.</p>
+<p class="cv-aide">Awa est une personne fictive. <span id="cvConseil" role="status">Ton CV reprendra le modèle que tu choisis.</span></p>
 <a class="cv-bouton cv-principal" href="#cvForm">Faire le mien</a>
 </section>
 <form id="cvForm" class="cv-form" novalidate>
@@ -266,6 +270,9 @@ def page_cv(site_url: str) -> str:
 <p class="cv-alerte" id="cvAlerte" hidden></p>
 <div class="cv-modeles" role="group" aria-label="Modèle du CV">
 <button type="button" class="cv-modele" data-modele="sobre" aria-pressed="true"><span class="cv-pastille" aria-hidden="true"></span>Sobre</button>
+<button type="button" class="cv-modele" data-modele="campus" aria-pressed="false"><span class="cv-pastille" aria-hidden="true"></span>Campus</button>
+<button type="button" class="cv-modele" data-modele="parcours" aria-pressed="false"><span class="cv-pastille" aria-hidden="true"></span>Parcours</button>
+<button type="button" class="cv-modele" data-modele="signature" aria-pressed="false"><span class="cv-pastille" aria-hidden="true"></span>Signature</button>
 <button type="button" class="cv-modele" data-modele="moderne" aria-pressed="false"><span class="cv-pastille" aria-hidden="true"></span>Moderne</button>
 <button type="button" class="cv-modele" data-modele="teranga" aria-pressed="false"><span class="cv-pastille" aria-hidden="true"></span>Teranga</button>
 <button type="button" class="cv-modele" data-modele="classique" aria-pressed="false"><span class="cv-pastille" aria-hidden="true"></span>Classique</button>
@@ -278,7 +285,7 @@ def page_cv(site_url: str) -> str:
 <button type="button" class="cv-modele" data-modele="compact" aria-pressed="false"><span class="cv-pastille" aria-hidden="true"></span>Compact</button>
 <button type="button" class="cv-modele" data-modele="sahel" aria-pressed="false"><span class="cv-pastille" aria-hidden="true"></span>Sahel</button>
 </div>
-<p class="cv-aide">Site d’emploi&nbsp;: <strong>Passe-partout</strong>, Sobre, Classique ou Minimal. Les autres&nbsp;: e-mail, papier, main propre.</p>
+<p class="cv-aide" id="cvStyleConseil" role="status">Pour postuler sur un site d’emploi, essaie Passe-partout, Sobre, Classique ou Minimal.</p>
 <article id="cvFeuille" class="cv-feuille sobre" aria-label="Aperçu du CV"></article>
 <p class="cv-aide">Tu peux corriger le texte directement dans l’aperçu avant de l’enregistrer.</p>
 <div class="cv-actions"><button type="button" class="cv-bouton cv-principal" id="cvPdf">Télécharger en PDF</button>

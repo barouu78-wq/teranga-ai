@@ -39,6 +39,33 @@ def ouvrir(page, base_url, envois, cv=None):
     page.goto(base_url + "/lettre-de-motivation")
 
 
+def test_changer_de_presentation_garde_la_lettre_modifiee(page, base_url):
+    envois = []
+    ouvrir(page, base_url, envois)
+    page.fill("#lmOffre", "Société Exemple recrute un comptable à Dakar.")
+    page.fill("#lmParcours", PARCOURS)
+    page.get_by_role("button", name="Écrire ma lettre").click()
+    feuille = page.locator("#lmTexte")
+    feuille.wait_for(timeout=5000)
+    texte = feuille.inner_text() + "\nAwa Diop"
+    page.evaluate("texte => navigator.clipboard.writeText(texte)", texte)
+    feuille.click()
+    feuille.press("Control+a")
+    feuille.press("Control+v")
+    for modele in ("campus", "parcours", "signature", "sobre"):
+        page.locator(f'#lmModeles [data-modele="{modele}"]').click(timeout=3000)
+        assert page.locator("#cvLettre").get_attribute("data-style") == modele
+        assert feuille.inner_text() == texte
+        assert page.locator('#lmModeles [aria-pressed="true"]').count() == 1
+        assert page.evaluate("document.documentElement.scrollWidth <= innerWidth")
+    page.evaluate("navigator.clipboard.writeText('')")
+    page.locator("#lmCopier").click()
+    page.locator("#lmCopie").filter(has_text="Lettre copiée").wait_for(timeout=5000)
+    # Windows utilise CRLF dans le presse-papiers, le DOM utilise LF.
+    assert page.evaluate("navigator.clipboard.readText()").replace("\r\n", "\n") == texte
+    assert len(envois) == 1 and not page.errors
+
+
 def test_une_reponse_a_une_offre_donne_une_lettre_complete_qui_reste_sur_le_telephone(page, base_url):
     envois = []
     ouvrir(page, base_url, envois)
