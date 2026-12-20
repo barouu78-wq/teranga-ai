@@ -44,13 +44,24 @@ def drawn(page, selector):
 
 @pytest.mark.parametrize("theme,sky", [("light", "rgb(247, 231, 191)"), ("dark", "rgb(7, 9, 12)")])
 def test_banner_logo_and_baobab_are_drawn_in_both_themes(page, base_url, theme, sky):
-    open_home(page, base_url, theme)
+    # La scène dessinée reste affichée pendant les fêtes sur les écrans hauts.
+    open_home(page, base_url, theme, query="?fete=korite")
     assert page.evaluate("document.body.dataset.theme") == theme
     assert sky in page.evaluate("getComputedStyle(document.querySelector('.scene-sky')).backgroundImage")
     for selector in (".scene-tree:not(.scene-far) use", ".scene-logo use", ".brand .mark use"):
         box = drawn(page, selector)
         assert box and box["width"] > 20 and box["height"] > 20, selector
     assert page.evaluate("document.querySelector('.hero-scene').getAttribute('aria-hidden')") == "true"
+    assert page.errors == []
+
+
+@pytest.mark.parametrize("theme", ["light", "dark"])
+def test_paysage_et_escale_sont_visibles_sans_fete(page, base_url, theme):
+    open_home(page, base_url, theme)
+    assert page.locator(".savane").is_visible()
+    assert page.locator(".escale-frame").is_visible()
+    assert "savane" in page.evaluate("getComputedStyle(document.querySelector('.savane')).backgroundImage")
+    assert page.locator(".brand .mark use").bounding_box()["width"] > 20
     assert page.errors == []
 
 
@@ -63,7 +74,10 @@ def test_question_box_stays_in_the_first_screen(page, base_url, size, fete):
     assert m["scrollWidth"] <= m["clientWidth"], m  # pas de défilement horizontal
     # Jour de fête sur un écran bas : la bande de la fête remplace la bannière. Pendant les JOJ, la carte JOJ la
     # remplace sur tous les téléphones (retour du propriétaire du 1er novembre 2026 : « sombre et vide »).
-    assert m["scene"] == (not fete or (size[1] > 700 and fete != "joj")), m
+    # Hors fête, le panorama et l’escale remplacent la scène dessinée.
+    assert m["scene"] == bool(fete and size[1] > 700 and fete != "joj"), m
+    if not fete:
+        assert page.locator(".savane").is_visible()
     assert page.errors == []
 
 
