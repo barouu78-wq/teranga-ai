@@ -31,6 +31,35 @@ def ouvrir(page, base_url, envois):
     page.goto(base_url + "/cv")
 
 
+def test_comparer_les_modeles_puis_garder_ses_corrections(page, base_url):
+    envois = []
+    ouvrir(page, base_url, envois)
+    choix = page.locator("#cvApercuModele")
+    assert page.locator("#cvApercuModele option[value]:not([value=''])").count() == 15
+    choix.select_option("campus", timeout=2500)
+    assert page.locator("#cvExempleFeuille.campus").is_visible()
+    page.locator("#cvAgrandir").click()
+    assert page.locator("#cvAgrandir").get_attribute("aria-expanded") == "true"
+    assert not envois and not page.evaluate("localStorage.getItem('teranga-cv')")
+    page.fill("#cvParcours", "BTS comptabilité en 2023, puis trois ans d'aide-comptable à Dakar.")
+    page.get_by_role("button", name="Créer mon CV").click()
+    page.locator("#cvFeuille.campus").wait_for(timeout=5000)
+    titres = page.locator("#cvFeuille .cv-rubrique").all_text_contents()
+    assert titres.index("Formation") < titres.index("Expérience")
+    page.locator("#cvFeuille .cv-nom").fill("Awa Diop")
+    for modele in ("parcours", "signature", "campus"):
+        page.locator(f'.cv-modele[data-modele="{modele}"]').click()
+        assert page.locator("#cvFeuille .cv-nom").inner_text() == "Awa Diop"
+        assert page.locator("#cvLettre").get_attribute("data-style") == modele
+        assert page.evaluate("document.documentElement.scrollWidth <= innerWidth")
+        page.evaluate("document.body.classList.add('imprime-cv')")
+        assert pages_pdf(page) == 1
+        page.evaluate("document.body.classList.remove('imprime-cv')")
+    page.reload()
+    assert page.locator("#cvFeuille.campus .cv-nom").inner_text() == "Awa Diop"
+    assert len(envois) == 1 and not page.errors
+
+
 def test_un_parcours_devient_un_cv_modifiable_garde_sur_le_telephone(page, base_url):
     envois = []
     ouvrir(page, base_url, envois)

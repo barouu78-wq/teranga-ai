@@ -79,8 +79,11 @@ def test_huit_guides_visibles_les_autres_s_ouvrent_et_restent_dans_la_page(page,
 
 
 def test_l_accueil_est_plus_court_et_a_moins_de_boutons(page, base_url):
-    # Mesure de la maquette : 53 contrôles et 2 460 px avant, 42 et 1 850 px après.
+    # Mesure de la maquette : 53 contrôles et 2 460 px avant, 42 et 1 850 px après. L'accueil Conversation (#789,
+    # 18 décembre 2026) ajoute volontairement 4 contrôles : « Autres idées » et trois raccourcis de question.
     _accueil(page, base_url)
-    assert page.evaluate(VISIBLES) <= 44
+    assert page.evaluate(VISIBLES) <= 48
     bas = page.eval_on_selector("#feedbackLink", "e => e.getBoundingClientRect().bottom + document.getElementById('stage').scrollTop")
-    assert bas <= 2000
+    # 2 000 px jusqu'au 18 décembre ; la savane, le bonjour et les raccourcis de #789 ajoutent environ 300 px (2 306 px
+    # mesurés le 20 décembre 2026).
+    assert bas <= 2350
