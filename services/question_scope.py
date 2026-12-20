@@ -52,7 +52,7 @@ def _local(message, knowledge, people):
     return any(mots.intersection(fold_text(person["name"]).split()) for person in people if isinstance(person, dict) and person.get("name"))
 
 
-def _sujet(message, knowledge, people):
+def _sujet(message, knowledge, people, *, has_previous):
     """Une demande autonome peut se passer des fiches locales, même après un séjour à Dakar."""
     texte = fold_text(message)
     if _local(message, knowledge, people):
@@ -69,7 +69,10 @@ def _sujet(message, knowledge, people):
         return ""
     if _TRAVAIL.search(texte):
         return "general"
-    if detect_modes(message) or classify_domain(message) != "general" or continues_plan(message):
+    # « À un enfant » ne peut pas modifier le nombre de voyageurs au premier tour.
+    if has_previous and continues_plan(message):
+        return ""
+    if detect_modes(message) or classify_domain(message) != "general":
         return ""
     if _QUESTION.search(texte) or re.search(r"\b(?:actualites sur|derniers resultats|latest news|latest results)\b", texte):
         return "general"
@@ -78,19 +81,17 @@ def _sujet(message, knowledge, people):
 
 def sujet_general(message, previous, knowledge, people):
     """Retourne le sujet et le début du fil utile aux outils. Aucun champ de profil envoyé par le client."""
-    sujet = _sujet(message, knowledge, people)
+    questions = [i for i, turn in enumerate(previous) if turn["role"] == "user"]
+    sujet = _sujet(message, knowledge, people, has_previous=bool(questions))
     if sujet:
         return sujet, []
     if not (refers_to_thread(message) or len(message.split()) <= 2):
         return "", previous
     if _local(message, knowledge, people) or matching_topics(message):
         return "", previous
-    for i in range(len(previous) - 1, -1, -1):
-        turn = previous[i]
-        if turn["role"] != "user":
-            continue
-        question = turn["content"]
-        sujet = _sujet(question, knowledge, people)
+    for i in reversed(questions):
+        question = previous[i]["content"]
+        sujet = _sujet(question, knowledge, people, has_previous=i != questions[0])
         if sujet:
             return sujet, previous[i:]
         if not refers_to_thread(question) or detect_location(question):

@@ -404,10 +404,11 @@ def build_chat_payload(data, *, sanitize, normalize_chat_input, max_message_leng
     # Un remerciement ou un adieu seul est traité sans le fil (ni plan, ni recherche web, ni météo,
     # ni modèle complexe repris d'un tour précédent). Le modèle reçoit quand même la conversation
     # (build_conversation plus bas) pour répondre naturellement.
-    routing_history = [] if is_acknowledgement(message) else history
+    acknowledgement = is_acknowledgement(message)
+    routing_history = [] if acknowledgement else history
     selected_place = _known_place_name(normalized.get("context_place", ""), senegal_knowledge)
     general = ""
-    if not (selected_place or normalized.get("trip_context") or data.get("hote") or is_acknowledgement(message)):
+    if not (selected_place or normalized.get("trip_context") or data.get("hote") or acknowledgement):
         general, turns = sujet_general(message, _previous_turns(message, history), senegal_knowledge, senegal_people)
         if general:
             routing_history = turns

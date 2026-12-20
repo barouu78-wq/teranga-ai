@@ -26,6 +26,7 @@ def demande(*tours, langue="fr", **extra):
     ("What is a black hole?", "en"),
     ("Rédige un courriel de remerciement", "fr"),
     ("Explique-moi la photosynthèse", "wo"),
+    ("Explique la photosynthèse à un enfant", "fr"),
     ("Écris une fonction Python pour trier une liste", "fr"),
 ])
 def test_questions_sans_ancrage_local(texte, langue):
