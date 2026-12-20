@@ -18,9 +18,11 @@ import pytest
 # Zones visibles réelles : grand iPhone, iPhone avec les barres de Safari, Android courant, iPhone SE, petit Android.
 SCREENS = [(390, 844), (390, 664), (360, 640), (375, 548), (360, 560)]
 MEASURE = """() => {
-  const stage = document.getElementById('stage'), scene = document.querySelector('.hero-scene');
+  // Bannière : la savane hors fête (accueil Conversation, #789), la scène du baobab les jours de fête.
+  const stage = document.getElementById('stage');
+  const scene = [...document.querySelectorAll('.hero-scene, .savane')].some((e) => e.getBoundingClientRect().height > 0);
   return {stage: stage.getBoundingClientRect().bottom, input: document.getElementById('heroInput').getBoundingClientRect().bottom,
-          scrollWidth: stage.scrollWidth, clientWidth: stage.clientWidth, scene: scene.getBoundingClientRect().height > 0};
+          scrollWidth: stage.scrollWidth, clientWidth: stage.clientWidth, scene};
 }"""
 
 
@@ -44,7 +46,13 @@ def drawn(page, selector):
 
 @pytest.mark.parametrize("theme,sky", [("light", "rgb(247, 231, 191)"), ("dark", "rgb(7, 9, 12)")])
 def test_banner_logo_and_baobab_are_drawn_in_both_themes(page, base_url, theme, sky):
+    # Hors fête, la savane remplace la scène (#789) ; elle suit le thème.
     open_home(page, base_url, theme)
+    image = "savane-mobile-nuit.webp" if theme == "dark" else "savane-mobile.webp"
+    assert image in page.evaluate("getComputedStyle(document.querySelector('.savane')).backgroundImage")
+    assert page.locator(".savane").bounding_box()["height"] > 100
+    # Jour de fête : la scène du baobab revient.
+    open_home(page, base_url, theme, query="?fete=korite")
     assert page.evaluate("document.body.dataset.theme") == theme
     assert sky in page.evaluate("getComputedStyle(document.querySelector('.scene-sky')).backgroundImage")
     for selector in (".scene-tree:not(.scene-far) use", ".scene-logo use", ".brand .mark use"):

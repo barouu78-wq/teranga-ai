@@ -103,8 +103,12 @@ class AiBudget:
                     if self.logger is not None:
                         self.logger.warning("ia_plafond_expire_echec")
             with self._lock:
-                # Dernier total partagé vu : si Redis tombe en panne plus tard, le compte local repart de là.
-                self._memory_day, self._memory_count, self._local_extra = day, count, 0
+                # Deux fils peuvent recevoir les résultats d'INCR dans le désordre. Conserver le plus
+                # grand total du jour pour le repli local, sans changer le résultat propre à cet appel.
+                if day > self._memory_day:
+                    self._memory_day, self._memory_count, self._local_extra = day, count, 0
+                elif day == self._memory_day and count >= self._memory_count:
+                    self._memory_count, self._local_extra = count, 0
             return count
         except Exception:  # noqa: BLE001 - Redis en panne : le compteur local prend le relais
             if self.logger is not None:

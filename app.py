@@ -540,8 +540,9 @@ def allowed_request(ip, log, limit, window, bucket="chat"):
 # Plafond global de requêtes vers l'IA par jour (chat, planificateur, voix) : borne la facture même quand
 # beaucoup d'adresses appellent en même temps (services/ai_budget.py, AI_PLAFOND_JOUR).
 AI_BUDGET = AiBudget(redis_client, logger=app.logger)
-# Routes de rate_guard qui appellent l'IA : elles comptent aussi dans le plafond du jour.
-AI_BUDGET_BUCKETS = frozenset({"trip_planner", "practical_info"})
+# Le planificateur appelle rate_guard après validation. Les infos pratiques, le CV et la lettre
+# limitent d'abord le débit, puis prennent le budget séparément une fois la demande validée.
+AI_BUDGET_BUCKETS = frozenset({"trip_planner"})
 # Requêtes longues (chat, planificateur, voix) : au plus « fils - 1 » à la fois par processus, pour qu'un fil
 # reste libre pour les pages et /health ; au-delà, 503 immédiat (services/long_requests.py).
 LONG_SLOTS = LongRequestSlots(_long_request_limit())
@@ -590,7 +591,8 @@ def rate_guard(bucket):
     return None
 
 
-register_trip_planner(app, client, SITE_URL, ALLOWED_ORIGINS, rate_guard=rate_guard, places=SENEGAL_KNOWLEDGE.get("places", []))
+register_trip_planner(app, client, SITE_URL, ALLOWED_ORIGINS, rate_guard=rate_guard,
+                      places=SENEGAL_KNOWLEDGE.get("places", []), practical_budget=AI_BUDGET)
 register_explorer_routes(app, SENEGAL_KNOWLEDGE, fetch_commons_images, image_proxy_url, rate_guard=rate_guard, fetch_article_images=fetch_article_images, redis_client=redis_client)
 
 
