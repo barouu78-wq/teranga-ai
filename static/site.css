@@ -257,9 +257,9 @@ body.hote main h2{margin-top:26px}
 .cv-faq summary:focus-visible{outline:2px solid var(--accent,currentColor);outline-offset:2px}
 .cv-faq details.faq p{margin:0 0 14px}
 /* Exemple fini en haut de page (personne fictive) : le haut de la feuille seulement, fondu vers la page. */
-.cv-exemple{display:grid;gap:12px;margin:0 0 26px;padding:0;border-top:0}
+.cv-exemple{display:grid;gap:8px;margin:0 0 20px;padding:0;border-top:0}
 .cv-exemple h2{margin:0;font-size:17px}
-.cv-exemple-cadre{position:relative;max-height:220px;overflow:hidden;border-radius:12px;container-type:inline-size}
+.cv-exemple-cadre{position:relative;max-height:200px;overflow:hidden;border-radius:12px;container-type:inline-size}
 .cv-exemple-cadre::after{content:"";position:absolute;left:0;right:0;bottom:0;height:96px;background:linear-gradient(rgba(0,0,0,0),var(--bg));pointer-events:none}
 .cv-exemple .cv-feuille{box-shadow:none}
 .cv-exemple .cv-principal{justify-self:start}
@@ -493,6 +493,57 @@ a.cv-bouton{display:inline-flex;align-items:center;justify-content:center;text-d
 .cv-feuille.sahel .cv-corps .cv-rubrique{color:#23305e;border-bottom:2px solid #e9c46a;padding-bottom:3px}
 .cv-feuille.sahel .cv-frise{border-left:2px solid #eadcbd;padding-left:14px}
 .cv-feuille.sahel .cv-bloc::before{content:"";position:absolute;left:-19px;top:5px;width:8px;height:8px;border-radius:50%;background:#c9962e}
+/* Trois présentations assorties pour le CV et la lettre. */
+.cv-comparer{display:flex;align-items:center;justify-content:space-between;gap:8px;flex-wrap:wrap}
+.cv-comparer :is(select,button){min-height:44px;max-width:100%;border:1px solid var(--line-strong);border-radius:12px;padding:8px 12px;color:var(--ink);background:var(--surface);font:inherit;cursor:pointer}
+.cv-comparer select{flex:1;min-width:145px}
+.cv-comparer button{font-weight:700}
+.cv-comparer :focus-visible,.cv-modele:focus-visible{outline:2px solid currentColor;outline-offset:-4px}
+.cv-exemple-cadre.deplie{max-height:none}
+.cv-exemple-cadre.deplie::after{display:none}
+[data-modele="campus"] .cv-pastille{background:linear-gradient(120deg,#115e59 50%,#b4e5cf 50%)}
+[data-modele="parcours"] .cv-pastille{background:linear-gradient(120deg,#183853 50%,#f7ac45 50%)}
+[data-modele="signature"] .cv-pastille{background:linear-gradient(120deg,#752540 50%,#f6dfcf 50%)}
+.cv-feuille:is(.campus,.parcours,.signature){grid-template-columns:minmax(0,1fr)}
+.cv-feuille:is(.campus,.parcours,.signature) .cv-contact li{min-width:0;max-width:100%}
+.cv-feuille.campus .cv-tete{background:#e2f5ee;border-top:6px solid #115e59;color:#12443f}
+.cv-feuille.campus .cv-mono{display:none}
+.cv-feuille.campus .cv-nom{font-size:29px}
+.cv-feuille.campus .cv-rubrique{color:#115e59;border-bottom:1px solid #8cc4b6;padding-bottom:5px}
+.cv-feuille.campus .cv-tags li{background:#e2f5ee;color:#12443f;border-radius:4px}
+.cv-feuille.campus .cv-quand{color:#115e59;opacity:1}
+.cv-feuille.parcours .cv-tete{background:#183853;color:white;box-shadow:inset 7px 0 #f7ac45}
+.cv-feuille.parcours .cv-mono{display:none}
+.cv-feuille.parcours .cv-titre{color:#ffcb83}
+.cv-feuille.parcours .cv-rubrique{color:#183853}
+.cv-feuille.parcours .cv-frise{border-left:2px solid #e6af61;margin-left:5px;padding-left:16px;gap:14px}
+.cv-feuille.parcours .cv-bloc::before{content:"";position:absolute;left:-22px;top:4px;border:2px solid #183853;border-radius:50%;width:6px;height:6px;background:#fff}
+.cv-feuille.parcours .cv-quand{color:#75400b;opacity:1}
+.cv-feuille.parcours .cv-tags li{background:#fff0d9;color:#513209}
+.cv-feuille.signature .cv-tete{margin:0 22px;padding:24px 0 16px;border-bottom:2px solid #752540}
+.cv-feuille.signature .cv-mono{font:italic 24px Georgia,serif;background:#752540;color:#fff4ec;border-radius:50% 50% 6px 6px}
+.cv-feuille.signature .cv-nom{font:700 29px/1.1 Georgia,serif;color:#572139}
+.cv-feuille.signature .cv-titre{color:#752540}
+.cv-feuille.signature .cv-rubrique{color:#752540;font:700 17px/1.2 Georgia,serif;letter-spacing:0;text-transform:none}
+.cv-feuille.signature .cv-rubrique .cv-ico{display:none}
+.cv-feuille.signature .cv-cote{background:#fcf1ec}
+.cv-feuille.signature .cv-tags li{border:1px solid #dcb4ab;color:#572139}
+@container (min-width:560px){
+  .cv-feuille.signature .cv-cote,.cv-feuille.campus .cv-cote{display:grid;grid-template-columns:3fr 2fr;gap:20px}
+  .cv-feuille.parcours .cv-bloc{display:grid;grid-template-columns:28% minmax(0,1fr);column-gap:12px}
+  .cv-feuille.parcours .cv-quand{grid-column:1;grid-row:1/3}
+  .cv-feuille.parcours :is(.cv-poste,.cv-taches){grid-column:2}
+}
+.cv-lettre[data-style="campus"]{box-shadow:inset 0 6px #115e59;color:#153f3c}
+.cv-lettre[data-style="parcours"]{box-shadow:inset 6px 0 #183853,inset 9px 0 #f7ac45;color:#132e46;padding-left:30px}
+.cv-lettre[data-style="signature"]{font:15px/1.5 Georgia,serif;color:#391927;box-shadow:inset 0 3px #752540,inset 0 9px #f6dfcf}
+.cv-lettre:is([data-style="signature"],[data-style="campus"],[data-style="parcours"]) .cv-lettre-texte::first-line{font-weight:700}
+@media print{
+  body.imprime-lettre #cvLettre[data-style]{-webkit-print-color-adjust:exact;print-color-adjust:exact}
+  body.imprime-lettre #cvLettre[data-style="campus"]{border-top:5px solid #115e59}
+  body.imprime-lettre #cvLettre[data-style="parcours"]{border-left:6px solid #183853;box-shadow:inset 3px 0 #f7ac45}
+  body.imprime-lettre #cvLettre[data-style="signature"]{border-top:4px double #752540}
+}
 /* Deux colonnes quand la feuille est large (ordinateur, A4) : colonne à gauche pour Moderne, Baobab et Élégant,
    à droite pour Teranga et Océan. */
 @container (min-width:560px){
