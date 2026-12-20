@@ -86,7 +86,7 @@ def _fake_openai(monkeypatch, captured, fail=False):
     monkeypatch.setattr(realtime, "urlopen", fake_urlopen)
 
 
-def _realtime_app(limit=3):
+def _realtime_app(limit=3, budget=None):
     """Mini-application qui active la route (désactivée par défaut sur le vrai site)."""
     from flask import Flask
 
@@ -98,7 +98,7 @@ def _realtime_app(limit=3):
              "abuse_key", "abuse_blocked", "allowed_request", "record_abuse", "realtime_request_log", "realtime_hourly_log",
              "SAFE_LANG", "sanitize_text", "API_KEY")
     deps = {name: getattr(app_module, name) for name in names}
-    deps.update(REALTIME_RATE_LIMIT=limit, REALTIME_HOURLY_LIMIT=50)
+    deps.update(REALTIME_RATE_LIMIT=limit, REALTIME_HOURLY_LIMIT=50, ai_budget=budget)
     register_realtime_route(mini, deps)
     return mini
 
@@ -164,6 +164,24 @@ def test_realtime_call_is_rate_limited(monkeypatch):
              for _ in range(5)]
     assert codes[:3] == [200, 200, 200] and 429 in codes[3:]
     assert len(captured) == 3
+
+
+def test_realtime_call_respects_daily_budget(monkeypatch):
+    from services.ai_budget import AiBudget
+
+    captured = []
+    _fake_openai(monkeypatch, captured)
+    budget = AiBudget(limit=1, processes=1)
+    mini = _realtime_app(budget=budget)
+    token = app_module.app.test_client().get("/csrf", base_url=B).get_json()["token"]
+    client = mini.test_client()
+    client.set_cookie("teranga_csrf", token, domain="teranga-ai.fr")
+    headers = {"X-CSRF-Token": token, "Origin": B}
+    assert client.post("/realtime-call", base_url=B, headers=headers, data={"sdp": "v=0"}).status_code == 200
+    response = client.post("/realtime-call", base_url=B, headers=headers, data={"sdp": "v=0"})
+    assert response.status_code == 503
+    assert int(response.headers["Retry-After"]) > 0
+    assert len(captured) == 1
 
 
 def test_tts_has_its_own_short_timeout(monkeypatch):
