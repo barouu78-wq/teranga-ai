@@ -95,6 +95,41 @@ def test_auto_theme_follows_time_of_day(page, base_url, when, theme):
     assert page.evaluate("document.documentElement.dataset.theme") == theme
 
 
+@pytest.mark.parametrize("heure,avant,apres", [(5, "dark", "light"), (17, "light", "dark")])
+def test_accueil_change_de_theme_a_heure_fixe(page, base_url, heure, avant, apres):
+    import datetime
+
+    page.set_viewport_size({"width": 390, "height": 844})
+    page.clock.install(time=datetime.datetime(2026, 10, 5, heure, 59, 30))
+    page.goto(base_url + "/")
+    page.locator("#heroInput").fill("Mon trajet")
+    assert page.get_attribute("body", "data-theme") == avant
+    page.clock.fast_forward(31000)
+    assert page.get_attribute("body", "data-theme") == page.get_attribute("html", "data-theme") == apres
+    assert page.locator("#heroInput").input_value() == "Mon trajet"
+    for cible in (".savane", ".escale-cover", "#autresEscales button:first-child"):
+        image = page.locator(cible).evaluate("el => getComputedStyle(el).backgroundImage")
+        assert ".webp" in image and ("-nuit.webp" in image) == (apres == "dark")
+    assert not page.errors
+
+
+def test_le_choix_manuel_expire_au_retour_sur_accueil(page, base_url):
+    import datetime
+
+    page.clock.install(time=datetime.datetime(2026, 10, 5, 17, 50))
+    page.goto(base_url + "/")
+    page.locator("#themeBtn").click()
+    page.reload()
+    assert page.get_attribute("body", "data-theme-mode") == "light"
+    page.clock.set_system_time(datetime.datetime(2026, 10, 5, 19, 0))
+    page.evaluate("document.dispatchEvent(new Event('visibilitychange'))")
+    assert page.get_attribute("#themeBtn", "data-mode") == "auto"
+    assert page.get_attribute("body", "data-theme") == "dark"
+    page.reload()
+    assert page.get_attribute("body", "data-theme") == "dark"
+    assert not page.errors
+
+
 def test_old_saved_theme_no_longer_blocks_auto_mode(page, base_url):
     import datetime
 
