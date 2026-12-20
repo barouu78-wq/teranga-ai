@@ -7,7 +7,7 @@ import json
 import os
 import re
 from html import escape
-from urllib.parse import quote
+from urllib.parse import quote, urlparse
 
 from flask import Response, abort, jsonify, redirect, request
 
@@ -113,7 +113,7 @@ def render_offers_page(site_url: str = "https://teranga-ai.fr") -> str:
 
 KIND_LABELS = {"hotels": "🏨 Hôtels (Booking)", "activites": "🎟️ Activités (GetYourGuide)", "taxi": "🚕 Taxi",
                "widget": "Widget (visiteurs envoyés)", "visite": "Visites venues des réseaux",
-               "cv": "Étapes du formulaire Mon CV"}
+               "arrivee": "Arrivées depuis un autre site", "cv": "Étapes du formulaire Mon CV"}
 # Mesures internes du site, gardées à part : elles ne comptent pas dans le total montré aux partenaires.
 INTERNAL_KINDS = frozenset({"cv"})
 # Étapes du formulaire /cv envoyées par static/cv.js (« Go 1 » du 23 novembre 2026 : savoir où les visiteurs s'arrêtent).
@@ -127,6 +127,49 @@ VISIT_SOURCES = frozenset({"tiktok", "instagram", "whatsapp", "facebook", "youtu
 # Marques que les réseaux ajoutent eux-mêmes : Instagram met « utm_source=ig » sur le lien du profil (journaux du
 # 1er novembre 2026). Elles comptent pour leur réseau, sans ligne à part.
 VISIT_SOURCE_ALIASES = {"ig": "instagram"}
+# Arrivée sans lien marqué, d'après la page d'où vient le visiteur (en-tête Referer) : moteurs, assistants IA et
+# réseaux connus, par nom de domaine (le premier qui correspond gagne : gemini.google.com avant google). Tout autre
+# site compte « autre-site », sans garder son nom : aucune ligne inventée, rien qui désigne une personne.
+ARRIVAL_SOURCES = (
+    # L'appli Android (TWA fr.teranga_ai) ouvre le site avec la provenance « android-app://fr.teranga_ai ».
+    ("appli-android", ("fr.teranga_ai",)),
+    ("gemini", ("gemini.google.com",)),
+    ("google", ("google.", "com.google.android.googlequicksearchbox")),
+    ("bing", ("bing.com",)),
+    ("duckduckgo", ("duckduckgo.com",)),
+    ("yahoo", ("yahoo.",)),
+    ("ecosia", ("ecosia.org",)),
+    ("qwant", ("qwant.com",)),
+    ("chatgpt", ("chatgpt.com", "chat.openai.com")),
+    ("perplexity", ("perplexity.ai",)),
+    ("claude", ("claude.ai",)),
+    ("facebook", ("facebook.com",)),
+    ("instagram", ("instagram.com",)),
+    ("tiktok", ("tiktok.com",)),
+    ("whatsapp", ("whatsapp.com",)),
+    ("youtube", ("youtube.com",)),
+    ("linkedin", ("linkedin.com", "lnkd.in")),
+    ("x", ("t.co", "x.com", "twitter.com")),
+)
+SITE_HOSTS = ("teranga-ai.fr", "www.teranga-ai.fr")
+
+
+def arrival_source(referer: str, own_host: str = "") -> str:
+    """Provenance d'une arrivée sur le site d'après l'en-tête Referer ; "" pour une page du site ou sans provenance."""
+    host = (urlparse(str(referer or "").strip()).hostname or "").lower().rstrip(".")
+    if not host or host in SITE_HOSTS or host == own_host.lower().split(":")[0]:
+        return ""
+    for source, marks in ARRIVAL_SOURCES:
+        for mark in marks:
+            # « google. » couvre google.com, google.sn, google.fr… ; un nom complet doit être le domaine ou son parent.
+            if mark.endswith("."):
+                if host.startswith(mark) or f".{mark}" in f".{host}":
+                    return source
+            elif host == mark or host.endswith("." + mark):
+                return source
+    return "autre-site"
+
+
 # Lignes par mois (liens /go et partenaires du widget) au-delà desquelles un nouveau partenaire est compté « autre ».
 WIDGET_MAX_FIELDS = 500
 
@@ -253,6 +296,8 @@ def register_monetization_routes(app, redis_client=None, rate_guard=None, known_
         # personnelle ni outil extérieur. Les aperçus de liens (robots de WhatsApp, Facebook…) ne comptent pas.
         if request.method != "GET" or request.args.get("utm_medium") == "widget":
             return None
+        if "utm_source" not in request.args:
+            return _count_arrival()
         source = str(request.args.get("utm_source", "")).strip().lower()
         source = VISIT_SOURCE_ALIASES.get(source, source)
         agent = request.headers.get("User-Agent", "")
@@ -269,6 +314,19 @@ def register_monetization_routes(app, redis_client=None, rate_guard=None, known_
     def _vrai_navigateur(agent):
         # Même règle que count_social_visit : un vrai navigateur s'annonce WebKit ou Gecko, et n'est pas un robot.
         return ("AppleWebKit/" in agent or "Gecko/" in agent) and not looks_like_bot(agent)
+
+    def _count_arrival():
+        # Arrivée sur le site sans lien marqué (Google, ChatGPT, un blog…) : comptée par provenance, sans IP ni cookie.
+        # Seule l'ouverture d'une page compte (Sec-Fetch-Mode « navigate » : pas un appel de script ni une image), et
+        # seulement si l'on vient d'un autre site : passer d'une page du site à l'autre n'est pas une arrivée.
+        if request.headers.get("Sec-Fetch-Mode") != "navigate" or request.headers.get("Sec-Fetch-Dest") != "document":
+            return None
+        source = arrival_source(request.headers.get("Referer", ""), request.host)
+        if not source or not _vrai_navigateur(request.headers.get("User-Agent", "")):
+            return None
+        if rate_guard is None or rate_guard("visit_count") is None:
+            stats.record("arrivee", source)
+        return None
 
     @app.get("/cv/etape/<nom>")
     def cv_etape(nom):
