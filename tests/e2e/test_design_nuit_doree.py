@@ -18,7 +18,7 @@ import pytest
 # Zones visibles réelles : grand iPhone, iPhone avec les barres de Safari, Android courant, iPhone SE, petit Android.
 SCREENS = [(390, 844), (390, 664), (360, 640), (375, 548), (360, 560)]
 MEASURE = """() => {
-  const stage = document.getElementById('stage'), scene = document.querySelector('.hero-scene');
+  const stage = document.getElementById('stage'), scene = document.querySelector(document.body.dataset.fete ? '.hero-scene' : '.savane');
   return {stage: stage.getBoundingClientRect().bottom, input: document.getElementById('heroInput').getBoundingClientRect().bottom,
           scrollWidth: stage.scrollWidth, clientWidth: stage.clientWidth, scene: scene.getBoundingClientRect().height > 0};
 }"""
@@ -44,13 +44,30 @@ def drawn(page, selector):
 
 @pytest.mark.parametrize("theme,sky", [("light", "rgb(247, 231, 191)"), ("dark", "rgb(7, 9, 12)")])
 def test_banner_logo_and_baobab_are_drawn_in_both_themes(page, base_url, theme, sky):
-    open_home(page, base_url, theme)
+    open_home(page, base_url, theme, query="?fete=korite")
     assert page.evaluate("document.body.dataset.theme") == theme
     assert sky in page.evaluate("getComputedStyle(document.querySelector('.scene-sky')).backgroundImage")
     for selector in (".scene-tree:not(.scene-far) use", ".scene-logo use", ".brand .mark use"):
         box = drawn(page, selector)
         assert box and box["width"] > 20 and box["height"] > 20, selector
     assert page.evaluate("document.querySelector('.hero-scene').getAttribute('aria-hidden')") == "true"
+    assert page.errors == []
+
+
+@pytest.mark.parametrize("theme,image", [("light", "savane-mobile.webp"), ("dark", "savane-mobile-nuit.webp")])
+def test_le_panorama_conversation_est_charge(page, base_url, theme, image):
+    open_home(page, base_url, theme)
+    panorama = page.locator(".savane")
+    assert panorama.is_visible() and panorama.get_attribute("aria-hidden") == "true"
+    assert panorama.evaluate("""async (el, fichier) => {
+        const img = new Image();
+        img.src = getComputedStyle(el).backgroundImage.slice(5, -2);
+        if (new URL(img.src).pathname !== '/static/' + fichier) return false;
+        await img.decode();
+        return img.naturalWidth >= el.clientWidth && img.naturalHeight >= el.clientHeight;
+    }""", image)
+    assert not page.locator(".hero-scene").is_visible()
+    assert drawn(page, ".brand .mark use")["height"] > 20
     assert page.errors == []
 
 
@@ -75,6 +92,7 @@ def test_banner_hides_when_the_conversation_starts_and_the_answer_shows_the_logo
     page.click("#heroSend")
     page.get_by_text("Réponse de Teranga.").wait_for(timeout=5000)
     assert not page.is_visible(".hero-scene")
+    assert not page.is_visible(".savane")
     avatar = drawn(page, ".assistant .avatar use")
     assert avatar and avatar["width"] >= 20  # le logo dans la bulle de l'assistant
     assert page.errors == []

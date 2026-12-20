@@ -81,6 +81,11 @@ def test_huit_guides_visibles_les_autres_s_ouvrent_et_restent_dans_la_page(page,
 def test_l_accueil_est_plus_court_et_a_moins_de_boutons(page, base_url):
     # Mesure de la maquette : 53 contrôles et 2 460 px avant, 42 et 1 850 px après.
     _accueil(page, base_url)
-    assert page.evaluate(VISIBLES) <= 44
+    # Conversation ajoute trois raccourcis et un bouton pour changer de série.
+    commandes = page.locator("#idees button:visible, .plus-idees:visible")
+    assert commandes.count() == 4
+    assert page.evaluate(VISIBLES) - commandes.count() <= 44
     bas = page.eval_on_selector("#feedbackLink", "e => e.getBoundingClientRect().bottom + document.getElementById('stage').scrollTop")
-    assert bas <= 2000
+    entete = sum(_boite(page, s)["height"] for s in (".savane", "#bonjour", "#idees"))
+    assert entete <= 380
+    assert bas - entete <= 2000
