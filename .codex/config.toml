@@ -1,0 +1,10 @@
+# Profil pro-max-2-subagents de donvito, adapté à Teranga AI.
+# Les autorisations et le bac à sable restent ceux de la session.
+model = "gpt-6-astra"
+model_reasoning_effort = "medium"
+
+[agents]
+enabled = true
+max_concurrent_threads_per_session = 2
+default_subagent_model = "gpt-6-luna"
+default_subagent_reasoning_effort = "max"
