@@ -1,0 +1,102 @@
+"""Arithmétique exacte pour les demandes qui ne contiennent qu'un calcul."""
+import operator
+import re
+from fractions import Fraction
+
+_DEBUT = re.compile(
+    r"^(?:calcule(?:r|z)?|combien (?:font|fait|vaut)|ça fait combien|calculate|what is|how much is)\b\s*:?\s*",
+    re.IGNORECASE,
+)
+_NOMBRE = r"(?:[0-9]{1,3}(?: [0-9]{3})+|[0-9]+)(?:[.,][0-9]+)?"
+_POURCENT = re.compile(rf"({_NOMBRE})\s*% *(?:de|of) +({_NOMBRE})", re.IGNORECASE)
+_JETON = re.compile(rf"{_NOMBRE}|[^ ]")
+_OPERATIONS = {"+": operator.add, "-": operator.sub, "*": operator.mul, "/": operator.truediv}
+_PRIORITE = {"+": 1, "-": 1, "*": 2, "/": 2}
+
+
+def _nombre(texte):
+    nombre = texte.replace(" ", "").replace(",", ".")
+    entier, _, fraction = nombre.partition(".")
+    # « 1,250 » peut valoir 1,25 ou 1250 selon la convention de l'auteur.
+    if len(nombre) > 18 or (len(fraction) == 3 and entier != "0"):
+        raise ValueError
+    return Fraction(nombre)
+
+
+def _calcul(expression):
+    pourcent = _POURCENT.fullmatch(expression)
+    if pourcent:
+        return _nombre(pourcent[1]) * _nombre(pourcent[2]) / 100
+    jetons = _JETON.findall(expression.translate(str.maketrans("xX×÷−", "***/-")))
+    if len(jetons) > 48:
+        raise ValueError
+    # Une petite grammaire fermée. On lit uniquement nombres, signes et parenthèses.
+    it = iter(jetons)
+    courant = next(it, "")
+    operations = 0
+
+    def lire(priorite=1):
+        nonlocal courant, operations
+        signe = 1
+        if courant in ("+", "-"):
+            signe = -1 if courant == "-" else 1
+            courant = next(it, "")
+        if courant == "(":
+            courant = next(it, "")
+            valeur = lire()
+            if courant != ")":
+                raise ValueError
+        else:
+            valeur = _nombre(courant)
+        valeur *= signe
+        courant = next(it, "")
+        while _PRIORITE.get(courant, 0) >= priorite:
+            symbole = courant
+            courant = next(it, "")
+            droite = lire(_PRIORITE[symbole] + 1)
+            valeur = _OPERATIONS[symbole](valeur, droite)
+            operations += 1
+        return valeur
+
+    valeur = lire()
+    if courant or not operations:
+        raise ValueError
+    return valeur
+
+
+def _afficher(valeur, langue):
+    # Garder la fraction réduite si la décimale serait arrondie.
+    entier, reste = divmod(abs(valeur.numerator), valeur.denominator)
+    chiffres = ""
+    for _ in range(10):
+        if not reste:
+            break
+        chiffre, reste = divmod(reste * 10, valeur.denominator)
+        chiffres += str(chiffre)
+    if reste:
+        return str(valeur)
+    separateur = "," if langue == "fr" else "."
+    return ("-" if valeur < 0 else "") + str(entier) + (separateur + chiffres if chiffres else "")
+
+
+def calcul_direct(message, langue):
+    """Réserver au modèle toute consigne complémentaire, date, ambiguïté ou expression trop longue."""
+    if len(message) > 160 or not re.search(r"[0-9]", message):
+        return None
+    texte = " ".join(message.split())
+    expression = _DEBUT.sub("", texte).rstrip(" ?=")
+    if re.fullmatch(r"[0-9]{1,4}[-/][0-9]{1,2}[-/][0-9]{1,4}", expression):
+        return None
+    # Dans « 2x + 3 », x peut représenter une inconnue.
+    if re.search(r"[xX] *[+−-]", expression):
+        return None
+    if not re.fullmatch(r"[0-9 .,()+*/xX×÷−-]+", expression) and not _POURCENT.fullmatch(expression):
+        return None
+    try:
+        valeur = _calcul(expression)
+    except ValueError:
+        return None
+    except ZeroDivisionError:
+        return "Division by zero is undefined." if langue == "en" else "La division par zéro est impossible."
+    resultat = _afficher(valeur, langue)
+    return f"{expression.replace('*', '×')} = {resultat}"
