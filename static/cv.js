@@ -119,6 +119,11 @@
   // dessiner() sert au vrai CV (modifiable) et à l'exemple du haut de page (lecture seule).
   function dessiner(f,cv,modele,modifier){
     const champ=(tag,cls,valeur,chemin)=>modifier?champModifiable(tag,cls,valeur,chemin):el(tag,cls,valeur||'');
+    function detail(valeur,chemin,libelle){
+      const texte=champ('span','',valeur,chemin);
+      if(modifier)texte.setAttribute('aria-label',libelle);
+      return texte;
+    }
     f.replaceChildren();
     f.className='cv-feuille '+modele;
     const tete=el('header','cv-tete'),corps=el('div','cv-corps'),cote=el('div','cv-cote');
@@ -128,7 +133,12 @@
     const contact=[['ville',cv.ville],['telephone',cv.telephone],['email',cv.email]].filter(c=>c[1]);
     if(contact.length){
       const ul=el('ul','cv-contact');
-      contact.forEach(([nom,valeur])=>{const li=el('li');li.append(icone(nom),document.createTextNode(valeur));ul.appendChild(li);});
+      const libelles={ville:'Ville',telephone:'Téléphone',email:'E-mail'};
+      contact.forEach(([nom,valeur])=>{
+        const li=el('li');
+        li.append(icone(nom),detail(valeur,nom,libelles[nom]));
+        ul.appendChild(li);
+      });
       ident.appendChild(ul);
     }
     tete.append(mono,ident);
@@ -139,8 +149,13 @@
       experience=s;
       cv.experiences.forEach((x,i)=>{
         const bloc=el('div','cv-bloc');
-        const quand=[x.dates,x.lieu].filter(Boolean).join(' · ');
-        if(quand)bloc.appendChild(el('p','cv-quand',quand));
+        if(x.dates||x.lieu){
+          const quand=el('p','cv-quand');
+          if(x.dates)quand.appendChild(detail(x.dates,'experiences.'+i+'.dates','Dates de l’expérience'));
+          if(x.dates&&x.lieu)quand.append(' · ');
+          if(x.lieu)quand.appendChild(detail(x.lieu,'experiences.'+i+'.lieu','Lieu de l’expérience'));
+          bloc.appendChild(quand);
+        }
         bloc.appendChild(champ('p','cv-poste',[x.poste,x.employeur].filter(Boolean).join(' · '),'experiences.'+i+'.entete'));
         if(x.taches&&x.taches.length){
           const ul=el('ul','cv-taches');
@@ -156,7 +171,7 @@
       if(modele==='campus'&&experience)experience.before(s);
       cv.formations.forEach((x,i)=>{
         const bloc=el('div','cv-bloc');
-        if(x.dates)bloc.appendChild(el('p','cv-quand',x.dates));
+        if(x.dates)bloc.appendChild(champ('p','cv-quand',x.dates,'formations.'+i+'.dates'));
         bloc.appendChild(champ('p','cv-poste',[x.diplome,x.etablissement].filter(Boolean).join(' · '),'formations.'+i+'.entete'));
         frise.appendChild(bloc);
       });
@@ -194,7 +209,14 @@
     if(!cible||!cv)return;
     const morceaux=cible.dataset.champ.split('.'),texte=cible.textContent;
     if(morceaux[0]==='langues'){cv.langues=texte.split(',').map(t=>t.trim()).filter(Boolean);}
-    else if(morceaux.length===1){cv[morceaux[0]]=texte;}
+    else if(morceaux.length===1){
+      cv[morceaux[0]]=texte;
+      // Mettre à jour les initiales sans redessiner le champ en cours de saisie.
+      if(morceaux[0]==='nom')$('cvFeuille').querySelector('.cv-mono').textContent=initiales(texte);
+    }
+    else if(morceaux[2]==='dates'||morceaux[2]==='lieu'){
+      cv[morceaux[0]][+morceaux[1]][morceaux[2]]=texte;
+    }
     else if(morceaux[2]==='entete'){
       const x=cv[morceaux[0]][+morceaux[1]];
       if(morceaux[0]==='experiences'){x.poste=texte;x.employeur='';}else{x.diplome=texte;x.etablissement='';}
@@ -287,7 +309,12 @@
 
   function imprimer(classe){
     const feuille=$('cvFeuille');
-    if(classe==='imprime-cv')feuille.style.setProperty('--cv-echelle',String(echelleUnePage()));
+    if(classe==='imprime-cv'){
+      // Retirer aussi l’icône ou le séparateur d’un détail effacé, avant de mesurer le PDF.
+      const details=feuille.querySelectorAll('.cv-contact [data-champ],.cv-quand [data-champ],.cv-quand[data-champ]');
+      if(Array.from(details).some(e=>!e.textContent))dessiner(feuille,cv,modele,true);
+      feuille.style.setProperty('--cv-echelle',String(echelleUnePage()));
+    }
     document.body.classList.add(classe);
     const fin=()=>{document.body.classList.remove(classe);feuille.style.removeProperty('--cv-echelle');window.removeEventListener('afterprint',fin);};
     window.addEventListener('afterprint',fin);
