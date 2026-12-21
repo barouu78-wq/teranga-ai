@@ -349,17 +349,24 @@ let lastActivity=Date.now();
 // Logo Teranga (même dessin que l'en-tête) à la place de l'émoji 🌴.
 const AVATAR_SVG='<svg viewBox="0 0 100 100" aria-hidden="true"><use href="#sn-logo"/></svg>'; // logo (baobab doré) dessiné une fois dans home.html (#sn-logo)
 function cleanReply(text){
+  // Conserver le code tel quel, y compris pendant la réception d'un bloc incomplet.
+  const literals=[];
   return String(text||'')
-    .replace(/```[\s\S]*?```/g,m=>m.replace(/```/g,''))
-    .replace(/`([^`]+)`/g,'$1')
+    .replace(/\x00/g,'')
+    .replace(/```([\s\S]*?)(?:```|$)|`([^`\n]+)`/g,(_,block,inline)=>{
+      const value=block===undefined?inline:block.replace(/^[a-zA-Z0-9_+#.-]*[ \t]*\r?\n/,'').replace(/\r?\n$/,'');
+      literals.push(value);
+      return '\x00'+(literals.length-1)+'\x00';
+    })
     .replace(/\*\*([^*]+)\*\*/g,'$1')
     .replace(/__([^_]+)__/g,'$1')
-    .replace(/(^|\s)\*([^*\n]+)\*(?=\s|$|[.,;!?])/g,'$1$2')
+    .replace(/(^|\s)\*(?!\s)([^*\n]*[^\s*])\*(?=\s|$|[.,;!?])/g,'$1$2')
     .replace(/\*\*/g,'')
     .replace(/__/g,'')
     .replace(/^#{1,6}\s+/gm,'')
     .replace(/^\s*[-*•]\s+/gm,'• ')
     .replace(/\n{3,}/g,'\n\n')
+    .replace(/\x00(\d+)\x00/g,(_,index)=>literals[Number(index)])
     .trim();
 }
 function cookie(name){
@@ -1289,7 +1296,7 @@ function persist(){
     try{
       const safeHistory=history.slice(-12).map(item=>({
         role:item&&item.role==='assistant'?'assistant':'user',
-        content:String(item&&item.content||'').replace(/[ \t]+/g,' ').trim().slice(0,1200),
+        content:String(item&&item.content||'').trim().slice(0,1200),
         // Lien de partage signé : conservé pour repartager après un rechargement.
         ...(item&&item.role==='assistant'&&typeof item.share==='string'&&item.share.length<12000?{share:item.share}:{}),
         // Photos, carte et sources : retrouvées après un rechargement (taille bornée).
@@ -1312,7 +1319,7 @@ function restore(){
     // ?lang=… (widget partenaire, pages anglaises) prime sur la langue de la conversation enregistrée.
     if(data.lang&&T[data.lang]&&!T[urlParams.get('lang')])lang=data.lang;
     if(Array.isArray(data.history)&&data.history.length){
-      const restored=data.history.slice(-12).filter(item=>item && (item.role==='user'||item.role==='assistant') && typeof item.content==='string' && item.content.trim()).map(item=>({role:item.role,content:item.content.replace(/[ \t]+/g,' ').trim().slice(0,1200),...(typeof item.share==='string'&&item.share.length<12000?{share:item.share}:{}),...(item.role==='assistant'?answerExtras(item):{})})).filter(item=>item.content);
+      const restored=data.history.slice(-12).filter(item=>item && (item.role==='user'||item.role==='assistant') && typeof item.content==='string' && item.content.trim()).map(item=>({role:item.role,content:item.content.trim().slice(0,1200),...(typeof item.share==='string'&&item.share.length<12000?{share:item.share}:{}),...(item.role==='assistant'?answerExtras(item):{})})).filter(item=>item.content);
       if(!restored.length){
         SS.removeItem('teranga-history');
         LS.removeItem('teranga-history');
@@ -1330,7 +1337,7 @@ function restore(){
         }
         const col=document.createElement('div');col.className='col';
         const b=document.createElement('div');b.className='bubble';
-        b.textContent=cleanReply(item.content||'');
+        b.textContent=item.content||'';
         col.appendChild(b);
         if(item.role==='user'&&!isMoreDetails(item.content))lastAsked=item.content;
         if(item.role==='assistant'){

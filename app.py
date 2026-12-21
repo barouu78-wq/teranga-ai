@@ -61,7 +61,7 @@ from services.web_policy import preferred_domains, reasoning_effort, search_cont
 from services.external_research import search_context as external_search_context
 from services.rate_limit import BoundedStore, allowed_request as _allowed_request
 from services.senegal_knowledge import load_senegal_knowledge, load_senegal_people, format_senegal_knowledge
-from services.validation import normalize, sanitize_text
+from services.validation import normalize, sanitize_chat_text, sanitize_text
 from services.text import clean_answer
 from services.security import issue_csrf, valid_token
 from services.errors import public_error
@@ -372,7 +372,7 @@ Ne répète pas une mise en garde déjà donnée plus haut dans la conversation.
 Si tu finis par une question, pose-en une seule, avec au plus trois choix courts (par exemple « la plage ou la ville ? »).
 Quand l'utilisateur demande plus de détails, développe ta réponse précédente de façon complète et structurée, sans répéter l'essentiel déjà donné.
 Une idée par phrase. Finis toujours tes phrases.
-N'utilise jamais de markdown.
+Écris en texte simple. Pour du code, donne un exemple complet et copiable, même au-delà de huit lignes. Encadre chaque bloc par trois accents graves, avec le langage sur la ligne d'ouverture. Respecte l'indentation.
 N'invente jamais un téléphone, un horaire exact, un prix figé, une adresse ou une photo.
 Pour un plat ou un lieu, donne un repère concret lorsque la base structurée le permet.
 Si tu n'es pas sûr, dis-le clairement plutôt que d'inventer.
@@ -725,7 +725,7 @@ _EVENT_WORDS = re.compile(
 def parse_chat_payload():
     payload, error = _build_chat_payload(
         request.get_json(silent=True),
-        sanitize=sanitize_text,
+        sanitize=sanitize_chat_text,
         normalize_chat_input=normalize_chat_input,
         max_message_length=MAX_MESSAGE_LENGTH,
         max_history_items=MAX_HISTORY_ITEMS,
@@ -754,7 +754,7 @@ def parse_chat_payload():
         # repoussaient la demande au-delà de la coupe, alors que l'IA la voyait (relecture Codex de la PR #684).
         history_for_modes = [
             {"role": str(item.get("role", "")).lower(),
-             "content": sanitize_text(item.get("content", ""), MAX_HISTORY_ITEM_LENGTH).strip()}
+             "content": sanitize_chat_text(item.get("content", ""), MAX_HISTORY_ITEM_LENGTH).strip()}
             for item in raw_history[-MAX_HISTORY_ITEMS:] if isinstance(item, dict)
         ]
         modes = detect_modes(payload.get("message", ""), history_for_modes or None)

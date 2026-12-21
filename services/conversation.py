@@ -4,7 +4,7 @@ from __future__ import annotations
 
 from collections.abc import Sequence
 
-from .validation import sanitize_text
+from .validation import sanitize_chat_text
 
 
 def build_conversation(
@@ -22,7 +22,7 @@ def build_conversation(
             if not isinstance(item, dict):
                 continue
             role = str(item.get("role", "")).lower()
-            content = sanitize_text(item.get("content", ""), max_history_item_length)
+            content = sanitize_chat_text(item.get("content", ""), max_history_item_length)
             if role not in {"user", "assistant"} or not content:
                 continue
             if index == len(recent) - 1 and role == "user" and content == message:

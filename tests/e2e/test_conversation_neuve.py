@@ -56,6 +56,25 @@ def test_la_conversation_n_est_plus_gardee_dans_le_telephone(page, base_url):
     assert page.errors == []
 
 
+def test_le_code_reste_copiable_apres_rechargement(page, base_url):
+    code = "def carre(x):\n    # commentaire\n    return x ** 2"
+    demande = "Corrige ceci\n" + code
+    flux = stream({"d": "```python\n"}, {"d": code}, {"d": "\n```"})
+    page.route(f"{base_url}/chat", lambda r: r.fulfill(body=flux, content_type="application/x-ndjson"))
+    page.add_init_script("Object.defineProperty(navigator,'clipboard',{value:{writeText:async t=>{window.copie=t}}})")
+    page.goto(base_url + "/?lang=fr")
+    ask(page, demande)
+    page.wait_for_function("() => JSON.parse(sessionStorage.getItem('teranga-history'))?.history?.length === 2")
+    for tour in range(2):
+        if tour:
+            page.reload()
+        assert page.locator("#messages .user .bubble").text_content() == demande
+        assert page.locator("#messages .assistant .bubble").text_content() == code
+        page.get_by_role("button", name="Copier", exact=True).click()
+        assert page.evaluate("window.copie") == code
+        assert not page.errors
+
+
 def test_un_rechargement_pendant_la_visite_garde_la_conversation(page, base_url):
     page.goto(base_url + "/")
     _enregistree(page, minutes=5)
