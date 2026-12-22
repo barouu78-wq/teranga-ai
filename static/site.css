@@ -293,6 +293,9 @@ body.hote main h2{margin-top:26px}
 .cv-principal{background:var(--accent);color:var(--accent-ink);border-color:var(--accent)}
 .cv-bouton:disabled{opacity:.7;cursor:progress}
 .cv-resultat{display:grid;gap:14px;margin-top:8px;padding:0;border-top:0;container-type:inline-size}
+/* Même une transition de 0,01 ms décale la mesure du zoom au-delà de la boucle de cv.js. */
+.cv-mesure,.cv-mesure *{transition:none!important;animation:none!important}
+.cv-mesure{-webkit-text-size-adjust:100%;text-size-adjust:100%}
 .cv-resultat h2{margin:18px 0 0}
 .cv-resultat h3:not(.cv-rubrique){margin:8px 0 6px;font-size:17px}
 .cv-alerte{margin:0;padding:12px 14px;border-radius:14px;border:1px solid #c9473d;background:rgba(201,71,61,.10);font-weight:700}
@@ -468,7 +471,7 @@ a.cv-bouton{display:inline-flex;align-items:center;justify-content:center;text-d
 .cv-feuille.passe-partout .cv-tags li{display:inline;padding:0;border-radius:0;background:none;color:#111;font-size:14px;font-weight:400}
 .cv-feuille.passe-partout .cv-tags li+li::before{content:", "}
 /* Compact : une colonne serrée, la date à droite sur la ligne du poste, pour un long parcours sur une page. */
-.cv-feuille.compact{font-size:13px;line-height:1.4}
+.cv-feuille.compact{font-size:13px;line-height:1.32}
 .cv-feuille.compact .cv-tete{padding:16px 18px 10px;border-bottom:3px solid #2f4858}
 .cv-feuille.compact .cv-mono{flex-basis:44px;width:44px;height:44px;font-size:17px;background:#2f4858;color:#fff}
 .cv-feuille.compact .cv-nom{font-size:22px;color:#2f4858}
@@ -476,11 +479,17 @@ a.cv-bouton{display:inline-flex;align-items:center;justify-content:center;text-d
 .cv-feuille.compact :is(.cv-corps,.cv-cote){padding:2px 18px 12px}
 .cv-feuille.compact .cv-section{margin-top:10px}
 .cv-feuille.compact .cv-frise{gap:6px}
-.cv-feuille.compact .cv-bloc{display:grid;grid-template-columns:minmax(0,1fr) auto;column-gap:10px;align-items:baseline}
+.cv-feuille.compact .cv-rubrique::after{content:"";flex:1;border-top:1px solid #b5cbd6}
+.cv-feuille.compact .cv-bloc{display:grid;grid-template-columns:minmax(0,1fr) fit-content(36%);column-gap:10px;align-items:baseline}
 .cv-feuille.compact .cv-quand{grid-column:2;grid-row:1;max-width:15em;text-align:right;text-transform:none;letter-spacing:0}
 .cv-feuille.compact .cv-poste{grid-column:1;grid-row:1;margin:0;font-size:14px}
 .cv-feuille.compact .cv-taches{grid-column:1/-1;margin-top:2px}
 .cv-feuille.compact .cv-tags li{padding:2px 8px;background:#e6eff5;color:#2f4858;font-size:12px}
+@container (min-width:560px){
+  .cv-feuille.compact .cv-quand{max-width:none}
+  .cv-feuille.compact .cv-cote:has(.cv-section + .cv-section){display:grid;grid-template-columns:3fr 1fr;gap:18px}
+  .cv-feuille.compact .cv-taches li{margin:1px 0}
+}
 /* Sahel : colonne indigo qui porte le nom, le contact, les compétences et les langues ; accents sable. */
 .cv-feuille.sahel .cv-tete{flex-direction:column;align-items:flex-start;background:#23305e;color:#f6ecd9}
 .cv-feuille.sahel .cv-mono{background:#e9c46a;color:#23305e}
@@ -555,6 +564,8 @@ a.cv-bouton{display:inline-flex;align-items:center;justify-content:center;text-d
 }
 @media print{
   @page{size:A4;margin:14mm}
+  body.imprime-cv,body.imprime-cv *{transition:none!important;animation:none!important}
+  body.imprime-cv #cvFeuille{-webkit-text-size-adjust:100%;text-size-adjust:100%}
   body.imprime-cv *,body.imprime-lettre *{visibility:hidden}
   /* Le reste de la page, même invisible, ajoutait des pages blanches : seuls le CV (ou la lettre) et ses parents restent. */
   body.imprime-cv *:not(:has(#cvFeuille),#cvFeuille,#cvFeuille *),body.imprime-lettre *:not(:has(#cvLettre),#cvLettre,#cvLettre *){display:none}
