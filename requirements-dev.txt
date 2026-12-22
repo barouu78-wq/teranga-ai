@@ -5,3 +5,5 @@ pytest-cov>=7.1.0
 # sont « command not found » dans un environnement neuf (constaté dans le pont Claude, 9 octobre 2026).
 ruff>=0.17.7
 bandit>=1.9.4
+# Dessine les images du site (scripts/images_site.py) et les vérifie dans les tests ; absente de la production.
+pillow>=13.0.0

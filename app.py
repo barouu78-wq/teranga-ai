@@ -66,7 +66,6 @@ from services.text import clean_answer
 from services.security import issue_csrf, valid_token
 from services.errors import public_error
 from services.abuse import abuse_blocked as _abuse_blocked, record_abuse as _record_abuse
-from services.assets import build_icon_png
 
 from services.identity import client_identity as _client_identity, abuse_key as _abuse_key, rate_limit_identity as _rate_limit_identity
 from services.request_identity import client_ip as _client_ip
@@ -994,7 +993,6 @@ register_system_routes(app, {
     "home_html": HOME_HTML,
     "discover_places": discover_pool(SENEGAL_KNOWLEDGE),
     "site_url": SITE_URL,
-    "build_icon_png": build_icon_png,
 })
 
 
