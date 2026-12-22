@@ -14,6 +14,9 @@ _DATE = re.compile(
     r"[0-9]{1,2}([-/])[0-9]{1,2}\1(?:[0-9]{2}|[0-9]{4})"
     r"|[0-9]{4}([-/])[0-9]{1,2}\2[0-9]{1,2}"
 )
+# Écritures courantes qui ne demandent pas de calcul : 77-123-45-67 (téléphone), 2026-2027 (période).
+_TELEPHONE = re.compile(r"(?=(?:[^0-9]*[0-9]){7})[0-9]{2,4}(?:[-/][0-9]{2,4}){2,}")
+_PERIODE = re.compile(r"(?:19|20)[0-9]{2} ?[-/] ?(?:19|20)[0-9]{2}")
 _OPERATIONS = {"+": operator.add, "-": operator.sub, "*": operator.mul, "/": operator.truediv}
 _PRIORITE = {"+": 1, "-": 1, "*": 2, "/": 2}
 
@@ -96,7 +99,11 @@ def calcul_direct(message, langue):
         return None
     texte = " ".join(message.split())
     expression = _DEBUT.sub("", texte).rstrip(" ?=")
-    if _DATE.fullmatch(expression):
+    if _DATE.fullmatch(expression) or expression == "24/7":
+        return None
+    # « Calcule 2027-1960 » ou « 2027-1960 = » reste un calcul : la demande est explicite.
+    explicite = expression != texte.rstrip(" ?=") or "=" in texte
+    if not explicite and (_TELEPHONE.fullmatch(expression) or _PERIODE.fullmatch(expression)):
         return None
     # « 2x + 3 » peut contenir une inconnue et « 0x10 » un nombre hexadécimal.
     if re.search(r"[xX] *[+−-]|(?<![0-9.,])0[xX][0-9]", expression):

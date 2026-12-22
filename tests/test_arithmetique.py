@@ -42,6 +42,23 @@ def test_la_demande_reste_au_modele_si_elle_est_ambigue_ou_depasse_les_limites(q
     assert quick_answer({"message": question, "language": "fr"}, {}) is None
 
 
+@pytest.mark.parametrize("question", [
+    "77-123-45-67", "77-123-45-67 ?", "33-821-00-00", "77/123/45/67", "06-12-34-56-78",  # numéros de téléphone
+    "2026-2027", "2026/2027", "2026 - 2027 ?", "1960-2000",  # années scolaires, périodes
+    "24/7", "What is 24/7?",
+])
+def test_un_telephone_une_periode_ou_24_7_ne_sont_pas_des_calculs(question):
+    assert quick_answer({"message": question, "language": "fr"}, {}) is None
+
+
+@pytest.mark.parametrize("question,resultat", [
+    ("Combien font 2027 - 1960 ?", "67"), ("2027-1960 =", "67"), ("1000 - 200 - 300", "500"),
+    ("Calcule 5000-1200-300", "3500"), ("2026 + 1", "2027"), ("2026/2", "1013"),
+])
+def test_une_vraie_demande_de_calcul_reste_calculee(question, resultat):
+    assert quick_answer({"message": question, "language": "fr"}, {})["reply"].endswith(" = " + resultat)
+
+
 def test_division_par_zero():
     assert "division par zéro" in quick_answer({"message": "1 / (3 - 3)"}, {})["reply"].lower()
 
