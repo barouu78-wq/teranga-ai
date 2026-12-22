@@ -13,6 +13,10 @@ from services.quick_answers import quick_answer
     ("0,1 + 0,2", "fr", "0,3"),
     ("-2 × (3 − 8)", "fr", "10"),
     ("30 ÷ 4 ÷ 2", "fr", "3,75"),
+    ("10-3-2", "fr", "5"),
+    ("8/2/2", "fr", "2"),
+    ("12-4/10", "fr", "11,6"),
+    ("10x2", "fr", "20"),
     ("1/3 + 1/6", "fr", "0,5"),
     ("10 / 3", "fr", "10/3"),
     ("What is 0.1 + 0.2?", "en", "0.3"),
@@ -30,6 +34,7 @@ def test_arithmetique(question, langue, resultat):
 @pytest.mark.parametrize("question", [
     "Explique pourquoi 3 + 4 = 7", "Calcule 4 + 8 et explique chaque étape", "2x + 3 = 11",
     "Quelle heure est-il ?", "25000 FCFA + 300 euros", "2026-12-20", "12/05/2026", "12:30", "1,250 + 2",
+    "12/05/26", "0x10 + 1", "1 / 0 +", "(1 / 0", "1 / 0 + 1,250",
     "2x + 3", "3 +", "2(3+4)", "(2+3", "32..5+1", "2 3 + 4", "2e5 + 6", "2**999", "2; afficher(5)", "4 % 3",
     "(" * 100 + "1+2" + ")" * 100, "1+" * 90 + "1", "9" * 60 + "+2",
 ])

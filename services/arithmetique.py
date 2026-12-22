@@ -10,6 +10,10 @@ _DEBUT = re.compile(
 _NOMBRE = r"(?:[0-9]{1,3}(?: [0-9]{3})+|[0-9]+)(?:[.,][0-9]+)?"
 _POURCENT = re.compile(rf"({_NOMBRE})\s*% *(?:de|of) +({_NOMBRE})", re.IGNORECASE)
 _JETON = re.compile(rf"{_NOMBRE}|[^ ]")
+_DATE = re.compile(
+    r"[0-9]{1,2}([-/])[0-9]{1,2}\1(?:[0-9]{2}|[0-9]{4})"
+    r"|[0-9]{4}([-/])[0-9]{1,2}\2[0-9]{1,2}"
+)
 _OPERATIONS = {"+": operator.add, "-": operator.sub, "*": operator.mul, "/": operator.truediv}
 _PRIORITE = {"+": 1, "-": 1, "*": 2, "/": 2}
 
@@ -34,9 +38,10 @@ def _calcul(expression):
     it = iter(jetons)
     courant = next(it, "")
     operations = 0
+    division_par_zero = False
 
     def lire(priorite=1):
-        nonlocal courant, operations
+        nonlocal courant, operations, division_par_zero
         signe = 1
         if courant in ("+", "-"):
             signe = -1 if courant == "-" else 1
@@ -54,13 +59,19 @@ def _calcul(expression):
             symbole = courant
             courant = next(it, "")
             droite = lire(_PRIORITE[symbole] + 1)
-            valeur = _OPERATIONS[symbole](valeur, droite)
+            # Même après une division par zéro, vérifier la syntaxe jusqu'au bout.
+            if symbole == "/" and droite == 0:
+                division_par_zero = True
+            elif not division_par_zero:
+                valeur = _OPERATIONS[symbole](valeur, droite)
             operations += 1
         return valeur
 
     valeur = lire()
     if courant or not operations:
         raise ValueError
+    if division_par_zero:
+        raise ZeroDivisionError
     return valeur
 
 
@@ -85,10 +96,10 @@ def calcul_direct(message, langue):
         return None
     texte = " ".join(message.split())
     expression = _DEBUT.sub("", texte).rstrip(" ?=")
-    if re.fullmatch(r"[0-9]{1,4}[-/][0-9]{1,2}[-/][0-9]{1,4}", expression):
+    if _DATE.fullmatch(expression):
         return None
-    # Dans « 2x + 3 », x peut représenter une inconnue.
-    if re.search(r"[xX] *[+−-]", expression):
+    # « 2x + 3 » peut contenir une inconnue et « 0x10 » un nombre hexadécimal.
+    if re.search(r"[xX] *[+−-]|(?<![0-9.,])0[xX][0-9]", expression):
         return None
     if not re.fullmatch(r"[0-9 .,()+*/xX×÷−-]+", expression) and not _POURCENT.fullmatch(expression):
         return None
