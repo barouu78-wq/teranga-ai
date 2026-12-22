@@ -14,7 +14,7 @@ def _app(redis_client, configured=None):
     register_system_routes(app, {
         "indexnow_key": "k", "issue_csrf": lambda *a: "t", "csrf_ttl": 60, "csrf_cookie": "c",
         "home_html": "<html></html>", "site_url": "https://teranga-ai.fr",
-        "build_icon_png": lambda size: b"", "icon_svg": "<svg/>", "redis_client": redis_client,
+        "icon_svg": "<svg/>", "redis_client": redis_client,
         **({} if configured is None else {"redis_configured": configured}),
     })
     return app.test_client()
