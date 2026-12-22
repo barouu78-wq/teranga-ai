@@ -297,24 +297,27 @@
   }
 
   function imprimer(classe){
+    if(document.body.matches('.imprime-cv,.imprime-lettre'))return;
     const feuille=$('cvFeuille');
     if(classe==='imprime-cv')feuille.style.setProperty('--cv-echelle',String(echelleUnePage()));
     document.body.classList.add(classe);
     const impression=window.matchMedia('print');
-    let secours;
     const fin=()=>{
-      clearTimeout(secours);
       document.body.classList.remove(classe);
       feuille.style.removeProperty('--cv-echelle');
       window.removeEventListener('afterprint',fin);
       impression.removeEventListener('change',retour);
+      document.removeEventListener('pointerdown',retour,true);
+      document.removeEventListener('keydown',retour,true);
     };
-    const retour=e=>{if(!e.matches)fin();};
+    const retour=()=>{if(!impression.matches)fin();};
     window.addEventListener('afterprint',fin);
     impression.addEventListener('change',retour);
-    // Sur mobile, print() peut rendre la main avant la fermeture de l’aperçu.
-    secours=setTimeout(()=>{if(!impression.matches)fin();},1000);
-    window.print();
+    // Sans afterprint, attendre la prochaine interaction avec la page.
+    // Sur mobile, print() peut rendre la main avant même l’ouverture de l’aperçu.
+    document.addEventListener('pointerdown',retour,true);
+    document.addEventListener('keydown',retour,true);
+    try{window.print();}catch(err){fin();throw err;}
   }
 
   // --- Branchements ---

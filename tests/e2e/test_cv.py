@@ -202,10 +202,12 @@ def test_un_cv_un_peu_long_tient_sur_une_page_a4(page, base_url):
     page.get_by_role("button", name="Télécharger en PDF").click()
     echelle = page.evaluate("window.__echelle")
     assert echelle and 0.6 <= float(echelle) < 1  # cible 90 % de la page (marge Safari, 24 novembre 2026)
-    # window.print est simulé : on attend la fin du mode impression, puis on le remet à la main pour le PDF.
+    # Simuler aussi la fermeture de l'aperçu, puis rétablir le mode impression pour le PDF.
     # Import ici : le job pytest du CI n'installe pas Playwright, il doit pouvoir lire ce fichier et l'ignorer.
     from playwright.sync_api import expect
 
+    expect(page.locator("body")).to_have_class(re.compile("imprime-cv"))
+    page.evaluate("window.dispatchEvent(new Event('afterprint'))")
     expect(page.locator("body")).not_to_have_class(re.compile("imprime-cv"))
     page.emulate_media(media="print")
     page.evaluate("document.body.classList.add('imprime-cv')")
@@ -240,6 +242,9 @@ def test_un_cv_tres_long_tient_aussi_sur_une_page(page, base_url):
     assert echelle and 0.6 <= float(echelle) < 0.8, echelle
     from playwright.sync_api import expect
 
+    # Certains navigateurs ne signalent pas la fermeture de l'aperçu.
+    expect(page.locator("body")).to_have_class(re.compile("imprime-cv"))
+    page.keyboard.press("Tab")
     expect(page.locator("body")).not_to_have_class(re.compile("imprime-cv"))
     page.emulate_media(media="print")
     page.evaluate("document.body.classList.add('imprime-cv')")
@@ -369,11 +374,17 @@ def test_pdf_moderne_iphone_sans_animation_ni_coupure(page, base_url, modele):
     page.emulate_media(reduced_motion="reduce")
     cv = dict(CV_IPHONE, telephone="77 000 00 00", email="vendeur@example.org")
     page.add_init_script(f"localStorage.setItem('teranga-cv', {json.dumps(json.dumps({'cv': cv, 'modele': modele}))});"
-                         "window.print = () => { window.__zoomCV = cvFeuille.style.getPropertyValue('--cv-echelle'); };")
+                         "window.__impressions = 0; window.print = () => { window.__impressions++;"
+                         "window.__zoomCV = cvFeuille.style.getPropertyValue('--cv-echelle'); };")
     page.goto(base_url + "/cv")
-    page.evaluate("document.fonts.ready")
+    page.evaluate("document.fonts.ready.then(() => 1)")
     page.clock.install()
     page.locator("#cvPdf").click()
+    # Le navigateur peut tarder à signaler le début de l'impression.
+    page.clock.fast_forward(2500)
+    assert page.evaluate("document.body.classList.contains('imprime-cv')")
+    page.evaluate("document.getElementById('cvPdf').click()")
+    assert page.evaluate("window.__impressions") == 1
     zoom = float(page.evaluate("window.__zoomCV"))
     assert 0.6 <= zoom < 1
     page.emulate_media(media="print")
