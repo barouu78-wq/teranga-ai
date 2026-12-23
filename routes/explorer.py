@@ -2,14 +2,16 @@
 
 import hashlib
 import json
+import re
 import threading
 import time
 from collections import OrderedDict
+from urllib.parse import unquote
 
 from flask import Response, jsonify, request
 
 from services.explorer import render_explorer_page
-from services.images import THUMB_STEPS, smaller_thumb
+from services.images import THUMB_STEPS, _normalize, smaller_thumb
 
 IMAGE_CACHE_TTL = 6 * 60 * 60
 EMPTY_CACHE_TTL = 15 * 60
@@ -34,6 +36,25 @@ def article_titles(title, region_names=()):
     short = _short_place_name(name)
     if short and short.casefold() not in {r.casefold() for r in region_names}:
         titles.append(short)
+    return titles
+
+
+def source_article_titles(place, region_names=()):
+    """Articles de Wikipédia cités dans les sources du lieu et qui portent son nom ou un de ses autres noms.
+
+    « Vieux Rufisque » → « Rufisque ». Un article voisin (« Baaba Maal » pour Podor) ou une région entière est écarté.
+    """
+    def words(value):
+        return " " + " ".join(re.findall(r"[a-z0-9]+", _normalize(value))) + " "
+
+    names = [words(n) for n in [place.get("name"), *(place.get("aliases") or [])] if len(str(n or "")) >= 4]
+    regions = {words(r) for r in region_names}
+    titles = []
+    for source in place.get("sources") or []:
+        _, found, page = str(source).partition("://fr.wikipedia.org/wiki/")
+        title = unquote(page.split("#")[0].split("?")[0]).replace("_", " ").strip()[:120]
+        if found and words(title) not in regions and any(n in words(title) for n in names):
+            titles.append(title)
     return titles
 
 
@@ -107,15 +128,16 @@ def register_explorer_routes(app, knowledge, fetch_commons_images, image_proxy_u
                 app.logger.warning("explorer-image %s: %s %s", source, type(exc).__name__, getattr(exc, "code", ""))
                 return []
 
-        # 1. Photos de l'article Wikipédia du lieu (nom complet, puis nom court).
+        place = places_by_name.get(str(title or "").casefold())
+        # 1. Photos de l'article Wikipédia du lieu (nom complet, nom court, puis article cité dans ses sources).
         if title and fetch_article_images:
-            for article in article_titles(title, region_names):
+            articles = article_titles(title, region_names) + (source_article_titles(place, region_names) if place else [])
+            for article in dict.fromkeys(articles):
                 images = _try("article", fetch_article_images, article)
                 if images:
                     return images, IMAGE_CACHE_TTL
         # 2. Recherche Commons : la requête demandée, puis les autres requêtes
         #    prévues pour ce lieu dans la base, puis « <nom> Sénégal ».
-        place = places_by_name.get(str(title or "").casefold())
         queries = [query]
         if place:
             queries += [str(q) for q in place.get("image_queries") or [] if q]
