@@ -270,6 +270,7 @@ def page_cv(site_url: str) -> str:
 <p class="cv-alerte" id="cvAlerte" hidden></p>
 <div class="cv-modeles" role="group" aria-label="Modèle du CV">
 <button type="button" class="cv-modele" data-modele="sobre" aria-pressed="true"><span class="cv-pastille" aria-hidden="true"></span>Sobre</button>
+<button type="button" class="cv-modele" data-modele="compact" aria-pressed="false"><span class="cv-pastille" aria-hidden="true"></span>Compact</button>
 <button type="button" class="cv-modele" data-modele="campus" aria-pressed="false"><span class="cv-pastille" aria-hidden="true"></span>Campus</button>
 <button type="button" class="cv-modele" data-modele="parcours" aria-pressed="false"><span class="cv-pastille" aria-hidden="true"></span>Parcours</button>
 <button type="button" class="cv-modele" data-modele="signature" aria-pressed="false"><span class="cv-pastille" aria-hidden="true"></span>Signature</button>
@@ -282,7 +283,6 @@ def page_cv(site_url: str) -> str:
 <button type="button" class="cv-modele" data-modele="baobab" aria-pressed="false"><span class="cv-pastille" aria-hidden="true"></span>Baobab</button>
 <button type="button" class="cv-modele" data-modele="elegant" aria-pressed="false"><span class="cv-pastille" aria-hidden="true"></span>Élégant</button>
 <button type="button" class="cv-modele" data-modele="passe-partout" aria-pressed="false"><span class="cv-pastille" aria-hidden="true"></span>Passe-partout</button>
-<button type="button" class="cv-modele" data-modele="compact" aria-pressed="false"><span class="cv-pastille" aria-hidden="true"></span>Compact</button>
 <button type="button" class="cv-modele" data-modele="sahel" aria-pressed="false"><span class="cv-pastille" aria-hidden="true"></span>Sahel</button>
 </div>
 <p class="cv-aide" id="cvStyleConseil" role="status">Pour postuler sur un site d’emploi, essaie Passe-partout, Sobre, Classique ou Minimal.</p>

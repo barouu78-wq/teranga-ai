@@ -9,6 +9,7 @@
   const DOCX='application/vnd.openxmlformats-officedocument.wordprocessingml.document';
   const MODELES=['sobre','campus','parcours','signature','moderne','teranga','classique','minimal','creatif','ocean','baobab','elegant','passe-partout','compact','sahel'];
   const conseils={
+    compact:'Compact utilise toute la largeur de la page pour laisser plus de place à tes expériences.',
     campus:'Campus place la formation avant les expériences. Utile pour un stage ou un premier emploi.',
     parcours:'Parcours relie les dates et les postes pour montrer ton évolution.',
     signature:'Signature associe tes initiales et une typographie classique pour un envoi par e-mail ou sur papier.'
@@ -171,6 +172,11 @@
     f.append(tete,corps);
     if(cote.childNodes.length)f.appendChild(cote);
   }
+  function parcoursLong(){
+    const postes=cv.experiences||[],formations=cv.formations||[];
+    return postes.length>=4||postes.length+formations.length>=7||
+      postes.reduce((n,x)=>n+(x.taches||[]).length,0)>=12;
+  }
   function rendre(){
     dessiner($('cvFeuille'),cv,modele,true);
     liste('cvVerifier',cv.a_verifier);
@@ -178,7 +184,9 @@
     const alerte=$('cvAlerte');alerte.textContent=cv.alerte||'';alerte.hidden=!cv.alerte;
     const lettre=$('cvLettre');lettre.replaceChildren();
     lettre.dataset.style=modele;
-    $('cvStyleConseil').textContent=conseils[modele]||conseilInitial;
+    $('cvStyleConseil').textContent=modele!=='compact'&&parcoursLong()
+      ?'Pour raccourcir ton CV sans supprimer de texte, choisis Compact.'
+      :conseils[modele]||conseilInitial;
     $('cvLettreBloc').hidden=!cv.lettre;
     if(cv.lettre)lettre.appendChild(champModifiable('div','cv-lettre-texte',cv.lettre,'lettre'));
     document.querySelectorAll('.cv-modele').forEach(b=>b.setAttribute('aria-pressed',String(b.dataset.modele===modele)));
@@ -253,7 +261,10 @@
       // « csrf » du serveur n'est jamais affiché (relecture du 29/11/2026).
       if(r.status===403&&d.error==='csrf'){r=await envoyer();d=await r.json().catch(()=>({}));}
       if(!r.ok||!d.cv){erreur(d.error&&d.error!=='csrf'?d.error:ERREUR);return;}
-      cv=d.cv;garder();afficher();
+      cv=d.cv;
+      // Respecter un choix dans l’exemple et ne jamais remplacer le modèle d’un CV enregistré.
+      modele=choix.value||(parcoursLong()?'compact':'sobre');
+      garder();afficher();
       // Conversion « cv » de Google Ads : envoyée seulement après « Accepter », une fois par session (google-ads-consent.js).
       if(window.terangaAdsConversion)window.terangaAdsConversion('cv');
     }catch(_){erreur(ERREUR);}
@@ -268,7 +279,7 @@
   const A4_LARGEUR=688,A4_CIBLE=820,A4_HAUTEUR=900;
   function echelleUnePage(){
     const boite=document.createElement('div');
-    boite.className='cv-resultat';
+    boite.className='cv-resultat cv-mesure';
     boite.setAttribute('aria-hidden','true');
     boite.style.cssText='position:absolute;left:-10000px;top:0;width:'+A4_LARGEUR+'px;margin:0;visibility:hidden';
     const copie=$('cvFeuille').cloneNode(true);
@@ -286,13 +297,27 @@
   }
 
   function imprimer(classe){
+    if(document.body.matches('.imprime-cv,.imprime-lettre'))return;
     const feuille=$('cvFeuille');
     if(classe==='imprime-cv')feuille.style.setProperty('--cv-echelle',String(echelleUnePage()));
     document.body.classList.add(classe);
-    const fin=()=>{document.body.classList.remove(classe);feuille.style.removeProperty('--cv-echelle');window.removeEventListener('afterprint',fin);};
+    const impression=window.matchMedia('print');
+    const fin=()=>{
+      document.body.classList.remove(classe);
+      feuille.style.removeProperty('--cv-echelle');
+      window.removeEventListener('afterprint',fin);
+      impression.removeEventListener('change',retour);
+      document.removeEventListener('pointerdown',retour,true);
+      document.removeEventListener('keydown',retour,true);
+    };
+    const retour=()=>{if(!impression.matches)fin();};
     window.addEventListener('afterprint',fin);
-    window.print();
-    setTimeout(fin,1000);  // navigateurs sans « afterprint »
+    impression.addEventListener('change',retour);
+    // Sans afterprint, attendre la prochaine interaction avec la page.
+    // Sur mobile, print() peut rendre la main avant même l’ouverture de l’aperçu.
+    document.addEventListener('pointerdown',retour,true);
+    document.addEventListener('keydown',retour,true);
+    try{window.print();}catch(err){fin();throw err;}
   }
 
   // --- Branchements ---

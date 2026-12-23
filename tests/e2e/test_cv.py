@@ -8,6 +8,8 @@ interprété comme du HTML.
 import json
 import re
 
+import pytest
+
 CV = {
     "nom": "Awa Ndiaye", "titre": "Comptable", "ville": "Dakar", "telephone": "", "email": "",
     "profil": "Comptable avec trois ans d'expérience.",
@@ -200,10 +202,12 @@ def test_un_cv_un_peu_long_tient_sur_une_page_a4(page, base_url):
     page.get_by_role("button", name="Télécharger en PDF").click()
     echelle = page.evaluate("window.__echelle")
     assert echelle and 0.6 <= float(echelle) < 1  # cible 90 % de la page (marge Safari, 24 novembre 2026)
-    # window.print est simulé : on attend la fin du mode impression, puis on le remet à la main pour le PDF.
+    # Simuler aussi la fermeture de l'aperçu, puis rétablir le mode impression pour le PDF.
     # Import ici : le job pytest du CI n'installe pas Playwright, il doit pouvoir lire ce fichier et l'ignorer.
     from playwright.sync_api import expect
 
+    expect(page.locator("body")).to_have_class(re.compile("imprime-cv"))
+    page.evaluate("window.dispatchEvent(new Event('afterprint'))")
     expect(page.locator("body")).not_to_have_class(re.compile("imprime-cv"))
     page.emulate_media(media="print")
     page.evaluate("document.body.classList.add('imprime-cv')")
@@ -238,6 +242,9 @@ def test_un_cv_tres_long_tient_aussi_sur_une_page(page, base_url):
     assert echelle and 0.6 <= float(echelle) < 0.8, echelle
     from playwright.sync_api import expect
 
+    # Certains navigateurs ne signalent pas la fermeture de l'aperçu.
+    expect(page.locator("body")).to_have_class(re.compile("imprime-cv"))
+    page.keyboard.press("Tab")
     expect(page.locator("body")).not_to_have_class(re.compile("imprime-cv"))
     page.emulate_media(media="print")
     page.evaluate("document.body.classList.add('imprime-cv')")
@@ -332,6 +339,68 @@ def test_un_cv_d_iphone_garde_une_marge_de_20_pour_cent(page, base_url):
         copie.style.zoom = z; boite.appendChild(copie); document.body.appendChild(boite);
         const h = boite.getBoundingClientRect().height; boite.remove(); return h; }""", echelle)
     assert 0.6 <= echelle < 1 and hauteur <= 820, (echelle, hauteur)
+
+
+def test_cv_long_compact_par_defaut_ou_modele_choisi(page, base_url):
+    page.set_viewport_size({"width": 390, "height": 844})
+    page.route(f"{base_url}/api/cv", lambda route: route.fulfill(json={"cv": CV_IPHONE}))
+    page.goto(base_url + "/cv")
+    for choix in ("compact", "moderne"):
+        if choix == "moderne":
+            page.locator("#cvRecommencer").click()
+            page.select_option("#cvApercuModele", choix)
+        page.fill("#cvParcours", "Vendeur en alternance, expérience en magasin et BTS commerce.")
+        page.locator("#cvCreer").click()
+        feuille = page.locator("#cvFeuille")
+        feuille.wait_for()
+        assert choix in feuille.get_attribute("class").split()
+        assert page.locator('.cv-modele[aria-pressed="true"]').get_attribute("data-modele") == choix
+        assert feuille.locator(".cv-bloc").count() == 9
+        assert page.evaluate("document.documentElement.scrollWidth <= innerWidth")
+        page.reload()
+        assert choix in feuille.get_attribute("class").split()
+    # Un ancien CV avec le modèle Moderne peut passer à Compact sans relancer la création.
+    compact = page.get_by_role("button", name="Compact", exact=True)
+    assert compact.bounding_box()["x"] + compact.bounding_box()["width"] <= 390
+    compact.click()
+    assert "compact" in feuille.get_attribute("class").split()
+    assert not page.errors
+
+
+@pytest.mark.parametrize("modele", ["moderne", "compact"])
+def test_pdf_moderne_iphone_sans_animation_ni_coupure(page, base_url, modele):
+    """Le réglage de mouvement réduit ne doit pas retarder la mesure ni la mise à l’échelle."""
+    page.set_viewport_size({"width": 390, "height": 844})
+    page.emulate_media(reduced_motion="reduce")
+    cv = dict(CV_IPHONE, telephone="77 000 00 00", email="vendeur@example.org")
+    page.add_init_script(f"localStorage.setItem('teranga-cv', {json.dumps(json.dumps({'cv': cv, 'modele': modele}))});"
+                         "window.__impressions = 0; window.print = () => { window.__impressions++;"
+                         "window.__zoomCV = cvFeuille.style.getPropertyValue('--cv-echelle'); };")
+    page.goto(base_url + "/cv")
+    page.evaluate("document.fonts.ready.then(() => 1)")
+    page.clock.install()
+    page.locator("#cvPdf").click()
+    # Le navigateur peut tarder à signaler le début de l'impression.
+    page.clock.fast_forward(2500)
+    assert page.evaluate("document.body.classList.contains('imprime-cv')")
+    page.evaluate("document.getElementById('cvPdf').click()")
+    assert page.evaluate("window.__impressions") == 1
+    zoom = float(page.evaluate("window.__zoomCV"))
+    assert 0.6 <= zoom < 1
+    page.emulate_media(media="print")
+    page.set_viewport_size({"width": 635, "height": 1016})
+    # Une prévisualisation peut rester ouverte longtemps, surtout sur mobile.
+    page.clock.fast_forward(2500)
+    feuille = page.locator("#cvFeuille")
+    assert page.evaluate("document.body.classList.contains('imprime-cv')")
+    assert feuille.evaluate("el => Number(getComputedStyle(el).zoom)") == zoom
+    dernier = feuille.locator(".cv-bloc").last
+    assert "CAP Maintenance" in dernier.inner_text()
+    assert dernier.bounding_box()["y"] + dernier.bounding_box()["height"] <= 900
+    assert pages_pdf(page) == 1
+    page.evaluate("window.dispatchEvent(new Event('afterprint'))")
+    assert not page.evaluate("document.body.classList.contains('imprime-cv')")
+    assert not page.errors
 
 
 def test_la_lettre_seule_sort_sur_une_page(page, base_url):

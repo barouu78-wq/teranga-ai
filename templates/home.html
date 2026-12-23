@@ -1199,7 +1199,7 @@ body[data-fete="magal"] .fete-banner{background:#0a4d31;color:#fff}
 /* V5 « un écran plus simple » (Go accueil du 7 novembre 2026) : la question d'abord, puis « Je suis… » et les profils,
    puis « Thèmes rapides » et leurs questions fréquentes, puis la carte des JOJ (tests/e2e/test_accueil_v5.py). */
 .hero-ask{order:4;display:flex;align-items:center;gap:8px;padding:8px 8px 8px 16px;border-radius:18px;border:1px solid var(--line-strong);background:var(--surface)}
-.hero-ask input{flex:1;min-width:0;min-height:44px;border:0;background:transparent;color:var(--ink);font-size:16px;outline:none}
+.hero-ask textarea{resize:none;line-height:1.5;flex:1;min-width:0;min-height:44px;border:0;background:transparent;color:var(--ink);font-size:16px;outline:none}
 .hero-ask:focus-within{border-color:var(--accent);outline:2px solid var(--link);outline-offset:2px}
 #heroMic,#heroSend{flex:0 0 44px;height:44px;display:grid;place-items:center;border-radius:12px;border:0;cursor:pointer}
 #heroMic{background:var(--surface-2);color:var(--ink)}
@@ -1455,7 +1455,7 @@ body[data-theme="dark"] [data-escale]{--paysage:var(--nuit)}
     <p id="heroText">Vie quotidienne, papiers, santé, argent, culture, voyage — toutes tes questions sur le Sénégal.</p>
 <form class="hero-ask" id="heroAsk" autocomplete="off">
   <label class="sr-only" for="heroInput">Ta question</label>
-  <input id="heroInput" type="text" maxlength="2000" placeholder="Ex. Comment refaire ma carte d’identité ?" enterkeyhint="send">
+  <textarea id="heroInput" rows="1" maxlength="2000" placeholder="Ex. Comment refaire ma carte d’identité ?" enterkeyhint="send"></textarea>
   <button class="plus-idees" type="button" aria-label="Autres idées de questions" aria-controls="idees"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M5 12h14M12 5v14"/></svg></button>
   <button id="heroJoindre" class="joindre" type="button" title="Joindre un fichier" aria-label="Joindre un fichier (photo, PDF ou Word)"><svg viewBox="0 0 24 24" fill="none" aria-hidden="true"><path d="M20 11.5 12.4 19a5 5 0 0 1-7.1-7.1l7.8-7.8a3.3 3.3 0 0 1 4.7 4.7l-7.8 7.8a1.7 1.7 0 0 1-2.4-2.4l7.1-7.1" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"/></svg></button>
   <button id="heroMic" type="button" title="Parler" aria-label="Parler"><svg viewBox="0 0 24 24" fill="none" aria-hidden="true"><rect x="9" y="3" width="6" height="11" rx="3" stroke="currentColor" stroke-width="1.8"/><path d="M5 11a7 7 0 0 0 14 0M12 18v3" stroke="currentColor" stroke-width="1.8" stroke-linecap="round"/></svg></button>

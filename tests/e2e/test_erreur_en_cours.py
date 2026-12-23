@@ -27,7 +27,22 @@ def test_une_erreur_apres_du_texte_garde_le_texte_et_affiche_l_erreur(page, base
     assert "Le service est momentanément saturé." in texte  # l'erreur est bien dite
     assert page.locator(".cursor").count() == 0  # plus de curseur qui clignote
     assert page.locator(".live").count() == 0  # la bulle n'est plus « en train d'écrire »
+    page.fill("#input", "Ma question suivante")
+    page.get_by_role("button", name="Réessayer").click()
+    page.get_by_role("button", name="Réessayer").wait_for(timeout=5000)
+    assert page.input_value("#input") == "Ma question suivante"
     assert page.errors == []
+
+
+def test_un_flux_coupe_en_plein_json_garde_la_reponse_et_permet_de_reessayer(page, base_url):
+    flux = _flux({"d": "Début de réponse."}) + '{"d":"Fin manquante'
+    page.route(f"{base_url}/chat", lambda r: r.fulfill(body=flux, content_type="application/x-ndjson"))
+    page.goto(base_url + "/")
+    page.fill("#input", "Parle-moi du Sénégal")
+    page.click("#send")
+    page.get_by_role("button", name="Réessayer").wait_for(timeout=5000)
+    assert "Début de réponse." in page.locator(".msg.assistant .bubble").inner_text()
+    assert not page.errors
 
 
 def test_une_erreur_sans_texte_affiche_seulement_l_erreur(page, base_url):
