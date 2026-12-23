@@ -63,11 +63,22 @@ def _photo_matches_query(query, page_title, description):
     return True
 
 
+class MediaWikiError(OSError):
+    """Erreur annoncée par Wikimedia. « code » (ex. « ratelimited ») est écrit dans le journal, jamais le texte libre."""
+
+    def __init__(self, data):
+        errors = data.get("error") or data.get("errors")
+        first = errors[0] if isinstance(errors, list) and errors else errors
+        code = str(first.get("code") or "") if isinstance(first, dict) else ""
+        self.code = re.sub(r"[^A-Za-z0-9_-]", "", code)[:60] or "sans-code"
+        super().__init__(f"Erreur de recherche MediaWiki : {self.code}")
+
+
 def _mediawiki_response(resp):
     """MediaWiki peut signaler une erreur dans le JSON même avec un statut HTTP 200."""
     data = json.loads(resp.read().decode("utf-8"))
     if data.get("error") or data.get("errors"):
-        raise OSError("Erreur de recherche MediaWiki")
+        raise MediaWikiError(data)
     return data
 
 
