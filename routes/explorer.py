@@ -16,6 +16,8 @@ from services.images import THUMB_STEPS, _normalize, smaller_thumb
 IMAGE_CACHE_TTL = 6 * 60 * 60
 EMPTY_CACHE_TTL = 15 * 60
 ERROR_CACHE_TTL = 60
+# Dernières photos trouvées d'un lieu de la base, resservies seulement quand Wikimedia est en panne ou saturé.
+RESERVE_TTL = 30 * 24 * 60 * 60
 IMAGE_CACHE_MAX = 512
 # Ne pas resservir les anciennes photos Google après la transition.
 _REDIS_PREFIX = "teranga:explorer-img:v3:"
@@ -116,6 +118,33 @@ def register_explorer_routes(app, knowledge, fetch_commons_images, image_proxy_u
             except Exception:
                 app.logger.warning("explorer-image redis set failed")
 
+    def _reserve_key(query, title):
+        """Clé de la réserve d'un lieu, vide si la recherche n'est pas une de celles prévues pour ce lieu.
+
+        Sans ce contrôle, « query=chats&title=Thiès » rangerait des photos de chats pour Thiès pendant un mois.
+        """
+        place = places_by_name.get(title.casefold())
+        if redis_client is None or not place or query not in [place["name"], *(place.get("image_queries") or [])]:
+            return ""
+        return _REDIS_PREFIX + "reserve:" + hashlib.sha256(title.casefold().encode("utf-8")).hexdigest()[:32]
+
+    def keep_reserve(query, title, images):
+        key = _reserve_key(query, title)
+        if key:
+            try:
+                redis_client.setex(key, RESERVE_TTL, json.dumps(images, ensure_ascii=False))
+            except Exception:
+                app.logger.warning("explorer-image redis reserve failed")
+
+    def reserve_images(query, title):
+        key = _reserve_key(query, title)
+        try:
+            images = json.loads((redis_client.get(key) if key else None) or "[]")
+        except Exception:
+            app.logger.warning("explorer-image redis reserve failed")
+            return []
+        return [dict(item) for item in images if isinstance(item, dict)] if isinstance(images, list) else []
+
     def find_images(query, title):
         failed = False
 
@@ -188,6 +217,12 @@ def register_explorer_routes(app, knowledge, fetch_commons_images, image_proxy_u
             if blocked is not None:
                 return blocked
         images, ttl = find_images(query, title)
+        if images:
+            keep_reserve(query, title, images)
+        elif ttl == ERROR_CACHE_TTL:
+            images = reserve_images(query, title)
+            if images:
+                ttl = EMPTY_CACHE_TTL  # Wikimedia souffle un quart d'heure, puis on réessaie.
         store_images(cache_name, images, ttl)
         return jsonify({"images": sized(images)})
 
