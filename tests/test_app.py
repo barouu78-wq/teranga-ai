@@ -954,7 +954,10 @@ def test_home_bounds_persisted_chat_history():
 
     html = served_home(app.test_client())
 
-    assert "slice(0,1200)" in html
+    assert "slice(0,item.role==='assistant'?8000:2000)" in html
+    assert "safeHistory=history.slice(-12)" in html
+    assert "restored=data.history.slice(-12)" in html
+    assert html.count("content:historyContent(item)") >= 2
     assert "version:2" in html
     # Conversation neuve à chaque visite (5 nov. 2026) : gardée dans l'onglet seulement, 30 minutes au plus.
     assert "SS.setItem('teranga-history'" in html

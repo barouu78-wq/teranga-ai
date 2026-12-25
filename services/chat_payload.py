@@ -26,6 +26,13 @@ def normalize_chat_input(
 
     if not isinstance(history, list):
         history = []
+    # Le navigateur inclut la question dans le fil. La comparer avant la coupe évite
+    # de l'envoyer une deuxième fois sous forme de fragment quand elle est longue.
+    if len(message) > max_history_item_length and history:
+        last = history[-1]
+        if (isinstance(last, Mapping) and str(last.get("role", "")).lower() == "user"
+                and sanitize(last.get("content", ""), max_message_length).strip() == message):
+            history = history[:-1]
     normalized_history = [
         {
             "role": str(item.get("role", "")).lower(),
