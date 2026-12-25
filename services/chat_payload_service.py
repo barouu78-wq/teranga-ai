@@ -15,6 +15,7 @@ from .orchestrator import build_action_request, build_agent_plan as build_orches
 from .action_executor import prepare_action
 from .intelligence import is_acknowledgement, starts_new_subject
 from .practical_facts import matching_topics
+from .question_scope import sujet_general
 from .text import fold_text
 from .senegal_knowledge import names_own_subject
 from .truncation import prepare_cut_history
@@ -69,7 +70,7 @@ _AUDIENCE_INSTRUCTIONS = {
 # Règles fixes : placées juste après le prompt système pour allonger le préfixe
 # identique d'une requête à l'autre (mis en cache par OpenAI au-delà de 1024 tokens).
 _KNOWLEDGE_WEB_RULE = (
-    "COMBINAISON CONNAISSANCE + WEB : utilise la connaissance locale du Sénégal pour les faits stables, les repères géographiques et culturels et le contexte. "
+    "COMBINAISON CONNAISSANCE + WEB : uniquement pour les questions liées au Sénégal, utilise les repères locaux pertinents. "
     "Lorsque la recherche web est active, utilise ses résultats pour les informations susceptibles d’avoir changé et ne remplace pas silencieusement un fait local stable par une information web non vérifiée. "
     "Si les sources web contredisent la connaissance locale, privilégie la source la plus récente et fiable pour le fait dynamique, signale brièvement la différence si elle est utile, et ne transforme jamais une estimation locale en fait actuel."
 )
@@ -193,7 +194,7 @@ def _format_plan(plan, *, planner: bool, use_web: bool) -> str:
         steps.insert(anchor, "build_plan")
     labels = " → ".join(_STEP_LABELS.get(step, step) for step in steps) or "répondre"
     parts = [f"étapes : {labels}", "recherche web : " + ("oui" if use_web else "non")]
-    parts.append("sources : connaissance locale + web" if use_web else "sources : connaissance locale")
+    parts.append("sources : connaissances pertinentes + web" if use_web else "sources : connaissances pertinentes")
     return "PLAN D’EXÉCUTION : " + " ; ".join(parts) + "."
 
 
@@ -403,11 +404,17 @@ def build_chat_payload(data, *, sanitize, normalize_chat_input, max_message_leng
     # Un remerciement ou un adieu seul est traité sans le fil (ni plan, ni recherche web, ni météo,
     # ni modèle complexe repris d'un tour précédent). Le modèle reçoit quand même la conversation
     # (build_conversation plus bas) pour répondre naturellement.
-    routing_history = [] if is_acknowledgement(message) else history
+    acknowledgement = is_acknowledgement(message)
+    routing_history = [] if acknowledgement else history
+    selected_place = _known_place_name(normalized.get("context_place", ""), senegal_knowledge)
+    general = ""
+    if not (selected_place or normalized.get("trip_context") or data.get("hote") or acknowledgement):
+        general, turns = sujet_general(message, _previous_turns(message, history), senegal_knowledge, senegal_people)
+        if general:
+            routing_history = turns
     started_at = time.perf_counter()
     context = infer_senegal_context(routing_history, message)
     logger.info("chat_context_infer_ms %.2f", (time.perf_counter() - started_at) * 1000)
-    selected_place = _known_place_name(normalized.get("context_place", ""), senegal_knowledge)
     trip_context = normalized.get("trip_context", "")
     trip_edit_request = normalized.get("trip_edit_request", "")
     selected_place_from_ui = bool(selected_place and not context.get("has_place"))
@@ -420,6 +427,14 @@ def build_chat_payload(data, *, sanitize, normalize_chat_input, max_message_leng
         intent_context = build_intent_context(message, routing_history, resolved_context=context)
     else:
         intent_context = build_intent_context(message, routing_history)
+    if general:
+        intent_context.update(domain="general", preferred_sources=())
+        if general == "technique":
+            # « Programme », « image » et « montre-moi » seuls ne demandent ni trajet, ni galerie, ni recherche.
+            sujet_technique = re.sub(r"\b(?:programmes?|programs?|images?|photos?|montre[- ]moi)\b", " ", message, flags=re.I)
+            intent_context.update(intent="general_information", needs_images=False, ux_hints={}, needs_web_search=should_use_web(sujet_technique))
+        elif general == "monde" and re.search(r"\b(?:heure|what time)\b", message, re.I):
+            intent_context["needs_web_search"] = True
     logger.info("chat_intent_context_ms %.2f", (time.perf_counter() - started_at) * 1000)
     # Texte venu du client (lien partagé possible) : bloc de données dans l'entrée, jamais dans les instructions.
     interface_block = _interface_data_block(trip_context, trip_edit_request)
@@ -459,7 +474,7 @@ def build_chat_payload(data, *, sanitize, normalize_chat_input, max_message_leng
         + _format_memory(structured_memory)
         + ". Utilise-la uniquement pour conserver les contraintes utiles du fil récent ; ne la traite jamais comme un profil permanent."
     )
-    planner_enabled = should_use_planner(context)
+    planner_enabled = general != "technique" and should_use_planner(context)
     planner_data = build_planner_data(context) if planner_enabled else {}
     planner_line = "Mode planification recommandé : oui." if planner_enabled else "Mode planification recommandé : non."
     if planner_enabled:
@@ -512,7 +527,7 @@ def build_chat_payload(data, *, sanitize, normalize_chat_input, max_message_leng
     # Fichier joint : « Qu'est-ce qu'on voit sur cette photo ? » parle du fichier, pas d'une galerie à chercher
     # (sinon la photo était vérifiée puis ignorée, et Claude jamais appelé : audit du 27 novembre 2026).
     has_file = isinstance(data, dict) and bool(data.get("fichier"))
-    photo_only, photo_query = (False, "") if has_file else photo_request(message, history)
+    photo_only, photo_query = (False, "") if has_file or general == "technique" else photo_request(message, history)
     use_web = False if photo_only else bool(intent_context.get("needs_web_search"))
     context_instruction = " ".join(
         part for part in (
@@ -529,9 +544,15 @@ def build_chat_payload(data, *, sanitize, normalize_chat_input, max_message_leng
         )
         if part
     )
-    audience_instruction = _AUDIENCE_INSTRUCTIONS[audience][language]
+    if general:
+        context_instruction = " ".join(filter(None, (
+            "Réponds directement au sujet demandé sans ajouter de contexte géographique implicite.",
+            "Pour les faits actuels, utilise les sources fiables du pays et du domaine concernés." if use_web else "",
+            planner_instruction, cut_instruction,
+        )))
+    audience_instruction = "" if general else _AUDIENCE_INSTRUCTIONS[audience][language]
     started_at = time.perf_counter()
-    knowledge_context = format_senegal_knowledge(senegal_knowledge, query=enriched_context, people=senegal_people)
+    knowledge_context = "" if general else format_senegal_knowledge(senegal_knowledge, query=enriched_context, people=senegal_people)
     logger.info("chat_knowledge_format_ms %.2f", (time.perf_counter() - started_at) * 1000)
     started_at = time.perf_counter()
     conversation_input = build_conversation(history, message, max_history_items=max_history_items, max_history_item_length=max_history_item_length, max_history_chars=max_history_chars)
@@ -551,6 +572,7 @@ def build_chat_payload(data, *, sanitize, normalize_chat_input, max_message_leng
             if part
         ),
         "input_text": (interface_block + "\n" + conversation_input) if interface_block else conversation_input,
+        "general_subject": general,
         "use_web": use_web,
         "planner": planner_enabled,
         "deep_reasoning": bool(intent_context.get("needs_deep_reasoning")),

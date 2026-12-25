@@ -131,6 +131,7 @@ def should_use_web(message, context=""):
         "pour aujourd'hui", "pour demain", "ce soir", "demain", "s'est passe hier", "s est passe hier",
         "latest", "current", "right now", "as of", "verify", "check",
         "actualite", "actualites", "news", "quoi de nouveau", "dernieres nouvelles",
+        "derniers resultats", "latest results", "derniere coupe du monde",
     )
     if _contains_any(lowered, current_markers):
         return True
@@ -266,7 +267,7 @@ def research_query(payload: dict) -> str:
     """Requête de recherche externe : la question, plus le sujet du fil quand elle y renvoie.
 
     « Et en bus ? » après « prix du taxi AIBD Dakar » devient « prix du taxi aibd dakar Et en bus ? » ;
-    une question complète garde seulement son texte. « Sénégal » est ajouté quand rien ne situe la recherche.
+    une question complète garde seulement son texte. Seules les demandes locales reçoivent le repère « Sénégal ».
     """
     message = _scrub((payload or {}).get("message"))
     if not message:
@@ -290,7 +291,7 @@ def research_query(payload: dict) -> str:
     query = f"{subject} {message}" if subject else message
     folded = normalize(query)
     anchor = ""
-    if "senegal" not in folded and not (place and normalize(place) in folded):
+    if not payload.get("general_subject") and "senegal" not in folded and not (place and normalize(place) in folded):
         anchor = "Senegal" if payload.get("language") == "en" else "Sénégal"
     limit = RESEARCH_QUERY_MAX_CHARS - (len(anchor) + 1 if anchor else 0)
     return f"{_bounded(query, limit)} {anchor}".strip()
