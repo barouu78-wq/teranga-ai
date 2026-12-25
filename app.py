@@ -539,8 +539,9 @@ def allowed_request(ip, log, limit, window, bucket="chat"):
 # Plafond global de requêtes vers l'IA par jour (chat, planificateur, voix) : borne la facture même quand
 # beaucoup d'adresses appellent en même temps (services/ai_budget.py, AI_PLAFOND_JOUR).
 AI_BUDGET = AiBudget(redis_client, logger=app.logger)
-# Routes de rate_guard qui appellent l'IA : elles comptent aussi dans le plafond du jour.
-AI_BUDGET_BUCKETS = frozenset({"trip_planner", "practical_info"})
+# Le planificateur appelle rate_guard après validation. Les infos pratiques, le CV et la lettre
+# limitent d'abord le débit, puis prennent le budget séparément une fois la demande validée.
+AI_BUDGET_BUCKETS = frozenset({"trip_planner"})
 # Requêtes longues (chat, planificateur, voix) : au plus « fils - 1 » à la fois par processus, pour qu'un fil
 # reste libre pour les pages et /health ; au-delà, 503 immédiat (services/long_requests.py).
 LONG_SLOTS = LongRequestSlots(_long_request_limit())
@@ -589,7 +590,8 @@ def rate_guard(bucket):
     return None
 
 
-register_trip_planner(app, client, SITE_URL, ALLOWED_ORIGINS, rate_guard=rate_guard, places=SENEGAL_KNOWLEDGE.get("places", []))
+register_trip_planner(app, client, SITE_URL, ALLOWED_ORIGINS, rate_guard=rate_guard,
+                      places=SENEGAL_KNOWLEDGE.get("places", []), practical_budget=AI_BUDGET)
 register_explorer_routes(app, SENEGAL_KNOWLEDGE, fetch_commons_images, image_proxy_url, rate_guard=rate_guard, fetch_article_images=fetch_article_images, redis_client=redis_client)
 
 
@@ -975,7 +977,7 @@ register_chat_route(app, {
 # Voix « temps réel » (WebRTC) : plus utilisée par le site ; route coupée sauf
 # activation explicite, pour ne pas laisser ouverte une session OpenAI payante.
 if os.getenv("REALTIME_VOICE_ENABLED", "").strip() == "1":
-    register_realtime_route(app, {"origin_allowed": origin_allowed, "valid_request_token": valid_request_token, "valid_token": valid_token, "CSRF_COOKIE": CSRF_COOKIE, "CSRF_HEADER": CSRF_HEADER, "CSRF_TTL": CSRF_TTL, "client_ip": client_ip, "abuse_key": abuse_key, "abuse_blocked": abuse_blocked, "allowed_request": allowed_request, "record_abuse": record_abuse, "realtime_request_log": realtime_request_log, "realtime_hourly_log": realtime_hourly_log, "SAFE_LANG": SAFE_LANG, "sanitize_text": sanitize_text, "API_KEY": API_KEY, "REALTIME_RATE_LIMIT": int(os.getenv("REALTIME_RATE_LIMIT", "8")), "REALTIME_HOURLY_LIMIT": int(os.getenv("REALTIME_HOURLY_LIMIT", "24"))})
+    register_realtime_route(app, {"ai_budget": AI_BUDGET, "origin_allowed": origin_allowed, "valid_request_token": valid_request_token, "valid_token": valid_token, "CSRF_COOKIE": CSRF_COOKIE, "CSRF_HEADER": CSRF_HEADER, "CSRF_TTL": CSRF_TTL, "client_ip": client_ip, "abuse_key": abuse_key, "abuse_blocked": abuse_blocked, "allowed_request": allowed_request, "record_abuse": record_abuse, "realtime_request_log": realtime_request_log, "realtime_hourly_log": realtime_hourly_log, "SAFE_LANG": SAFE_LANG, "sanitize_text": sanitize_text, "API_KEY": API_KEY, "REALTIME_RATE_LIMIT": int(os.getenv("REALTIME_RATE_LIMIT", "8")), "REALTIME_HOURLY_LIMIT": int(os.getenv("REALTIME_HOURLY_LIMIT", "24"))})
 
 register_stt_route(app, {"origin_allowed": origin_allowed, "valid_request_token": valid_request_token, "valid_token": valid_token, "CSRF_COOKIE": CSRF_COOKIE, "CSRF_HEADER": CSRF_HEADER, "CSRF_TTL": CSRF_TTL, "client_ip": client_ip, "abuse_key": abuse_key, "abuse_blocked": abuse_blocked, "allowed_request": allowed_request, "record_abuse": record_abuse, "stt_request_log": stt_request_log, "stt_hourly_log": stt_hourly_log, "STT_RATE_LIMIT": STT_RATE_LIMIT, "STT_HOURLY_LIMIT": STT_HOURLY_LIMIT, "SAFE_LANG": SAFE_LANG, "MAX_MESSAGE_LENGTH": MAX_MESSAGE_LENGTH, "sanitize_text": sanitize_text, "public_error": public_error, "_field": _field, "client": client, "ai_budget": AI_BUDGET})
 

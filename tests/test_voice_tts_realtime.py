@@ -98,7 +98,7 @@ def _realtime_app(limit=3):
              "abuse_key", "abuse_blocked", "allowed_request", "record_abuse", "realtime_request_log", "realtime_hourly_log",
              "SAFE_LANG", "sanitize_text", "API_KEY")
     deps = {name: getattr(app_module, name) for name in names}
-    deps.update(REALTIME_RATE_LIMIT=limit, REALTIME_HOURLY_LIMIT=50)
+    deps.update(REALTIME_RATE_LIMIT=limit, REALTIME_HOURLY_LIMIT=50, ai_budget=app_module.AI_BUDGET)
     register_realtime_route(mini, deps)
     return mini
 
@@ -164,6 +164,22 @@ def test_realtime_call_is_rate_limited(monkeypatch):
              for _ in range(5)]
     assert codes[:3] == [200, 200, 200] and 429 in codes[3:]
     assert len(captured) == 3
+
+
+def test_voix_temps_reel_respecte_le_plafond_partage(monkeypatch):
+    captured = []
+    _fake_openai(monkeypatch, captured)
+    monkeypatch.setattr(app_module.AI_BUDGET, "limit", 1)
+    monkeypatch.setattr(app_module.AI_BUDGET, "processes", 1)
+    monkeypatch.setattr(app_module.AI_BUDGET, "redis", None)
+    client, headers, env = _mini_client("203.0.113.114")
+    options = dict(base_url=B, headers=headers, environ_base=env)
+    assert client.post("/realtime-call", data={"sdp": ""}, **options).status_code == 400
+    assert client.post("/realtime-call", data={"sdp": "v=0"}, **options).status_code == 200
+    response = client.post("/realtime-call", data={"sdp": "v=0"}, **options)
+    assert response.status_code == 503
+    assert int(response.headers["Retry-After"]) > 0
+    assert len(captured) == 1
 
 
 def test_tts_has_its_own_short_timeout(monkeypatch):
