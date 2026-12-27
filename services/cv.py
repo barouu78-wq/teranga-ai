@@ -197,7 +197,7 @@ FAQ_CV = (
      "modèles conviennent aussi."),
     ("C’est gratuit ? Mon CV est-il gardé ?",
      "C’est gratuit. Ton CV et l’offre sont envoyés à l’IA (Claude, d’Anthropic) seulement pour créer ton CV : Teranga "
-     "ne les garde pas. Le CV créé reste sur ton téléphone."),
+     "ne les garde pas. Si ton navigateur le permet, il enregistre ton CV sur cet appareil."),
     ("Où envoyer mon CV ensuite ?",
      'Sur les sites d’offres d’emploi au Sénégal réunis par Teranga : <a href="/offres-emploi">voir les offres '
      "d’emploi</a>. Une vraie offre ne demande jamais d’argent."),
@@ -261,7 +261,7 @@ def page_cv(site_url: str) -> str:
 <input id="cvPoste" type="text" maxlength="{MAX_POSTE}" placeholder="Ex. comptable, vendeuse, chauffeur, développeur…"></div>
 <div class="cv-champ"><label for="cvOffre">Une offre d’emploi&nbsp;? <small>(facultatif)</small></label>
 <textarea id="cvOffre" rows="4" maxlength="{MAX_TEXTE}" placeholder="Colle ici le texte de l’offre : ton CV sera adapté à ce poste, avec une lettre de motivation."></textarea></div>
-<p class="cv-note">Ton CV et l’offre sont envoyés à l’IA (Claude, d’Anthropic) seulement pour créer ton CV&nbsp;: Teranga ne les garde pas. Le CV créé reste sur ton téléphone.</p>
+<p class="cv-note">Ton CV et l’offre sont envoyés à l’IA (Claude, d’Anthropic) seulement pour créer ton CV. Teranga ne les garde pas. Si ton navigateur le permet, il enregistre ton CV sur cet appareil.</p>
 <button class="cv-bouton cv-principal" type="submit" id="cvCreer">Créer mon CV</button>
 <p class="cv-erreur" id="cvErreur" role="alert"></p>
 </form>
@@ -288,7 +288,8 @@ def page_cv(site_url: str) -> str:
 <p class="cv-aide" id="cvStyleConseil" role="status">Pour postuler sur un site d’emploi, essaie Passe-partout, Sobre, Classique ou Minimal.</p>
 <article id="cvFeuille" class="cv-feuille sobre" aria-label="Aperçu du CV"></article>
 <p class="cv-aide">Tu peux corriger le texte directement dans l’aperçu avant de l’enregistrer.</p>
-<div class="cv-actions"><button type="button" class="cv-bouton cv-principal" id="cvPdf">Télécharger en PDF</button>
+<div class="cv-actions"><p class="cv-alerte" role="alert" id="cvStockage" hidden></p>
+<button type="button" class="cv-bouton cv-principal" id="cvPdf">Télécharger en PDF</button>
 <button type="button" class="cv-bouton" id="cvRecommencer">Recommencer</button></div>
 <div class="cv-partage"><p>Une lettre de motivation ou une demande d’emploi&nbsp;? Teranga l’écrit avec ton parcours, gratuitement.</p>
 <a class="cv-bouton" href="/lettre-de-motivation">Écrire ma lettre</a></div>
@@ -299,6 +300,7 @@ def page_cv(site_url: str) -> str:
 <div id="cvVerifier" class="cv-liste" hidden><h3>À vérifier</h3><ul></ul></div>
 <div id="cvManque" class="cv-liste" hidden><h3>Ce que l’offre demande et que ton CV ne montre pas</h3><ul></ul></div>
 <div id="cvLettreBloc" hidden><h3>Lettre de motivation</h3><article id="cvLettre" class="cv-lettre" aria-label="Lettre de motivation"></article>
+<p class="cv-alerte" id="cvStockageLettre" hidden>Lettre non sauvegardée. Télécharge son PDF avant de quitter la page.</p>
 <button type="button" class="cv-bouton" id="cvLettrePdf">Télécharger la lettre en PDF</button></div>
 <p class="cv-note">Relis tout avant d’envoyer. Teranga n’ajoute ni diplôme, ni expérience, ni compétence que tu n’as pas donnés.</p>
 </section>

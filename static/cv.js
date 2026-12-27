@@ -18,8 +18,28 @@
   const AIDE_PARCOURS='Écris une ou deux phrases : tes études, puis un travail, un stage ou un petit job. Les boutons sous la case t’aident à commencer.';
   let piece=null,cv=null,modele='sobre';
 
-  function garder(){try{localStorage.setItem(CLE,JSON.stringify({cv,modele}));}catch(_){}}
-  function oublier(){try{localStorage.removeItem(CLE);}catch(_){}}
+  function garder(){
+    const alerte=$('cvStockage');
+    const rappel=$('cvStockageLettre');
+    try{
+      localStorage.setItem(CLE,JSON.stringify({cv,modele}));
+      alerte.hidden=rappel.hidden=true;
+    }catch(_){
+      rappel.hidden=!cv.lettre;
+      // Ne pas faire relire l'alerte à chaque frappe.
+      const message=cv.lettre
+        ?'Sauvegarde impossible. Télécharge les deux PDF séparément avant de quitter la page.'
+        :'Sauvegarde impossible. Télécharge le PDF avant de quitter la page.';
+      if(alerte.hidden||alerte.textContent!==message){
+        alerte.textContent=message;
+        alerte.hidden=false;
+      }
+    }
+  }
+  function oublier(){
+    try{localStorage.removeItem(CLE);return true;}
+    catch(_){return false;}
+  }
   function relire(){
     try{
       const d=JSON.parse(localStorage.getItem(CLE)||'null');
@@ -374,11 +394,14 @@
   $('cvPdf').addEventListener('click',()=>imprimer('imprime-cv'));
   $('cvLettrePdf').addEventListener('click',()=>imprimer('imprime-lettre'));
   $('cvRecommencer').addEventListener('click',()=>{
-    cv=null;piece=null;oublier();
+    const efface=oublier();
+    cv=null;piece=null;
+    $('cvStockage').hidden=$('cvStockageLettre').hidden=true;
     modele=choix.value||'sobre';
     $('cvResultat').hidden=true;$('cvForm').hidden=false;$('cvExemple').hidden=false;$('cvAller').hidden=false;$('cvForm').reset();
     $('cvBlocFichier').hidden=true;$('cvBlocParcours').hidden=false;$('cvFichierEtat').textContent='';
     preremplirPoste();  // reset() vient de vider le poste venu de la page des offres (relecture Codex de #710)
+    erreur(efface?'':'Impossible de confirmer l’effacement. Une copie de ton CV peut rester dans ce navigateur.');
     $('cvCreer').focus();
   });
 

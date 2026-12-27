@@ -144,6 +144,49 @@ def test_seul_le_dernier_fichier_choisi_peut_partir(page, base_url, echec):
     assert not page.errors
 
 
+def test_echec_du_stockage_signale_sans_perdre_le_pdf(page, base_url):
+    envois = []
+    ouvrir(page, base_url, envois)
+    page.evaluate("""() => {
+      for (const methode of ['setItem', 'removeItem']) {
+        const original = Storage.prototype[methode];
+        Storage.prototype[methode] = function(cle, ...args) {
+          if (cle === 'teranga-cv' && window.bloquer === methode) throw new DOMException('quota', 'QuotaExceededError');
+          return original.call(this, cle, ...args);
+        };
+      }
+      window.bloquer='setItem';
+    }""")
+    page.fill("#cvParcours", "BTS comptabilité en 2023, puis trois ans d'aide-comptable à Dakar.")
+    page.get_by_role("button", name="Créer mon CV").click()
+    page.locator("#cvFeuille").wait_for()
+    alerte = page.locator("#cvStockage")
+    assert alerte.is_visible() and alerte.get_attribute("role") == "alert"
+    assert "deux PDF" in alerte.inner_text()
+    assert page.evaluate("document.documentElement.scrollWidth <= innerWidth")
+    page.locator("#cvPdf").click()
+    assert page.evaluate("window.__imprime") == 1
+    page.evaluate("window.dispatchEvent(new Event('afterprint'))")
+    page.locator("#cvLettre [data-champ]").fill("Madame, Monsieur, je vous propose ma candidature.")
+    rappel = page.locator("#cvStockageLettre")
+    assert rappel.is_visible() and "PDF" in rappel.inner_text()
+    page.locator("#cvLettrePdf").click()
+    assert page.evaluate("window.__imprime") == 2
+    page.emulate_media(media="print")
+    assert page.locator("#cvLettre").is_visible() and not rappel.is_visible()
+    assert not page.locator("#cvFeuille").is_visible() and pages_pdf(page) == 1
+    page.evaluate("window.dispatchEvent(new Event('afterprint'))")
+    page.emulate_media(media="screen")
+    page.evaluate("window.bloquer = 'removeItem'")
+    page.locator("#cvFeuille .cv-nom").fill("Awa Diop")
+    assert alerte.is_hidden() and rappel.is_hidden()
+    assert page.evaluate("JSON.parse(localStorage.getItem('teranga-cv')).cv.nom") == "Awa Diop"
+    page.locator("#cvRecommencer").click()
+    assert page.locator("#cvForm").is_visible()
+    assert "effacement" in page.locator("#cvErreur").inner_text()
+    assert not page.errors
+
+
 def test_sans_cv_ni_parcours_rien_ne_part(page, base_url):
     envois = []
     ouvrir(page, base_url, envois)
