@@ -3,7 +3,9 @@ function service(path){
   if(path==='/meteo-dakar')return {kind:'weather'};
   if(path==='/transport-senegal')return {kind:'transport'};
   if(path==='/trip-planner')return {trip:true};
-  return /^\/[a-z0-9-]+$/.test(path)?{url:'https://teranga-ai.fr'+path}:null;
+  if(path==='/cv')return {documents:'cv'};
+  if(path==='/lettre-de-motivation')return {documents:'lettre'};
+  return Object.prototype.hasOwnProperty.call(require('./services.json'),path)?{guide:path}:null;
 }
 function dates(start,end){
   function iso(raw){

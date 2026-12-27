@@ -1,6 +1,6 @@
 # Teranga AI pour Android et iPhone
 
-Version de travail 0.7.1 · Expo SDK 58 · interface française
+Version de travail 0.8.0 · Expo SDK 58 · interface française
 
 Le code mobile est indépendant du site Flask. Il réutilise la base publique du dépôt. Le projet de démonstration test-mobile reste intact. Seule la branche mobile-expo est concernée. Aucune modification du site ni de la fiche Google Play.
 
@@ -52,7 +52,7 @@ npm.cmd run tunnel
 - Photos charge à la demande les images du lieu dans la fiche. Galerie du site garde la page complète accessible. Les réponses peuvent afficher des sources HTTPS et jusqu’à quatre images via le relais du site.
 - Le guide embarque les fiches du fichier data/senegal_knowledge.json. Le script preparer.js produit src/catalogue.json avant démarrage. Toute modification du contenu se fait dans la source commune, avec vérification des sources. Les photos et les cartes nécessitent une connexion.
 - Les identifiants des favoris sont gardés sur cet appareil dans AsyncStorage. Le partage utilise la feuille système. Pour effacer une fiche, ouvrir le carnet, la sélectionner et la retirer.
-- Planifier mon voyage et Itinéraire utilisent le même formulaire React Native. La génération passe par le serveur Teranga, avec partage du texte. La carte et l’éditeur avancé du site restent propres au web. Les autres services utilisent une vue web intégrée avec Retour. Les cartes externes et les sources sont des liens sortants.
+- Planifier mon voyage et Itinéraire utilisent le même formulaire React Native. La génération passe par le serveur Teranga, avec partage du texte. La carte et l’éditeur avancé du site restent propres au web. Les services ont des écrans React Native. La galerie web reste facultative. Les cartes externes et les sources sont des liens sortants.
 
 Dans Explorer → Lieux, tester Autour de moi, le refus de permission et les résultats à moins de 100 km. Les coordonnées du téléphone servent uniquement au calcul local. Dans Carnet, programmer puis annuler un rappel local. Vérifier la réception hors de l’application sur les deux plateformes.
 
@@ -62,7 +62,7 @@ Le micro demande la permission au démarrage de la dictée. Arrêter et transcri
 
 Le trombone accepte une photo convertie en JPEG ou un PDF ou DOCX de 2 Mo maximum. Saisir une question et vérifier le nom du fichier avant de valider. Le fichier est envoyé à /chat. Le sélecteur système peut conserver des copies en cache. Ne pas utiliser de données sensibles pour les tests.
 
-## Vérifier la mise à jour 0.7.1
+## Vérifier la mise à jour 0.8.0
  
 Depuis Accueil puis Services, tester les deux accès au voyage, la validation des dates, la génération, le partage et le retour. Vérifier les autres services sans ouverture automatique du navigateur.
 
@@ -104,3 +104,9 @@ Après la mise à jour groupée, vérifier ces parcours sur appareil.
 ## Traçabilité
 
 Base de départ du dépôt au commit dcbb50508ab7c4a984fe094c68e0fe36c74ecb77. Références internes dans AGENTS.md, data/senegal_knowledge.json, templates/home.html, static/home.js et routes/places.py. Versions mobiles choisies à partir du [manifeste Expo SDK 58](https://github.com/expo/expo/blob/sdk-58/packages/expo/bundledNativeModules.json). Aucun changement de secret, de serveur ou de signature dans cette branche.
+
+## Services mobiles 0.8.0
+
+Le fichier src/services.json contient une copie hors ligne des fiches de services/seo.py (sections, guides, FAQ et questions diaspora), des liens de services/offres_emploi.py, des programmes de services/youth_opportunities.py et des contacts de routes/emergency.py. Actualiser cette copie si les sources évoluent. Les dates, critères et offres sont à confirmer auprès des organismes. Les liens externes demandent confirmation.
+
+Après la mise à jour, lancer node installer.cjs depuis mobile pour installer aussi expo-print et expo-sharing. Préparer un CV et une lettre avec des données fictives, relire et partager le PDF. Vérifier également la recherche sans accents, les filtres des programmes, les fiches hors ligne et le retour depuis une question. Ne pas appeler les services de secours pour tester.

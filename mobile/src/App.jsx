@@ -10,7 +10,7 @@ const {catalogue,items,findItems,toggle,restore,mapUrl} = require('./guide');
 const {Theme,themed,day,night}=require('./theme');
 const profileIcons={Voyageur:'airplane-outline',Résident:'home-outline',Diaspora:'globe-outline',Commerçant:'storefront-outline'};
 const categoryIcons=['location-outline','map-outline','restaurant-outline','chatbox-ellipses-outline'];
-const serviceIcons=['map','partly-sunny','bus','documents','globe','briefcase','document-text','school','rocket','storefront','medkit'];
+const serviceIcons=['map','partly-sunny','bus','documents','globe','briefcase','document-text','school','rocket','storefront','medkit','pencil'];
 const tabs=['Accueil','Explorer','Carnet','Services'];
 const icons=['home-outline','compass-outline','bookmark-outline','grid-outline'];
 const categories=Object.keys(catalogue);
@@ -20,6 +20,8 @@ import DeviceTools from './DeviceTools';
 const {previous}=require('./practical');
 import TripScreen from './TripScreen';
 const {service}=require('./trip');
+import DirectoryScreen from './DirectoryScreen';
+import Documents from './Documents.jsx';
 import Online from './Online';
 import Gallery from './Gallery';
 import Discussion from './Discussion';
@@ -28,7 +30,7 @@ const services=[
   ['Itinéraire','/trip-planner'],['Météo du Sénégal','/meteo-dakar'],['Transports','/transport-senegal'],
   ['Démarches','/demarches-senegal'],['Diaspora','/diaspora-senegalaise'],['Emploi','/emploi-senegal'],
   ['Créer un CV','/cv'],['Formation','/formation-senegal'],['Opportunités','/opportunities'],
-  ['Entreprendre','/entreprendre-senegal'],['Urgences','/urgences']
+  ['Entreprendre','/entreprendre-senegal'],['Urgences','/urgences'],['Lettre de motivation','/lettre-de-motivation']
 ];
 const storageKey='teranga.carnet.v1';
 const open=url=>Linking.openURL(url).catch(()=>Alert.alert('Lien indisponible','Vérifie ta connexion et réessaie.'));
@@ -288,10 +290,12 @@ function Teranga({isNight,toggleTheme}){
       </Pressable>)}</View>
     {page&&<Modal visible animationType="slide" onRequestClose={()=>setPage(page.back||null)}>
       <SafeAreaView style={s.page}>
-        {page.kind?<PracticalScreen kind={page.kind} close={()=>setPage(null)} online={()=>setPage({url:'https://teranga-ai.fr/transport-senegal',back:page})}/>:
+        {page.documents?<Documents initialMode={page.documents} close={()=>setPage(page.back||null)}/>:
+          page.guide?<DirectoryScreen key={page.guide} path={page.guide} close={()=>setPage(page.back||null)}
+            documents={documents=>setPage({documents,back:page})} ask={question=>setPage({question,back:page})}/>:
+          page.kind?<PracticalScreen kind={page.kind} close={()=>setPage(null)} online={()=>setPage({guide:'/transport-senegal',back:page})}/>:
           page.trip?<TripScreen profile={profile} lang={language} close={()=>setPage(null)}/>:
-          page.url?<Online url={page.url} close={()=>setPage(page.back||null)}/>:
-          <Discussion saved={page.resume?recent:[]} remember={remember} initial={page.question} submit={page.submit} tool={page.tool} profile={profile} lang={language} close={()=>setPage(null)}/>}
+          <Discussion saved={page.resume?recent:[]} remember={remember} initial={page.question} submit={page.submit} tool={page.tool} profile={profile} lang={language} close={()=>setPage(page.back||null)}/>}
       </SafeAreaView>
     </Modal>}
     {current&&<Detail profile={profile} trail={stack.map(x=>x.key)} key={current.key} item={current} saved={ids.includes(current.key)} lang={language}

@@ -34,7 +34,7 @@ function removeCache(uri){
 }
 const resetMode=()=>setAudioModeAsync({allowsRecording:false}).catch(()=>{});
 
-export default function MediaTools({mode,close,attach,transcribe}){
+export default function MediaTools({mode,close,attach,transcribe,fileNotice}){
   const {ink,card,accent,muted}=useTheme();
   const recorder=useAudioRecorder(RecordingPresets.HIGH_QUALITY);
   const [phase,setPhase]=useState('ready');
@@ -117,7 +117,7 @@ export default function MediaTools({mode,close,attach,transcribe}){
     <Text style={{color:ink,fontWeight:'800',fontSize:18}}>{mode==='mic'?'Dicter ma question':'Joindre un fichier'}</Text>
     <Text style={{color:muted,lineHeight:20,marginVertical:6}}>{mode==='mic'?
       '30 secondes maximum. Transcrire envoie l’audio à Teranga. Tu pourras relire le texte avant de poser ta question.':
-      '2 Mo maximum. Le fichier sera transmis avec ta question. Évite les données sensibles.'}</Text>
+      fileNotice||'2 Mo maximum. Le fichier sera transmis avec ta question. Évite les données sensibles.'}</Text>
     {!!error&&<Text accessibilityRole="alert" style={{color:ink}}>{error}</Text>}
     {phase==='busy'?<Text style={{color:ink}}>Préparation…</Text>:mode==='mic'?
       phase==='record'?button('● Arrêter et transcrire',()=>stop(true)):

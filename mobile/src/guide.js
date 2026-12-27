@@ -29,4 +29,4 @@ function assistant(lang,question) {
 function mapUrl(item) {
   return 'https://www.google.com/maps/search/?api=1&query='+item.latitude+','+item.longitude;
 }
-module.exports = {catalogue,items,findItems,toggle,restore,assistant,mapUrl};
+module.exports = {catalogue,items,normal,findItems,toggle,restore,assistant,mapUrl};

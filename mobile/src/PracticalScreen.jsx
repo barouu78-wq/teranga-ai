@@ -87,7 +87,7 @@ function Transport({online}){
     <Text style={s.note}>Guide hors connexion · Vérifie les tarifs et les horaires avant de partir.</Text>
     <TextInput value={search} onChangeText={v=>{setSearch(v);setCount(8);}} style={s.input} accessibilityLabel="Destination"
       placeholder="Lieu ou région" placeholderTextColor={muted}/>
-    <Action name="Guide des transports en ligne" press={online}/>
+    <Action name="Guide des transports" press={online}/>
     <Text style={s.note}>{list.length} destination(s)</Text>
     {list.slice(0,count).map(item=><View key={item.key} style={s.card}>
       <Text style={s.note}>{item.label}</Text><Text style={[s.body,{fontWeight:'800'}]}>{item.title}</Text>

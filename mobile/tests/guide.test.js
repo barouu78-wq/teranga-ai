@@ -212,7 +212,7 @@ test('La dictée transcrit sans envoyer la question au chat',async()=>{
 const {dates,service,planScript,planText}=require('../src/trip');
 test('Voyage natif et autres services intégrés uniquement sur Teranga',()=>{
   assert.deepEqual(service('/trip-planner'),{trip:true});
-  assert.equal(service('/cv').url,'https://teranga-ai.fr/cv');
+  assert.deepEqual(service('/cv'),{documents:'cv'});
   assert.equal(service('//autre.fr'),null);
 });
 test('Dates de voyage, limites et années bissextiles',()=>{
@@ -316,4 +316,26 @@ test('Une seule remontée à la question par envoi, même pendant le flux',()=>{
   assert.equal(anchor(pending,2,350),undefined);
   pending.current=3;
   assert.equal(anchor(pending,3,5),0);
+});
+
+test('Les huit services restants ouvrent un écran mobile',()=>{
+  const {service}=require('../src/trip');
+  const pages=require('../src/services.json');
+  for(const name of ['demarches-senegal','emploi-senegal','formation-senegal','diaspora-senegalaise','entreprendre-senegal','opportunities','urgences']){
+    assert.deepEqual(service('/'+name),{guide:'/'+name});
+    assert.ok(pages['/'+name].sections.length);
+  }
+  assert.deepEqual(service('/lettre-de-motivation'),{documents:'lettre'});
+  assert.equal(service('/inconnu'),null);
+  for(const p of Object.values(pages))for(const item of [...p.sections,...p.jobs||[]]){
+    assert.doesNotMatch(item.text,/<[^>]*>/);
+    for(const link of item.links||[])assert.match(link.url,/^https:\/\//);
+  }
+});
+test('Recherche locale, programmes, offres et numéros à composer',()=>{
+  const {entries}=require('../src/directory');
+  assert.equal(entries('/opportunities','','agriculture').length,3);
+  assert.equal(entries('/emploi-senegal','senjob').length,1);
+  assert.ok(entries('/demarches-senegal','identite').length);
+  assert.deepEqual(entries('/urgences').map(x=>x.dial),['17','18','1515','+221800002020','+221338891515']);
 });
