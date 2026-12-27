@@ -32,6 +32,7 @@ const services=[
   ['Créer un CV','/cv'],['Formation','/formation-senegal'],['Opportunités','/opportunities'],
   ['Entreprendre','/entreprendre-senegal'],['Urgences','/urgences'],['Lettre de motivation','/lettre-de-motivation']
 ];
+const {archiveKey,archive,readArchive}=require('./archive');
 const storageKey='teranga.carnet.v1';
 const open=url=>Linking.openURL(url).catch(()=>Alert.alert('Lien indisponible','Vérifie ta connexion et réessaie.'));
 const icon=(name,color=day.accent,size=22)=><Ionicons name={name} size={size} color={color} accessible={false}/>;
@@ -143,6 +144,40 @@ function Teranga({isNight,toggleTheme}){
   const saved=ids.map(id=>items.find(x=>x.key===id)).filter(Boolean);
   const language=lang.toLowerCase();
   const [last,remember]=useState(null);
+  const slot=archiveKey(profile,language);
+  const [copy,setCopy]=useState(null);
+  const [revision,reloadCopy]=useState(0);
+  useEffect(()=>{
+    let live=true;
+    AsyncStorage.getItem(slot).then(raw=>{
+      if(!live)return;
+      const messages=readArchive(raw,profile,language);
+      setCopy(messages.length?{slot,messages}:null);
+    }).catch(()=>{if(live)Alert.alert('Lecture de la discussion impossible.');});
+    return ()=>{live=false;};
+  },[slot,profile,language,revision]);
+  function saveCopy(history){
+    Alert.alert('Garder une copie dans le carnet ?',
+      'Les 20 derniers échanges remplaceront la copie de ce profil dans cette langue. Texte non chiffré par Teranga, sans pièces jointes. Évite les informations sensibles.',[
+        {text:'Annuler',style:'cancel'},
+        {text:'Enregistrer',onPress:async()=>{
+          try{
+            await AsyncStorage.setItem(slot,archive(history,profile,language));
+            reloadCopy(n=>n+1);
+            Alert.alert('Copie enregistrée dans le carnet.');
+          }catch{Alert.alert('Enregistrement impossible. Vérifie la taille de la discussion et l’espace disponible.');}
+        }}
+      ]);
+  }
+  function removeCopy(){
+    Alert.alert('Supprimer la copie du carnet ?', 'La discussion en cours reste ouverte pour cette session.',[
+      {text:'Annuler',style:'cancel'},
+      {text:'Supprimer',style:'destructive',onPress:async()=>{
+        try{await AsyncStorage.removeItem(slot);reloadCopy(n=>n+1);}
+        catch{Alert.alert('Suppression impossible.');}
+      }}
+    ]);
+  }
   const recent=previous(last,profile,language);
   useEffect(()=>{
     let active=true;
@@ -255,6 +290,11 @@ function Teranga({isNight,toggleTheme}){
       renderItem={({item})=>row(item)} contentContainerStyle={s.space} keyboardShouldPersistTaps="handled"
       keyboardDismissMode="on-drag" ListHeaderComponent={<View style={s.spaceHeader}>
         <Text accessibilityRole="header" style={s.title}>{tab===1?'Explorer':'Mon carnet'}</Text>
+        {tab===2&&copy?.slot===slot&&<>
+          <Text style={s.description}>Discussion enregistrée · {profile} · {lang}</Text>
+          <Button label="Relire et continuer" symbol="chatbubbles-outline" action={()=>setPage({question:'',copy:copy.messages})}/>
+          <Button label="Supprimer la copie" symbol="trash-outline" action={removeCopy}/>
+        </>}
         {tab===1?<>
           <Text style={s.description}>Le guide reste disponible hors connexion.</Text>
           <Choices options={categories} value={category} select={v=>{setCategory(v);setFilters(false);setSearch('');}}/>
@@ -295,7 +335,7 @@ function Teranga({isNight,toggleTheme}){
             documents={documents=>setPage({documents,back:page})} ask={question=>setPage({question,back:page})}/>:
           page.kind?<PracticalScreen kind={page.kind} close={()=>setPage(null)} online={()=>setPage({guide:'/transport-senegal',back:page})}/>:
           page.trip?<TripScreen profile={profile} lang={language} close={()=>setPage(null)}/>:
-          <Discussion saved={page.resume?recent:[]} remember={remember} initial={page.question} submit={page.submit} tool={page.tool} profile={profile} lang={language} close={()=>setPage(page.back||null)}/>}
+          <Discussion saved={page.copy||(page.resume?recent:[])} saveCopy={saveCopy} remember={remember} initial={page.question} submit={page.submit} tool={page.tool} profile={profile} lang={language} close={()=>setPage(page.back||null)}/>}
       </SafeAreaView>
     </Modal>}
     {current&&<Detail profile={profile} trail={stack.map(x=>x.key)} key={current.key} item={current} saved={ids.includes(current.key)} lang={language}

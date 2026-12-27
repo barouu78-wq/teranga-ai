@@ -361,3 +361,26 @@ test('Une connexion indéterminée ne bloque pas la galerie',()=>{
   assert.equal(offline({isConnected:true,isInternetReachable:false}),true);
   assert.equal(offline({isConnected:false}),true);
 });
+
+test('Le calendrier respecte les jours locaux, le 29 février et les 90 jours',()=>{
+  const {calendar,formatDay}=require('../src/calendar');
+  const range=calendar('28/02/2028','31/02/2028');
+  assert.equal(formatDay(range.min),'29/02/2028');
+  assert.equal(formatDay(range.value),'29/02/2028');
+  assert.equal(formatDay(range.max),'28/05/2028');
+  assert.equal(formatDay(calendar('31/12/2027','10/01/2028').value),'10/01/2028');
+  assert.equal(calendar('31/02/2028','').min,undefined);
+});
+test('Copie volontaire limitée à 20 échanges et isolée par profil et langue',()=>{
+  const {archive,readArchive}=require('../src/archive');
+  const messages=Array.from({length:42},(_,i)=>({role:i%2?'assistant':'user',content:String(i),filename:'secret.pdf',pictures:['privé']}));
+  const raw=archive(messages,'Voyageur','fr');
+  assert.doesNotMatch(raw,/secret|privé/);
+  const items=readArchive(raw,'Voyageur','fr');
+  assert.equal(items.length,40);
+  assert.equal(items[0].content,'2');
+  assert.deepEqual(readArchive(raw,'Voyageur','wo'),[]);
+  assert.deepEqual(readArchive(raw,'Résident','fr'),[]);
+  assert.deepEqual(readArchive('{','Voyageur','fr'),[]);
+  assert.throws(()=>archive([{role:'system',content:'x'}],'Voyageur','fr'));
+});

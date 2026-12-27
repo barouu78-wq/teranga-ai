@@ -29,7 +29,7 @@ function Bubble({item,onLayout}){
   </View>;
 }
 
-export default function Discussion({saved=[],remember,initial,submit,tool,profile,lang,close}){
+export default function Discussion({saved=[],saveCopy,remember,initial,submit,tool,profile,lang,close}){
   const {s,muted,accent,onGold,error:warning}=useTheme();
   const [mode,setMode]=useState(tool);
   const [attachment,setAttachment]=useState(null);
@@ -144,7 +144,7 @@ export default function Discussion({saved=[],remember,initial,submit,tool,profil
       finish(active.current,'Annulé');
       silence();setMode(null);setAttachment(null);setDraft('');setHistory([]);remember?.(null);setError('');
     };
-    Alert.alert('Nouvelle discussion ?','Les messages et le brouillon seront effacés de cet écran.',[
+    Alert.alert('Nouvelle discussion ?','Les messages et le brouillon seront effacés de cet écran. Une copie enregistrée dans le carnet y restera.',[
       {text:'Annuler',style:'cancel'},{text:'Effacer',style:'destructive',onPress:reset}
     ]);
   }
@@ -181,12 +181,15 @@ export default function Discussion({saved=[],remember,initial,submit,tool,profil
         onPress={()=>Share.share({message:history[history.length-1].content}).catch(()=>Alert.alert('Partage indisponible.'))}>
         <Text style={s.link}>Partager la dernière réponse</Text>
       </Pressable>}
+      {!!saveCopy&&!!history.length&&!job&&!mode&&<Pressable accessibilityRole="button" onPress={()=>saveCopy(history)} style={s.action}>
+        <Text style={s.link}>Enregistrer une copie dans le carnet</Text>
+      </Pressable>}
     </ScrollView>
     {mode?<MediaTools mode={mode} close={()=>setMode(null)} attach={data=>{setAttachment(data);setMode(null);setError('');}} transcribe={transcribe}/>:<>
     {attachment&&!job&&<Pressable accessibilityRole="button" onPress={()=>setAttachment(null)} style={s.action}>
       <Text style={s.link} numberOfLines={1}>Retirer · {attachment.nom}</Text>
     </Pressable>}
-    <Text style={s.meta}>{remember?'Texte conservé pour cette session · Nouveau pour effacer':'Historique sur cet écran jusqu’au retour.'}</Text>
+    <Text style={s.meta}>{remember?'Session temporaire · Sauvegarde manuelle':'Historique sur cet écran jusqu’au retour.'}</Text>
     <View style={s.compose}>
       {!job&&['file','mic'].map(t=><Pressable key={t} style={s.tool} accessibilityRole="button"
         accessibilityLabel={t==='mic'?'Dicter':'Joindre'} onPress={()=>{silence();Keyboard.dismiss();setMode(t);}}>

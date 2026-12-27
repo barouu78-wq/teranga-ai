@@ -1,5 +1,7 @@
 import React,{useEffect,useRef,useState} from 'react';
-import {ActivityIndicator,Keyboard,Pressable,ScrollView,Share,Text,TextInput,View} from 'react-native';
+import {ActivityIndicator,Keyboard,Platform,Pressable,ScrollView,Share,Text,TextInput,View} from 'react-native';
+import DateTimePicker from '@react-native-community/datetimepicker';
+const {calendar,formatDay}=require('./calendar');
 import {WebView} from 'react-native-webview';
 const {session,request,decode}=require('./chat');
 const {catalogue}=require('./guide');
@@ -10,6 +12,21 @@ const useTheme=themed(()=>({}));
 export default function TripScreen({close,profile,lang}){
   const {ink,paper,accent,muted,card,primary,onPrimary,line,error}=useTheme();
   const [start,setStart]=useState(''),[end,setEnd]=useState('');
+  const [picker,pick]=useState(null);
+  function openCalendar(returning){
+    Keyboard.dismiss();
+    pick({...calendar(returning?start:'',returning?end:start),returning});
+  }
+  function applyDate(value){
+    const formatted=formatDay(value);
+    if(picker.returning)setEnd(formatted);
+    else{
+      setStart(formatted);
+      if(end&&formatDay(calendar(formatted,end).value)!==end)setEnd('');
+    }
+    pick(null);
+    setMessage('');
+  }
   const [adults,setAdults]=useState('1'),[children,setChildren]=useState('0');
   const [budget,setBudget]=useState('Confort'),[pace,setPace]=useState('Équilibré');
   const [regions,setRegions]=useState([]),[interests,setInterests]=useState([]);
@@ -32,15 +49,17 @@ export default function TripScreen({close,profile,lang}){
     return <View style={{flex:1,gap:5}}><Text style={{color:muted}}>{label}</Text>
       <TextInput value={value} accessibilityLabel={label} keyboardType="number-pad" placeholder={date?'JJ/MM/AAAA':'0'}
         placeholderTextColor={muted} maxLength={date?10:2} style={{color:ink,backgroundColor:card,borderColor:line,borderWidth:1,borderRadius:14,minHeight:50,padding:10,fontSize:16}}
-        onChangeText={raw=>{
+        onFocus={()=>pick(null)} onChangeText={raw=>{
           const digits=raw.replace(/\D/g,'').slice(0,date?8:2);
           set(date?[digits.slice(0,2),digits.slice(2,4),digits.slice(4)].filter(Boolean).join('/'):digits);
-        }}/></View>;
+        }}/>
+      {date&&button(value?'Modifier la date':'Calendrier',()=>openCalendar(set===setEnd))}
+    </View>;
   }
   function top(){scroll.current?.scrollTo({y:0,animated:false});}
   function submit(){
     if(active.current)return;
-    Keyboard.dismiss();top();
+    pick(null);Keyboard.dismiss();top();
     try{
       const range=dates(start,end);
       if(+adults<1||+adults>20||+children>20)throw Error('Choisis 1 à 20 adultes et 0 à 20 enfants.');
@@ -77,6 +96,17 @@ export default function TripScreen({close,profile,lang}){
           {button('Partager mon itinéraire',()=>Share.share({message:start+' → '+end+'\n'+result}).catch(()=>setMessage('Partage indisponible.')),true)}
           {button('Modifier mes choix',()=>{setResult('');setMessage('');top();})}</>:<>
         <View style={{flexDirection:'row',gap:10}}>{field('Départ',start,setStart,true)}{field('Retour prévu',end,setEnd,true)}</View>
+        {picker&&<View>
+          <DateTimePicker key={String(picker.returning)} mode="date" value={picker.value}
+            display={Platform.OS==='ios'?'spinner':'default'} minimumDate={picker.min} maximumDate={picker.max}
+            themeVariant={paper==='#1b1916'?'dark':'light'}
+            onDismiss={()=>pick(null)}
+            onValueChange={(_,date)=>Platform.OS==='ios'?pick({...picker,value:date}):applyDate(date)}/>
+          {Platform.OS==='ios'&&<View style={{flexDirection:'row',justifyContent:'space-between'}}>
+            {button('Annuler',()=>pick(null))}
+            {button('Valider',()=>applyDate(picker.value),true)}
+          </View>}
+        </View>}
         <View style={{flexDirection:'row',gap:10}}>{field('Adultes',adults,setAdults)}{field('Enfants',children,setChildren)}</View>
         {choices('Budget',['Économique','Confort','Premium','Luxe'],budget,setBudget)}
         {choices('Rythme',['Relax','Équilibré','Intensif'],pace,setPace)}
