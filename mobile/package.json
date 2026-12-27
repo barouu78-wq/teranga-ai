@@ -1,0 +1,23 @@
+{
+  "name": "teranga-mobile",
+  "version": "0.1.0",
+  "private": true,
+  "main": "index.js",
+  "scripts": {
+    "prepare": "node preparer.js",
+    "test": "node preparer.js && node --test tests/guide.test.js",
+    "start": "node preparer.js && expo start --go",
+    "tunnel": "node preparer.js && expo start --go --tunnel",
+    "verifier": "npm test && expo install --check && expo export --platform android --output-dir dist/android && expo export --platform ios --output-dir dist/ios"
+  },
+  "dependencies": {
+    "@expo/vector-icons": "15.0.2",
+    "@react-native-async-storage/async-storage": "2.2.0",
+    "expo": "58.1.5",
+    "expo-font": "58.0.12",
+    "react": "19.3.0",
+    "react-native": "0.88.2",
+    "react-native-safe-area-context": "5.11.1",
+    "react-native-svg": "15.16.0"
+  }
+}

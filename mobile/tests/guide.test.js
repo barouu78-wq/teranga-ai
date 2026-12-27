@@ -1,0 +1,48 @@
+const test = require('node:test');
+const assert = require('node:assert/strict');
+const { catalogue, findItems, restore, toggle, assistant, mapUrl } = require('../src/guide');
+const places = catalogue.Lieux;
+test('Contenu du guide et identifiants uniques', () => {
+  assert.deepEqual(Object.values(catalogue).map(a => a.length), [98,14,19,15]);
+  const all = Object.values(catalogue).flat();
+  assert.equal(new Set(all.map(x=>x.key)).size,all.length);
+  for(const item of all) assert.ok(item.title && item.text && item.label);
+});
+test('Les 14 régions ont des lieux et chaque lieu a sa région', () => {
+  assert.deepEqual(new Set(places.map(x=>x.label)), new Set(catalogue.Régions.map(x=>x.title)));
+});
+test('Recherche avec accents, mots séparés, surnoms et traduction', () => {
+  assert.equal(findItems(places,'  goree  dakar ')[0].key,'goree');
+  assert.equal(findItems(places,'SAINT LOUIS')[0].key,'saint-louis');
+  assert.ok(findItems(catalogue.Cuisine,'thieb').length);
+  assert.ok(findItems(catalogue.Wolof,'hello').length);
+  assert.deepEqual(findItems(places,'xxxyyy'),[]);
+});
+test('Aucune confusion de lieu entre Saly et Dakar', () => {
+  assert.deepEqual(findItems(places,'saly').map(x=>x.key),['saly']);
+  assert.ok(!findItems(places,'dakar').some(x=>x.key==='saly'));
+});
+test('La carte utilise les coordonnées de la fiche ouverte',()=>{
+  for(const p of places){
+    const link=new URL(mapUrl(p));
+    assert.equal(link.hostname,'www.google.com');
+    assert.equal(link.searchParams.get('query'),p.latitude+','+p.longitude);
+    assert.ok(p.latitude>12 && p.latitude<17 && p.longitude>-18 && p.longitude<-11);
+  }
+});
+test('Le carnet ignore les données périmées, corrompues et en double',()=>{
+  assert.deepEqual(restore('["goree","goree","inconnu"]'),['goree']);
+  for(const raw of ['{','null','"goree"',null]) assert.deepEqual(restore(raw),[]);
+  assert.deepEqual(toggle(toggle(['saly'],'goree'),'saly'),['goree']);
+});
+test('La langue et les questions prédéfinies restent isolées dans le lien',()=>{
+  const question = 'Gorée & Dakar ? #test &hote=abc';
+  for(const lang of ['fr','en','wo']){
+    const url=new URL(assistant(lang,question));
+    assert.equal(url.origin,'https://teranga-ai.fr');
+    assert.equal(url.searchParams.get('q'),question);
+    assert.equal(url.searchParams.get('lang'),lang);
+    assert.equal(url.searchParams.has('hote'),false);
+  }
+  assert.equal(assistant('xx'),'https://teranga-ai.fr/?lang=fr');
+});

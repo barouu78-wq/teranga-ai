@@ -1,0 +1,9 @@
+{
+  "expo": {
+    "name": "Teranga AI",
+    "slug": "teranga-mobile",
+    "version": "0.1.0",
+    "platforms": ["android", "ios"],
+    "userInterfaceStyle": "light"
+  }
+}

@@ -1,0 +1,66 @@
+# Teranga AI pour Android et iPhone
+
+Version de travail 0.1.0 · Expo SDK 58 · interface française
+
+Le code mobile est indépendant du site Flask. Il réutilise la base publique du dépôt. Le projet de démonstration test-mobile reste intact. Seule la branche mobile-expo est concernée. Aucune modification du site ni de la fiche Google Play.
+
+## Premier essai sur Windows
+
+Sur le PC équipé de Node.js LTS, npm, Git et @expo/ngrok, arrêter la démo précédente avec Ctrl+C. Dans PowerShell, exécuter chaque ligne séparément. Si une commande échoue, s’arrêter à cette ligne.
+
+```powershell
+Set-Location $HOME
+git clone --branch mobile-expo --single-branch --depth 1 https://github.com/barouu78-wq/teranga-ai.git TerangaMobile
+Set-Location .\TerangaMobile\mobile
+npm.cmd install
+npm.cmd test
+npm.cmd run tunnel
+```
+
+Si le dossier existe, ne pas l’écraser. Pour reprendre sur la même branche sans modification locale, ouvrir le dossier mobile puis utiliser git pull --ff-only. Relancer npm.cmd install après un changement de dépendances. Conserver et vérifier package-lock.json à la première installation réussie avant de le versionner. Utiliser ensuite npm ci pour les installations reproductibles.
+
+Sur iPhone, utiliser le même compte Expo que sur le PC et scanner le nouveau QR avec Appareil photo. Sur Android, ouvrir le lecteur QR dans Expo Go. Garder la fenêtre ouverte. Le tunnel utilise une URL publique temporaire. Ne pas partager le QR. Arrêter avec Ctrl+C après le test. Sur un réseau privé qui autorise la communication entre appareils, npm.cmd start évite le tunnel.
+
+Pour rouvrir le projet après fermeture de la console, utiliser ces deux lignes.
+
+```powershell
+Set-Location "$HOME\TerangaMobile\mobile"
+npm.cmd run tunnel
+```
+
+## Fonctionnement
+
+- L’accueil adapte deux questions à chaque profil. Le choix FR, EN ou WO concerne la langue de réponse sur le site. Les profils et la langue ne persistent pas après fermeture.
+- Le bouton de discussion ouvre le navigateur. Les exemples utilisent les paramètres lang et q de static/home.js. Le site préremplit la question et attend sa validation. Aucun texte libre privé dans les URL, aucune clé API dans l’application.
+- Le guide embarque les fiches du fichier data/senegal_knowledge.json. Le script preparer.js produit src/catalogue.json avant démarrage. Toute modification du contenu se fait dans la source commune, avec vérification des sources. Les photos et les cartes nécessitent une connexion.
+- Seuls les identifiants des favoris sont gardés sur cet appareil dans AsyncStorage. Le partage utilise la feuille système. Pour effacer une fiche, ouvrir le carnet, la sélectionner et la retirer.
+- Les services en ligne restent accessibles dans le navigateur, y compris les outils de voyage, CV, démarches et opportunités. La disponibilité des pages en production se vérifie séparément.
+
+## Recette sur chaque plateforme
+
+1. Vérifier la connexion avec npx.cmd expo whoami, installer les dépendances et lancer npm.cmd run verifier. Cette commande teste le guide, vérifie les versions, puis exporte le code pour Android et iOS. Un export ne valide ni une signature ni un appareil.
+2. Tester les deux téléphones séparément. Noter le modèle, la version du système, le compte de test sans identifiants privés, le commit et les anomalies.
+3. Vérifier que Dalal ak jàmm apparaît. Basculer entre les quatre profils. Vérifier le préremplissage en français, anglais et wolof. Contrôler que rien ne part à l’IA sans validation.
+4. Explorer Dakar puis Gorée. Comparer les fiches, cartes et galeries de Saly et Dakar. Chercher Saint Louis sans tiret, un plat, un mot wolof et une requête sans résultat. Tester le retour Android et la fermeture sur iOS.
+5. Ajouter deux favoris, relancer le projet, retrouver puis retirer une fiche. Annuler un partage. Une fois le guide chargé, couper le réseau et lire une fiche. Expo Go peut avoir besoin de la connexion pour un démarrage à froid.
+6. Tester tous les liens, les erreurs réseau, le contraste, les grandes polices, VoiceOver et TalkBack sur petit écran. Rétablir la connexion après l’essai.
+7. Lancer npm.cmd audit et qualifier chaque résultat. Éviter les mises à niveau forcées. Les alertes du prototype test-mobile doivent être évaluées séparément.
+
+## Plan de reprise et critères de passage
+
+| Étape | Travail et condition pour avancer |
+| --- | --- |
+| 1 · Inventaire | Conserver le dépôt, la base, les identifiants et la distribution Android existants. Archiver les références de déploiement, vérifier les sauvegardes et tester un retour arrière avant toute migration. |
+| 2 · Socle mobile | Cette branche. Finir la recette ci-dessus, figer le verrou npm et obtenir deux tests réels concluants. Aucune diffusion en boutique à ce stade. |
+| 3 · Assistant intégré | Définir un contrat mobile versionné avec le serveur. Conserver le CSRF web et les limites existantes. Tester authentification, flux de réponse, annulation, erreur réseau, reprise, quotas et mode dégradé. Aucune clé fournisseur sur le téléphone. |
+| 4 · Coûts et qualité | Vérifier le plafond de 5 € par jour souhaité sur tous les fournisseurs et la voix. Le compteur de requêtes existant ne garantit pas une limite monétaire. Bloquer les dépassements avant appel. Mesurer délai du premier mot, coût, précision et absence d’invention sur les questions AIBD, Gorée, météo et tarifs. |
+| 5 · Expérience locale | Compléter profils, préférences et interface FR/EN/WO avec relecture humaine. Vérifier noms, coordonnées, attribution et licences des images. Valider chaque résultat par lieu. Trier les données changeantes par source et fraîcheur. |
+| 6 · Services natifs | Reprendre cartes, météo, transports, conversion, itinéraires puis voix, pièces jointes, historique effaçable, jeunesse, CV, emploi, hôtes et partenaires. Tester chaque fonction par profil avant de retirer son lien web. |
+| 7 · Confidentialité | Inventaire des données, permissions minimales à la demande, rétention, suppression, consentement aux mesures, déclaration des partenaires et liens affiliés. Vérifier les journaux et tester la suppression sur téléphone partagé. |
+| 8 · Préproduction | Tests unitaires et intégration mobile, contrôles Flask, sécurité, accessibilité et e2e web du dépôt avant PR. Examiner les changements avec le propriétaire. Tester les builds de développement et les versions signées sur appareils réels. |
+| 9 · Distribution | L’ancienne app Android affiche le site. Vérifier la continuité de fr.teranga_ai, la signature Play, le code de version et la migration des données. Définir l’identifiant iOS et les droits Apple avant compilation. Tests internes puis fermés sur Play et TestFlight, validation des règles des boutiques au moment du dépôt. |
+| 10 · Lancement | Après accord, déploiement progressif, suivi des plantages, latence, dépenses et retours. Prévoir arrêt du déploiement et correctif signé. Conserver le référencement, les pages web et les liens publics. |
+
+## Traçabilité
+
+Base de départ du dépôt au commit dcbb50508ab7c4a984fe094c68e0fe36c74ecb77. Références internes dans AGENTS.md, data/senegal_knowledge.json, templates/home.html, static/home.js et routes/places.py. Versions mobiles choisies à partir du [manifeste Expo SDK 58](https://github.com/expo/expo/blob/sdk-58/packages/expo/bundledNativeModules.json). Aucun changement de secret, de serveur ou de signature dans cette branche.
