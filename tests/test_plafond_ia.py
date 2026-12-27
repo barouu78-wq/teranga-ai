@@ -212,3 +212,45 @@ def test_below_the_limit_nothing_changes(monkeypatch):
     response = post_chat("Parle-moi de l'île de Gorée en détail")
     finish(response)
     assert response.status_code == 200
+
+
+def test_infos_pratiques_seules_les_demandes_valides_comptent(monkeypatch):
+    from latence_harness import full
+    from services import trip_planner
+
+    monkeypatch.setattr(app_module.AI_BUDGET, "limit", 1)
+    monkeypatch.setattr(app_module.AI_BUDGET, "processes", 1)
+    monkeypatch.setattr(app_module.AI_BUDGET, "redis", None)
+    appels = []
+
+    def fournisseur(client, **kwargs):
+        appels.append(kwargs)
+        return full("Réponse simulée")
+
+    monkeypatch.setattr(trip_planner, "_create", fournisseur)
+    client = app_module.app.test_client()
+
+    def envoyer(region, categorie):
+        return client.post("/api/practical-info", json={"region": region, "category": categorie},
+                           base_url=B, headers={"Origin": B}, environ_base={"REMOTE_ADDR": next_ip()})
+
+    assert envoyer("", "transport").status_code == 400
+    assert envoyer("Dakar", "inconnue").status_code == 400
+    assert envoyer("Dakar", "transport").status_code == 200
+    refus = envoyer("Dakar", "hours")
+    assert refus.status_code == 503
+    assert int(refus.headers["Retry-After"]) > 0
+    assert len(appels) == 1
+
+
+def test_reponses_redis_desordonnees_ne_reduisent_pas_le_compte_en_cas_de_panne():
+    class RedisDecale(_Redis):
+        # Deux fils obtiennent leurs réponses dans l'ordre inverse.
+        def incr(self, key):
+            return 3 - super().incr(key)
+
+    redis = RedisDecale()
+    budget = AiBudget(redis, limit=2, now=_Clock(JOUR), processes=1)
+    assert budget.take() and budget.take()
+    redis.broken = True
+    assert not budget.take()

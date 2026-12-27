@@ -762,7 +762,7 @@ def _practical_info(client, lang, region, category, day=""):
     return answer[:5000], extract_sources(response)
 
 
-def register_trip_planner(app, client, site_url, allowed_origins=None, rate_guard=None, places=None):
+def register_trip_planner(app, client, site_url, allowed_origins=None, rate_guard=None, places=None, *, practical_budget=None):
     """Register Trip Planner routes.
 
     ``rate_guard(bucket)`` returns a ready-made 429 response when the caller
@@ -795,6 +795,11 @@ def register_trip_planner(app, client, site_url, allowed_origins=None, rate_guar
             return jsonify({"error": "Région invalide."}), 400
         if category not in {"transport", "hours", "prices", "procedures", "services"}:
             return jsonify({"error": "Catégorie invalide."}), 400
+        # Le débit est limité dès l'entrée, le plafond partagé ne compte que les appels à l'IA.
+        if practical_budget is not None and not practical_budget.take():
+            return jsonify({"error": "L'IA a atteint sa limite du jour. Réessaie demain."}), 503, {
+                "Retry-After": str(practical_budget.retry_after())
+            }
         try:
             answer, sources = _practical_info(client, lang, region, category, day)
             return jsonify({"answer": answer, "sources": sources, "checked_at": date.today().isoformat(), "region": region, "category": category})

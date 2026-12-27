@@ -15,6 +15,7 @@ def register_realtime_route(app, deps):
     realtime_request_log=deps["realtime_request_log"]; realtime_hourly_log=deps["realtime_hourly_log"]
     SAFE_LANG=deps["SAFE_LANG"]; sanitize_text=deps["sanitize_text"]; API_KEY=deps["API_KEY"]
     REALTIME_RATE_LIMIT=deps["REALTIME_RATE_LIMIT"]; REALTIME_HOURLY_LIMIT=deps["REALTIME_HOURLY_LIMIT"]
+    ai_budget = deps["ai_budget"]
 
     @app.post("/realtime-call")
     def realtime_call():
@@ -55,6 +56,8 @@ def register_realtime_route(app, deps):
         context = sanitize_text(request.form.get("context", ""), 3000).strip()
         if not sdp or len(sdp) > 200_000:
             return jsonify({"error": "Session vocale invalide."}), 400
+        if not ai_budget.take():
+            return jsonify({"error": "La voix a atteint sa limite du jour. Écris ta question."}), 503, {"Retry-After": str(ai_budget.retry_after())}
 
         from services.voice_quality import voice_instruction
 
