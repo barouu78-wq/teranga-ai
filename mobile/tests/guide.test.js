@@ -91,3 +91,58 @@ test('Les choix restaurés sont connus',()=>{
   assert.deepEqual(preferences('{"profile":"Diaspora","lang":"WO"}'),{profile:'Diaspora',lang:'WO'});
   for(const raw of ['{','null','{"lang":"xx","profile":"xyz"}'])assert.deepEqual(preferences(raw),{profile:'Voyageur',lang:'FR'});
 });
+
+const {session,request,transport,decode,photos}=require('../src/chat');
+test('Profil, langue et douze derniers messages sans métadonnées',()=>{
+  const past=Array.from({length:16},(_,i)=>({role:i%2?'assistant':'user',content:String(i),url:'privé'}));
+  const body=request(' Dakar ',past,'wo','Commerçant');
+  assert.equal(body.language,'wo');
+  assert.equal(body.audience,'merchant');
+  assert.equal(body.message,'Dakar');
+  assert.equal(body.history.length,12);
+  assert.deepEqual(body.history[0],{role:'user',content:'4'});
+  assert.equal(request('   ',[],'fr','Voyageur'),null);
+});
+test('Session limitée à Teranga et photos via le relais du site',()=>{
+  const data=JSON.stringify({d:'Bonjour'});
+  assert.equal(decode(session+'/',data),null);
+  assert.equal(decode(session,'invalide'),null);
+  assert.equal(decode(session,data).d,'Bonjour');
+  assert.deepEqual(photos([{url:'file:///etc'},{url:'https://a.fr',credit:'Google Images'}]),[]);
+  assert.ok(photos({url:'https://a.fr/a.jpg'})[0].uri.startsWith('https://teranga-ai.fr/image-proxy?'));
+});
+test('Flux découpé, accents, cookies, erreur et absence de double envoi',async()=>{
+  const body=request("AIBD ? ');throw Error()//",[],'en','Diaspora');
+  async function simulate(status,href=session){
+    const events=[],calls=[];
+    const api=async(path,opt)=>{
+      calls.push(path);
+      assert.equal(opt.credentials,'same-origin');
+      if(path==='/csrf')return Response.json({token:'jeton'});
+      assert.equal(opt.headers['X-CSRF-Token'],'jeton');
+      assert.deepEqual(JSON.parse(opt.body),body);
+      const bytes=new TextEncoder().encode('{"d":"à Dakar"}\n{"done":true}');
+      return new Response(new ReadableStream({start(c){c.enqueue(bytes.slice(0,7));c.enqueue(bytes.slice(7));c.close()}}),{status});
+    };
+    const run=new Function('location','window','fetch','return '+transport(body));
+    await run({href},{ReactNativeWebView:{postMessage:v=>events.push(JSON.parse(v))}},api);
+    return {calls,events};
+  }
+  const ok=await simulate(200);
+  assert.deepEqual(ok.calls,['/csrf','/chat']);
+  assert.deepEqual(ok.events,[{d:'à Dakar'},{done:true}]);
+  assert.equal((await simulate(429)).events[0].error,429);
+  assert.deepEqual((await simulate(200,'https://autre.fr')).calls,[]);
+});
+test('Fin prématurée, jeton absent et réponse JSON complète',async()=>{
+  async function simulate(token,data){
+    const events=[];
+    const api=async path=>path==='/csrf'?Response.json({token}):new Response(data);
+    const run=new Function('location','window','fetch','return '+transport(request('Bonjour',[],'fr','Voyageur')));
+    await run({href:session},{ReactNativeWebView:{postMessage:v=>events.push(JSON.parse(v))}},api);
+    return events;
+  }
+  assert.deepEqual(await simulate('',null),[{error:403}]);
+  assert.deepEqual(await simulate('ok','{"d":"début"}'),[{d:'début'},{error:502}]);
+  assert.deepEqual(await simulate('ok','{"reply":"Très bien"}'),[{d:'Très bien',done:true}]);
+});

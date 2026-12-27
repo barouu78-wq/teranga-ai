@@ -4,7 +4,7 @@ import {SafeAreaProvider, SafeAreaView} from 'react-native-safe-area-context';
 import Ionicons from '@expo/vector-icons/Ionicons';
 import AsyncStorage from '@react-native-async-storage/async-storage';
 import Baie from './Baie';
-const {catalogue,items,findItems,toggle,restore,assistant,mapUrl} = require('./guide');
+const {catalogue,items,findItems,toggle,restore,mapUrl} = require('./guide');
 
 const ink='#0B3938', teal='#046B60', gold='#FFCA79', paper='#FAF8F1';
 const tabs=['Accueil','Explorer','Carnet','Services'];
@@ -12,6 +12,7 @@ const icons=['home-outline','compass-outline','bookmark-outline','grid-outline']
 const categories=Object.keys(catalogue);
 const {profiles,preferences,inRegion,around}=require('./explorer');
 import Online from './Online';
+import Discussion from './Discussion';
 const selectionKey='teranga.preferences.v1';
 const services=[
   ['Itinéraire','/trip-planner'],['Météo de Dakar','/meteo-dakar'],['Transports','/transport-senegal'],
@@ -44,21 +45,21 @@ function Card({item,show,saved}){
     </View>{icon(saved?'bookmark':'chevron-forward')}
   </Pressable>;
 }
-function Detail({item,close,saved,save,show,lang,trail}){
+function Detail({profile,item,close,saved,save,show,lang,trail}){
   const [page,setPage]=useState(null);
   const closePage=()=>setPage(null);
   const local=around(item,trail);
   const nearby=catalogue.Lieux.filter(p=>p.label===item.title);
   return <Modal visible animationType="slide" onRequestClose={page?closePage:close}>
     <SafeAreaView style={s.page}>
-      {page&&<Online url={page} close={closePage}/>}
+      {page&&(page.question?<Discussion initial={page.question} profile={profile} lang={lang} close={closePage}/>:<Online url={page} close={closePage}/>)}
       <ScrollView style={page?{display:'none'}:undefined} contentContainerStyle={s.space}>
         <Button label="Retour" action={close} symbol="arrow-back"/>
         <Text style={s.tag}>{item.label.toUpperCase()}</Text>
         <Text accessibilityRole="header" style={s.title}>{item.title}</Text>
         <Text selectable style={s.body}>{item.text}</Text>
         <Button dark label={saved?'Retirer du carnet':'Garder dans mon carnet'} symbol={saved?'bookmark':'bookmark-outline'} action={save}/>
-        <Button label="Demander à Teranga" symbol="chatbubble-outline" action={()=>setPage(assistant(lang,'Parle-moi de '+item.title))}/>
+        <Button label="Demander à Teranga" symbol="chatbubble-outline" action={()=>setPage({question:'Parle-moi de '+item.title})}/>
         {item.latitude!=null && <View style={s.split}>
           <View style={s.grow}><Button label="Photos" symbol="images-outline" action={()=>setPage('https://teranga-ai.fr/lieux/'+item.key+'#gallery')}/></View>
           <View style={s.grow}><Button label="Carte" symbol="map-outline" action={()=>open(mapUrl(item))}/></View>
@@ -159,8 +160,8 @@ function Teranga(){
       <Text style={s.section}>Demander à Teranga</Text>
       <Text style={s.description}>Choisis la langue de réponse.</Text>
       <Choices options={['FR','EN','WO']} value={lang} select={lang=>choose({lang})}/>
-      <Button dark label="Poser une question" symbol="chatbubbles-outline" action={()=>setPage(assistant(language))}/>
-      {profiles[profile].map(q=><Button key={q} label={q} symbol="arrow-forward" action={()=>setPage(assistant(language,q))}/>)}
+      <Button dark label="Poser une question" symbol="chatbubbles-outline" action={()=>setPage({question:''})}/>
+      {profiles[profile].map(q=><Button key={q} label={q} symbol="arrow-forward" action={()=>setPage({question:q})}/>)}
       <Text style={s.section}>Escales à découvrir</Text>
       {['goree','saint-louis','saloum'].map(id=>row(catalogue.Lieux.find(x=>x.key===id)))}
       <Button label="Explorer les 14 régions" action={()=>{setCategory('Régions');setSearch('');navigate(1);}}/>
@@ -200,9 +201,9 @@ function Teranga(){
         <Text style={[s.navText,i===tab&&{color:teal,fontWeight:'800'}]}>{name}</Text>
       </Pressable>)}</View>
     {page&&<Modal visible animationType="slide" onRequestClose={()=>setPage(null)}>
-      <SafeAreaView style={s.page}><Online url={page} close={()=>setPage(null)}/></SafeAreaView>
+      <SafeAreaView style={s.page}><Discussion initial={page.question} profile={profile} lang={language} close={()=>setPage(null)}/></SafeAreaView>
     </Modal>}
-    {current&&<Detail trail={stack.map(x=>x.key)} key={current.key} item={current} saved={ids.includes(current.key)} lang={language}
+    {current&&<Detail profile={profile} trail={stack.map(x=>x.key)} key={current.key} item={current} saved={ids.includes(current.key)} lang={language}
       close={()=>setStack(old=>old.slice(0,-1))} save={save} show={show}/>}
   </SafeAreaView>;
 }

@@ -1,0 +1,70 @@
+const session='https://teranga-ai.fr/csrf';
+const audiences={Voyageur:'tourist',Résident:'resident',Diaspora:'diaspora',Commerçant:'merchant'};
+function request(text,past,language,profile){
+  const message=text.trim();
+  if(!message)return null;
+  const history=past.slice(-12).map(({role,content})=>({role,content}));
+  return {message,history,language,audience:audiences[profile]||'general'};
+}
+
+function photos(value){
+  return (Array.isArray(value)?value:[value]).filter(p=>typeof p?.url==='string'&&
+    /^https:\/\/[^\s]+$/.test(p.url)&&p.url.length<3000&&p.credit!=='Google Images')
+    .slice(0,4).map(p=>({
+      uri:'https://teranga-ai.fr/image-proxy?url='+encodeURIComponent(p.url),
+      label:typeof p.alt==='string'?p.alt:'Photo',
+      credit:typeof p.credit==='string'?p.credit:''
+    }));
+}
+
+function decode(url,data){
+  if(url!==session||typeof data!=='string'||data.length>100000)return null;
+  try{
+    const event=JSON.parse(data);
+    return event&&typeof event==='object'&&!Array.isArray(event)?event:null;
+  }catch{return null;}
+}
+
+// Une vue éphémère par envoi. Le navigateur gère les cookies et l’origine.
+// Le corps est une chaîne JSON sérialisée, jamais interprétée comme code.
+function transport(body){
+  const payload=JSON.stringify(JSON.stringify(body)).replace(/[^ -~]/g,c=>'\\u'+c.charCodeAt(0).toString(16).padStart(4,'0'));
+  return `(async function(){
+    if(location.href!==${JSON.stringify(session)}||window.terangaStarted)return;
+    window.terangaStarted=true;
+    const emit=value=>window.ReactNativeWebView.postMessage(JSON.stringify(value));
+    try{
+      const options={credentials:'same-origin',cache:'no-store',redirect:'error'};
+      const csrf=await fetch('/csrf',options);
+      if(!csrf.ok)return emit({error:csrf.status});
+      const {token}=await csrf.json();
+      if(!token)return emit({error:403});
+      const res=await fetch('/chat',{...options,method:'POST',
+        headers:{'Content-Type':'application/json','X-CSRF-Token':token},body:${payload}});
+      if(!res.ok)return emit({error:res.status});
+      function line(raw){
+        if(!raw.trim())return false;
+        const item=JSON.parse(raw);
+        if(item.error){emit({error:503});return true;}
+        if(item.reply){emit({d:item.reply,img:item.image,s:item.sources,done:true});return true;}
+        emit(item);
+        return !!item.done;
+      }
+      if(!res.body?.getReader){
+        if(!(await res.text()).split('\\n').some(line))emit({error:502});
+        return;
+      }
+      const reader=res.body.getReader(),decoder=new TextDecoder();
+      let pending='';
+      for(;;){
+        const {value,done}=await reader.read();
+        pending+=decoder.decode(value,{stream:!done});
+        const lines=pending.split('\\n');
+        pending=done?'':lines.pop();
+        if(lines.some(line))return;
+        if(done||pending.length>100000)return emit({error:502});
+      }
+    }catch{emit({error:500});}
+  })()`;
+}
+module.exports={session,request,photos,decode,transport};
