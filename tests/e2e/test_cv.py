@@ -115,6 +115,35 @@ def test_un_cv_en_pdf_part_avec_le_poste_et_recommencer_efface_tout(page, base_u
     assert page.locator("#cvResultat").is_hidden()
 
 
+@pytest.mark.parametrize("echec", [False, True])
+def test_seul_le_dernier_fichier_choisi_peut_partir(page, base_url, echec):
+    envois = []
+    ouvrir(page, base_url, envois)
+    page.get_by_text("J’ai déjà un CV").click()
+    # La première lecture finit après la seconde, avec ou sans erreur.
+    page.evaluate("""() => {
+      const lire = FileReader.prototype.readAsDataURL;
+      FileReader.prototype.readAsDataURL = function(blob) {
+        if (blob.name === 'ancien.pdf') {
+          window.finLecture = erreur => {
+            if (erreur) this.onerror();
+            else { Object.defineProperty(this, 'result', {value:'data:application/pdf;base64,QQ=='}); this.onload(); }
+          };
+        } else lire.call(this, blob);
+      };
+    }""")
+    for nom in ("ancien.pdf", "nouveau.pdf"):
+        page.set_input_files("#cvFichier", {"name": nom, "mimeType": "application/pdf", "buffer": b"B"})
+    page.get_by_text("Fichier prêt : nouveau.pdf").wait_for()
+    page.evaluate("erreur => window.finLecture(erreur)", echec)
+    assert page.locator("#cvFichier").evaluate("el => el.files[0]?.name") == "nouveau.pdf"
+    assert page.locator("#cvFichierEtat").inner_text() == "Fichier prêt : nouveau.pdf"
+    page.get_by_role("button", name="Créer mon CV").click()
+    page.get_by_role("heading", name="Ton CV est prêt").wait_for()
+    assert [e["fichier"] for e in envois] == [{"nom": "nouveau.pdf", "type": "application/pdf", "donnees": "Qg=="}]
+    assert not page.errors
+
+
 def test_sans_cv_ni_parcours_rien_ne_part(page, base_url):
     envois = []
     ouvrir(page, base_url, envois)

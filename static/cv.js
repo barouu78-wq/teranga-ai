@@ -336,8 +336,15 @@
     const file=e.target.files&&e.target.files[0];
     piece=null;$('cvFichierEtat').textContent='';erreur('');
     if(!file)return;
-    try{piece=await lirePiece(file);$('cvFichierEtat').textContent='Fichier prêt : '+piece.nom;}
-    catch(err){e.target.value='';etape('fichier-refuse');erreur(err&&err.message?err.message:'Fichier illisible. Choisis-le de nouveau.');}
+    // Une photo peut finir sa conversion après un changement de fichier ou une remise à zéro.
+    try{
+      const resultat=await lirePiece(file);
+      if(e.target.files[0]!==file)return;
+      piece=resultat;$('cvFichierEtat').textContent='Fichier prêt : '+piece.nom;
+    }catch(err){
+      if(e.target.files[0]!==file)return;
+      e.target.value='';etape('fichier-refuse');erreur(err&&err.message?err.message:'Fichier illisible. Choisis-le de nouveau.');
+    }
   });
   $('cvForm').addEventListener('submit',creer);
   // Débuts de phrase (journaux des 27 et 28 novembre 2026 : quatre personnes arrêtées par « parcours trop court », aucune
