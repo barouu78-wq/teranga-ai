@@ -1,6 +1,6 @@
 # Teranga AI pour Android et iPhone
 
-Version de travail 0.5.0 · Expo SDK 58 · interface française
+Version de travail 0.6.0 · Expo SDK 58 · interface française
 
 Le code mobile est indépendant du site Flask. Il réutilise la base publique du dépôt. Le projet de démonstration test-mobile reste intact. Seule la branche mobile-expo est concernée. Aucune modification du site ni de la fiche Google Play.
 
@@ -34,15 +34,22 @@ npm.cmd run tunnel
 - L’accueil adapte deux questions à chaque profil. Le choix FR, EN ou WO concerne la langue de réponse dans la discussion. Le profil et la langue de réponse sont enregistrés localement. Le profil personnalise les suggestions mobiles.
 - La discussion utilise une interface React Native. Depuis l’accueil ou une fiche, la question est modifiable. La flèche d’accueil envoie le texte saisi directement. Les suggestions attendent une validation. Le téléphone conserve jusqu’à 20 échanges en mémoire sur cet écran. Retour ferme la discussion et Nouveau la réinitialise. Ces actions ne suppriment aucune donnée du serveur.
 - À chaque envoi, une WebView invisible ouvre /csrf sur teranga-ai.fr puis récupère le jeton et transmet à /chat le texte, le profil, la langue et au plus 12 messages précédents. Le flux est affiché progressivement. Aucun secret fournisseur embarqué. En cas de coupure, le brouillon est restauré sans nouvel envoi automatique. Arrêter interrompt la lecture côté téléphone, sans garantie d’annuler le traitement distant.
-- Les galeries restent des pages web intégrées. Les réponses peuvent afficher des sources HTTPS et jusqu’à quatre images via le relais du site.
+- Photos charge à la demande les images du lieu dans la fiche. Galerie du site garde la page complète accessible. Les réponses peuvent afficher des sources HTTPS et jusqu’à quatre images via le relais du site.
 - Le guide embarque les fiches du fichier data/senegal_knowledge.json. Le script preparer.js produit src/catalogue.json avant démarrage. Toute modification du contenu se fait dans la source commune, avec vérification des sources. Les photos et les cartes nécessitent une connexion.
 - Les identifiants des favoris sont gardés sur cet appareil dans AsyncStorage. Le partage utilise la feuille système. Pour effacer une fiche, ouvrir le carnet, la sélectionner et la retirer.
 - Les services en ligne restent accessibles dans le navigateur, y compris les outils de voyage, CV, démarches et opportunités. La disponibilité des pages en production se vérifie séparément.
 
-## Vérifier la mise à jour 0.5.0
+## Voix et pièces jointes
+
+Le micro demande la permission au démarrage de la dictée. Arrêter et transcrire envoie le son à /stt. Après 30 secondes ou passage en arrière-plan, confirmer la transcription ou annuler. Relire le brouillon puis envoyer. La lecture de la dernière réponse dépend des voix disponibles sur le téléphone. Elle ne démarre pas seule.
+
+Le trombone accepte une photo convertie en JPEG ou un PDF ou DOCX de 2 Mo maximum. Saisir une question et vérifier le nom du fichier avant de valider. Le fichier est envoyé à /chat. Le sélecteur système peut conserver des copies en cache. Ne pas utiliser de données sensibles pour les tests.
+
+## Vérifier la mise à jour 0.6.0
 
 Dans le dossier mobile, arrêter le serveur avec Ctrl+C. Lancer git pull --ff-only puis npm.cmd install, npm.cmd test, npm.cmd audit et enfin npm.cmd run tunnel. Vérifier ces parcours sur appareil.
 
+- Sur Android et iOS, tester le refus du micro, la dictée, son annulation et la correction du brouillon. Vérifier la lecture et son arrêt. Tester photo, PDF et DOCX de démonstration, retrait avant envoi et rejet au-delà de 2 Mo. Vérifier que la question suivante ne renvoie pas le fichier.
 - Activer le mode nuit, relancer et contrôler sa mémorisation. Tester le menu de profil, les quatre raccourcis et les grands caractères. Revenir au thème clair avec le soleil.
 - Ouvrir la question AIBD, vérifier le brouillon sans page web, envoyer puis poser une deuxième question. Tester Arrêter, Nouveau et Retour. Couper la connexion pendant une demande et vérifier la restauration du texte.
 - Sélectionner Diaspora et WO, fermer et rouvrir le projet. Retrouver les deux sélections puis revenir en FR.

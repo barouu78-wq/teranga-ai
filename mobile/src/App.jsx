@@ -15,6 +15,7 @@ const icons=['home-outline','compass-outline','bookmark-outline','grid-outline']
 const categories=Object.keys(catalogue);
 const {profiles,preferences,inRegion,around}=require('./explorer');
 import Online from './Online';
+import Gallery from './Gallery';
 import Discussion from './Discussion';
 const selectionKey='teranga.preferences.v1';
 const services=[
@@ -56,12 +57,13 @@ function Card({item,show,saved}){
 function Detail({profile,item,close,saved,save,show,lang,trail}){
   const {s}=useTheme();
   const [page,setPage]=useState(null);
+  const [gallery,setGallery]=useState(false);
   const closePage=()=>setPage(null);
   const local=around(item,trail);
   const nearby=catalogue.Lieux.filter(p=>p.label===item.title);
   return <Modal visible animationType="slide" onRequestClose={page?closePage:close}>
     <SafeAreaView style={s.page}>
-      {page&&(page.question?<Discussion initial={page.question} submit={page.submit} profile={profile} lang={lang} close={closePage}/>:<Online url={page} close={closePage}/>)}
+      {page&&(page.question?<Discussion initial={page.question} submit={page.submit} tool={page.tool} profile={profile} lang={lang} close={closePage}/>:<Online url={page} close={closePage}/>)}
       <ScrollView style={page?{display:'none'}:undefined} contentContainerStyle={s.space}>
         <Button label="Retour" action={close} symbol="arrow-back"/>
         <View style={s.detailHead}>
@@ -72,9 +74,13 @@ function Detail({profile,item,close,saved,save,show,lang,trail}){
         <Button dark label={saved?'Retirer du carnet':'Garder dans mon carnet'} symbol={saved?'bookmark':'bookmark-outline'} action={save}/>
         <Button label="Demander à Teranga" symbol="chatbubble-outline" action={()=>setPage({question:'Parle-moi de '+item.title})}/>
         {item.latitude!=null && <View style={s.split}>
-          <View style={s.grow}><Button label="Photos" symbol="images-outline" action={()=>setPage('https://teranga-ai.fr/lieux/'+item.key+'#gallery')}/></View>
+          <View style={s.grow}><Button label={gallery?'Masquer':'Photos'} symbol="images-outline" action={()=>setGallery(!gallery)}/></View>
           <View style={s.grow}><Button label="Carte" symbol="map-outline" action={()=>open(mapUrl(item))}/></View>
         </View>}
+        {gallery&&<>
+          <Gallery item={item}/>
+          <Button label="Galerie du site" symbol="images-outline" action={()=>setPage('https://teranga-ai.fr/lieux/'+item.key+'#gallery')}/>
+        </>}
         {item.history && <Text selectable style={s.body}>{item.history}</Text>}
         {item.en && <Text style={s.body}>{item.en}</Text>}
         {[[item.see,'À découvrir'],[item.foods,'À goûter'],[item.where,'Où le trouver']].map(([value,label])=>
@@ -197,6 +203,11 @@ function Teranga({isNight,toggleTheme}){
             {icon(profileIcons[profile],accent,18)}<Text style={s.small}>{profile}</Text>
             {icon(choosing?'chevron-up':'chevron-down',accent,15)}
           </Pressable>
+          {['file','mic'].map(tool=><Pressable key={tool} accessibilityRole="button" style={s.mode}
+            accessibilityLabel={tool==='mic'?'Dicter une question':'Joindre un fichier'}
+            onPress={()=>{Keyboard.dismiss();setPage({question:draft,tool});setDraft('');}}>
+            {icon(tool==='mic'?'mic-outline':'attach-outline',accent,23)}
+          </Pressable>)}
           <Pressable accessibilityRole="button" accessibilityLabel={draft.trim()?'Envoyer ma question':'Poser une question'}
             style={s.send} onPress={draft.trim()?ask:()=>setPage({question:''})}>
             {icon('arrow-up',onGold,24)}
@@ -263,7 +274,7 @@ function Teranga({isNight,toggleTheme}){
         <Text style={[s.navText,i===tab&&{color:accent,fontWeight:'800'}]}>{name}</Text>
       </Pressable>)}</View>
     {page&&<Modal visible animationType="slide" onRequestClose={()=>setPage(null)}>
-      <SafeAreaView style={s.page}><Discussion initial={page.question} submit={page.submit} profile={profile} lang={language} close={()=>setPage(null)}/></SafeAreaView>
+      <SafeAreaView style={s.page}><Discussion initial={page.question} submit={page.submit} tool={page.tool} profile={profile} lang={language} close={()=>setPage(null)}/></SafeAreaView>
     </Modal>}
     {current&&<Detail profile={profile} trail={stack.map(x=>x.key)} key={current.key} item={current} saved={ids.includes(current.key)} lang={language}
       close={()=>setStack(old=>old.slice(0,-1))} save={save} show={show}/>}
@@ -307,7 +318,7 @@ const useTheme=themed(({ink,accent,muted,card,soft,paper,primary,onPrimary,line,
   tools:{flexDirection:'row',alignItems:'center',justifyContent:'space-between',gap:6},
   draft:{fontSize:17,color:ink,paddingHorizontal:4,minHeight:45,maxHeight:120},
   send:{width:46,height:46,borderRadius:23,alignItems:'center',justifyContent:'center',backgroundColor:gold},
-  profile:{flexDirection:'row',gap:7,alignItems:'center',minHeight:44,paddingHorizontal:12,borderRadius:22,backgroundColor:soft,maxWidth:'78%'},
+  profile:{flexDirection:'row',gap:7,alignItems:'center',minHeight:44,paddingHorizontal:12,borderRadius:22,backgroundColor:soft,flex:1},
   group:{paddingHorizontal:4},
   prompt:{minHeight:56,paddingVertical:13,flexDirection:'row',alignItems:'center',gap:12},
   divider:{borderTopWidth:1,borderColor:line},

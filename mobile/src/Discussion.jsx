@@ -1,6 +1,9 @@
 
 import React,{useEffect,useRef,useState} from 'react';
 import {ActivityIndicator,Alert,Image,Keyboard,KeyboardAvoidingView,Linking,Platform,Pressable,ScrollView,StyleSheet,Text,TextInput,View} from 'react-native';
+import MediaTools from './MediaTools';
+import * as Speech from 'expo-speech';
+const {dictation}=require('./media');
 import {WebView} from 'react-native-webview';
 const {themed}=require("./theme");
 import Ionicons from '@expo/vector-icons/Ionicons';
@@ -13,6 +16,7 @@ function Bubble({item}){
   const mine=item.role==='user';
   return <View style={[s.bubble,mine?s.mine:s.theirs]}>
     <Text selectable style={[s.body,mine&&{color:'white'}]}>{item.content}</Text>
+    {!!item.filename&&<Text style={{color:'white'}}>📎 {item.filename}</Text>}
     {item.pictures?.map(({uri,label,credit},i)=><View key={i}>
       <Image source={{uri}} accessibilityLabel={label} style={s.photo}/>
       {!!credit&&<Text style={s.note}>{credit}</Text>}
@@ -24,15 +28,44 @@ function Bubble({item}){
   </View>;
 }
 
-export default function Discussion({initial,submit,profile,lang,close}){
+export default function Discussion({initial,submit,tool,profile,lang,close}){
   const {s,muted,accent,onGold,error:warning}=useTheme();
+  const [mode,setMode]=useState(tool);
+  const [attachment,setAttachment]=useState(null);
+  const [speaking,setSpeaking]=useState(false);
+  const speechID=useRef(0);
+  function silence(){
+    speechID.current++;setSpeaking(false);
+    Speech.stop().catch(()=>{});
+  }
+  async function listen(){
+    if(speaking)return silence();
+    const id=++speechID.current;
+    const done=()=>{if(speechID.current===id)setSpeaking(false);};
+    setSpeaking(true);
+    try{
+      const language={fr:'fr-FR',en:'en-US',wo:'wo-SN'}[lang];
+      const voices=await Speech.getAvailableVoicesAsync();
+      if(id!==speechID.current)return;
+      const voice=voices.find(v=>v.language.toLowerCase().split(/[-_]/)[0]===lang);
+      if(!voice){done();Alert.alert('Aucune voix disponible pour cette langue sur cet appareil.');return;}
+      const text=history[history.length-1].content;
+      const parts=text.match(/[\s\S]{1,1500}(?:\s|$)|[\s\S]{1,1500}/g)||[];
+      function next(){
+        if(id!==speechID.current)return;
+        if(!parts.length)return done();
+        Speech.speak(parts.shift(),{language,voice:voice.identifier,onDone:next,onStopped:done,onError:done});
+      }
+      next();
+    }catch{done();Alert.alert('Lecture indisponible.');}
+  }
   const [draft,setDraft]=useState(initial);
   const [history,setHistory]=useState([]);
   const [job,setJob]=useState(null);
   const [partial,setPartial]=useState('');
   const [error,setError]=useState('');
   const active=useRef(null),list=useRef(null),sequence=useRef(0);
-  useEffect(()=>()=>{clearTimeout(active.current?.timer);active.current=null;},[]);
+  useEffect(()=>()=>{speechID.current++;Speech.stop().catch(()=>{});clearTimeout(active.current?.timer);active.current=null;},[]);
 
   // Seul le bouton d’envoi de l’accueil valide une question avant ouverture.
   useEffect(()=>{if(submit)send();},[]);
@@ -42,23 +75,34 @@ export default function Discussion({initial,submit,profile,lang,close}){
     active.current=null;
     setJob(null);
     setPartial('');
+    if(task.voice){
+      if(reason)setError(reason);
+      return;
+    }
     if(reason){
       setError(reason);
       setDraft(task.question);
     }else{
-      setHistory(old=>[...old.slice(-38),{role:'user',content:task.question},task.answer]);
+      setAttachment(null);
+      setHistory(old=>[...old.slice(-38),{role:'user',content:task.question,filename:task.filename},task.answer]);
     }
   }
   function arm(task){
     clearTimeout(task.timer);
     task.timer=setTimeout(()=>finish(task,'Délai dépassé. Vérifie ta connexion et réessaie.'),45000);
   }
+  function transcribe(audio){
+    if(active.current)return;
+    const task={voice:true,id:++sequence.current,script:dictation(audio,lang)+';true;'};
+    active.current=task;arm(task);setError('');setMode(null);setJob(task);
+  }
   function send(){
     if(active.current)return;
-    const body=request(draft,history,lang,profile);
+    silence();
+    const body=request(draft,history,lang,profile,attachment);
     if(!body)return;
     Keyboard.dismiss();
-    const task={id:++sequence.current,question:body.message,script:transport(body)+';true;',
+    const task={id:++sequence.current,question:body.message,filename:attachment?.nom,script:transport(body)+';true;',
       answer:{role:'assistant',content:''}};
     active.current=task;
     arm(task);
@@ -71,6 +115,13 @@ export default function Discussion({initial,submit,profile,lang,close}){
     const event=decode(nativeEvent.url,nativeEvent.data);
     if(!event)return;
     if(event.error)return finish(job,event.error===429?'Trop de demandes. Réessaie dans quelques minutes.':'Réponse indisponible. Réessaie dans un instant.');
+    if(job.voice){
+      const text=typeof event.text==='string'?event.text.trim():'';
+      if(!text)return finish(job,'Voix non reconnue. Réessaie.');
+      const combined=[draft.trim(),text].filter(Boolean).join(' ');
+      if(combined.length>1500)return finish(job,'Texte trop long. Raccourcis ta question.');
+      setDraft(combined);finish(job);return;
+    }
     arm(job);
     const answer=job.answer;
     if(typeof event.d==='string'){
@@ -84,7 +135,7 @@ export default function Discussion({initial,submit,profile,lang,close}){
   function clear(){
     const reset=()=>{
       finish(active.current,'Annulé');
-      setDraft('');setHistory([]);setError('');
+      silence();setMode(null);setAttachment(null);setDraft('');setHistory([]);setError('');
     };
     Alert.alert('Nouvelle discussion ?','Les messages et le brouillon seront effacés de cet écran.',[
       {text:'Annuler',style:'cancel'},{text:'Effacer',style:'destructive',onPress:reset}
@@ -96,24 +147,35 @@ export default function Discussion({initial,submit,profile,lang,close}){
     <View style={s.row}>
       <Pressable onPress={close} accessibilityRole="button" style={s.action}><Text style={s.link}>Retour</Text></Pressable>
       <Text style={s.brand} accessibilityRole="header">Teranga AI</Text>
-      <Pressable onPress={clear} accessibilityRole="button" style={s.action}><Text style={s.link}>Nouveau</Text></Pressable>
+      <Pressable onPress={clear} disabled={!!mode} accessibilityRole="button" style={s.action}><Text style={s.link}>Nouveau</Text></Pressable>
     </View>
     <Text style={s.meta}>{profile}  ·  Réponses en {{fr:'français',en:'anglais',wo:'wolof'}[lang]}</Text>
     <ScrollView ref={list} style={{flex:1}} contentContainerStyle={s.thread} keyboardShouldPersistTaps="handled"
       onContentSizeChange={()=>list.current?.scrollToEnd({animated:false})}>
-      {!history.length&&!job&&<View style={s.welcome}>
+      {!history.length&&!job&&!mode&&<View style={s.welcome}>
         <Ionicons name="chatbubbles-outline" color="#FFCA79" size={30}/>
         <Text style={s.heading}>Salaam aleekum !</Text>
         <Text style={[s.body,{color:'#fff7ea'}]}>{initial&&draft?'Tu peux modifier ta question avant de l’envoyer.':'Que veux-tu savoir sur le Sénégal ?'}</Text>
       </View>}
       {history.map((item,i)=><Bubble key={i} item={item}/>)}
-      {job&&<Bubble item={{role:'user',content:job.question}}/>}
+      {job&&!job.voice&&<Bubble item={{role:'user',content:job.question,filename:job.filename}}/>}
       {job&&(partial?<Bubble item={{role:'assistant',content:partial}}/>:
-        <View style={s.wait}><ActivityIndicator color={accent}/><Text style={s.note}>Teranga prépare ta réponse…</Text></View>)}
+        <View style={s.wait}><ActivityIndicator color={accent}/><Text style={s.note}>{job?.voice?'Transcription…':'Teranga prépare ta réponse…'}</Text></View>)}
       {!!error&&<Text accessibilityRole="alert" style={[s.body,{color:warning}]}>{error}</Text>}
+      {!!history.length&&!job&&!mode&&<Pressable accessibilityRole="button" onPress={listen} style={s.action}>
+        <Text style={s.link}>{speaking?'Arrêter la lecture':'Écouter la dernière réponse'}</Text>
+      </Pressable>}
     </ScrollView>
+    {mode?<MediaTools mode={mode} close={()=>setMode(null)} attach={data=>{setAttachment(data);setMode(null);setError('');}} transcribe={transcribe}/>:<>
+    {attachment&&!job&&<Pressable accessibilityRole="button" onPress={()=>setAttachment(null)} style={s.action}>
+      <Text style={s.link} numberOfLines={1}>Retirer · {attachment.nom}</Text>
+    </Pressable>}
     <Text style={s.meta}>Historique sur cet écran jusqu’au retour.</Text>
     <View style={s.compose}>
+      {!job&&['file','mic'].map(t=><Pressable key={t} style={s.tool} accessibilityRole="button"
+        accessibilityLabel={t==='mic'?'Dicter':'Joindre'} onPress={()=>{silence();Keyboard.dismiss();setMode(t);}}>
+        <Ionicons name={t==='mic'?'mic-outline':'attach-outline'} color={accent} size={23}/>
+      </Pressable>)}
       <TextInput value={draft} onChangeText={setDraft} multiline maxLength={1500} editable={!job}
         accessibilityLabel="Ta question" placeholder={job?'Réponse en cours…':'Écris ta question…'} placeholderTextColor={muted} style={s.input}/>
       <Pressable accessibilityRole="button" accessibilityLabel={job?'Arrêter':'Envoyer'} disabled={disabled}
@@ -121,6 +183,7 @@ export default function Discussion({initial,submit,profile,lang,close}){
         <Ionicons name={job?'stop':'arrow-up'} color={onGold} size={25}/>
       </Pressable>
     </View>
+    </>}
     {job&&<View style={s.session} pointerEvents="none" accessibilityElementsHidden importantForAccessibility="no-hide-descendants">
       <WebView key={job.id} source={source} originWhitelist={['*']} allowFileAccess={false} mixedContentMode="never"
         onShouldStartLoadWithRequest={r=>r.url===session} onOpenWindow={()=>{}}
@@ -140,6 +203,7 @@ const useTheme=themed(({ink,accent,muted,paper,card,sea,line,gold})=>StyleSheet.
   note:{color:muted,fontSize:14},wait:{flexDirection:'row',alignItems:'center',gap:10},
   photo:{width:'100%',height:175,borderRadius:12},compose:{margin:12,marginTop:4,backgroundColor:card,borderRadius:26,
     flexDirection:'row',alignItems:'center',padding:6,borderColor:line,borderWidth:1},
+  tool:{width:44,height:44,alignItems:'center',justifyContent:'center'},
   input:{flex:1,fontSize:17,color:ink,minHeight:46,maxHeight:145,padding:12},
   send:{width:46,height:46,alignItems:'center',justifyContent:'center',backgroundColor:gold,borderRadius:23},
   session:{position:'absolute',height:2,width:2,opacity:0,overflow:'hidden'}

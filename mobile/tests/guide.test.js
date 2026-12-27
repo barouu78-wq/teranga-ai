@@ -175,3 +175,36 @@ test('Les deux paysages sont identiques aux originaux du site',()=>{
   assert.equal(night.paper,'#1b1916');
   assert.equal(night.gold,'#e8b04b');
 });
+
+const {piece,docx,photoURL,dictation}=require('../src/media');
+test('Documents limités à 2 Mio et exclus des messages suivants',()=>{
+  const pdf=piece('cv.pdf','application/pdf','JVBERg==');
+  assert.equal(pdf.nom,'cv.pdf');
+  assert.equal(piece('cv.docx',docx,'UEs=').type,docx);
+  assert.throws(()=>piece('a.exe','application/octet-stream','QQ=='));
+  assert.throws(()=>piece('a.pdf','application/pdf','A'.repeat(2800000)));
+  const body=request('Résume',[],'fr','resident',pdf);
+  assert.deepEqual(body.fichier,pdf);
+  assert.ok(!JSON.stringify(request('suite',[{role:'user',content:'Résume',fichier:pdf}],'fr','Résident')).includes('JVBERg'));
+});
+test('La galerie utilise le nom et la recherche du lieu ouvert',()=>{
+  const url=new URL(photoURL(places.find(x=>x.key==='saly')));
+  assert.equal(url.searchParams.get('title'),'Saly');
+  assert.equal(url.searchParams.get('query'),'Saly Sénégal');
+  assert.equal(photoURL({}),null);
+});
+test('La dictée transcrit sans envoyer la question au chat',async()=>{
+  const calls=[],events=[];
+  const api=async(path,opt)=>{
+    calls.push(path);
+    if(path==='/csrf')return Response.json({token:'jeton'});
+    assert.equal(opt.headers['X-CSRF-Token'],'jeton');
+    assert.equal(opt.body.get('language'),'wo');
+    assert.equal(opt.body.get('audio').type,'audio/mp4');
+    return Response.json({text:'Salaam'});
+  };
+  const run=new Function('location','window','fetch','return '+dictation('QQ==','wo'));
+  await run({href:session},{ReactNativeWebView:{postMessage:v=>events.push(JSON.parse(v))}},api);
+  assert.deepEqual(calls,['/csrf','/stt']);
+  assert.deepEqual(events,[{text:'Salaam'}]);
+});

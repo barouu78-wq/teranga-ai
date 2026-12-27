@@ -1,0 +1,128 @@
+import React,{useEffect,useRef,useState} from 'react';
+import {AppState,Pressable,Text,View} from 'react-native';
+import {useAudioRecorder,RecordingPresets,requestRecordingPermissionsAsync,setAudioModeAsync} from 'expo-audio';
+import * as Documents from 'expo-document-picker';
+import * as Picker from 'expo-image-picker';
+import {ImageManipulator,SaveFormat} from 'expo-image-manipulator';
+import {File} from 'expo-file-system';
+import * as Speech from 'expo-speech';
+const {piece,docx,limit}=require('./media');
+const {themed}=require('./theme');
+const useTheme=themed(()=>({}));
+
+async function pick(photo){
+  if(photo){
+    const result=await Picker.launchImageLibraryAsync({mediaTypes:['images']});
+    if(result.canceled)return;
+    const {uri,width,height}=result.assets[0];
+    const context=ImageManipulator.manipulate(uri);
+    if(Math.max(width,height)>1568)context.resize(width>height?{width:1568}:{height:1568});
+    const image=await context.renderAsync();
+    const jpeg=await image.saveAsync({format:SaveFormat.JPEG,compress:0.82,base64:true});
+    try{return piece('photo.jpg','image/jpeg',jpeg.base64);}
+    finally{removeCache(jpeg.uri);}
+  }
+  const result=await Documents.getDocumentAsync({type:['application/pdf',docx],copyToCacheDirectory:true});
+  if(result.canceled)return;
+  const {uri,name,mimeType}=result.assets[0];
+  const file=new File(uri);
+  if(!file.size||file.size>limit)throw Error('size');
+  return piece(name,mimeType||(/\.pdf$/i.test(name)?'application/pdf':/\.docx$/i.test(name)?docx:''),await file.base64());
+}
+function removeCache(uri){
+  try{if(uri)new File(uri).delete();}catch{}
+}
+const resetMode=()=>setAudioModeAsync({allowsRecording:false}).catch(()=>{});
+
+export default function MediaTools({mode,close,attach,transcribe}){
+  const {ink,card,accent,muted}=useTheme();
+  const recorder=useAudioRecorder(RecordingPresets.HIGH_QUALITY);
+  const [phase,setPhase]=useState('ready');
+  const [error,setError]=useState('');
+  const live=useRef(true),timer=useRef(null),busy=useRef(false),recording=useRef(false);
+  useEffect(()=>{
+    live.current=true;
+    const sub=AppState.addEventListener('change',state=>{
+      if(state!=='active'&&recording.current)stop(false);
+    });
+    return ()=>{
+      live.current=false;
+      sub.remove();clearTimeout(timer.current);
+      if(recording.current){
+        recording.current=false;
+        recorder.stop().then(()=>removeCache(recorder.uri)).catch(()=>{}).finally(resetMode);
+      }
+    };
+  },[]);
+  async function choose(photo){
+    if(busy.current)return;
+    busy.current=true;setPhase('busy');setError('');
+    try{
+      const data=await pick(photo);
+      if(live.current&&data)attach(data);
+    }catch{if(live.current)setError('Lecture impossible. Essaie une photo, un PDF ou un DOCX de 2 Mo maximum.');}
+    finally{busy.current=false;if(live.current)setPhase('ready');}
+  }
+  async function start(){
+    if(busy.current)return;
+    busy.current=true;setPhase('busy');setError('');
+    try{
+      await Speech.stop();
+      const p=await requestRecordingPermissionsAsync();
+      if(!live.current)return;
+      if(!p.granted){setError('Accès au micro refusé. Tu peux écrire ta question.');return;}
+      await setAudioModeAsync({allowsRecording:true,playsInSilentMode:true});
+      if(!live.current)return;
+      await recorder.prepareToRecordAsync();
+      if(!live.current||AppState.currentState==='background')return;
+      recorder.record({forDuration:32});
+      recording.current=true;setPhase('record');
+      timer.current=setTimeout(()=>stop(false),30000);
+    }catch{if(live.current)setError('Le micro est indisponible. Réessaie.');}
+    finally{
+      busy.current=false;
+      if(!recording.current){await resetMode();if(live.current)setPhase('ready');}
+    }
+  }
+  async function stop(send){
+    if(!recording.current)return;
+    clearTimeout(timer.current);recording.current=false;setPhase('busy');
+    let uri;
+    try{
+      await recorder.stop();
+      uri=recorder.uri;
+      if(!live.current)return;
+      if(!send){setPhase('review');clip.current=uri;uri=null;return;}
+      await read(uri);
+    }catch{if(live.current){setError('Enregistrement impossible. Réessaie.');setPhase('ready');}}
+    finally{removeCache(uri);await resetMode();}
+  }
+  const clip=useRef(null);
+  useEffect(()=>()=>removeCache(clip.current),[]);
+  async function read(uri){
+    setPhase('busy');
+    try{
+      const file=new File(uri);
+      if(!file.size||file.size>limit)throw Error('size');
+      const audio=await file.base64();
+      if(live.current)transcribe(audio);
+    }catch{if(live.current){setError('Audio illisible. Recommence la dictée.');setPhase('ready');}}
+    finally{removeCache(uri);clip.current=null;}
+  }
+  function button(label,action){
+    return <Pressable accessibilityRole="button" onPress={action} style={{minHeight:44,justifyContent:'center'}}>
+      <Text style={{color:accent,fontWeight:'700',fontSize:16}}>{label}</Text></Pressable>;
+  }
+  return <View style={{backgroundColor:card,borderRadius:18,margin:12,padding:14}}>
+    <Text style={{color:ink,fontWeight:'800',fontSize:18}}>{mode==='mic'?'Dicter ma question':'Joindre un fichier'}</Text>
+    <Text style={{color:muted,lineHeight:20,marginVertical:6}}>{mode==='mic'?
+      '30 secondes maximum. Transcrire envoie l’audio à Teranga. Tu pourras relire le texte avant de poser ta question.':
+      '2 Mo maximum. Le fichier sera transmis avec ta question. Évite les données sensibles.'}</Text>
+    {!!error&&<Text accessibilityRole="alert" style={{color:ink}}>{error}</Text>}
+    {phase==='busy'?<Text style={{color:ink}}>Préparation…</Text>:mode==='mic'?
+      phase==='record'?button('● Arrêter et transcrire',()=>stop(true)):
+      phase==='review'?button('Transcrire',()=>read(clip.current)):button('Démarrer le micro',start):
+      <>{button('Choisir une photo',()=>choose(true))}{button('PDF ou Word (.docx)',()=>choose(false))}</>}
+    {button('Annuler',close)}
+  </View>;
+}

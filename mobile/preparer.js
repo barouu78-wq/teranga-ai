@@ -4,7 +4,7 @@ const path = require('node:path');
 const {places,regions,dishes,wolof_phrases} = require('../data/senegal_knowledge.json');
 const catalogue = {
   Lieux: places.map(p=>({
-    key:p.id,title:p.name,label:p.region,text:p.summary,aliases:p.aliases,
+    key:p.id,photo:p.image_queries?.[0],title:p.name,label:p.region,text:p.summary,aliases:p.aliases,
     history:p.history,see:p.what_to_see,latitude:p.latitude,longitude:p.longitude
   })),
   Régions: regions.map(r=>({

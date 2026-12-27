@@ -1,10 +1,10 @@
 const session='https://teranga-ai.fr/csrf';
 const audiences={Voyageur:'tourist',Résident:'resident',Diaspora:'diaspora',Commerçant:'merchant'};
-function request(text,past,language,profile){
+function request(text,past,language,profile,fichier){
   const message=text.trim();
   if(!message)return null;
   const history=past.slice(-12).map(({role,content})=>({role,content}));
-  return {message,history,language,audience:audiences[profile]||'general'};
+  return {message,history,language,...(fichier?{fichier}:{}),audience:audiences[profile]||'general'};
 }
 
 function photos(value){
@@ -27,7 +27,7 @@ function decode(url,data){
 
 // Une vue éphémère par envoi. Le navigateur gère les cookies et l’origine.
 // Le corps est une chaîne JSON sérialisée, jamais interprétée comme code.
-function transport(body){
+function transport(body,voice=false){
   const payload=JSON.stringify(JSON.stringify(body)).replace(/[^ -~]/g,c=>'\\u'+c.charCodeAt(0).toString(16).padStart(4,'0'));
   return `(async function(){
     if(location.href!==${JSON.stringify(session)}||window.terangaStarted)return;
@@ -39,8 +39,21 @@ function transport(body){
       if(!csrf.ok)return emit({error:csrf.status});
       const {token}=await csrf.json();
       if(!token)return emit({error:403});
+      const payload=${payload};
+      if(${voice}){
+        const {audio,language}=JSON.parse(payload);
+        const bytes=Uint8Array.from(atob(audio),c=>c.charCodeAt(0));
+        const form=new FormData();
+        form.append('audio',new Blob([bytes],{type:'audio/mp4'}),'teranga-voice.m4a');
+        form.append('language',language);
+        const transcription=await fetch('/stt',{...options,method:'POST',
+          headers:{'X-CSRF-Token':token},body:form});
+        if(!transcription.ok)return emit({error:transcription.status});
+        const data=await transcription.json();
+        return emit({text:data.text||''});
+      }
       const res=await fetch('/chat',{...options,method:'POST',
-        headers:{'Content-Type':'application/json','X-CSRF-Token':token},body:${payload}});
+        headers:{'Content-Type':'application/json','X-CSRF-Token':token},body:payload});
       if(!res.ok)return emit({error:res.status});
       function line(raw){
         if(!raw.trim())return false;
