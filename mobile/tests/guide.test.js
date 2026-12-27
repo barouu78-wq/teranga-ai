@@ -345,3 +345,19 @@ test('Le module audio dispose directement d’expo-asset sur le SDK 58',()=>{
   assert.ok(dependencies['expo-audio']);
   assert.match(dependencies['expo-asset']||'',/^~?58\./);
 });
+
+test('Les photos mémorisées restent liées à leur lieu, avec crédit et date limite',()=>{
+  const {snapshot,restorePhotos}=require('../src/photoCache');
+  const raw=snapshot('saly',[{url:'https://example.org/a.jpg',credit:'Auteur'},{url:'http://example.org/b'}],1000);
+  assert.deepEqual(restorePhotos(raw,'saly',2000).map(p=>p.credit),['Auteur']);
+  assert.deepEqual(restorePhotos(raw,'dakar',2000),[]);
+  assert.deepEqual(restorePhotos(raw,'saly',1000+86400000),[]);
+  assert.deepEqual(restorePhotos('{','saly',2000),[]);
+  assert.deepEqual(restorePhotos(raw,'saly',0),[]);
+});
+test('Une connexion indéterminée ne bloque pas la galerie',()=>{
+  const {offline}=require('../src/photoCache');
+  assert.equal(offline({}),false);
+  assert.equal(offline({isConnected:true,isInternetReachable:false}),true);
+  assert.equal(offline({isConnected:false}),true);
+});
