@@ -339,3 +339,9 @@ test('Recherche locale, programmes, offres et numéros à composer',()=>{
   assert.ok(entries('/demarches-senegal','identite').length);
   assert.deepEqual(entries('/urgences').map(x=>x.dial),['17','18','1515','+221800002020','+221338891515']);
 });
+
+test('Le module audio dispose directement d’expo-asset sur le SDK 58',()=>{
+  const {dependencies}=require('../package.json');
+  assert.ok(dependencies['expo-audio']);
+  assert.match(dependencies['expo-asset']||'',/^~?58\./);
+});
