@@ -1,6 +1,7 @@
-const common={gold:'#FFCB72',onGold:'#102F2C',sea:'#0B3938'};
-const day={...common,paper:'#FAF8F1',card:'#FFFFFF',ink:'#0B3533',accent:'#00695F',
-  muted:'#49635F',soft:'#E5EFE9',line:'#D3E2DB',primary:'#0B3938',onPrimary:'#FFFFFF',error:'#963F20'};
-const night={...common,paper:'#101C1E',card:'#1B2B2D',ink:'#FFF8E9',accent:'#FFCB72',
-  muted:'#BAD0CA',soft:'#253B3C',line:'#39504F',primary:'#FFCB72',onPrimary:'#102F2C',error:'#FFA88C'};
+// Couleurs de l’accueil dans templates/home.html.
+const common={gold:'#e8b04b',onGold:'#201c16',sea:'#231f17'};
+const day={...common,paper:'#fffbf3',card:'#ffffff',ink:'#201c16',accent:'#875402',
+  muted:'#6f675b',soft:'#f1ead8',line:'#e8e1d5',primary:'#231f17',onPrimary:'#fffbf3',error:'#963f20'};
+const night={...common,paper:'#1b1916',card:'#2a2723',ink:'#fff7ea',accent:'#e8b04b',
+  muted:'#c7bcac',soft:'#332f29',line:'#443f39',primary:'#e8b04b',onPrimary:'#201c16',error:'#ffa88c'};
 module.exports={day,night};

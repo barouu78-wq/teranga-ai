@@ -1,6 +1,6 @@
 # Teranga AI pour Android et iPhone
 
-Version de travail 0.4.0 · Expo SDK 58 · interface française
+Version de travail 0.5.0 · Expo SDK 58 · interface française
 
 Le code mobile est indépendant du site Flask. Il réutilise la base publique du dépôt. Le projet de démonstration test-mobile reste intact. Seule la branche mobile-expo est concernée. Aucune modification du site ni de la fiche Google Play.
 
@@ -30,16 +30,16 @@ npm.cmd run tunnel
 
 ## Fonctionnement
 
-- La lune et le soleil alternent entre thèmes clair et nuit. Ce choix reste sur le téléphone. Les pages web gardent leurs propres couleurs. Toucher le profil pour ouvrir les quatre choix. Les raccourcis du guide réinitialisent la recherche et la région.
+- Le logo baobab est une copie PNG du symbole sn-logo du site. Les illustrations de static sont copiées au démarrage. La lune et le soleil alternent entre thèmes clair et nuit. Ce choix reste sur le téléphone. Les pages web gardent leurs propres couleurs. Toucher le profil pour ouvrir les quatre choix. Les raccourcis du guide réinitialisent la recherche et la région.
 - L’accueil adapte deux questions à chaque profil. Le choix FR, EN ou WO concerne la langue de réponse dans la discussion. Le profil et la langue de réponse sont enregistrés localement. Le profil personnalise les suggestions mobiles.
-- La discussion utilise une interface React Native. Depuis l’accueil ou une fiche, la question est modifiable. Seule la flèche d’envoi déclenche une requête. Le téléphone conserve jusqu’à 20 échanges en mémoire sur cet écran. Retour ferme la discussion et Nouveau la réinitialise. Ces actions ne suppriment aucune donnée du serveur.
+- La discussion utilise une interface React Native. Depuis l’accueil ou une fiche, la question est modifiable. La flèche d’accueil envoie le texte saisi directement. Les suggestions attendent une validation. Le téléphone conserve jusqu’à 20 échanges en mémoire sur cet écran. Retour ferme la discussion et Nouveau la réinitialise. Ces actions ne suppriment aucune donnée du serveur.
 - À chaque envoi, une WebView invisible ouvre /csrf sur teranga-ai.fr puis récupère le jeton et transmet à /chat le texte, le profil, la langue et au plus 12 messages précédents. Le flux est affiché progressivement. Aucun secret fournisseur embarqué. En cas de coupure, le brouillon est restauré sans nouvel envoi automatique. Arrêter interrompt la lecture côté téléphone, sans garantie d’annuler le traitement distant.
 - Les galeries restent des pages web intégrées. Les réponses peuvent afficher des sources HTTPS et jusqu’à quatre images via le relais du site.
 - Le guide embarque les fiches du fichier data/senegal_knowledge.json. Le script preparer.js produit src/catalogue.json avant démarrage. Toute modification du contenu se fait dans la source commune, avec vérification des sources. Les photos et les cartes nécessitent une connexion.
 - Les identifiants des favoris sont gardés sur cet appareil dans AsyncStorage. Le partage utilise la feuille système. Pour effacer une fiche, ouvrir le carnet, la sélectionner et la retirer.
 - Les services en ligne restent accessibles dans le navigateur, y compris les outils de voyage, CV, démarches et opportunités. La disponibilité des pages en production se vérifie séparément.
 
-## Vérifier la mise à jour 0.4.0
+## Vérifier la mise à jour 0.5.0
 
 Dans le dossier mobile, arrêter le serveur avec Ctrl+C. Lancer git pull --ff-only puis npm.cmd install, npm.cmd test, npm.cmd audit et enfin npm.cmd run tunnel. Vérifier ces parcours sur appareil.
 
@@ -54,7 +54,7 @@ Dans le dossier mobile, arrêter le serveur avec Ctrl+C. Lancer git pull --ff-on
 
 1. Vérifier la connexion avec npx.cmd expo whoami, installer les dépendances et lancer npm.cmd run verifier. Cette commande teste le guide, vérifie les versions, puis exporte le code pour Android et iOS. Un export ne valide ni une signature ni un appareil.
 2. Tester les deux téléphones séparément. Noter le modèle, la version du système, le compte de test sans identifiants privés, le commit et les anomalies.
-3. Vérifier que Dalal ak jàmm apparaît. Basculer entre les quatre profils. Vérifier le préremplissage en français, anglais et wolof. Contrôler que rien ne part à l’IA sans validation.
+3. Vérifier que Salaam aleekum apparaît. Basculer entre les quatre profils. Vérifier le préremplissage en français, anglais et wolof. Contrôler que rien ne part à l’IA sans validation.
 4. Explorer Dakar puis Gorée. Comparer les fiches, cartes et galeries de Saly et Dakar. Chercher Saint Louis sans tiret, un plat, un mot wolof et une requête sans résultat. Tester le retour Android et la fermeture sur iOS.
 5. Ajouter deux favoris, relancer le projet, retrouver puis retirer une fiche. Annuler un partage. Une fois le guide chargé, couper le réseau et lire une fiche. Expo Go peut avoir besoin de la connexion pour un démarrage à froid.
 6. Tester tous les liens, les erreurs réseau, le contraste, les grandes polices, VoiceOver et TalkBack sur petit écran. Rétablir la connexion après l’essai.

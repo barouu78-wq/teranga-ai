@@ -8,3 +8,4 @@ src/catalogue.json
 *.p8
 *.p12
 *.mobileprovision
+src/savane-mobile*.webp

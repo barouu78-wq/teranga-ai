@@ -19,3 +19,10 @@ const catalogue = {
   }))
 };
 fs.writeFileSync(path.join(__dirname,'src','catalogue.json'),JSON.stringify(catalogue));
+
+// Les mêmes illustrations servent au site et à Metro, même hors connexion.
+for(const name of ['savane-mobile.webp','savane-mobile-nuit.webp']){
+  const asset=fs.readFileSync(path.join(__dirname,'..','static',name));
+  const destination=path.join(__dirname,'src',name);
+  if(!fs.existsSync(destination)||!asset.equals(fs.readFileSync(destination)))fs.writeFileSync(destination,asset);
+}

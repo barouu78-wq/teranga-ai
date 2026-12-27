@@ -1,9 +1,9 @@
 import React, {useEffect, useRef, useState} from 'react';
-import {Alert, FlatList, Linking, Modal, Pressable, ScrollView, Share, StatusBar, StyleSheet, Text, TextInput, View} from 'react-native';
+import {Alert, Image, Keyboard, FlatList, Linking, Modal, Pressable, ScrollView, Share, StatusBar, StyleSheet, Text, TextInput, View} from 'react-native';
 import {SafeAreaProvider, SafeAreaView} from 'react-native-safe-area-context';
 import Ionicons from '@expo/vector-icons/Ionicons';
 import AsyncStorage from '@react-native-async-storage/async-storage';
-import Baie from './Baie';
+
 const {catalogue,items,findItems,toggle,restore,mapUrl} = require('./guide');
 
 const {Theme,themed,day,night}=require('./theme');
@@ -61,7 +61,7 @@ function Detail({profile,item,close,saved,save,show,lang,trail}){
   const nearby=catalogue.Lieux.filter(p=>p.label===item.title);
   return <Modal visible animationType="slide" onRequestClose={page?closePage:close}>
     <SafeAreaView style={s.page}>
-      {page&&(page.question?<Discussion initial={page.question} profile={profile} lang={lang} close={closePage}/>:<Online url={page} close={closePage}/>)}
+      {page&&(page.question?<Discussion initial={page.question} submit={page.submit} profile={profile} lang={lang} close={closePage}/>:<Online url={page} close={closePage}/>)}
       <ScrollView style={page?{display:'none'}:undefined} contentContainerStyle={s.space}>
         <Button label="Retour" action={close} symbol="arrow-back"/>
         <View style={s.detailHead}>
@@ -92,6 +92,13 @@ function Detail({profile,item,close,saved,save,show,lang,trail}){
 }
 function Teranga({isNight,toggleTheme}){
   const {s,accent,muted,gold,onGold}=useTheme();
+  const [draft,setDraft]=useState('');
+  function ask(){
+    if(!draft.trim())return;
+    Keyboard.dismiss();
+    setPage({question:draft.trim(),submit:true});
+    setDraft('');
+  }
   const [choosing,setChoosing]=useState(false);
   const [tab,setTab]=useState(0);
   const [profile,setProfile]=useState('Voyageur');
@@ -156,39 +163,54 @@ function Teranga({isNight,toggleTheme}){
   return <SafeAreaView style={s.page}>
     <StatusBar barStyle={isNight?'light-content':'dark-content'}/>
     <View style={s.brand}>
-      <View style={s.mark}>{icon('sunny',onGold,22)}</View>
-      <Text style={s.logo}>Teranga <Text style={{color:accent}}>AI</Text></Text>
-      <Pressable accessibilityRole="button" accessibilityLabel={isNight?'Mode clair':'Mode nuit'}
-        style={s.mode} onPress={toggleTheme}>{icon(isNight?'sunny-outline':'moon-outline',accent,21)}</Pressable>
-    </View>
-    {tab===0 && <ScrollView contentContainerStyle={s.space}>
-      <View style={s.hero}>
-        <View style={s.heroTop}>
-          <View style={s.kicker}>
-            <View style={s.flag}>{['#43B882','#FFCB72','#F77557'].map(c=><View key={c} style={{width:9,height:5,backgroundColor:c}}/>)}</View>
-            <Text style={[s.tag,{color:gold}]}>SÉNÉGAL  /  GUIDE LOCAL</Text>
-          </View>
-          <Text accessibilityRole="header" style={[s.title,s.light]}>Dalal ak jàmm</Text>
-          <Text style={s.intro}>Bienvenue au Sénégal</Text>
-        </View>
-        <Baie/>
+      <View style={s.identity}>
+        <Image source={require('./baobab.png')} style={{width:36,height:36}} accessible={false}/>
+        <Text style={s.logo}>Teranga <Text style={{color:accent}}>AI</Text></Text>
       </View>
-      <Pressable accessibilityRole="button" onPress={()=>setPage({question:''})}
-        style={({pressed})=>[s.ask,pressed&&s.pressed]}>
-        {icon('chatbubbles-outline',onGold,23)}
-        <Text style={[s.action,{color:onGold,fontWeight:'800'}]}>Poser une question</Text>
-        {icon('arrow-forward',onGold,21)}
-      </Pressable>
-      <View style={s.settings}>
-        <Pressable accessibilityRole="button" accessibilityLabel={'Profil '+profile} accessibilityState={{expanded:choosing}}
-          style={s.profile} onPress={()=>setChoosing(!choosing)}>
-          {icon(profileIcons[profile],accent,18)}
-          <Text style={s.small}>{profile}</Text>
-          {icon(choosing?'chevron-up':'chevron-down',accent,15)}
-        </Pressable>
-        <Choices options={['FR','EN','WO']} value={lang} select={lang=>choose({lang})}/>
+      <View style={s.controls}>
+        <View style={s.languages}>{['FR','EN','WO'].map(code=>
+          <Pressable key={code} accessibilityRole="button" accessibilityState={{selected:lang===code}}
+            accessibilityLabel={{FR:'Français',EN:'Anglais',WO:'Wolof'}[code]}
+            onPress={()=>choose({lang:code})} style={[s.lang,lang===code&&{backgroundColor:gold}]}>
+            <Text style={[s.small,lang===code&&{color:onGold}]}>{code}</Text>
+          </Pressable>)}</View>
+        <Pressable accessibilityRole="button" accessibilityLabel={isNight?'Mode clair':'Mode nuit'}
+          style={s.mode} onPress={toggleTheme}>{icon(isNight?'sunny-outline':'moon-outline',accent,21)}</Pressable>
+      </View>
+    </View>
+    {tab===0 && <ScrollView keyboardShouldPersistTaps="handled" keyboardDismissMode="on-drag" contentContainerStyle={s.space}>
+      <View style={s.hero}>
+        <Image accessible={false} style={{width:'100%',height:undefined,aspectRatio:100/42}} resizeMode="cover"
+          source={isNight?require('./savane-mobile-nuit.webp'):require('./savane-mobile.webp')}/>
+        <View style={s.flag}>{['#147f54','#ffca50','#db4b3b'].map(c=><View key={c} style={{flex:1,height:3,backgroundColor:c}}/>)}</View>
+      </View>
+      <View style={s.hello}>
+        <Text accessibilityRole="header" style={s.greeting}>Salaam aleekum<Text style={{color:accent}}> !</Text></Text>
+        <Text style={s.intro}>Que veux-tu savoir sur le Sénégal ?</Text>
+      </View>
+      <View style={s.ask}>
+        <TextInput accessibilityLabel="Question d’accueil" placeholder="Pose ta question…" placeholderTextColor={muted}
+          style={s.draft} multiline maxLength={1500} value={draft} onChangeText={setDraft}/>
+        <View style={s.tools}>
+          <Pressable accessibilityRole="button" onPress={()=>setChoosing(!choosing)} accessibilityState={{expanded:choosing}}
+            accessibilityLabel={'Profil '+profile} style={s.profile}>
+            {icon(profileIcons[profile],accent,18)}<Text style={s.small}>{profile}</Text>
+            {icon(choosing?'chevron-up':'chevron-down',accent,15)}
+          </Pressable>
+          <Pressable accessibilityRole="button" accessibilityLabel={draft.trim()?'Envoyer ma question':'Poser une question'}
+            style={s.send} onPress={draft.trim()?ask:()=>setPage({question:''})}>
+            {icon('arrow-up',onGold,24)}
+          </Pressable>
+        </View>
       </View>
       {choosing&&<Choices options={Object.keys(profiles)} value={profile} grid select={profile=>{choose({profile});setChoosing(false);}}/>}
+      <View style={s.group}>
+        {[['Créer mon CV','document-text-outline','/cv'],['Planifier mon voyage','calendar-outline','/trip-planner'],['Aller à Gorée','boat-outline',null]].map(([label,symbol,path])=>
+          <Pressable key={label} accessibilityRole="button" style={({pressed})=>[s.prompt,s.divider,pressed&&s.pressed]}
+            onPress={()=>path?open('https://teranga-ai.fr'+path):show(catalogue.Lieux.find(x=>x.key==='goree'))}>
+            {icon(symbol,accent,20)}<Text style={s.action}>{label}</Text>{icon(path?'arrow-forward-outline':'chevron-forward',muted,18)}
+          </Pressable>)}
+      </View>
       <Text style={s.tag}>POUR TOI</Text>
       <View style={s.group}>
         {profiles[profile].map((q,i)=><Pressable key={q} accessibilityRole="button"
@@ -241,7 +263,7 @@ function Teranga({isNight,toggleTheme}){
         <Text style={[s.navText,i===tab&&{color:accent,fontWeight:'800'}]}>{name}</Text>
       </Pressable>)}</View>
     {page&&<Modal visible animationType="slide" onRequestClose={()=>setPage(null)}>
-      <SafeAreaView style={s.page}><Discussion initial={page.question} profile={profile} lang={language} close={()=>setPage(null)}/></SafeAreaView>
+      <SafeAreaView style={s.page}><Discussion initial={page.question} submit={page.submit} profile={profile} lang={language} close={()=>setPage(null)}/></SafeAreaView>
     </Modal>}
     {current&&<Detail profile={profile} trail={stack.map(x=>x.key)} key={current.key} item={current} saved={ids.includes(current.key)} lang={language}
       close={()=>setStack(old=>old.slice(0,-1))} save={save} show={show}/>}
@@ -267,23 +289,26 @@ export default function App(){
     <Teranga isNight={isNight} toggleTheme={toggleTheme}/>
   </Theme.Provider></SafeAreaProvider>;
 }
-const useTheme=themed(({ink,accent,muted,card,soft,paper,primary,onPrimary,line,sea,gold})=>StyleSheet.create({
+const useTheme=themed(({ink,accent,muted,card,soft,paper,primary,onPrimary,line,gold})=>StyleSheet.create({
   grid:{width:'48%',paddingHorizontal:6,gap:6,borderRadius:14},
   split:{flexDirection:'row',gap:10},
   page:{flex:1,backgroundColor:paper},grow:{flex:1},
-  brand:{paddingLeft:20,paddingRight:56,paddingVertical:6,flexDirection:'row',alignItems:'center',gap:9},
-  mark:{width:34,height:34,borderRadius:17,backgroundColor:gold,justifyContent:'center',alignItems:'center'},
-  mode:{width:44,height:44,borderRadius:22,alignItems:'center',justifyContent:'center',backgroundColor:soft},
-  logo:{fontSize:22,fontWeight:'900',letterSpacing:-1,color:ink,flex:1},flag:{flexDirection:'row',gap:2},
-  kicker:{flexDirection:'row',alignItems:'center',flexWrap:'wrap',gap:9,marginBottom:4},
+  brand:{paddingLeft:10,paddingRight:52,paddingVertical:8,flexDirection:'row',flexWrap:'wrap',alignItems:'center',justifyContent:'space-between',gap:4},
+  identity:{flexDirection:'row',alignItems:'center',gap:4},controls:{flexDirection:'row',alignItems:'center',gap:6},
+  languages:{borderRadius:28,borderWidth:1,borderColor:line,flexDirection:'row',padding:2,backgroundColor:card},
+  lang:{minWidth:44,minHeight:44,alignItems:'center',justifyContent:'center',borderRadius:24},
+  mode:{width:44,height:44,borderRadius:15,alignItems:'center',justifyContent:'center',backgroundColor:card,borderWidth:1,borderColor:line},
+  logo:{fontSize:18,fontWeight:'900',letterSpacing:-0.6,color:ink},flag:{flexDirection:'row'},
   space:{paddingHorizontal:16,paddingTop:6,paddingBottom:30,gap:12},spaceHeader:{gap:12},
-  hero:{backgroundColor:sea,borderRadius:26,overflow:'hidden'},heroTop:{paddingHorizontal:20,paddingTop:19,gap:2},
-  title:{fontSize:29,letterSpacing:-1,fontWeight:'800',color:ink},intro:{color:'#D0E8DE',fontSize:16},
-  ask:{backgroundColor:gold,flexDirection:'row',alignItems:'center',paddingHorizontal:18,paddingVertical:14,
-    gap:12,minHeight:56,borderRadius:19,marginTop:-33,marginHorizontal:14},
-  settings:{flexDirection:'row',alignItems:'center',justifyContent:'space-between',gap:7,flexWrap:'wrap'},
-  profile:{flexDirection:'row',gap:7,alignItems:'center',minHeight:44,paddingHorizontal:12,borderRadius:22,backgroundColor:card,maxWidth:'100%'},
-  group:{backgroundColor:card,borderRadius:19,paddingHorizontal:16},
+  hero:{marginHorizontal:-16,marginTop:-6},hello:{gap:7,paddingVertical:10,alignItems:'center'},
+  greeting:{fontSize:32,fontWeight:'900',letterSpacing:-1.3,color:ink,textAlign:'center'},
+  title:{fontSize:29,letterSpacing:-1,fontWeight:'800',color:ink},intro:{color:muted,fontSize:16,textAlign:'center'},
+  ask:{backgroundColor:card,padding:12,borderRadius:26,borderWidth:1,borderColor:line,gap:8},
+  tools:{flexDirection:'row',alignItems:'center',justifyContent:'space-between',gap:6},
+  draft:{fontSize:17,color:ink,paddingHorizontal:4,minHeight:45,maxHeight:120},
+  send:{width:46,height:46,borderRadius:23,alignItems:'center',justifyContent:'center',backgroundColor:gold},
+  profile:{flexDirection:'row',gap:7,alignItems:'center',minHeight:44,paddingHorizontal:12,borderRadius:22,backgroundColor:soft,maxWidth:'78%'},
+  group:{paddingHorizontal:4},
   prompt:{minHeight:56,paddingVertical:13,flexDirection:'row',alignItems:'center',gap:12},
   divider:{borderTopWidth:1,borderColor:line},
   shortcuts:{flexDirection:'row',gap:6,flexWrap:'wrap'},

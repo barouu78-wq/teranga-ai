@@ -162,3 +162,16 @@ test('Contraste des textes de jour et de nuit',()=>{
     }
   }
 });
+
+test('Les deux paysages sont identiques aux originaux du site',()=>{
+  const fs=require('node:fs');
+  for(const name of ['savane-mobile.webp','savane-mobile-nuit.webp']){
+    const asset=fs.readFileSync(require.resolve('../src/'+name));
+    assert.equal(asset.toString('ascii',8,12),'WEBP');
+    assert.ok(asset.equals(fs.readFileSync(require.resolve('../../static/'+name))));
+  }
+  const {day,night}=require('../src/palette');
+  assert.equal(day.paper,'#fffbf3');
+  assert.equal(night.paper,'#1b1916');
+  assert.equal(night.gold,'#e8b04b');
+});

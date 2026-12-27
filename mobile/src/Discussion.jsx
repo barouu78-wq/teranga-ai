@@ -24,8 +24,8 @@ function Bubble({item}){
   </View>;
 }
 
-export default function Discussion({initial,profile,lang,close}){
-  const {s,muted,accent,error:warning}=useTheme();
+export default function Discussion({initial,submit,profile,lang,close}){
+  const {s,muted,accent,onGold,error:warning}=useTheme();
   const [draft,setDraft]=useState(initial);
   const [history,setHistory]=useState([]);
   const [job,setJob]=useState(null);
@@ -34,6 +34,8 @@ export default function Discussion({initial,profile,lang,close}){
   const active=useRef(null),list=useRef(null),sequence=useRef(0);
   useEffect(()=>()=>{clearTimeout(active.current?.timer);active.current=null;},[]);
 
+  // Seul le bouton d’envoi de l’accueil valide une question avant ouverture.
+  useEffect(()=>{if(submit)send();},[]);
   function finish(task,reason){
     if(!task||active.current!==task)return;
     clearTimeout(task.timer);
@@ -101,8 +103,8 @@ export default function Discussion({initial,profile,lang,close}){
       onContentSizeChange={()=>list.current?.scrollToEnd({animated:false})}>
       {!history.length&&!job&&<View style={s.welcome}>
         <Ionicons name="chatbubbles-outline" color="#FFCA79" size={30}/>
-        <Text style={s.heading}>Dalal ak jàmm</Text>
-        <Text style={[s.body,{color:'#E6F3ED'}]}>{initial&&draft?'Tu peux modifier ta question avant de l’envoyer.':'Que veux-tu savoir sur le Sénégal ?'}</Text>
+        <Text style={s.heading}>Salaam aleekum !</Text>
+        <Text style={[s.body,{color:'#fff7ea'}]}>{initial&&draft?'Tu peux modifier ta question avant de l’envoyer.':'Que veux-tu savoir sur le Sénégal ?'}</Text>
       </View>}
       {history.map((item,i)=><Bubble key={i} item={item}/>)}
       {job&&<Bubble item={{role:'user',content:job.question}}/>}
@@ -116,7 +118,7 @@ export default function Discussion({initial,profile,lang,close}){
         accessibilityLabel="Ta question" placeholder={job?'Réponse en cours…':'Écris ta question…'} placeholderTextColor={muted} style={s.input}/>
       <Pressable accessibilityRole="button" accessibilityLabel={job?'Arrêter':'Envoyer'} disabled={disabled}
         onPress={job?()=>finish(job,'Réponse interrompue.'):send} style={[s.send,disabled&&{opacity:0.4}]}>
-        <Ionicons name={job?'stop':'arrow-up'} color="white" size={25}/>
+        <Ionicons name={job?'stop':'arrow-up'} color={onGold} size={25}/>
       </Pressable>
     </View>
     {job&&<View style={s.session} pointerEvents="none" accessibilityElementsHidden importantForAccessibility="no-hide-descendants">
@@ -127,18 +129,18 @@ export default function Discussion({initial,profile,lang,close}){
     </View>}
   </KeyboardAvoidingView>;
 }
-const useTheme=themed(({ink,accent,muted,paper,card,sea,line})=>StyleSheet.create({
+const useTheme=themed(({ink,accent,muted,paper,card,sea,line,gold})=>StyleSheet.create({
   root:{flex:1,backgroundColor:paper},row:{flexDirection:'row',alignItems:'center',justifyContent:'space-between',paddingHorizontal:12,paddingRight:55},
   action:{minHeight:46,justifyContent:'center',paddingHorizontal:4},link:{color:accent,fontWeight:'700',fontSize:15},
   brand:{fontSize:20,color:ink,fontWeight:'900',flexShrink:1},meta:{color:muted,fontSize:13,textAlign:'center',paddingVertical:6},
   thread:{padding:16,gap:12},welcome:{backgroundColor:sea,borderRadius:24,padding:22,gap:8},
   heading:{fontSize:26,fontWeight:'800',color:'white'},body:{fontSize:17,lineHeight:25,color:ink},
-  bubble:{borderRadius:20,padding:15,maxWidth:'94%',gap:8},mine:{backgroundColor:'#046B60',alignSelf:'flex-end',borderBottomRightRadius:4},
+  bubble:{borderRadius:20,padding:15,maxWidth:'94%',gap:8},mine:{backgroundColor:'#47341d',alignSelf:'flex-end',borderBottomRightRadius:4},
   theirs:{backgroundColor:card,alignSelf:'flex-start',width:'94%',borderBottomLeftRadius:4},
   note:{color:muted,fontSize:14},wait:{flexDirection:'row',alignItems:'center',gap:10},
   photo:{width:'100%',height:175,borderRadius:12},compose:{margin:12,marginTop:4,backgroundColor:card,borderRadius:26,
     flexDirection:'row',alignItems:'center',padding:6,borderColor:line,borderWidth:1},
   input:{flex:1,fontSize:17,color:ink,minHeight:46,maxHeight:145,padding:12},
-  send:{width:46,height:46,alignItems:'center',justifyContent:'center',backgroundColor:'#046B60',borderRadius:23},
+  send:{width:46,height:46,alignItems:'center',justifyContent:'center',backgroundColor:gold,borderRadius:23},
   session:{position:'absolute',height:2,width:2,opacity:0,overflow:'hidden'}
 }));
