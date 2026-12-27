@@ -338,7 +338,8 @@ function renderAudience(){
 
 // ?lang=… (widget partenaire, pages en anglais) prime sur la langue mémorisée.
 const urlParams=(()=>{try{return new URLSearchParams(location.search)}catch(_){return new URLSearchParams()}})();
-let lang=['fr','en','wo','ff'].includes(urlParams.get('lang'))?urlParams.get('lang'):storageGet('teranga-lang','fr');
+const preferredLang=[urlParams.get('lang'),storageGet('teranga-lang')].find(code=>['fr','en','wo','ff'].includes(code));
+let lang=preferredLang||'fr';
 if(!T[lang])lang='fr';
 let history=[], rec=null, listening=false, audio=null, autoVoice=storageGet('teranga-voice','1')!=='0', voiceConversation=false, voiceWaitingForAnswer=false, voiceSpeaking=false, voiceText='', inflight=null;
 let persistTimer=0, scrollRaf=0, stickToBottom=true, lastLang='';
@@ -1309,8 +1310,8 @@ function restore(){
     const age=Date.now()-Number(data.updatedAt||0);
     if(!(age>=0&&age<CHAT_IDLE_MS)){SS.removeItem('teranga-history');return;}  // nouvelle visite : chat vide
     lastActivity=Number(data.updatedAt);
-    // ?lang=… (widget partenaire, pages anglaises) prime sur la langue de la conversation enregistrée.
-    if(data.lang&&T[data.lang]&&!T[urlParams.get('lang')])lang=data.lang;
+    // L'historique peut précéder le dernier choix de langue. Il ne sert qu'en dernier recours.
+    if(!preferredLang&&['fr','en','wo','ff'].includes(data.lang))lang=data.lang;
     if(Array.isArray(data.history)&&data.history.length){
       const restored=data.history.slice(-12).filter(item=>item && (item.role==='user'||item.role==='assistant') && typeof item.content==='string' && item.content.trim()).map(item=>({role:item.role,content:item.content.replace(/[ \t]+/g,' ').trim().slice(0,1200),...(typeof item.share==='string'&&item.share.length<12000?{share:item.share}:{}),...(item.role==='assistant'?answerExtras(item):{})})).filter(item=>item.content);
       if(!restored.length){
