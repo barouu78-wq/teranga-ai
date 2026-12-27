@@ -6,6 +6,7 @@ et s'imprime ; rien n'est gardé dans le navigateur. Le texte de l'IA n'est jama
 """
 
 import json
+import re
 
 LETTRE = {
     "employeur": "Société Exemple",
@@ -107,6 +108,39 @@ def test_une_reponse_a_une_offre_donne_une_lettre_complete_qui_reste_sur_le_tele
     page.reload()
     assert page.locator("#lmResultat").is_hidden() and page.input_value("#lmNom") == "" and page.input_value("#lmTelephone") == ""
     assert page.errors == []
+
+
+def test_apercu_pdf_lent_ne_perd_pas_la_lettre(page, base_url):
+    envois = []
+    ouvrir(page, base_url, envois)
+    page.fill("#lmOffre", "Société Exemple recrute un comptable à Dakar.")
+    page.fill("#lmParcours", PARCOURS)
+    page.locator("#lmEcrire").click()
+    lettre = page.locator("#lmTexte")
+    lettre.wait_for()
+    lettre.fill("Madame, Monsieur,\n\nJe vous propose ma candidature.\n\nAwa Diop")
+    page.evaluate("document.fonts.ready.then(() => 1)")
+    page.clock.install()
+    page.locator("#lmPdf").click()
+    actif = "document.body.classList.contains('imprime-lettre')"
+    page.clock.fast_forward(2500)
+    assert page.evaluate(actif)
+    page.evaluate("document.getElementById('lmPdf').click()")
+    assert page.evaluate("window.__imprime") == 1
+    page.emulate_media(media="print")
+    page.clock.fast_forward(2500)
+    assert page.evaluate(actif)
+    assert lettre.is_visible() and "Awa Diop" in lettre.inner_text()
+    assert not page.locator("#lmPdf").is_visible()
+    assert len(re.findall(rb"/Type\s*/Page(?!s)", page.pdf(prefer_css_page_size=True))) == 1
+    page.evaluate("window.dispatchEvent(new Event('afterprint'))")
+    assert not page.evaluate(actif)
+    page.emulate_media(media="screen")
+    page.locator("#lmPdf").click()
+    assert page.evaluate("window.__imprime") == 2
+    page.keyboard.press("Tab")
+    assert not page.evaluate(actif)
+    assert len(envois) == 1 and not page.errors
 
 
 def test_une_demande_d_emploi_sans_poste_ou_sans_parcours_n_appelle_pas_l_ia(page, base_url):

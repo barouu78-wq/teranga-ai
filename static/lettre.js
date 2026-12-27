@@ -174,13 +174,25 @@
     catch(_){$('lmCopie').textContent='Copie impossible ici : sélectionne le texte de la lettre et copie-le.';}
   });
   $('lmPdf').addEventListener('click',()=>{
-    // Même impression que la lettre de /cv (site.css, body.imprime-lettre) : seule la lettre part au PDF.
+    if(document.body.classList.contains('imprime-lettre'))return;
     etape('lettre-pdf');
+    const impression=window.matchMedia('print');
     document.body.classList.add('imprime-lettre');
-    const fin=()=>{document.body.classList.remove('imprime-lettre');window.removeEventListener('afterprint',fin);};
+    const fin=()=>{
+      document.body.classList.remove('imprime-lettre');
+      window.removeEventListener('afterprint',fin);
+      impression.removeEventListener?.('change',retour);
+      document.removeEventListener('pointerdown',retour,true);
+      document.removeEventListener('keydown',retour,true);
+    };
+    // Sur mobile, print() peut rendre la main avant l’ouverture de l’aperçu.
+    // Sans afterprint, attendre la sortie du mode impression ou le retour à la page.
+    const retour=()=>{if(!impression.matches)fin();};
     window.addEventListener('afterprint',fin);
-    window.print();
-    setTimeout(fin,1000);
+    impression.addEventListener?.('change',retour);
+    document.addEventListener('pointerdown',retour,true);
+    document.addEventListener('keydown',retour,true);
+    try{window.print();}catch(err){fin();throw err;}
   });
   $('lmRecommencer').addEventListener('click',()=>{
     $('lmResultat').hidden=true;$('lmForm').hidden=false;$('lmEcrire').focus();
