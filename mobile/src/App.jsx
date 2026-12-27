@@ -14,6 +14,8 @@ const tabs=['Accueil','Explorer','Carnet','Services'];
 const icons=['home-outline','compass-outline','bookmark-outline','grid-outline'];
 const categories=Object.keys(catalogue);
 const {profiles,preferences,inRegion,around}=require('./explorer');
+import TripScreen from './TripScreen';
+const {service}=require('./trip');
 import Online from './Online';
 import Gallery from './Gallery';
 import Discussion from './Discussion';
@@ -218,8 +220,8 @@ function Teranga({isNight,toggleTheme}){
       <View style={s.group}>
         {[['Créer mon CV','document-text-outline','/cv'],['Planifier mon voyage','calendar-outline','/trip-planner'],['Aller à Gorée','boat-outline',null]].map(([label,symbol,path])=>
           <Pressable key={label} accessibilityRole="button" style={({pressed})=>[s.prompt,s.divider,pressed&&s.pressed]}
-            onPress={()=>path?open('https://teranga-ai.fr'+path):show(catalogue.Lieux.find(x=>x.key==='goree'))}>
-            {icon(symbol,accent,20)}<Text style={s.action}>{label}</Text>{icon(path?'arrow-forward-outline':'chevron-forward',muted,18)}
+            onPress={()=>path?setPage(service(path)):show(catalogue.Lieux.find(x=>x.key==='goree'))}>
+            {icon(symbol,accent,20)}<Text style={s.action}>{label}</Text>{icon('chevron-forward',muted,18)}
           </Pressable>)}
       </View>
       <Text style={s.tag}>POUR TOI</Text>
@@ -265,8 +267,8 @@ function Teranga({isNight,toggleTheme}){
         <Button label="Explorer le guide pour ajouter une fiche" action={()=>navigate(1)}/>}/>}
     {tab===3 && <ScrollView contentContainerStyle={s.space}>
       <Text accessibilityRole="header" style={s.title}>Services</Text>
-      <Text style={s.description}>Ces outils s’ouvrent sur teranga-ai.fr et nécessitent une connexion.</Text>
-      {services.map(([name,path],i)=><Button leading={serviceIcons[i]+'-outline'} key={path} symbol="open-outline" label={name} action={()=>open('https://teranga-ai.fr'+path)}/>)}
+      <Text style={s.description}>Ces outils restent dans Teranga. Une connexion est nécessaire pour les services en ligne.</Text>
+      {services.map(([name,path],i)=><Button leading={serviceIcons[i]+'-outline'} key={path} symbol="chevron-forward" label={name} action={()=>setPage(service(path))}/>)}
     </ScrollView>}
     <View style={s.nav}>{tabs.map((name,i)=>
       <Pressable key={name} accessibilityRole="tab" accessibilityState={{selected:i===tab}} onPress={()=>navigate(i)} style={[s.navItem,i===tab&&s.activeTab]}>
@@ -274,7 +276,11 @@ function Teranga({isNight,toggleTheme}){
         <Text style={[s.navText,i===tab&&{color:accent,fontWeight:'800'}]}>{name}</Text>
       </Pressable>)}</View>
     {page&&<Modal visible animationType="slide" onRequestClose={()=>setPage(null)}>
-      <SafeAreaView style={s.page}><Discussion initial={page.question} submit={page.submit} tool={page.tool} profile={profile} lang={language} close={()=>setPage(null)}/></SafeAreaView>
+      <SafeAreaView style={s.page}>
+        {page.trip?<TripScreen profile={profile} lang={language} close={()=>setPage(null)}/>:
+          page.url?<Online url={page.url} close={()=>setPage(null)}/>:
+          <Discussion initial={page.question} submit={page.submit} tool={page.tool} profile={profile} lang={language} close={()=>setPage(null)}/>}
+      </SafeAreaView>
     </Modal>}
     {current&&<Detail profile={profile} trail={stack.map(x=>x.key)} key={current.key} item={current} saved={ids.includes(current.key)} lang={language}
       close={()=>setStack(old=>old.slice(0,-1))} save={save} show={show}/>}

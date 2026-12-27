@@ -17,28 +17,33 @@ function external(url){
 }
 export default function Online({url,close}){
   const {s,accent}=useTheme();
+  const [popup,setPopup]=useState(null);
+  const current=popup||url;
   const [failed,setFailed]=useState(false);
   const [busy,setBusy]=useState(true);
   return <View style={s.root}>
     <View style={s.bar}>
       <Pressable accessibilityRole="button" onPress={close} style={s.touch}><Text style={s.link}>Retour</Text></Pressable>
       {busy&&!failed?<ActivityIndicator color={accent}/>:<Text style={s.host}>teranga-ai.fr</Text>}
-      <Pressable accessibilityRole="button" onPress={()=>visit(url)} style={s.touch}><Text style={s.link}>Navigateur</Text></Pressable>
+      <Pressable accessibilityRole="button" onPress={()=>external(current)} style={s.touch}><Text style={s.link}>Navigateur</Text></Pressable>
     </View>
-    {failed||!internalPage(url)?<View style={s.error}>
+    {failed||!internalPage(current)?<View style={s.error}>
       <Text style={s.message}>La page n’a pas pu se charger. Le guide et le carnet restent disponibles.</Text>
       <Pressable accessibilityRole="button" onPress={()=>{setBusy(true);setFailed(false);}} style={s.touch}><Text style={s.link}>Réessayer</Text></Pressable>
-    </View>:<WebView source={{uri:url}} style={s.root}
+    </View>:<WebView source={{uri:current}} style={s.root}
       originWhitelist={['*']} allowFileAccess={false} mixedContentMode="never"
       onShouldStartLoadWithRequest={request=>{
         if(internalPage(request.url))return true;
         if(request.isTopFrame!==false)external(request.url);
         return false;
       }}
-      onOpenWindow={event=>external(event.nativeEvent.targetUrl)}
+      onOpenWindow={({nativeEvent:{targetUrl}})=>{
+        if(internalPage(targetUrl))setPopup(targetUrl);
+        else external(targetUrl);
+      }}
       onLoadStart={()=>setBusy(true)} onLoadEnd={()=>setBusy(false)}
       onError={()=>setFailed(true)}
-      onHttpError={event=>{if(event.nativeEvent.url===url&&event.nativeEvent.statusCode>=400)setFailed(true);}}/>}
+      onHttpError={event=>{if(event.nativeEvent.url===current&&event.nativeEvent.statusCode>=400)setFailed(true);}}/>}
   </View>;
 }
 const useTheme=themed(({ink,accent,muted,paper})=>StyleSheet.create({

@@ -208,3 +208,28 @@ test('La dictée transcrit sans envoyer la question au chat',async()=>{
   assert.deepEqual(calls,['/csrf','/stt']);
   assert.deepEqual(events,[{text:'Salaam'}]);
 });
+
+const {dates,service,planScript,planText}=require('../src/trip');
+test('Voyage natif et autres services intégrés uniquement sur Teranga',()=>{
+  assert.deepEqual(service('/trip-planner'),{trip:true});
+  assert.equal(service('/cv').url,'https://teranga-ai.fr/cv');
+  assert.equal(service('//autre.fr'),null);
+});
+test('Dates de voyage, limites et années bissextiles',()=>{
+  assert.equal(dates('29/02/2028','01/03/2028').arrival,'2028-02-29');
+  for(const pair of [['29/02/2027','01/03/2027'],['02/01/2027','01/01/2027'],['01/01/2027','02/04/2027']])
+    assert.throws(()=>dates(...pair));
+});
+test('Itinéraire transmis au serveur sans navigation ni HTML',async()=>{
+  const results=[];
+  const run=new Function('location','window','fetch','return '+planScript({adults:2}));
+  await run({href:session},{ReactNativeWebView:{postMessage:v=>results.push(JSON.parse(v))}},async(path,opt)=>{
+    if(path==='/csrf')return Response.json({token:'abc'});
+    assert.equal(path,'/api/trip-planner');
+    assert.equal(opt.headers['X-CSRF-Token'],'abc');
+    assert.equal(JSON.parse(opt.body).adults,2);
+    return Response.json({map_html:'privé',plan:{days:[{title:'Saly',morning:'Plage'}]}});
+  });
+  assert.match(planText(results[0]),/Saly.*\n.*Plage/);
+  assert.ok(!JSON.stringify(results).includes('privé'));
+});

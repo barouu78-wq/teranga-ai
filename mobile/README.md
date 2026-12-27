@@ -1,6 +1,6 @@
 # Teranga AI pour Android et iPhone
 
-Version de travail 0.6.0 · Expo SDK 58 · interface française
+Version de travail 0.6.1 · Expo SDK 58 · interface française
 
 Le code mobile est indépendant du site Flask. Il réutilise la base publique du dépôt. Le projet de démonstration test-mobile reste intact. Seule la branche mobile-expo est concernée. Aucune modification du site ni de la fiche Google Play.
 
@@ -37,7 +37,7 @@ npm.cmd run tunnel
 - Photos charge à la demande les images du lieu dans la fiche. Galerie du site garde la page complète accessible. Les réponses peuvent afficher des sources HTTPS et jusqu’à quatre images via le relais du site.
 - Le guide embarque les fiches du fichier data/senegal_knowledge.json. Le script preparer.js produit src/catalogue.json avant démarrage. Toute modification du contenu se fait dans la source commune, avec vérification des sources. Les photos et les cartes nécessitent une connexion.
 - Les identifiants des favoris sont gardés sur cet appareil dans AsyncStorage. Le partage utilise la feuille système. Pour effacer une fiche, ouvrir le carnet, la sélectionner et la retirer.
-- Les services en ligne restent accessibles dans le navigateur, y compris les outils de voyage, CV, démarches et opportunités. La disponibilité des pages en production se vérifie séparément.
+- Planifier mon voyage et Itinéraire utilisent le même formulaire React Native. La génération passe par le serveur Teranga, avec partage du texte. La carte et l’éditeur avancé du site restent propres au web. Les autres services utilisent une vue web intégrée avec Retour. Les cartes externes et les sources sont des liens sortants.
 
 ## Voix et pièces jointes
 
@@ -45,7 +45,9 @@ Le micro demande la permission au démarrage de la dictée. Arrêter et transcri
 
 Le trombone accepte une photo convertie en JPEG ou un PDF ou DOCX de 2 Mo maximum. Saisir une question et vérifier le nom du fichier avant de valider. Le fichier est envoyé à /chat. Le sélecteur système peut conserver des copies en cache. Ne pas utiliser de données sensibles pour les tests.
 
-## Vérifier la mise à jour 0.6.0
+## Vérifier la mise à jour 0.6.1
+ 
+Depuis Accueil puis Services, tester les deux accès au voyage, la validation des dates, la génération, le partage et le retour. Vérifier les autres services sans ouverture automatique du navigateur.
 
 Dans le dossier mobile, arrêter le serveur avec Ctrl+C. Lancer git pull --ff-only puis npm.cmd install, npm.cmd test, npm.cmd audit et enfin npm.cmd run tunnel. Vérifier ces parcours sur appareil.
 
