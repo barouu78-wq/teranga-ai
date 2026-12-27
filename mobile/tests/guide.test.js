@@ -57,6 +57,6 @@ test('La baie est embarquée sans analyseur SVG et Expo reste en version 58',()=
 });
 test('Le correctif minimatch est limité au module fingerprint',()=>{
   const pkg=require('../package.json');
-  assert.equal(pkg.overrides?.['@expo/fingerprint']?.minimatch,'11.0.8');
+  assert.equal(pkg.overrides?.['@expo/fingerprint']?.minimatch,'11.0.10');
   assert.equal(pkg.overrides.minimatch,undefined);
 });
