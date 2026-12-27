@@ -1,6 +1,8 @@
+
 import React,{useState} from 'react';
 import {ActivityIndicator,Alert,Linking,Pressable,StyleSheet,Text,View} from 'react-native';
 import {WebView} from 'react-native-webview';
+const {themed}=require("./theme");
 const {internalPage}=require('./explorer');
 
 function visit(url){
@@ -14,12 +16,13 @@ function external(url){
   ]);
 }
 export default function Online({url,close}){
+  const {s,accent}=useTheme();
   const [failed,setFailed]=useState(false);
   const [busy,setBusy]=useState(true);
   return <View style={s.root}>
     <View style={s.bar}>
       <Pressable accessibilityRole="button" onPress={close} style={s.touch}><Text style={s.link}>Retour</Text></Pressable>
-      {busy&&!failed?<ActivityIndicator color="#046B60"/>:<Text style={s.host}>teranga-ai.fr</Text>}
+      {busy&&!failed?<ActivityIndicator color={accent}/>:<Text style={s.host}>teranga-ai.fr</Text>}
       <Pressable accessibilityRole="button" onPress={()=>visit(url)} style={s.touch}><Text style={s.link}>Navigateur</Text></Pressable>
     </View>
     {failed||!internalPage(url)?<View style={s.error}>
@@ -38,8 +41,8 @@ export default function Online({url,close}){
       onHttpError={event=>{if(event.nativeEvent.url===url&&event.nativeEvent.statusCode>=400)setFailed(true);}}/>}
   </View>;
 }
-const s=StyleSheet.create({
-  root:{flex:1,backgroundColor:'#FAF8F1'},bar:{flexDirection:'row',alignItems:'center',justifyContent:'space-between',paddingHorizontal:6},
-  touch:{minHeight:48,justifyContent:'center',paddingHorizontal:10},link:{color:'#046B60',fontSize:16,fontWeight:'700'},
-  host:{color:'#425F59',fontSize:12,flexShrink:1},error:{padding:24,gap:12},message:{fontSize:17,lineHeight:25,color:'#0B3938'}
-});
+const useTheme=themed(({ink,accent,muted,paper})=>StyleSheet.create({
+  root:{flex:1,backgroundColor:paper},bar:{flexDirection:'row',alignItems:'center',justifyContent:'space-between',paddingHorizontal:6,paddingRight:54},
+  touch:{minHeight:48,justifyContent:'center',paddingHorizontal:10},link:{color:accent,fontSize:16,fontWeight:'700'},
+  host:{color:muted,fontSize:12,flexShrink:1},error:{padding:24,gap:12},message:{fontSize:17,lineHeight:25,color:ink}
+}));

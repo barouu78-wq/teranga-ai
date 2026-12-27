@@ -146,3 +146,19 @@ test('Fin prématurée, jeton absent et réponse JSON complète',async()=>{
   assert.deepEqual(await simulate('ok','{"d":"début"}'),[{d:'début'},{error:502}]);
   assert.deepEqual(await simulate('ok','{"reply":"Très bien"}'),[{d:'Très bien',done:true}]);
 });
+
+test('Contraste des textes de jour et de nuit',()=>{
+  const {day,night}=require('../src/palette');
+  function luminance(hex){
+    const rgb=hex.slice(1).match(/../g).map(x=>parseInt(x,16)/255)
+      .map(x=>x<=0.04045?x/12.92:((x+0.055)/1.055)**2.4);
+    return rgb[0]*0.2126+rgb[1]*0.7152+rgb[2]*0.0722;
+  }
+  for(const p of [day,night]){
+    for(const [text,base] of [['ink','paper'],['ink','card'],['ink','soft'],['accent','card'],
+      ['accent','paper'],['muted','paper'],['muted','card'],['onPrimary','primary'],['onGold','gold'],['error','paper']]){
+      const [a,b]=[p[text],p[base]].map(luminance).sort((x,y)=>x-y);
+      assert.ok((b+0.05)/(a+0.05)>=4.5,text+' sur '+base);
+    }
+  }
+});

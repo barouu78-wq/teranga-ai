@@ -1,12 +1,15 @@
+
 import React,{useEffect,useRef,useState} from 'react';
 import {ActivityIndicator,Alert,Image,Keyboard,KeyboardAvoidingView,Linking,Platform,Pressable,ScrollView,StyleSheet,Text,TextInput,View} from 'react-native';
 import {WebView} from 'react-native-webview';
+const {themed}=require("./theme");
 import Ionicons from '@expo/vector-icons/Ionicons';
 const {session,request,photos,decode,transport}=require('./chat');
 const source={uri:session};
-const ink='#0B3938',teal='#046B60';
+
 
 function Bubble({item}){
+  const {s}=useTheme();
   const mine=item.role==='user';
   return <View style={[s.bubble,mine?s.mine:s.theirs]}>
     <Text selectable style={[s.body,mine&&{color:'white'}]}>{item.content}</Text>
@@ -22,6 +25,7 @@ function Bubble({item}){
 }
 
 export default function Discussion({initial,profile,lang,close}){
+  const {s,muted,accent,error:warning}=useTheme();
   const [draft,setDraft]=useState(initial);
   const [history,setHistory]=useState([]);
   const [job,setJob]=useState(null);
@@ -103,13 +107,13 @@ export default function Discussion({initial,profile,lang,close}){
       {history.map((item,i)=><Bubble key={i} item={item}/>)}
       {job&&<Bubble item={{role:'user',content:job.question}}/>}
       {job&&(partial?<Bubble item={{role:'assistant',content:partial}}/>:
-        <View style={s.wait}><ActivityIndicator color={teal}/><Text style={s.note}>Teranga prépare ta réponse…</Text></View>)}
-      {!!error&&<Text accessibilityRole="alert" style={[s.body,{color:'#963F20'}]}>{error}</Text>}
+        <View style={s.wait}><ActivityIndicator color={accent}/><Text style={s.note}>Teranga prépare ta réponse…</Text></View>)}
+      {!!error&&<Text accessibilityRole="alert" style={[s.body,{color:warning}]}>{error}</Text>}
     </ScrollView>
     <Text style={s.meta}>Historique sur cet écran jusqu’au retour.</Text>
     <View style={s.compose}>
       <TextInput value={draft} onChangeText={setDraft} multiline maxLength={1500} editable={!job}
-        accessibilityLabel="Ta question" placeholder={job?'Réponse en cours…':'Écris ta question…'} placeholderTextColor="#526C65" style={s.input}/>
+        accessibilityLabel="Ta question" placeholder={job?'Réponse en cours…':'Écris ta question…'} placeholderTextColor={muted} style={s.input}/>
       <Pressable accessibilityRole="button" accessibilityLabel={job?'Arrêter':'Envoyer'} disabled={disabled}
         onPress={job?()=>finish(job,'Réponse interrompue.'):send} style={[s.send,disabled&&{opacity:0.4}]}>
         <Ionicons name={job?'stop':'arrow-up'} color="white" size={25}/>
@@ -123,18 +127,18 @@ export default function Discussion({initial,profile,lang,close}){
     </View>}
   </KeyboardAvoidingView>;
 }
-const s=StyleSheet.create({
-  root:{flex:1,backgroundColor:'#FAF8F1'},row:{flexDirection:'row',alignItems:'center',justifyContent:'space-between',paddingHorizontal:12},
-  action:{minHeight:46,justifyContent:'center',paddingHorizontal:4},link:{color:teal,fontWeight:'700',fontSize:15},
-  brand:{fontSize:20,color:ink,fontWeight:'900',flexShrink:1},meta:{color:'#526C65',fontSize:13,textAlign:'center',paddingVertical:6},
-  thread:{padding:16,gap:12},welcome:{backgroundColor:ink,borderRadius:24,padding:22,gap:8},
+const useTheme=themed(({ink,accent,muted,paper,card,sea,line})=>StyleSheet.create({
+  root:{flex:1,backgroundColor:paper},row:{flexDirection:'row',alignItems:'center',justifyContent:'space-between',paddingHorizontal:12,paddingRight:55},
+  action:{minHeight:46,justifyContent:'center',paddingHorizontal:4},link:{color:accent,fontWeight:'700',fontSize:15},
+  brand:{fontSize:20,color:ink,fontWeight:'900',flexShrink:1},meta:{color:muted,fontSize:13,textAlign:'center',paddingVertical:6},
+  thread:{padding:16,gap:12},welcome:{backgroundColor:sea,borderRadius:24,padding:22,gap:8},
   heading:{fontSize:26,fontWeight:'800',color:'white'},body:{fontSize:17,lineHeight:25,color:ink},
-  bubble:{borderRadius:20,padding:15,maxWidth:'94%',gap:8},mine:{backgroundColor:teal,alignSelf:'flex-end',borderBottomRightRadius:4},
-  theirs:{backgroundColor:'white',alignSelf:'flex-start',width:'94%',borderBottomLeftRadius:4},
-  note:{color:'#526C65',fontSize:14},wait:{flexDirection:'row',alignItems:'center',gap:10},
-  photo:{width:'100%',height:175,borderRadius:12},compose:{margin:12,marginTop:4,backgroundColor:'white',borderRadius:26,
-    flexDirection:'row',alignItems:'center',padding:6,borderColor:'#9BAFA6',borderWidth:1},
+  bubble:{borderRadius:20,padding:15,maxWidth:'94%',gap:8},mine:{backgroundColor:'#046B60',alignSelf:'flex-end',borderBottomRightRadius:4},
+  theirs:{backgroundColor:card,alignSelf:'flex-start',width:'94%',borderBottomLeftRadius:4},
+  note:{color:muted,fontSize:14},wait:{flexDirection:'row',alignItems:'center',gap:10},
+  photo:{width:'100%',height:175,borderRadius:12},compose:{margin:12,marginTop:4,backgroundColor:card,borderRadius:26,
+    flexDirection:'row',alignItems:'center',padding:6,borderColor:line,borderWidth:1},
   input:{flex:1,fontSize:17,color:ink,minHeight:46,maxHeight:145,padding:12},
-  send:{width:46,height:46,alignItems:'center',justifyContent:'center',backgroundColor:teal,borderRadius:23},
+  send:{width:46,height:46,alignItems:'center',justifyContent:'center',backgroundColor:'#046B60',borderRadius:23},
   session:{position:'absolute',height:2,width:2,opacity:0,overflow:'hidden'}
-});
+}));
