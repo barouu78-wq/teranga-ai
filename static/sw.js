@@ -18,12 +18,22 @@ const PRECACHE_PAGES = ['/', '/lieux', '/urgences'];
 const NEVER_CACHE = ['/chat', '/tts', '/stt', '/realtime-call', '/csrf', '/api/', '/image-proxy', '/explorer-image', '/exchange-rates', '/sw.js'];
 const STATIC_PREFIXES = ['/static/', '/icon', '/og.', '/favicon.ico', '/manifest.webmanifest'];
 
+async function precache(name, paths) {
+  try {
+    const cache = await caches.open(name);
+    await cache.addAll(paths);
+  } catch (error) {
+    // Un stockage plein ne doit pas bloquer l'installation du correctif lui-même.
+    if (error.name !== 'QuotaExceededError') throw error;
+  }
+}
+
 self.addEventListener('install', event => {
   event.waitUntil(
     Promise.all([
-      caches.open(STATIC_CACHE).then(cache => cache.addAll(PRECACHE)),
+      precache(STATIC_CACHE, PRECACHE),
       // Pages rangées avec les pages pour que l'app s'ouvre hors ligne.
-      caches.open(PAGES_CACHE).then(cache => cache.addAll(PRECACHE_PAGES)),
+      precache(PAGES_CACHE, PRECACHE_PAGES),
     ]).then(() => self.skipWaiting())
   );
 });
@@ -45,19 +55,27 @@ async function trimPages() {
   for (let i = 0; i < keys.length - MAX_PAGES; i++) await cache.delete(keys[i]);
 }
 
+// Une copie refusée (stockage plein ou bloqué) ne doit jamais masquer le réseau.
+// Cloner avant de livrer la réponse, mais laisser l'écriture finir en arrière-plan.
+function fetchAndStore(event, cache, page) {
+  const network = fetch(event.request);
+  event.waitUntil(network.then(async response => {
+    if (!cache || !response.ok || (page && response.type !== 'basic')) return;
+    await cache.put(event.request, response.clone());
+    if (page) await trimPages();
+  }).catch(() => undefined));
+  return network;
+}
+
 async function staleWhileRevalidate(event) {
   const request = event.request;
-  const cache = await caches.open(STATIC_CACHE);
-  const cached = await cache.match(request);
-  const network = fetch(request).then(async response => {
-    if (response && response.ok) await cache.put(request, response.clone());
-    return response;
-  }).catch(() => cached || cache.match(request, { ignoreSearch: true }));
-  // La mise à jour en arrière-plan doit finir même si la copie en cache est déjà servie.
-  event.waitUntil(network.then(() => undefined, () => undefined));
+  const cache = await caches.open(STATIC_CACHE).catch(() => null);
+  if (!cache) return fetch(request);
+  const cached = await cache.match(request).catch(() => null);
+  const network = fetchAndStore(event, cache, false);
   // Fichier versionné (?v=…) pas encore en cache : réseau, et hors ligne la
   // dernière copie connue du même fichier.
-  return cached || network;
+  return cached || network.catch(() => cache.match(request, { ignoreSearch: true }));
 }
 
 // Réseau qui traîne (connexion mobile faible) : au-delà, une page déjà gardée s'affiche depuis la copie au lieu d'un
@@ -66,29 +84,22 @@ const SLOW_NETWORK_MS = 4500;
 
 async function networkFirstPage(event) {
   const request = event.request;
-  const cache = await caches.open(PAGES_CACHE);
-  const network = fetch(request).then(async response => {
-    if (response && response.ok && response.type === 'basic') {
-      await cache.put(request, response.clone());
-      trimPages();
-    }
-    return response;
-  });
-  // La mise à jour de la copie doit finir même si la copie est déjà affichée.
-  event.waitUntil(network.then(() => undefined, () => undefined));
+  const cache = await caches.open(PAGES_CACHE).catch(() => null);
+  const network = fetchAndStore(event, cache, true);
+  const readPage = () => cache && cache.match(request, { ignoreSearch: false }).catch(() => null);
   let timer = 0;
   const slow = new Promise(resolve => { timer = setTimeout(() => resolve(null), SLOW_NETWORK_MS); });
   try {
     const first = await Promise.race([network, slow]);
     if (first) { clearTimeout(timer); return first; }
-    const cached = await cache.match(request, { ignoreSearch: false });
+    const cached = await readPage();
     if (cached) return cached;
     return await network;  // pas de copie : on attend le réseau, jamais la page « Hors ligne » trop tôt
   } catch (_) {
     clearTimeout(timer);
-    const cached = await cache.match(request, { ignoreSearch: false });
+    const cached = await readPage();
     if (cached) return cached;
-    const offline = await caches.match('/offline');
+    const offline = await caches.match('/offline').catch(() => null);
     return offline || new Response('Hors ligne', { status: 503, headers: { 'Content-Type': 'text/plain; charset=utf-8' } });
   }
 }

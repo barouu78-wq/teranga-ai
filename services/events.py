@@ -11,6 +11,7 @@ astronomique relayée par Senegal7), Festival de jazz de Saint-Louis 2027 du 4 a
 from __future__ import annotations
 
 import datetime as _dt
+import re
 
 from services.text import fold_text
 
@@ -130,6 +131,13 @@ _ALIASES = {
 
 _fold = fold_text
 
+# Fêtes légales à date fixe uniquement. Ne pas reconduire les dates lunaires ou mobiles.
+# https://www.timeanddate.com/holidays/senegal/2027
+_FIXED_HOLIDAYS = (
+    (1, 1, "Jour de l'an"), (4, 4, "Fête de l'Indépendance"), (5, 1, "Fête du travail"),
+    (8, 15, "Assomption"), (11, 1, "Toussaint"), (12, 25, "Noël"),
+)
+
 
 def _asked(event: dict, query: str) -> bool:
     """La question nomme-t-elle cet événement ?"""
@@ -145,14 +153,20 @@ def events_context(today: _dt.date | None = None, query: str = "") -> str:
     """Bloc court pour l'assistant : les prochaines fêtes, avec le statut de la date.
 
     Les 6 plus proches, plus toute fête nommée dans la question même si elle est plus
-    lointaine (« C'est quand la Tabaski ? » en octobre). Rien après la dernière date du
-    calendrier : un titre seul ferait compter la question comme couverte (coverage_log)."""
+    lointaine (« C'est quand la Tabaski ? » en octobre). Pour les questions par mois,
+    distinguer les dates fixes des prochains événements. Ne jamais envoyer de titre vide."""
     folded = _fold(query)
     upcoming = upcoming_events(today)
     chosen = upcoming[:6] + [e for e in upcoming[6:] if _asked(e, folded)]
-    if not chosen:
-        return ""
-    lines = ["PROCHAINES FÊTES ET ÉVÉNEMENTS AU SÉNÉGAL (dates lunaires estimées tant que non confirmées) :"]
+    lines = []
+    words = set(re.findall(r"[a-z]+", folded))
+    if words & {"ferie", "feries", "fete", "fetes"}:
+        for month, day, name in _FIXED_HOLIDAYS:
+            label = _MONTHS[month - 1]
+            if _fold(label) in words and not any(e["name"] == name for e in chosen):
+                lines.append(f"Jour férié à date fixe au Sénégal : {name} le {day} {label} de chaque année.")
+    if chosen:
+        lines.append("PROCHAINES FÊTES ET ÉVÉNEMENTS AU SÉNÉGAL (dates lunaires estimées tant que non confirmées) :")
     for event in chosen:
         when = french_date(event["start"]) + (f" au {french_date(event['end'])}" if event["end"] else "")
         status = "confirmée" if event["confirmed"] else "estimée, à confirmer"
