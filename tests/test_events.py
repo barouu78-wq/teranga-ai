@@ -68,6 +68,26 @@ def test_page_is_served_and_in_the_sitemap():
     assert "/calendrier-fetes-senegal" in client.get("/sitemap.xml", base_url=B).get_data(as_text=True)
 
 
+@pytest.mark.parametrize("jour", [24, 25, 26, 31])
+def test_noel_reste_un_repere_de_decembre_sans_devenir_un_evenement_passe(jour):
+    today = dt.date(2026, 12, jour)
+    contexte = events_context(today, query="Quels jours fériés en décembre ?")
+    assert "25 décembre" in contexte and contexte.count("Noël") == 1
+    if jour > 25:
+        assert "25 décembre 2026" not in contexte
+        assert "Noël" not in events_context(today)
+        assert "Noël" not in events_context(today, query="Que faire en janvier ?")
+
+
+def test_dates_fixes_apres_le_calendrier_sans_inventer_de_date_lunaire():
+    today = dt.date(2030, 1, 1)
+    contexte = events_context(today, query="Feries en novembre et decembre ?")
+    assert "Toussaint" in contexte and "Noël" in contexte
+    assert "PROCHAINES FÊTES" not in contexte
+    assert "Tabaski" not in events_context(today, query="Tabaski en mai ?")
+    assert not events_context(today, query="Tabaski ?")
+
+
 def test_events_context_adds_a_named_far_event():
     import datetime as dt
     from services.events import events_context
