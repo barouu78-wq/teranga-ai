@@ -2,7 +2,7 @@
   "expo": {
     "name": "Teranga AI",
     "slug": "teranga-mobile",
-    "version": "0.7.0",
+    "version": "0.7.1",
     "platforms": [
       "android",
       "ios"
@@ -24,7 +24,14 @@
           "cameraPermission": false,
           "microphonePermission": false
         }
-      ]
+      ],
+      [
+        "expo-location",
+        {
+          "locationWhenInUsePermission": "Teranga utilise ta position pour classer les lieux proches à ta demande."
+        }
+      ],
+      "expo-notifications"
     ]
   }
 }

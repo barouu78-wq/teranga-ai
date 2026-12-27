@@ -274,3 +274,19 @@ test('La reprise est explicite et limitée au même profil et à la même langue
   assert.deepEqual(previous(saved,'Diaspora','fr'),[]);
   assert.deepEqual(previous(null,'Voyageur','fr'),[]);
 });
+test('Lieux proches classés sans garder la position',()=>{
+  const {closest}=require('../src/device');
+  const saly=places.find(x=>x.key==='saly');
+  const result=closest(saly);
+  assert.equal(result[0].item.key,'saly');
+  assert.equal(result[0].distance,0);
+  assert.ok(result.length<=5);
+  assert.throws(()=>closest({latitude:92,longitude:10}));
+});
+test('Le rappel du carnet ne divulgue pas les lieux favoris',()=>{
+  const {reminder}=require('../src/device');
+  assert.equal(reminder(3600).trigger.seconds,3600);
+  assert.equal(reminder(3600).trigger.repeats,false);
+  assert.throws(()=>reminder(-1));
+  assert.ok(!JSON.stringify(reminder(3600)).includes('Saly'));
+});

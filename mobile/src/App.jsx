@@ -15,6 +15,7 @@ const icons=['home-outline','compass-outline','bookmark-outline','grid-outline']
 const categories=Object.keys(catalogue);
 const {profiles,preferences,inRegion,around}=require('./explorer');
 import PracticalScreen from './PracticalScreen';
+import DeviceTools from './DeviceTools';
 const {previous}=require('./practical');
 import TripScreen from './TripScreen';
 const {service}=require('./trip');
@@ -261,9 +262,11 @@ function Teranga({isNight,toggleTheme}){
           </>}
           <TextInput autoCorrect={false} accessibilityLabel="Rechercher dans la catégorie" placeholder="Rechercher dans cette catégorie"
             placeholderTextColor={muted} value={search} style={s.input} onChangeText={setSearch} clearButtonMode="while-editing"/>
+          {category==='Lieux'&&<DeviceTools key="near" show={show}/>}
           <Text style={s.tag}>{visible.length} / {pool.length} FICHES</Text>
         </>:<>
           <Text style={s.description}>{warning||'Tes favoris sont enregistrés sur cet appareil.'}</Text>
+          <DeviceTools key="reminder"/>
           {saved.length>0&&<Button label="Partager ma sélection" symbol="share-outline" action={()=>
             Share.share({message:saved.map(x=>x.title+(x.latitude!=null?' — https://teranga-ai.fr/lieux/'+x.key:'')).join('\n')})
               .catch(()=>Alert.alert('Partage indisponible'))}/>}

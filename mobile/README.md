@@ -1,6 +1,6 @@
 # Teranga AI pour Android et iPhone
 
-Version de travail 0.7.0 · Expo SDK 58 · interface française
+Version de travail 0.7.1 · Expo SDK 58 · interface française
 
 Le code mobile est indépendant du site Flask. Il réutilise la base publique du dépôt. Le projet de démonstration test-mobile reste intact. Seule la branche mobile-expo est concernée. Aucune modification du site ni de la fiche Google Play.
 
@@ -54,13 +54,15 @@ npm.cmd run tunnel
 - Les identifiants des favoris sont gardés sur cet appareil dans AsyncStorage. Le partage utilise la feuille système. Pour effacer une fiche, ouvrir le carnet, la sélectionner et la retirer.
 - Planifier mon voyage et Itinéraire utilisent le même formulaire React Native. La génération passe par le serveur Teranga, avec partage du texte. La carte et l’éditeur avancé du site restent propres au web. Les autres services utilisent une vue web intégrée avec Retour. Les cartes externes et les sources sont des liens sortants.
 
+Dans Explorer → Lieux, tester Autour de moi, le refus de permission et les résultats à moins de 100 km. Les coordonnées du téléphone servent uniquement au calcul local. Dans Carnet, programmer puis annuler un rappel local. Vérifier la réception hors de l’application sur les deux plateformes.
+
 ## Voix et pièces jointes
 
 Le micro demande la permission au démarrage de la dictée. Arrêter et transcrire envoie le son à /stt. Après 30 secondes ou passage en arrière-plan, confirmer la transcription ou annuler. Relire le brouillon puis envoyer. La lecture de la dernière réponse dépend des voix disponibles sur le téléphone. Elle ne démarre pas seule.
 
 Le trombone accepte une photo convertie en JPEG ou un PDF ou DOCX de 2 Mo maximum. Saisir une question et vérifier le nom du fichier avant de valider. Le fichier est envoyé à /chat. Le sélecteur système peut conserver des copies en cache. Ne pas utiliser de données sensibles pour les tests.
 
-## Vérifier la mise à jour 0.7.0
+## Vérifier la mise à jour 0.7.1
  
 Depuis Accueil puis Services, tester les deux accès au voyage, la validation des dates, la génération, le partage et le retour. Vérifier les autres services sans ouverture automatique du navigateur.
 
