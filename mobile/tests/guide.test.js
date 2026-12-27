@@ -290,3 +290,12 @@ test('Le rappel du carnet ne divulgue pas les lieux favoris',()=>{
   assert.throws(()=>reminder(-1));
   assert.ok(!JSON.stringify(reminder(3600)).includes('Saly'));
 });
+
+test('Un second appui sur chaque onglet remonte au début sans perdre la saisie',()=>{
+  const {scrollToTop}=require('../src/navigation');
+  const calls=[];
+  scrollToTop(null);
+  scrollToTop({scrollTo:opts=>calls.push(opts)});
+  scrollToTop({scrollToOffset:opts=>calls.push(opts)});
+  assert.deepEqual(calls,[{y:0,animated:true},{offset:0,animated:true}]);
+});

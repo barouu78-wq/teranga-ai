@@ -3,6 +3,7 @@ import {Alert, Image, Keyboard, FlatList, Linking, Modal, Pressable, ScrollView,
 import {SafeAreaProvider, SafeAreaView} from 'react-native-safe-area-context';
 import Ionicons from '@expo/vector-icons/Ionicons';
 import AsyncStorage from '@react-native-async-storage/async-storage';
+const {scrollToTop}=require('./navigation');
 
 const {catalogue,items,findItems,toggle,restore,mapUrl} = require('./guide');
 
@@ -169,7 +170,7 @@ function Teranga({isNight,toggleTheme}){
   function show(item){setStack(old=>[...old,item]);}
   function navigate(i){
     if(i!==tab)setTab(i);
-    else list.current?.scrollToOffset({offset:0,animated:true});
+    else { Keyboard.dismiss(); scrollToTop(list.current); }
   }
   const pool=category==='Lieux'?inRegion(catalogue.Lieux,region):catalogue[category];
   const visible=tab===1?findItems(pool,search):tab===2?saved:[];
@@ -192,9 +193,9 @@ function Teranga({isNight,toggleTheme}){
           style={s.mode} onPress={toggleTheme}>{icon(isNight?'sunny-outline':'moon-outline',accent,21)}</Pressable>
       </View>
     </View>
-    {tab===0 && <ScrollView keyboardShouldPersistTaps="handled" keyboardDismissMode="on-drag" contentContainerStyle={s.space}>
+    {tab===0 && <ScrollView ref={list} keyboardShouldPersistTaps="handled" keyboardDismissMode="on-drag" contentContainerStyle={s.space}>
       <View style={s.hero}>
-        <Image accessible={false} style={{width:'100%',height:undefined,aspectRatio:100/42}} resizeMode="cover"
+        <Image accessible={false} style={{width:'100%',height:undefined,aspectRatio:828/330}} resizeMode="cover"
           source={isNight?require('./savane-mobile-nuit.webp'):require('./savane-mobile.webp')}/>
         <View style={s.flag}>{['#147f54','#ffca50','#db4b3b'].map(c=><View key={c} style={{flex:1,height:3,backgroundColor:c}}/>)}</View>
       </View>
@@ -274,7 +275,7 @@ function Teranga({isNight,toggleTheme}){
       </View>}
       ListEmptyComponent={tab===1?<Button label="Aucun résultat · Effacer la recherche" action={()=>setSearch('')}/>:
         <Button label="Explorer le guide pour ajouter une fiche" action={()=>navigate(1)}/>}/>}
-    {tab===3 && <ScrollView contentContainerStyle={s.space}>
+    {tab===3 && <ScrollView ref={list} contentContainerStyle={s.space}>
       <Text accessibilityRole="header" style={s.title}>Services</Text>
       <Text style={s.description}>Ces outils restent dans Teranga. Une connexion est nécessaire pour les services en ligne.</Text>
       <Button leading="cash-outline" label="Convertisseur EUR / FCFA" action={()=>setPage({kind:'money'})}/>
@@ -321,7 +322,7 @@ const useTheme=themed(({ink,accent,muted,card,soft,paper,primary,onPrimary,line,
   grid:{width:'48%',paddingHorizontal:6,gap:6,borderRadius:14},
   split:{flexDirection:'row',gap:10},
   page:{flex:1,backgroundColor:paper},grow:{flex:1},
-  brand:{paddingLeft:10,paddingRight:52,paddingVertical:8,flexDirection:'row',flexWrap:'wrap',alignItems:'center',justifyContent:'space-between',gap:4},
+  brand:{paddingHorizontal:12,paddingVertical:8,flexDirection:'row',flexWrap:'wrap',alignItems:'center',justifyContent:'space-between',gap:4},
   identity:{flexDirection:'row',alignItems:'center',gap:4},controls:{flexDirection:'row',alignItems:'center',gap:6},
   languages:{borderRadius:28,borderWidth:1,borderColor:line,flexDirection:'row',padding:2,backgroundColor:card},
   lang:{minWidth:44,minHeight:44,alignItems:'center',justifyContent:'center',borderRadius:24},
