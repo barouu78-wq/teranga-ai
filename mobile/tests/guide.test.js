@@ -46,3 +46,17 @@ test('La langue et les questions prédéfinies restent isolées dans le lien',()
   }
   assert.equal(assistant('xx'),'https://teranga-ai.fr/?lang=fr');
 });
+test('La baie est embarquée sans analyseur SVG et Expo reste en version 58',()=>{
+  const pkg=require('../package.json');
+  assert.match(pkg.dependencies.expo,/^58\./);
+  assert.equal(pkg.dependencies['react-native-svg'],undefined);
+  const bytes=require('node:fs').readFileSync(require.resolve('../src/baie.png'));
+  assert.equal(bytes.subarray(0,8).toString('hex'),'89504e470d0a1a0a');
+  assert.equal(bytes.readUInt32BE(16),1080);
+  assert.equal(bytes.readUInt32BE(20),438);
+});
+test('Le correctif minimatch est limité au module fingerprint',()=>{
+  const pkg=require('../package.json');
+  assert.equal(pkg.overrides?.['@expo/fingerprint']?.minimatch,'11.0.8');
+  assert.equal(pkg.overrides.minimatch,undefined);
+});
