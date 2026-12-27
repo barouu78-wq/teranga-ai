@@ -10,12 +10,9 @@ const ink='#0B3938', teal='#046B60', gold='#FFCA79', paper='#FAF8F1';
 const tabs=['Accueil','Explorer','Carnet','Services'];
 const icons=['home-outline','compass-outline','bookmark-outline','grid-outline'];
 const categories=Object.keys(catalogue);
-const profiles={
-  Voyageur:['Comment rejoindre Dakar depuis l’AIBD ?','Que voir à Gorée en une journée ?'],
-  Résident:['Quels transports pour me déplacer à Dakar ?','Où trouver une formation au Sénégal ?'],
-  Diaspora:['Comment préparer mon retour au Sénégal ?','Quelles démarches prévoir avant de rentrer ?'],
-  Commerçant:['Comment formaliser mon activité au Sénégal ?','Comment calculer ma marge sur une vente ?']
-};
+const {profiles,preferences,inRegion,around}=require('./explorer');
+import Online from './Online';
+const selectionKey='teranga.preferences.v1';
 const services=[
   ['Itinéraire','/trip-planner'],['Météo de Dakar','/meteo-dakar'],['Transports','/transport-senegal'],
   ['Démarches','/demarches-senegal'],['Diaspora','/diaspora-senegalaise'],['Emploi','/emploi-senegal'],
@@ -31,10 +28,10 @@ function Button({label,action,symbol='arrow-forward',dark=false}){
     <Text style={[s.action,dark&&s.light]}>{label}</Text>{icon(symbol,dark?gold:teal,20)}
   </Pressable>;
 }
-function Choices({options,value,select}){
+function Choices({options,value,select,grid=false}){
   return <View style={s.wrap}>{options.map(option=>
     <Pressable key={option} accessibilityRole="button" accessibilityState={{selected:option===value}}
-      onPress={()=>select(option)} style={[s.chip,value===option&&s.dark]}>
+      onPress={()=>select(option)} style={[s.chip,grid&&s.grid,value===option&&s.dark]}>
       <Text style={[s.small,value===option&&s.light]}>{option}</Text>
     </Pressable>)}</View>;
 }
@@ -47,25 +44,35 @@ function Card({item,show,saved}){
     </View>{icon(saved?'bookmark':'chevron-forward')}
   </Pressable>;
 }
-function Detail({item,close,saved,save,show,lang}){
+function Detail({item,close,saved,save,show,lang,trail}){
+  const [page,setPage]=useState(null);
+  const closePage=()=>setPage(null);
+  const local=around(item,trail);
   const nearby=catalogue.Lieux.filter(p=>p.label===item.title);
-  return <Modal visible animationType="slide" onRequestClose={close}>
+  return <Modal visible animationType="slide" onRequestClose={page?closePage:close}>
     <SafeAreaView style={s.page}>
-      <ScrollView contentContainerStyle={s.space}>
-        <Button label="Retour" action={close} symbol="close"/>
+      {page&&<Online url={page} close={closePage}/>}
+      <ScrollView style={page?{display:'none'}:undefined} contentContainerStyle={s.space}>
+        <Button label="Retour" action={close} symbol="arrow-back"/>
         <Text style={s.tag}>{item.label.toUpperCase()}</Text>
         <Text accessibilityRole="header" style={s.title}>{item.title}</Text>
         <Text selectable style={s.body}>{item.text}</Text>
         <Button dark label={saved?'Retirer du carnet':'Garder dans mon carnet'} symbol={saved?'bookmark':'bookmark-outline'} action={save}/>
+        <Button label="Demander à Teranga" symbol="chatbubble-outline" action={()=>setPage(assistant(lang,'Parle-moi de '+item.title))}/>
+        {item.latitude!=null && <View style={s.split}>
+          <View style={s.grow}><Button label="Photos" symbol="images-outline" action={()=>setPage('https://teranga-ai.fr/lieux/'+item.key+'#gallery')}/></View>
+          <View style={s.grow}><Button label="Carte" symbol="map-outline" action={()=>open(mapUrl(item))}/></View>
+        </View>}
         {item.history && <Text selectable style={s.body}>{item.history}</Text>}
         {item.en && <Text style={s.body}>{item.en}</Text>}
         {[[item.see,'À découvrir'],[item.foods,'À goûter'],[item.where,'Où le trouver']].map(([value,label])=>
           value ? <View key={label}><Text style={s.name}>{label}</Text><Text style={s.body}>{value.replace(/;\s*/g,' · ')}</Text></View>:null)}
-        {item.latitude!=null && <>
-          <Button label="Voir sur Google Maps" symbol="map-outline" action={()=>open(mapUrl(item))}/>
-          <Button label="Fiche et photos sur Teranga" symbol="open-outline" action={()=>open('https://teranga-ai.fr/lieux/'+item.key)}/>
+        {local.length>0&&<>
+          <Text style={s.section}>Dans les environs</Text>
+          <Text style={s.description}>Distances approximatives à vol d’oiseau depuis {item.title}.</Text>
+          {local.map(({item:place,distance})=><Button key={place.key}
+            label={place.title+' · '+(distance<1?'< 1':Math.round(distance))+' km'} action={()=>show(place)}/>)}
         </>}
-        <Button label="En parler avec Teranga sur le web" symbol="chatbubble-outline" action={()=>open(assistant(lang,'Parle-moi de '+item.title))}/>
         {item.label==='Région' && nearby.map(p=><Button key={p.key} label={p.title} action={()=>show(p)}/>)}
       </ScrollView>
     </SafeAreaView>
@@ -75,6 +82,19 @@ function Teranga(){
   const [tab,setTab]=useState(0);
   const [profile,setProfile]=useState('Voyageur');
   const [lang,setLang]=useState('FR');
+  const [page,setPage]=useState(null);
+  const [region,setRegion]=useState('Toutes');
+  const [filters,setFilters]=useState(false);
+  const choices=useRef({profile,lang});
+  const queue=useRef(Promise.resolve());
+  function choose(update){
+    const value={...choices.current,...update};
+    choices.current=value;
+    setProfile(value.profile);
+    setLang(value.lang);
+    queue.current=queue.current.then(()=>AsyncStorage.setItem(selectionKey,JSON.stringify(value)))
+      .catch(()=>Alert.alert('Préférences non sauvegardées','Tes choix restent actifs pour cette session.'));
+  }
   const [category,setCategory]=useState('Lieux');
   const [search,setSearch]=useState('');
   const [stack,setStack]=useState([]);
@@ -88,6 +108,14 @@ function Teranga(){
   const language=lang.toLowerCase();
   useEffect(()=>{
     let active=true;
+    const initial=choices.current;
+    AsyncStorage.getItem(selectionKey).then(raw=>{
+      if(!active||choices.current!==initial)return;
+      const value=preferences(raw);
+      choices.current=value;
+      setProfile(value.profile);
+      setLang(value.lang);
+    }).catch(()=>{});
     AsyncStorage.getItem(storageKey).then(value=>{
       if(active){setIds(restore(value));setReady(true);}
     }).catch(()=>{if(active)setWarning('Lecture du carnet impossible. Relance l’application.');});
@@ -108,7 +136,8 @@ function Teranga(){
     if(i!==tab)setTab(i);
     else list.current?.scrollToOffset({offset:0,animated:true});
   }
-  const visible=tab===1?findItems(catalogue[category],search):tab===2?saved:[];
+  const pool=category==='Lieux'?inRegion(catalogue.Lieux,region):catalogue[category];
+  const visible=tab===1?findItems(pool,search):tab===2?saved:[];
   const row=item=><Card key={item.key} item={item} saved={ids.includes(item.key)} show={show}/>;
   return <SafeAreaView style={s.page}>
     <StatusBar barStyle="dark-content"/>
@@ -125,13 +154,13 @@ function Teranga(){
         </View>
         <Baie/>
       </View>
-      <Text style={s.name}>Je suis…</Text>
-      <Choices options={Object.keys(profiles)} value={profile} select={setProfile}/>
+      <Text style={s.tag}>MON PROFIL</Text>
+      <Choices options={Object.keys(profiles)} value={profile} grid select={profile=>choose({profile})}/>
       <Text style={s.section}>Demander à Teranga</Text>
-      <Text style={s.description}>Choisis la langue de réponse. Les questions proposées s’ouvrent sur le site, où tu peux les modifier avant envoi.</Text>
-      <Choices options={['FR','EN','WO']} value={lang} select={setLang}/>
-      <Button dark label="Ouvrir l’assistant web" symbol="chatbubbles-outline" action={()=>open(assistant(language))}/>
-      {profiles[profile].map(q=><Button key={q} label={q} symbol="open-outline" action={()=>open(assistant(language,q))}/>)}
+      <Text style={s.description}>Choisis la langue de réponse.</Text>
+      <Choices options={['FR','EN','WO']} value={lang} select={lang=>choose({lang})}/>
+      <Button dark label="Poser une question" symbol="chatbubbles-outline" action={()=>setPage(assistant(language))}/>
+      {profiles[profile].map(q=><Button key={q} label={q} symbol="arrow-forward" action={()=>setPage(assistant(language,q))}/>)}
       <Text style={s.section}>Escales à découvrir</Text>
       {['goree','saint-louis','saloum'].map(id=>row(catalogue.Lieux.find(x=>x.key===id)))}
       <Button label="Explorer les 14 régions" action={()=>{setCategory('Régions');setSearch('');navigate(1);}}/>
@@ -142,10 +171,15 @@ function Teranga(){
         <Text accessibilityRole="header" style={s.title}>{tab===1?'Explorer':'Mon carnet'}</Text>
         {tab===1?<>
           <Text style={s.description}>Le guide reste disponible hors connexion.</Text>
-          <Choices options={categories} value={category} select={v=>{setCategory(v);setSearch('');}}/>
+          <Choices options={categories} value={category} select={v=>{setCategory(v);setFilters(false);setSearch('');}}/>
+          {category==='Lieux'&&<>
+            <Button label={region==='Toutes'?'Toutes les régions':'Région · '+region} symbol={filters?'chevron-up':'chevron-down'} action={()=>setFilters(!filters)}/>
+            {filters&&<Choices options={['Toutes',...catalogue.Régions.map(x=>x.title)]} value={region}
+              select={v=>{setRegion(v);setFilters(false);setSearch('');}}/>}
+          </>}
           <TextInput autoCorrect={false} accessibilityLabel="Rechercher dans la catégorie" placeholder="Rechercher dans cette catégorie"
             placeholderTextColor="#546C68" value={search} style={s.input} onChangeText={setSearch} clearButtonMode="while-editing"/>
-          <Text style={s.tag}>{visible.length} / {catalogue[category].length} FICHES</Text>
+          <Text style={s.tag}>{visible.length} / {pool.length} FICHES</Text>
         </>:<>
           <Text style={s.description}>{warning||'Tes favoris sont enregistrés sur cet appareil.'}</Text>
           {saved.length>0&&<Button label="Partager ma sélection" symbol="share-outline" action={()=>
@@ -165,25 +199,30 @@ function Teranga(){
         {icon(icons[i],i===tab?teal:'#60736E',23)}
         <Text style={[s.navText,i===tab&&{color:teal,fontWeight:'800'}]}>{name}</Text>
       </Pressable>)}</View>
-    {current&&<Detail key={current.key} item={current} saved={ids.includes(current.key)} lang={language}
+    {page&&<Modal visible animationType="slide" onRequestClose={()=>setPage(null)}>
+      <SafeAreaView style={s.page}><Online url={page} close={()=>setPage(null)}/></SafeAreaView>
+    </Modal>}
+    {current&&<Detail trail={stack.map(x=>x.key)} key={current.key} item={current} saved={ids.includes(current.key)} lang={language}
       close={()=>setStack(old=>old.slice(0,-1))} save={save} show={show}/>}
   </SafeAreaView>;
 }
 export default function App(){return <SafeAreaProvider><Teranga/></SafeAreaProvider>;}
 const s=StyleSheet.create({
+  grid:{width:'48.5%',alignItems:'center',borderRadius:15,paddingHorizontal:5},
+  split:{flexDirection:'row',gap:10},
   page:{flex:1,backgroundColor:paper},grow:{flex:1},
   brand:{paddingHorizontal:21,paddingVertical:11,flexDirection:'row',alignItems:'center',justifyContent:'space-between'},
-  logo:{fontSize:25,fontWeight:'900',letterSpacing:-1,color:ink},flag:{flexDirection:'row',gap:2},
+  logo:{fontSize:22,fontWeight:'900',letterSpacing:-1,color:ink},flag:{flexDirection:'row',gap:2},
   space:{paddingHorizontal:18,paddingTop:6,paddingBottom:30,gap:12},spaceHeader:{gap:12},
-  hero:{backgroundColor:ink,borderRadius:26,overflow:'hidden'},heroTop:{paddingHorizontal:22,paddingTop:23,gap:6},
-  title:{fontSize:32,letterSpacing:-1,fontWeight:'800',color:ink},intro:{color:'#D0E8DE',fontSize:16},
-  tag:{fontWeight:'800',letterSpacing:1.3,fontSize:11,color:teal},section:{fontSize:22,fontWeight:'800',color:ink,marginTop:10},
+  hero:{backgroundColor:ink,borderRadius:26,overflow:'hidden'},heroTop:{paddingHorizontal:22,paddingTop:16,gap:3},
+  title:{fontSize:28,letterSpacing:-1,fontWeight:'800',color:ink},intro:{color:'#D0E8DE',fontSize:16},
+  tag:{fontWeight:'800',letterSpacing:1.3,fontSize:11,color:teal},section:{fontSize:22,fontWeight:'800',color:ink,marginTop:4},
   name:{fontSize:18,color:ink,fontWeight:'700',marginVertical:4},description:{color:'#425F59',fontSize:15,lineHeight:21},
   body:{fontSize:17,color:ink,lineHeight:26},chip:{minHeight:44,backgroundColor:'#E2EBE4',paddingHorizontal:14,justifyContent:'center',borderRadius:24},
   small:{fontSize:14,fontWeight:'600',color:ink},wrap:{flexDirection:'row',flexWrap:'wrap',gap:7},
   button:{backgroundColor:'white',minHeight:53,paddingHorizontal:16,paddingVertical:13,borderRadius:16,flexDirection:'row',alignItems:'center',gap:10},
   action:{flex:1,color:ink,fontWeight:'600',fontSize:16,lineHeight:22},dark:{backgroundColor:ink},light:{color:'white'},pressed:{opacity:.64},
-  card:{padding:17,backgroundColor:'white',borderRadius:18,flexDirection:'row',alignItems:'center',gap:10},
+  card:{padding:14,backgroundColor:'white',borderRadius:18,flexDirection:'row',alignItems:'center',gap:10},
   input:{backgroundColor:'white',fontSize:16,color:ink,borderRadius:14,minHeight:52,paddingHorizontal:14,borderWidth:1,borderColor:'#9AAFA5'},
   nav:{flexDirection:'row',paddingVertical:6,borderTopWidth:1,borderColor:'#D8E3DD'},
   navItem:{flex:1,minHeight:52,alignItems:'center',justifyContent:'center',gap:4},navText:{fontSize:12,color:'#4D625E'}

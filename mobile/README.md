@@ -1,6 +1,6 @@
 # Teranga AI pour Android et iPhone
 
-Version de travail 0.1.0 · Expo SDK 58 · interface française
+Version de travail 0.2.0 · Expo SDK 58 · interface française
 
 Le code mobile est indépendant du site Flask. Il réutilise la base publique du dépôt. Le projet de démonstration test-mobile reste intact. Seule la branche mobile-expo est concernée. Aucune modification du site ni de la fiche Google Play.
 
@@ -30,11 +30,20 @@ npm.cmd run tunnel
 
 ## Fonctionnement
 
-- L’accueil adapte deux questions à chaque profil. Le choix FR, EN ou WO concerne la langue de réponse sur le site. Les profils et la langue ne persistent pas après fermeture.
-- Le bouton de discussion ouvre le navigateur. Les exemples utilisent les paramètres lang et q de static/home.js. Le site préremplit la question et attend sa validation. Aucun texte libre privé dans les URL, aucune clé API dans l’application.
+- L’accueil adapte deux questions à chaque profil. Le choix FR, EN ou WO concerne la langue de réponse sur le site. Le profil et la langue de réponse sont enregistrés localement. Le profil personnalise les suggestions mobiles.
+- La discussion et les galeries utilisent le site dans une vue web intégrée. Le bouton Navigateur permet de rouvrir la page initiale dans le navigateur externe. Les échanges et médias dépendent toujours du serveur actuel. Les exemples utilisent les paramètres lang et q de static/home.js. Le site préremplit la question et attend sa validation. Aucun texte libre privé dans les URL, aucune clé API dans l’application.
 - Le guide embarque les fiches du fichier data/senegal_knowledge.json. Le script preparer.js produit src/catalogue.json avant démarrage. Toute modification du contenu se fait dans la source commune, avec vérification des sources. Les photos et les cartes nécessitent une connexion.
-- Seuls les identifiants des favoris sont gardés sur cet appareil dans AsyncStorage. Le partage utilise la feuille système. Pour effacer une fiche, ouvrir le carnet, la sélectionner et la retirer.
+- Les identifiants des favoris sont gardés sur cet appareil dans AsyncStorage. Le partage utilise la feuille système. Pour effacer une fiche, ouvrir le carnet, la sélectionner et la retirer.
 - Les services en ligne restent accessibles dans le navigateur, y compris les outils de voyage, CV, démarches et opportunités. La disponibilité des pages en production se vérifie séparément.
+
+## Vérifier la mise à jour 0.2.0
+
+Dans le dossier mobile, arrêter le serveur avec Ctrl+C. Lancer git pull --ff-only puis npm.cmd install, npm.cmd test, npm.cmd audit et enfin npm.cmd run tunnel. Vérifier ces parcours sur appareil.
+
+- Sélectionner Diaspora et WO, fermer et rouvrir le projet. Retrouver les deux sélections puis revenir en FR.
+- Ouvrir Explorer, Toutes les régions, Thiès et chercher Saly. Contrôler le repère sur la carte et les lieux proches dont Mbour. Les distances sont à vol d’oiseau et ne tiennent pas compte des routes ou des traversées. Trois résultats maximum dans un rayon de 50 km, sans les étapes précédentes.
+- Dans Saly, ouvrir Photos puis Retour. Contrôler le lieu et l’attribution des visuels sur la page en ligne. Tester Demander à Teranga puis confirmer manuellement la question, vérifier la réponse, revenir à la fiche.
+- Désactiver le réseau une fois le projet ouvert. Vérifier les fiches et les favoris, puis la possibilité de quitter la page web en cas d’erreur. Rétablir le réseau.
 
 ## Recette sur chaque plateforme
 

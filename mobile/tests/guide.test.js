@@ -60,3 +60,34 @@ test('Le correctif minimatch est limité au module fingerprint',()=>{
   assert.equal(pkg.overrides?.['@expo/fingerprint']?.minimatch,'11.0.10');
   assert.equal(pkg.overrides.minimatch,undefined);
 });
+const {inRegion,around,internalPage,km,preferences}=require('../src/explorer');
+test('Sélection régionale puis recherche limitée à la région',()=>{
+  assert.equal(inRegion(places,'Toutes').length,98);
+  assert.deepEqual(findItems(inRegion(places,'Dakar'),'saly'),[]);
+  assert.equal(findItems(inRegion(places,'Thiès'),'saly')[0].key,'saly');
+  assert.equal(catalogue.Régions.flatMap(x=>inRegion(places,x.title)).length,98);
+});
+test('Les suggestions ne contiennent ni doublon ni boucle et restent dans un rayon de 50 km',()=>{
+  const saly=places.find(x=>x.key==='saly');
+  assert.equal(km(saly,saly),0);
+  assert.ok(around(saly,[]).some(x=>x.item.key==='mbour'));
+  assert.ok(!around(saly,['mbour']).some(x=>x.item.key==='mbour'));
+  for(const p of places){
+    const list=around(p,[]);
+    assert.ok(list.length<=3);
+    list.forEach(({item,distance},i)=>{
+      assert.notEqual(p.key,item.key);
+      assert.ok(distance>=0&&distance<=50);
+      if(i)assert.ok(distance>=list[i-1].distance);
+    });
+  }
+});
+test('Navigation intégrée réservée au domaine Teranga',()=>{
+  assert.ok(internalPage('https://teranga-ai.fr/lieux/saly'));
+  assert.ok(internalPage(assistant('wo','Gorée ?')));
+  for(const url of ['https://teranga-ai.fr.test.com','https://teranga-ai.fr@ailleurs.com','http://teranga-ai.fr','javascript:void(0)','intent://test',null])assert.equal(internalPage(url),false);
+});
+test('Les choix restaurés sont connus',()=>{
+  assert.deepEqual(preferences('{"profile":"Diaspora","lang":"WO"}'),{profile:'Diaspora',lang:'WO'});
+  for(const raw of ['{','null','{"lang":"xx","profile":"xyz"}'])assert.deepEqual(preferences(raw),{profile:'Voyageur',lang:'FR'});
+});
