@@ -2,18 +2,22 @@
 
 import hashlib
 import json
+import re
 import threading
 import time
 from collections import OrderedDict
+from urllib.parse import unquote
 
 from flask import Response, jsonify, request
 
 from services.explorer import render_explorer_page
-from services.images import THUMB_STEPS, smaller_thumb
+from services.images import THUMB_STEPS, _normalize, smaller_thumb
 
 IMAGE_CACHE_TTL = 6 * 60 * 60
 EMPTY_CACHE_TTL = 15 * 60
 ERROR_CACHE_TTL = 60
+# Dernières photos trouvées d'un lieu de la base, resservies seulement quand Wikimedia est en panne ou saturé.
+RESERVE_TTL = 30 * 24 * 60 * 60
 IMAGE_CACHE_MAX = 512
 # Ne pas resservir les anciennes photos Google après la transition.
 _REDIS_PREFIX = "teranga:explorer-img:v3:"
@@ -34,6 +38,25 @@ def article_titles(title, region_names=()):
     short = _short_place_name(name)
     if short and short.casefold() not in {r.casefold() for r in region_names}:
         titles.append(short)
+    return titles
+
+
+def source_article_titles(place, region_names=()):
+    """Articles de Wikipédia cités dans les sources du lieu et qui portent son nom ou un de ses autres noms.
+
+    « Vieux Rufisque » → « Rufisque ». Un article voisin (« Baaba Maal » pour Podor) ou une région entière est écarté.
+    """
+    def words(value):
+        return " " + " ".join(re.findall(r"[a-z0-9]+", _normalize(value))) + " "
+
+    names = [words(n) for n in [place.get("name"), *(place.get("aliases") or [])] if len(str(n or "")) >= 4]
+    regions = {words(r) for r in region_names}
+    titles = []
+    for source in place.get("sources") or []:
+        _, found, page = str(source).partition("://fr.wikipedia.org/wiki/")
+        title = unquote(page.split("#")[0].split("?")[0]).replace("_", " ").strip()[:120]
+        if found and words(title) not in regions and any(n in words(title) for n in names):
+            titles.append(title)
     return titles
 
 
@@ -95,6 +118,33 @@ def register_explorer_routes(app, knowledge, fetch_commons_images, image_proxy_u
             except Exception:
                 app.logger.warning("explorer-image redis set failed")
 
+    def _reserve_key(query, title):
+        """Clé de la réserve d'un lieu, vide si la recherche n'est pas une de celles prévues pour ce lieu.
+
+        Sans ce contrôle, « query=chats&title=Thiès » rangerait des photos de chats pour Thiès pendant un mois.
+        """
+        place = places_by_name.get(title.casefold())
+        if redis_client is None or not place or query not in [place["name"], *(place.get("image_queries") or [])]:
+            return ""
+        return _REDIS_PREFIX + "reserve:" + hashlib.sha256(title.casefold().encode("utf-8")).hexdigest()[:32]
+
+    def keep_reserve(query, title, images):
+        key = _reserve_key(query, title)
+        if key:
+            try:
+                redis_client.setex(key, RESERVE_TTL, json.dumps(images, ensure_ascii=False))
+            except Exception:
+                app.logger.warning("explorer-image redis reserve failed")
+
+    def reserve_images(query, title):
+        key = _reserve_key(query, title)
+        try:
+            images = json.loads((redis_client.get(key) if key else None) or "[]")
+        except Exception:
+            app.logger.warning("explorer-image redis reserve failed")
+            return []
+        return [dict(item) for item in images if isinstance(item, dict)] if isinstance(images, list) else []
+
     def find_images(query, title):
         failed = False
 
@@ -107,15 +157,16 @@ def register_explorer_routes(app, knowledge, fetch_commons_images, image_proxy_u
                 app.logger.warning("explorer-image %s: %s %s", source, type(exc).__name__, getattr(exc, "code", ""))
                 return []
 
-        # 1. Photos de l'article Wikipédia du lieu (nom complet, puis nom court).
+        place = places_by_name.get(str(title or "").casefold())
+        # 1. Photos de l'article Wikipédia du lieu (nom complet, nom court, puis article cité dans ses sources).
         if title and fetch_article_images:
-            for article in article_titles(title, region_names):
+            articles = article_titles(title, region_names) + (source_article_titles(place, region_names) if place else [])
+            for article in dict.fromkeys(articles):
                 images = _try("article", fetch_article_images, article)
                 if images:
                     return images, IMAGE_CACHE_TTL
         # 2. Recherche Commons : la requête demandée, puis les autres requêtes
         #    prévues pour ce lieu dans la base, puis « <nom> Sénégal ».
-        place = places_by_name.get(str(title or "").casefold())
         queries = [query]
         if place:
             queries += [str(q) for q in place.get("image_queries") or [] if q]
@@ -166,6 +217,12 @@ def register_explorer_routes(app, knowledge, fetch_commons_images, image_proxy_u
             if blocked is not None:
                 return blocked
         images, ttl = find_images(query, title)
+        if images:
+            keep_reserve(query, title, images)
+        elif ttl == ERROR_CACHE_TTL:
+            images = reserve_images(query, title)
+            if images:
+                ttl = EMPTY_CACHE_TTL  # Wikimedia souffle un quart d'heure, puis on réessaie.
         store_images(cache_name, images, ttl)
         return jsonify({"images": sized(images)})
 

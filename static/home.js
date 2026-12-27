@@ -1073,8 +1073,7 @@ document.querySelectorAll('.audience-btn').forEach(btn=>btn.addEventListener('cl
 function themeInit(){
   applyTheme();
   applyFete();
-  // Bascule jour/nuit automatique pendant que la page reste ouverte.
-  setInterval(()=>{if((document.body.dataset.themeMode||'auto')==='auto')applyTheme();},5*60*1000);
+  window.addEventListener('teranga-theme-change',applyTheme);
 }
 
 function renderProjectTracking(container,project){
@@ -1743,9 +1742,8 @@ $('themeBtn').onclick=()=>{
   const order=['auto','light','dark'];
   const current=document.body.dataset.themeMode||'auto';
   const next=order[(order.indexOf(current)+1)%order.length];
-  LS.setItem('teranga-theme',next);
   if(window.terangaTheme)window.terangaTheme.saveMode(next);
-  applyTheme();
+  else{LS.setItem('teranga-theme',next);applyTheme();}
 };
 input.addEventListener('keydown',e=>{if(e.key==='Enter'&&!e.shiftKey){e.preventDefault();ask();}});
 let countRaf=0;
@@ -2344,9 +2342,9 @@ if(urlQuestion&&/^[a-z0-9-]{2,40}$/.test(urlHote)){input.value='';const hi=$('he
       titre:'Que veux-tu savoir sur le Sénégal ?', plus:'Autres idées de questions',
       idees:[
         ['Créer mon CV','Comment faire mon premier CV ?'],
-        ['Parler wolof','Comment saluer quelqu’un en wolof ?'],
+        ['Écrire ma lettre de motivation','Comment rédiger ma lettre de motivation ?'],
         ['Aller à Gorée','Où prendre la chaloupe pour Gorée ?'],
-        ['Lettre de motivation','Comment rédiger ma lettre de motivation ?'],
+        ['Préparer mon entretien','Comment préparer mon entretien d’embauche ?'],
         ['Apprendre à compter','Comment compter de un à dix en wolof ?'],
         ['Se déplacer à Dakar','Comment préparer mon trajet à Dakar ?']
       ]
@@ -2355,9 +2353,9 @@ if(urlQuestion&&/^[a-z0-9-]{2,40}$/.test(urlHote)){input.value='';const hi=$('he
       titre:'What would you like to know about Senegal?', plus:'More question ideas',
       idees:[
         ['Create my CV','How do I write my first CV?'],
-        ['Speak Wolof','How do I greet someone in Wolof?'],
+        ['Write my cover letter','How do I write a cover letter?'],
         ['Visit Gorée','Where can I take the ferry to Gorée?'],
-        ['Cover letter','How do I write a cover letter?'],
+        ['Prepare for an interview','How do I prepare for a job interview?'],
         ['Learn to count','How do I count from one to ten in Wolof?'],
         ['Getting around Dakar','How do I plan my journey in Dakar?']
       ]
@@ -2366,9 +2364,9 @@ if(urlQuestion&&/^[a-z0-9-]{2,40}$/.test(urlHote)){input.value='';const hi=$('he
       titre:'Lan nga bëgg a xam ci Senegaal ?', plus:'Yeneen laaj',
       idees:[
         ['Def sama CV','Naka laay defe sama CV bu njëkk ?'],
-        ['Làkk wolof','Naka lañuy nuyoo ci wolof ?'],
-        ['Dem Gore','Fan laay jële gaalu Gore ?'],
         ['Bataaxalu liggéey','Naka laay binde bataaxalu ñaan liggéey ?'],
+        ['Dem Gore','Fan laay jële gaalu Gore ?'],
+        ['Waajal sama entretien','Naka laay waajale sama entretien bu liggéey ?'],
         ['Jàng waññ','Naka lañuy waññe benn ba fukk ci wolof ?'],
         ['Doxantu ci Ndakaaru','Naka laay waajale sama tukki ci Ndakaaru ?']
       ]

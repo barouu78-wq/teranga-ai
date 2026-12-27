@@ -1,6 +1,6 @@
 // Thème du site, partagé par l'accueil et toutes les pages.
 // Mode « auto » (par défaut) : jour = « Vert Sénégal », nuit (18 h–6 h,
-// heure du visiteur) = « Nuit verte ». Le visiteur peut forcer clair/sombre.
+// heure du visiteur) = « Nuit verte ». Un choix manuel vaut jusqu'à la prochaine bascule.
 // Les grandes fêtes ajoutent une touche (data-fete) sans changer la base.
 (function(){
   var KEY='teranga-theme';
@@ -21,11 +21,34 @@
       localStorage.setItem(VERSION_KEY,VERSION);
     }
   }catch(e){}
+  var UNTIL=KEY+'-until';
+  function nextSwitch(now){
+    var next=new Date(now.getTime()), hour=now.getHours();
+    next.setHours(hour<6 ? 6 : hour<18 ? 18 : 30,0,0,0);
+    return next.getTime();
+  }
   function readMode(){
-    try{var v=localStorage.getItem(KEY);if(v==='light'||v==='dark'||v==='auto')return v;}catch(e){}
+    try{
+      var v=localStorage.getItem(KEY);
+      if(v==='light'||v==='dark'){
+        var until=Number(localStorage.getItem(UNTIL));
+        // Les choix enregistrés avant cette version n'avaient pas de date de fin.
+        if(!until){localStorage.setItem(UNTIL,String(nextSwitch(new Date())));return v;}
+        if(Date.now()<until)return v;
+        localStorage.removeItem(KEY);
+        localStorage.removeItem(UNTIL);
+      }
+    }catch(e){}
     return 'auto';
   }
-  function saveMode(mode){try{localStorage.setItem(KEY,mode);}catch(e){}}
+  function saveMode(mode){
+    try{
+      if(mode==='auto')localStorage.removeItem(UNTIL);
+      else localStorage.setItem(UNTIL,String(nextSwitch(new Date())));
+      localStorage.setItem(KEY,mode);
+    }catch(e){}
+    refresh();
+  }
   function isNight(date){var h=(date||new Date()).getHours();return h>=18||h<6;}
   function resolve(mode,date){return mode==='dark'||(mode==='auto'&&isNight(date))?'dark':'light';}
   // Fête mal saisie (nombre manquant ou faux) : jamais affichée, plutôt qu'une fête qui ne finit pas.
@@ -59,7 +82,18 @@
     return {mode:mode,theme:theme};
   }
   window.terangaTheme={readMode:readMode,saveMode:saveMode,resolve:resolve,isNight:isNight,fete:fete,range:range,apply:apply};
-  apply();
-  // Passage automatique jour/nuit sans recharger la page.
-  setInterval(function(){if(readMode()==='auto')apply();},5*60*1000);
+  var timer;
+  function refresh(){
+    clearTimeout(timer);
+    var state=apply();
+    window.dispatchEvent(new CustomEvent('teranga-theme-change',{detail:state}));
+    var now=new Date();
+    timer=setTimeout(refresh,nextSwitch(now)-now.getTime());
+  }
+  refresh();
+  window.addEventListener('pageshow',refresh);
+  document.addEventListener('visibilitychange',function(){if(!document.hidden)refresh();});
+  window.addEventListener('storage',function(e){
+    if(e.key===KEY||e.key===UNTIL||e.key===null)refresh();
+  });
 })();

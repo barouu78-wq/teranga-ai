@@ -27,3 +27,18 @@ Pour une page précise, la marque se met de la même façon : `https://teranga-a
 - Un même visiteur ne peut pas gonfler les chiffres : au plus 6 visites comptées par minute et 60 par heure.
 - Le lien sans marque (`https://teranga-ai.fr`) marche toujours, mais sa visite n'est attribuée à aucun réseau.
 - Sur TikTok, le lien écrit dans la légende d'une vidéo n'est en général pas cliquable : c'est le lien de la bio qui compte.
+
+## Arrivées depuis un autre site (sans lien marqué)
+
+Depuis le 3 décembre 2026, la même page `/stats-partenaires` a une ligne « Arrivées depuis un autre site » : un
+visiteur qui ouvre une page du site en venant de Google, Bing, ChatGPT, Gemini, Perplexity, Facebook, Instagram,
+TikTok, YouTube, LinkedIn, X… est compté par provenance. Tout autre site compte « autre-site », sans garder son nom.
+Les ouvertures de l'appli Android ont leur ligne « appli-android ».
+
+- Même règles que les liens marqués : ni cookie, ni adresse IP, ni outil extérieur, seulement un vrai navigateur, et
+  au plus 6 arrivées comptées par minute pour un même visiteur.
+- Seule l'arrivée compte : passer d'une page du site à une autre ne compte pas.
+- Une adresse tapée à la main ou un favori n'ont pas de provenance : ils ne sont pas comptés ici.
+- Un lien marqué (`?utm_source=tiktok`) n'est compté qu'une fois, dans « Visites venues des réseaux ».
+- Quelques anciens navigateurs n'envoient pas l'information « ouverture d'une page » : leurs arrivées ne sont pas
+  comptées (le chiffre est donc un minimum).

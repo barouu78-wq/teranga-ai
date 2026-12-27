@@ -54,10 +54,17 @@ un contrôle qui n'a pas tourné.
 | `data/partners.json` | Adresses partenaires (toujours affichées « Partenaire ») |
 | `docs/` | Guides pour le propriétaire (monétisation, partenaires, Google Play, IA de secours, hébergement : `INFRASTRUCTURE.md`) |
 
-## Skills du projet (`.claude/skills/`)
+## Skills du projet
+
+Les guides communs sont dans `.claude/skills/`. Dans Codex, utiliser aussi
+`.agents/skills/astra-orchestrator/SKILL.md` pour les tâches complexes. Astra coordonne
+au maximum deux sous-agents simultanés. Les règles de ce dépôt restent prioritaires.
+Le profil est adapté de [donvito](https://github.com/donvito/codex-astra-luna-orchestrator/tree/f5efba0f957a1e3f0671e629ccc2c655725a7e7b/profiles/pro-max-2-subagents)
+sous licence Apache 2.0 (`.agents/skills/astra-orchestrator/LICENSE`).
 
 | Skill | Quand l'utiliser |
 |---|---|
+| `astra-orchestrator` | Codex uniquement, coordination des tâches complexes avec Luna et relecture par Astra |
 | `preparer-une-pr` | avant chaque commit, PR ou fusion ; mises à jour Dependabot |
 | `ajouter-des-reperes` | nouveau sujet de repères pratiques vérifiés |
 | `ajouter-un-lieu` | nouveau lieu sourcé dans la base |

@@ -7,7 +7,7 @@ from pathlib import Path
 
 from flask import Response, jsonify, request
 
-from services.assets import ICON_SVG, OG_SVG, build_og_png
+from services.assets import ICON_SVG, OG_SVG
 from services.discover import pick_two, tiles_html
 from services.site_layout import asset_url, HEAD_ASSETS, site_footer, site_header
 
@@ -50,7 +50,6 @@ def register_system_routes(app, deps):
     csrf_cookie = deps["csrf_cookie"]
     home_html = deps["home_html"]
     site_url = deps["site_url"]
-    build_icon_png = deps["build_icon_png"]
     discover_places = deps.get("discover_places") or []
     redis_client = deps.get("redis_client")
     redis_configured = deps.get("redis_configured", redis_client is not None)
@@ -75,9 +74,12 @@ def register_system_routes(app, deps):
 
     # Images partagées (aperçus WhatsApp/Facebook, favicon) : référencées par
     # toutes les pages, elles doivent toujours répondre.
+    # Fichiers dessinés par scripts/images_site.py : la production n'a pas besoin de Pillow.
+    images_dir = Path(__file__).resolve().parents[1] / "static" / "images"
+
     @lru_cache(maxsize=4)
-    def cached_png(kind):
-        return build_og_png() if kind == "og" else build_icon_png(int(kind))
+    def cached_png(name):
+        return (images_dir / f"{name}.png").read_bytes()
 
     @app.get("/icon.svg")
     def icon_svg_route():
@@ -98,21 +100,21 @@ def register_system_routes(app, deps):
     @app.get("/favicon.ico")
     def favicon():
         try:
-            return Response(cached_png("48"), mimetype="image/png", headers={"Cache-Control": "public, max-age=86400"})
+            return Response(cached_png("icon-48"), mimetype="image/png", headers={"Cache-Control": "public, max-age=86400"})
         except Exception:
             return icon_svg_route()
 
     @app.get("/icon-192.png")
     def icon_192():
         try:
-            return Response(cached_png("192"), mimetype="image/png", headers={"Cache-Control": "public, max-age=86400"})
+            return Response(cached_png("icon-192"), mimetype="image/png", headers={"Cache-Control": "public, max-age=86400"})
         except Exception:
             return icon_svg_route()
 
     @app.get("/icon-512.png")
     def icon_512():
         try:
-            return Response(cached_png("512"), mimetype="image/png", headers={"Cache-Control": "public, max-age=86400"})
+            return Response(cached_png("icon-512"), mimetype="image/png", headers={"Cache-Control": "public, max-age=86400"})
         except Exception:
             return icon_svg_route()
 

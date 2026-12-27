@@ -187,8 +187,14 @@ def page_lettre(site_url: str) -> str:
 <section id="lmResultat" class="cv-resultat" hidden aria-labelledby="lmResultatTitre">
 <h2 id="lmResultatTitre">Ta lettre est prête</h2>
 <p class="cv-alerte" id="lmAlerte" hidden></p>
+<div class="cv-modeles" id="lmModeles" role="group" aria-label="Présentation de la lettre">
+<button type="button" class="cv-modele" data-modele="sobre" aria-pressed="true"><span class="cv-pastille" aria-hidden="true"></span>Sobre</button>
+<button type="button" class="cv-modele" data-modele="campus" aria-pressed="false"><span class="cv-pastille" aria-hidden="true"></span>Campus</button>
+<button type="button" class="cv-modele" data-modele="parcours" aria-pressed="false"><span class="cv-pastille" aria-hidden="true"></span>Parcours</button>
+<button type="button" class="cv-modele" data-modele="signature" aria-pressed="false"><span class="cv-pastille" aria-hidden="true"></span>Signature</button>
+</div>
 <article id="cvLettre" class="cv-lettre" aria-label="Lettre de motivation"><div id="lmTexte" class="cv-lettre-texte" contenteditable="true" spellcheck="true" data-champ="lettre"></div></article>
-<p class="cv-aide">Tu peux corriger le texte directement dans la lettre.</p>
+<p class="cv-aide">Corrige le texte directement dans la lettre. Tu peux changer de présentation sans perdre tes corrections.</p>
 <div class="cv-actions"><button type="button" class="cv-bouton cv-principal" id="lmPdf">Télécharger en PDF</button>
 <button type="button" class="cv-bouton" id="lmCopier">Copier le texte</button>
 <button type="button" class="cv-bouton" id="lmRecommencer">Recommencer</button></div>

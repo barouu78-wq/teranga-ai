@@ -1,4 +1,4 @@
-// Mon CV (Teranga Emploi) : envoie le CV ou le parcours à /api/cv, affiche le CV rendu dans un des neuf modèles
+// Mon CV (Teranga Emploi) : envoie le CV ou le parcours à /api/cv, affiche le CV rendu dans le modèle choisi
 // (MODELES suit les boutons de services/cv.py),
 // le laisse corriger, et l'enregistre en PDF par l'impression du navigateur. Le CV créé reste dans ce navigateur
 // (localStorage) : le serveur ne garde rien. Tout le texte venu de l'IA passe par textContent, jamais par innerHTML.
@@ -7,7 +7,13 @@
   const $=id=>document.getElementById(id);
   const CLE='teranga-cv',MAX=2*1024*1024;
   const DOCX='application/vnd.openxmlformats-officedocument.wordprocessingml.document';
-  const MODELES=['sobre','moderne','teranga','classique','minimal','creatif','ocean','baobab','elegant','passe-partout','compact','sahel'];
+  const MODELES=['sobre','campus','parcours','signature','moderne','teranga','classique','minimal','creatif','ocean','baobab','elegant','passe-partout','compact','sahel'];
+  const conseils={
+    compact:'Compact utilise toute la largeur de la page pour laisser plus de place à tes expériences.',
+    campus:'Campus place la formation avant les expériences. Utile pour un stage ou un premier emploi.',
+    parcours:'Parcours relie les dates et les postes pour montrer ton évolution.',
+    signature:'Signature associe tes initiales et une typographie classique pour un envoi par e-mail ou sur papier.'
+  };
   const ERREUR='Le CV n’a pas pu être créé. Réessaie dans un moment.';
   const AIDE_PARCOURS='Écris une ou deux phrases : tes études, puis un travail, un stage ou un petit job. Les boutons sous la case t’aident à commencer.';
   let piece=null,cv=null,modele='sobre';
@@ -128,8 +134,10 @@
     }
     tete.append(mono,ident);
     if(cv.profil)section(corps,'Profil','profil').appendChild(champ('p','cv-texte',cv.profil,'profil'));
+    let experience;
     if(cv.experiences&&cv.experiences.length){
       const s=section(corps,'Expérience','experience'),frise=el('div','cv-frise');
+      experience=s;
       cv.experiences.forEach((x,i)=>{
         const bloc=el('div','cv-bloc');
         const quand=[x.dates,x.lieu].filter(Boolean).join(' · ');
@@ -146,6 +154,7 @@
     }
     if(cv.formations&&cv.formations.length){
       const s=section(corps,'Formation','formation'),frise=el('div','cv-frise');
+      if(modele==='campus'&&experience)experience.before(s);
       cv.formations.forEach((x,i)=>{
         const bloc=el('div','cv-bloc');
         if(x.dates)bloc.appendChild(el('p','cv-quand',x.dates));
@@ -163,12 +172,21 @@
     f.append(tete,corps);
     if(cote.childNodes.length)f.appendChild(cote);
   }
+  function parcoursLong(){
+    const postes=cv.experiences||[],formations=cv.formations||[];
+    return postes.length>=4||postes.length+formations.length>=7||
+      postes.reduce((n,x)=>n+(x.taches||[]).length,0)>=12;
+  }
   function rendre(){
     dessiner($('cvFeuille'),cv,modele,true);
     liste('cvVerifier',cv.a_verifier);
     liste('cvManque',cv.manque);
     const alerte=$('cvAlerte');alerte.textContent=cv.alerte||'';alerte.hidden=!cv.alerte;
     const lettre=$('cvLettre');lettre.replaceChildren();
+    lettre.dataset.style=modele;
+    $('cvStyleConseil').textContent=modele!=='compact'&&parcoursLong()
+      ?'Pour raccourcir ton CV sans supprimer de texte, choisis Compact.'
+      :conseils[modele]||conseilInitial;
     $('cvLettreBloc').hidden=!cv.lettre;
     if(cv.lettre)lettre.appendChild(champModifiable('div','cv-lettre-texte',cv.lettre,'lettre'));
     document.querySelectorAll('.cv-modele').forEach(b=>b.setAttribute('aria-pressed',String(b.dataset.modele===modele)));
@@ -243,7 +261,10 @@
       // « csrf » du serveur n'est jamais affiché (relecture du 29/11/2026).
       if(r.status===403&&d.error==='csrf'){r=await envoyer();d=await r.json().catch(()=>({}));}
       if(!r.ok||!d.cv){erreur(d.error&&d.error!=='csrf'?d.error:ERREUR);return;}
-      cv=d.cv;garder();afficher();
+      cv=d.cv;
+      // Respecter un choix dans l’exemple et ne jamais remplacer le modèle d’un CV enregistré.
+      modele=choix.value||(parcoursLong()?'compact':'sobre');
+      garder();afficher();
       // Conversion « cv » de Google Ads : envoyée seulement après « Accepter », une fois par session (google-ads-consent.js).
       if(window.terangaAdsConversion)window.terangaAdsConversion('cv');
     }catch(_){erreur(ERREUR);}
@@ -252,12 +273,13 @@
 
   // Réduction qui fait tenir le CV sur une page A4 (largeur et hauteur utiles avec les marges de 14 mm de @page) :
   // mesurée sur une copie hors écran, à la largeur imprimée, sans descendre sous 0,6 (texte encore lisible ; un CV de 5 expériences et 12 compétences en a besoin, vu le 24 novembre 2026). Plus long : deux pages.
-  // Hauteur visée : 90 % de la page, marge pour Safari sur iPhone (vu le 24 novembre 2026 : quelques lignes en page 2
-  // alors que Chromium tenait sur une page).
-  const A4_LARGEUR=688,A4_HAUTEUR=900;
+  // Marge pour Safari sur iPhone, qui imprime plus long que Chromium (vu le 24 novembre 2026 : quelques lignes en page 2).
+  // 20 décembre 2026 (iPhone, Moderne) : à 88 %, une rubrique entière (Formation) partait encore en page 2. Cible : ~80 %
+  // de la hauteur utile (A4_CIBLE) ; un CV qui n'y arrive pas à 0,6 garde 0,6 s'il tient dans l'ancienne limite (A4_HAUTEUR).
+  const A4_LARGEUR=688,A4_CIBLE=820,A4_HAUTEUR=900;
   function echelleUnePage(){
     const boite=document.createElement('div');
-    boite.className='cv-resultat';
+    boite.className='cv-resultat cv-mesure';
     boite.setAttribute('aria-hidden','true');
     boite.style.cssText='position:absolute;left:-10000px;top:0;width:'+A4_LARGEUR+'px;margin:0;visibility:hidden';
     const copie=$('cvFeuille').cloneNode(true);
@@ -265,7 +287,7 @@
     boite.appendChild(copie);
     document.body.appendChild(boite);
     let echelle=1;
-    while(echelle>0.6&&boite.getBoundingClientRect().height>A4_HAUTEUR){
+    while(echelle>0.6&&boite.getBoundingClientRect().height>A4_CIBLE){
       echelle=Math.round((echelle-0.05)*100)/100;
       copie.style.zoom=echelle;
     }
@@ -275,13 +297,27 @@
   }
 
   function imprimer(classe){
+    if(document.body.matches('.imprime-cv,.imprime-lettre'))return;
     const feuille=$('cvFeuille');
     if(classe==='imprime-cv')feuille.style.setProperty('--cv-echelle',String(echelleUnePage()));
     document.body.classList.add(classe);
-    const fin=()=>{document.body.classList.remove(classe);feuille.style.removeProperty('--cv-echelle');window.removeEventListener('afterprint',fin);};
+    const impression=window.matchMedia('print');
+    const fin=()=>{
+      document.body.classList.remove(classe);
+      feuille.style.removeProperty('--cv-echelle');
+      window.removeEventListener('afterprint',fin);
+      impression.removeEventListener('change',retour);
+      document.removeEventListener('pointerdown',retour,true);
+      document.removeEventListener('keydown',retour,true);
+    };
+    const retour=()=>{if(!impression.matches)fin();};
     window.addEventListener('afterprint',fin);
-    window.print();
-    setTimeout(fin,1000);  // navigateurs sans « afterprint »
+    impression.addEventListener('change',retour);
+    // Sans afterprint, attendre la prochaine interaction avec la page.
+    // Sur mobile, print() peut rendre la main avant même l’ouverture de l’aperçu.
+    document.addEventListener('pointerdown',retour,true);
+    document.addEventListener('keydown',retour,true);
+    try{window.print();}catch(err){fin();throw err;}
   }
 
   // --- Branchements ---
@@ -300,8 +336,15 @@
     const file=e.target.files&&e.target.files[0];
     piece=null;$('cvFichierEtat').textContent='';erreur('');
     if(!file)return;
-    try{piece=await lirePiece(file);$('cvFichierEtat').textContent='Fichier prêt : '+piece.nom;}
-    catch(err){e.target.value='';etape('fichier-refuse');erreur(err&&err.message?err.message:'Fichier illisible. Choisis-le de nouveau.');}
+    // Une photo peut finir sa conversion après un changement de fichier ou une remise à zéro.
+    try{
+      const resultat=await lirePiece(file);
+      if(e.target.files[0]!==file)return;
+      piece=resultat;$('cvFichierEtat').textContent='Fichier prêt : '+piece.nom;
+    }catch(err){
+      if(e.target.files[0]!==file)return;
+      e.target.value='';etape('fichier-refuse');erreur(err&&err.message?err.message:'Fichier illisible. Choisis-le de nouveau.');
+    }
   });
   $('cvForm').addEventListener('submit',creer);
   // Débuts de phrase (journaux des 27 et 28 novembre 2026 : quatre personnes arrêtées par « parcours trop court », aucune
@@ -332,6 +375,7 @@
   $('cvLettrePdf').addEventListener('click',()=>imprimer('imprime-lettre'));
   $('cvRecommencer').addEventListener('click',()=>{
     cv=null;piece=null;oublier();
+    modele=choix.value||'sobre';
     $('cvResultat').hidden=true;$('cvForm').hidden=false;$('cvExemple').hidden=false;$('cvAller').hidden=false;$('cvForm').reset();
     $('cvBlocFichier').hidden=true;$('cvBlocParcours').hidden=false;$('cvFichierEtat').textContent='';
     preremplirPoste();  // reset() vient de vider le poste venu de la page des offres (relecture Codex de #710)
@@ -343,6 +387,20 @@
     try{const p=(new URLSearchParams(location.search).get('poste')||'').trim().slice(0,120);if(p&&!$('cvPoste').value)$('cvPoste').value=p;}catch(_){}
   }
   preremplirPoste();
+  const conseilInitial=$('cvStyleConseil').textContent;
+  const choix=$('cvApercuModele'),agrandir=$('cvAgrandir');
+  document.querySelectorAll('.cv-modele').forEach(b=>choix.add(new Option(b.textContent.trim(),b.dataset.modele)));
+  choix.addEventListener('change',()=>{
+    if(!MODELES.includes(choix.value))return;
+    modele=choix.value;
+    dessiner($('cvExempleFeuille'),EXEMPLE,modele,false);
+    $('cvConseil').textContent=conseils[modele]||conseilInitial;
+  });
+  agrandir.addEventListener('click',()=>{
+    const ouvert=$('cvExempleFeuille').parentElement.classList.toggle('deplie');
+    agrandir.setAttribute('aria-expanded',String(ouvert));
+    agrandir.textContent=ouvert?'Réduire':'Voir en entier';
+  });
   dessiner($('cvExempleFeuille'),EXEMPLE,'teranga',false);
   // Un CV déjà créé sur ce téléphone revient tel quel.
   const garde=relire();

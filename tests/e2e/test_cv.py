@@ -8,6 +8,8 @@ interprété comme du HTML.
 import json
 import re
 
+import pytest
+
 CV = {
     "nom": "Awa Ndiaye", "titre": "Comptable", "ville": "Dakar", "telephone": "", "email": "",
     "profil": "Comptable avec trois ans d'expérience.",
@@ -29,6 +31,35 @@ def ouvrir(page, base_url, envois):
     page.route(f"{base_url}/api/cv", repondre)
     page.add_init_script("window.__imprime = 0; window.print = () => { window.__imprime += 1; };")
     page.goto(base_url + "/cv")
+
+
+def test_comparer_les_modeles_puis_garder_ses_corrections(page, base_url):
+    envois = []
+    ouvrir(page, base_url, envois)
+    choix = page.locator("#cvApercuModele")
+    assert page.locator("#cvApercuModele option[value]:not([value=''])").count() == 15
+    choix.select_option("campus", timeout=2500)
+    assert page.locator("#cvExempleFeuille.campus").is_visible()
+    page.locator("#cvAgrandir").click()
+    assert page.locator("#cvAgrandir").get_attribute("aria-expanded") == "true"
+    assert not envois and not page.evaluate("localStorage.getItem('teranga-cv')")
+    page.fill("#cvParcours", "BTS comptabilité en 2023, puis trois ans d'aide-comptable à Dakar.")
+    page.get_by_role("button", name="Créer mon CV").click()
+    page.locator("#cvFeuille.campus").wait_for(timeout=5000)
+    titres = page.locator("#cvFeuille .cv-rubrique").all_text_contents()
+    assert titres.index("Formation") < titres.index("Expérience")
+    page.locator("#cvFeuille .cv-nom").fill("Awa Diop")
+    for modele in ("parcours", "signature", "campus"):
+        page.locator(f'.cv-modele[data-modele="{modele}"]').click()
+        assert page.locator("#cvFeuille .cv-nom").inner_text() == "Awa Diop"
+        assert page.locator("#cvLettre").get_attribute("data-style") == modele
+        assert page.evaluate("document.documentElement.scrollWidth <= innerWidth")
+        page.evaluate("document.body.classList.add('imprime-cv')")
+        assert pages_pdf(page) == 1
+        page.evaluate("document.body.classList.remove('imprime-cv')")
+    page.reload()
+    assert page.locator("#cvFeuille.campus .cv-nom").inner_text() == "Awa Diop"
+    assert len(envois) == 1 and not page.errors
 
 
 def test_un_parcours_devient_un_cv_modifiable_garde_sur_le_telephone(page, base_url):
@@ -82,6 +113,35 @@ def test_un_cv_en_pdf_part_avec_le_poste_et_recommencer_efface_tout(page, base_u
     assert page.locator("#cvResultat").is_hidden() and page.locator("#cvForm").is_visible()
     page.reload()
     assert page.locator("#cvResultat").is_hidden()
+
+
+@pytest.mark.parametrize("echec", [False, True])
+def test_seul_le_dernier_fichier_choisi_peut_partir(page, base_url, echec):
+    envois = []
+    ouvrir(page, base_url, envois)
+    page.get_by_text("J’ai déjà un CV").click()
+    # La première lecture finit après la seconde, avec ou sans erreur.
+    page.evaluate("""() => {
+      const lire = FileReader.prototype.readAsDataURL;
+      FileReader.prototype.readAsDataURL = function(blob) {
+        if (blob.name === 'ancien.pdf') {
+          window.finLecture = erreur => {
+            if (erreur) this.onerror();
+            else { Object.defineProperty(this, 'result', {value:'data:application/pdf;base64,QQ=='}); this.onload(); }
+          };
+        } else lire.call(this, blob);
+      };
+    }""")
+    for nom in ("ancien.pdf", "nouveau.pdf"):
+        page.set_input_files("#cvFichier", {"name": nom, "mimeType": "application/pdf", "buffer": b"B"})
+    page.get_by_text("Fichier prêt : nouveau.pdf").wait_for()
+    page.evaluate("erreur => window.finLecture(erreur)", echec)
+    assert page.locator("#cvFichier").evaluate("el => el.files[0]?.name") == "nouveau.pdf"
+    assert page.locator("#cvFichierEtat").inner_text() == "Fichier prêt : nouveau.pdf"
+    page.get_by_role("button", name="Créer mon CV").click()
+    page.get_by_role("heading", name="Ton CV est prêt").wait_for()
+    assert [e["fichier"] for e in envois] == [{"nom": "nouveau.pdf", "type": "application/pdf", "donnees": "Qg=="}]
+    assert not page.errors
 
 
 def test_sans_cv_ni_parcours_rien_ne_part(page, base_url):
@@ -171,10 +231,12 @@ def test_un_cv_un_peu_long_tient_sur_une_page_a4(page, base_url):
     page.get_by_role("button", name="Télécharger en PDF").click()
     echelle = page.evaluate("window.__echelle")
     assert echelle and 0.6 <= float(echelle) < 1  # cible 90 % de la page (marge Safari, 24 novembre 2026)
-    # window.print est simulé : on attend la fin du mode impression, puis on le remet à la main pour le PDF.
+    # Simuler aussi la fermeture de l'aperçu, puis rétablir le mode impression pour le PDF.
     # Import ici : le job pytest du CI n'installe pas Playwright, il doit pouvoir lire ce fichier et l'ignorer.
     from playwright.sync_api import expect
 
+    expect(page.locator("body")).to_have_class(re.compile("imprime-cv"))
+    page.evaluate("window.dispatchEvent(new Event('afterprint'))")
     expect(page.locator("body")).not_to_have_class(re.compile("imprime-cv"))
     page.emulate_media(media="print")
     page.evaluate("document.body.classList.add('imprime-cv')")
@@ -209,6 +271,9 @@ def test_un_cv_tres_long_tient_aussi_sur_une_page(page, base_url):
     assert echelle and 0.6 <= float(echelle) < 0.8, echelle
     from playwright.sync_api import expect
 
+    # Certains navigateurs ne signalent pas la fermeture de l'aperçu.
+    expect(page.locator("body")).to_have_class(re.compile("imprime-cv"))
+    page.keyboard.press("Tab")
     expect(page.locator("body")).not_to_have_class(re.compile("imprime-cv"))
     page.emulate_media(media="print")
     page.evaluate("document.body.classList.add('imprime-cv')")
@@ -238,6 +303,133 @@ def test_le_pdf_garde_une_marge_pour_safari(page, base_url):
         copie.style.zoom = z; boite.appendChild(copie); document.body.appendChild(boite);
         const h = boite.getBoundingClientRect().height; boite.remove(); return h; }""", echelle)
     assert hauteur <= 900, (echelle, hauteur)
+
+
+# CV du propriétaire (20 décembre 2026, modèle Moderne, iPhone) : réduit à 70 %, il prenait 880 px sur ~1 017 et la
+# rubrique Formation, qui ne se coupe pas, partait entière en page 2 avec un morceau de la colonne. Coordonnées fictives.
+CV_IPHONE = dict(
+    CV, nom="Prénom NOM", titre="Vendeur", ville="Mantes-la-Ville",
+    profil=("Vendeur en formation BTS Management commercial opérationnel en alternance (2023-2025). Plus de cinq ans en "
+            "libre-service chez Action, après des missions intérim comme conseiller à la vente chez LIDL. Accueille, "
+            "conseille et fidélise les clients, tient les rayons et gère les stocks."),
+    experiences=[
+        {"poste": "Conseiller à la vente (10 missions d'intérim)", "employeur": "LIDL, via ADECCO",
+         "lieu": "Mantes-la-Jolie (78), sur différents sites du département", "dates": "Depuis juin 2017",
+         "taches": ["Accueillait la clientèle et travaillait à la fidélisation des clients.",
+                    "Mettait les produits en rayon et valorisait les têtes de gondoles.",
+                    "Réceptionnait les marchandises et vérifiait les arrivages.",
+                    "Préparait les commandes, gérait les stocks et rangeait les produits.",
+                    "Travaillait dans une équipe de 7 salariés."]},
+        {"poste": "Employé libre-service", "employeur": "Action", "lieu": "", "dates": "Mars 2019 – 2023",
+         "taches": ["Mettait en rayon, respectait l'emplacement des produits et étiquetait les ruptures.",
+                    "Accompagnait et conseillait les clients.", "Passait les commandes et assurait le réapprovisionnement.",
+                    "Réalisait les inventaires mensuels.", "Préparait les commandes clients.",
+                    "Vérifiait les prix et les promotions en cours."]},
+        {"poste": "Alternant, BTS Management commercial opérationnel", "employeur": "Entreprise", "lieu": "",
+         "dates": "2023 – 2025", "taches": []},
+        {"poste": "Stagiaire électrotechnicien (6 semaines)", "employeur": "Entreprise", "lieu": "Limay (78)",
+         "dates": "Oct 2015",
+         "taches": ["Entretenait, dépannait et réparait des installations, au sein d'une équipe de techniciens.",
+                    "Installait des canalisations électriques et posait des réseaux de câbles.",
+                    "Raccordait des équipements industriels et informatiques.", "Effectuait les essais et les réglages."]},
+        {"poste": "Stagiaire électricien", "employeur": "Entreprise", "lieu": "Magnanville (78)", "dates": "Oct 2014",
+         "taches": ["Posait des appareillages.", "Tirait des câbles.", "Contrôlait les installations."]},
+    ],
+    formations=[
+        {"diplome": "BTS Management commercial opérationnel (alternance)", "etablissement": "CFA", "dates": "2023 – 2025"},
+        {"diplome": "Bac Pro ELEEC (Électrotechnique, Énergie, Équipements Communicants)",
+         "etablissement": "Lycée, Les Mureaux (78)", "dates": "2015 – 2017"},
+        {"diplome": "BEP", "etablissement": "Lycée, Les Mureaux (78)", "dates": "2014 – 2015"},
+        {"diplome": "CAP Maintenance de bâtiments de collectivités (MBC)", "etablissement": "Lycée (78)",
+         "dates": "2010 – 2014"},
+    ],
+    competences=["Accueil et conseil client", "Fidélisation de la clientèle", "Mise en rayon et valorisation des produits",
+                 "Gestion des stocks et inventaires", "Préparation de commandes", "Contrôle des prix et des promotions",
+                 "Word", "Excel", "PowerPoint", "AutoCAD"],
+    langues=["Français", "Pulaar", "Anglais : correct"],
+)
+
+
+def test_un_cv_d_iphone_garde_une_marge_de_20_pour_cent(page, base_url):
+    """Safari sur iPhone imprime plus long que Chromium : le CV réduit vise environ 80 % de la hauteur utile A4."""
+    page.set_viewport_size({"width": 390, "height": 844})
+    page.add_init_script("localStorage.setItem('teranga-cv', %s);"
+                         "window.print = () => { window.__echelle = getComputedStyle(document.getElementById('cvFeuille'))"
+                         ".getPropertyValue('--cv-echelle').trim(); };"
+                         % json.dumps(json.dumps({"cv": CV_IPHONE, "modele": "moderne"})))
+    page.goto(base_url + "/cv")
+    page.get_by_role("button", name="Télécharger en PDF").click()
+    page.wait_for_function("window.__echelle !== undefined")
+    echelle = float(page.evaluate("window.__echelle") or 1)
+    hauteur = page.evaluate("""(z) => {
+        const boite = document.createElement('div'); boite.className = 'cv-resultat';
+        boite.style.cssText = 'position:absolute;left:-10000px;top:0;width:688px;margin:0';
+        const copie = document.getElementById('cvFeuille').cloneNode(true); copie.removeAttribute('id');
+        copie.style.zoom = z; boite.appendChild(copie); document.body.appendChild(boite);
+        const h = boite.getBoundingClientRect().height; boite.remove(); return h; }""", echelle)
+    assert 0.6 <= echelle < 1 and hauteur <= 820, (echelle, hauteur)
+
+
+def test_cv_long_compact_par_defaut_ou_modele_choisi(page, base_url):
+    page.set_viewport_size({"width": 390, "height": 844})
+    page.route(f"{base_url}/api/cv", lambda route: route.fulfill(json={"cv": CV_IPHONE}))
+    page.goto(base_url + "/cv")
+    for choix in ("compact", "moderne"):
+        if choix == "moderne":
+            page.locator("#cvRecommencer").click()
+            page.select_option("#cvApercuModele", choix)
+        page.fill("#cvParcours", "Vendeur en alternance, expérience en magasin et BTS commerce.")
+        page.locator("#cvCreer").click()
+        feuille = page.locator("#cvFeuille")
+        feuille.wait_for()
+        assert choix in feuille.get_attribute("class").split()
+        assert page.locator('.cv-modele[aria-pressed="true"]').get_attribute("data-modele") == choix
+        assert feuille.locator(".cv-bloc").count() == 9
+        assert page.evaluate("document.documentElement.scrollWidth <= innerWidth")
+        page.reload()
+        assert choix in feuille.get_attribute("class").split()
+    # Un ancien CV avec le modèle Moderne peut passer à Compact sans relancer la création.
+    compact = page.get_by_role("button", name="Compact", exact=True)
+    assert compact.bounding_box()["x"] + compact.bounding_box()["width"] <= 390
+    compact.click()
+    assert "compact" in feuille.get_attribute("class").split()
+    assert not page.errors
+
+
+@pytest.mark.parametrize("modele", ["moderne", "compact"])
+def test_pdf_moderne_iphone_sans_animation_ni_coupure(page, base_url, modele):
+    """Le réglage de mouvement réduit ne doit pas retarder la mesure ni la mise à l’échelle."""
+    page.set_viewport_size({"width": 390, "height": 844})
+    page.emulate_media(reduced_motion="reduce")
+    cv = dict(CV_IPHONE, telephone="77 000 00 00", email="vendeur@example.org")
+    page.add_init_script(f"localStorage.setItem('teranga-cv', {json.dumps(json.dumps({'cv': cv, 'modele': modele}))});"
+                         "window.__impressions = 0; window.print = () => { window.__impressions++;"
+                         "window.__zoomCV = cvFeuille.style.getPropertyValue('--cv-echelle'); };")
+    page.goto(base_url + "/cv")
+    page.evaluate("document.fonts.ready.then(() => 1)")
+    page.clock.install()
+    page.locator("#cvPdf").click()
+    # Le navigateur peut tarder à signaler le début de l'impression.
+    page.clock.fast_forward(2500)
+    assert page.evaluate("document.body.classList.contains('imprime-cv')")
+    page.evaluate("document.getElementById('cvPdf').click()")
+    assert page.evaluate("window.__impressions") == 1
+    zoom = float(page.evaluate("window.__zoomCV"))
+    assert 0.6 <= zoom < 1
+    page.emulate_media(media="print")
+    page.set_viewport_size({"width": 635, "height": 1016})
+    # Une prévisualisation peut rester ouverte longtemps, surtout sur mobile.
+    page.clock.fast_forward(2500)
+    feuille = page.locator("#cvFeuille")
+    assert page.evaluate("document.body.classList.contains('imprime-cv')")
+    assert feuille.evaluate("el => Number(getComputedStyle(el).zoom)") == zoom
+    dernier = feuille.locator(".cv-bloc").last
+    assert "CAP Maintenance" in dernier.inner_text()
+    assert dernier.bounding_box()["y"] + dernier.bounding_box()["height"] <= 900
+    assert pages_pdf(page) == 1
+    page.evaluate("window.dispatchEvent(new Event('afterprint'))")
+    assert not page.evaluate("document.body.classList.contains('imprime-cv')")
+    assert not page.errors
 
 
 def test_la_lettre_seule_sort_sur_une_page(page, base_url):

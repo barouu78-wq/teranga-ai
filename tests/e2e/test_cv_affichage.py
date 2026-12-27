@@ -64,7 +64,7 @@ def test_sur_grand_ecran_tous_les_modeles_sont_visibles(page, base_url):
     _cv_pret(page, base_url, 1280)
     cadre = page.locator(".cv-modeles").bounding_box()
     boutons = page.locator(".cv-modeles .cv-modele")
-    assert boutons.count() == 12
+    assert boutons.count() == 15
     for i in range(boutons.count()):
         b = boutons.nth(i).bounding_box()
         assert b["x"] >= cadre["x"] - 1 and b["x"] + b["width"] <= cadre["x"] + cadre["width"] + 1, (i, b, cadre)

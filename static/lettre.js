@@ -159,6 +159,16 @@
     champ.focus();champ.setSelectionRange(champ.value.length,champ.value.length);erreur('');
   }));
   $('lmUtiliserCv').addEventListener('click',utiliserCv);
+  // Coller sans mise en forme ni lignes doublées. Les anciens navigateurs gardent le mode éditable.
+  try{$('lmTexte').contentEditable='plaintext-only';}catch(_){}
+  const styles=$('lmModeles').querySelectorAll('button');
+  function presenter(modele){
+    $('cvLettre').dataset.style=modele;
+    styles.forEach(b=>b.setAttribute('aria-pressed',String(b.dataset.modele===modele)));
+  }
+  styles.forEach(b=>b.addEventListener('click',()=>presenter(b.dataset.modele)));
+  const styleCv=lire(CLE_CV)?.modele;
+  presenter(Array.from(styles).some(b=>b.dataset.modele===styleCv)?styleCv:'sobre');
   $('lmCopier').addEventListener('click',async()=>{
     try{await navigator.clipboard.writeText($('lmTexte').innerText);$('lmCopie').textContent='Lettre copiée : colle-la dans ton e-mail ou ton message.';etape('lettre-copie');}
     catch(_){$('lmCopie').textContent='Copie impossible ici : sélectionne le texte de la lettre et copie-le.';}

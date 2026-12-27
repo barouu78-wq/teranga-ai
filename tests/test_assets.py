@@ -1,4 +1,5 @@
-from services.assets import ICON_SVG, OG_SVG, build_icon_png, build_og_png
+from scripts.images_site import DOSSIER, TAILLES_ICONES, build_icon_png, build_og_png
+from services.assets import ICON_SVG, OG_SVG
 
 
 def test_svg_assets_are_self_contained():
@@ -43,3 +44,16 @@ def test_shared_images_referenced_by_pages_are_served():
         assert response.status_code == 200, path
         assert response.mimetype == mimetype
         assert response.headers["Cache-Control"] == "public, max-age=86400", path
+
+
+def test_les_icones_enregistrees_correspondent_au_logo():
+    """Logo modifié sans relancer scripts/images_site.py : ce test le voit."""
+    from io import BytesIO
+
+    from PIL import Image
+
+    def pixels(data):
+        return Image.open(BytesIO(data)).convert("RGB").tobytes()
+
+    for size in TAILLES_ICONES:
+        assert pixels((DOSSIER / f"icon-{size}.png").read_bytes()) == pixels(build_icon_png(size)), size

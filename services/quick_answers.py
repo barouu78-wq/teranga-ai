@@ -43,6 +43,7 @@ from typing import Any
 
 from routes.emergency import ADVICE, EMBASSY_LINKS, EMERGENCY_NUMBERS
 from services.answer_cache import _has_earlier_turns
+from services.arithmetique import calcul_direct
 from services.calculators import (
     arrondir,
     calculation_block,
@@ -719,6 +720,14 @@ def quick_answer(payload: dict[str, Any], raw: dict[str, Any] | None) -> dict[st
     « theme » : le seul thème de /stats-ia que la réponse couvre (services/coverage_log.py)."""
     raw = raw if isinstance(raw, dict) else {}
     language = str(payload.get("language") or "fr")
+    # Une expression autonome reste calculable même quand le quota du modèle est épuisé.
+    if language in ("fr", "en") and not (payload.get("photo_only") or payload.get("fichier_nom")):
+        question = str(payload.get("message") or "")
+        resultat = calcul_direct(question, language)
+        if resultat and not _has_earlier_turns(raw.get("history"), question) and not any(
+            raw.get(key) for key in ("context_place", "trip_context", "trip_edit_request", "hote", "fichier")
+        ):
+            return {"reply": resultat, "sources": [], "image": None, "map": None}
     message = str(payload.get("message") or "")
     if language not in ("fr", "en") or payload.get("photo_only"):
         return None
