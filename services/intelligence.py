@@ -9,7 +9,7 @@ from __future__ import annotations
 import re
 import unicodedata
 from typing import Any
-from .senegal_knowledge import REGION_ALIASES, REGION_HIGHLIGHTS, WOLOF_PLACE_NAMES, classify_domain, french_city_names, source_domains
+from .senegal_knowledge import REGION_ALIASES, REGION_HIGHLIGHTS, WOLOF_CITY_NAMES, WOLOF_PLACE_NAMES, classify_domain, french_city_names, source_domains
 from .web_policy import should_use_web
 from .validation import sanitize_text
 
@@ -104,7 +104,18 @@ _CONTEXT_ALIASES = {
     "goree": "goree", "gorée": "goree", "lac rose": "lac rose",
     "alhadies": "almadies", "almalies": "almadies", "almaties": "almadies",
     **WOLOF_PLACE_NAMES,
+    **WOLOF_CITY_NAMES,
 }
+
+
+def is_place_followup(message: str, place: str) -> bool:
+    """Un lieu seul après la relance, sans trajet ni comparaison."""
+    match = re.fullmatch(r"(?:et a|and in) +(.+)", _normalize(message).strip(" .!?"))
+    if not match or not place:
+        return False
+    name = match.group(1)
+    return _CONTEXT_ALIASES.get(name, name) == _normalize(place)
+
 
 def _contains_term(text: str, term: str) -> bool:
     if " " in term or "-" in term:
