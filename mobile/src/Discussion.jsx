@@ -1,6 +1,6 @@
 
 import React,{useEffect,useRef,useState} from 'react';
-import {ActivityIndicator,Alert,Image,Keyboard,KeyboardAvoidingView,Linking,Platform,Pressable,ScrollView,StyleSheet,Text,TextInput,View} from 'react-native';
+import {ActivityIndicator,Alert,Image,Keyboard,KeyboardAvoidingView,Linking,Platform,Pressable,ScrollView,Share,StyleSheet,Text,TextInput,View} from 'react-native';
 import MediaTools from './MediaTools';
 import * as Speech from 'expo-speech';
 const {dictation}=require('./media');
@@ -8,14 +8,15 @@ import {WebView} from 'react-native-webview';
 const {themed}=require("./theme");
 import Ionicons from '@expo/vector-icons/Ionicons';
 const {session,request,photos,decode,transport}=require('./chat');
+const {sections,anchor}=require('./reading');
 const source={uri:session};
 
 
-function Bubble({item}){
+function Bubble({item,onLayout}){
   const {s}=useTheme();
   const mine=item.role==='user';
-  return <View style={[s.bubble,mine?s.mine:s.theirs]}>
-    <Text selectable style={[s.body,mine&&{color:'white'}]}>{item.content}</Text>
+  return <View onLayout={onLayout} style={[s.bubble,mine?s.mine:s.theirs]}>
+    <Text selectable style={[s.body,mine&&{color:'white'}]}>{mine?item.content:sections(item.content).map((part,i)=>i%2?<Text key={i} style={s.marker}>{part}</Text>:part)}</Text>
     {!!item.filename&&<Text style={{color:'white'}}>📎 {item.filename}</Text>}
     {item.pictures?.map(({uri,label,credit},i)=><View key={i}>
       <Image source={{uri}} accessibilityLabel={label} style={s.photo}/>
@@ -64,6 +65,8 @@ export default function Discussion({saved=[],remember,initial,submit,tool,profil
   const [job,setJob]=useState(null);
   const [partial,setPartial]=useState('');
   const [error,setError]=useState('');
+  const pending=useRef(null);
+  const resume=useRef(saved.length>0);
   const active=useRef(null),list=useRef(null),sequence=useRef(0);
   useEffect(()=>()=>{speechID.current++;Speech.stop().catch(()=>{});clearTimeout(active.current?.timer);active.current=null;},[]);
 
@@ -106,6 +109,8 @@ export default function Discussion({saved=[],remember,initial,submit,tool,profil
     Keyboard.dismiss();
     const task={id:++sequence.current,question:body.message,filename:attachment?.nom,script:transport(body)+';true;',
       answer:{role:'assistant',content:''}};
+    pending.current=task.id;
+    resume.current=false;
     active.current=task;
     arm(task);
     setError('');
@@ -153,19 +158,28 @@ export default function Discussion({saved=[],remember,initial,submit,tool,profil
     </View>
     <Text style={s.meta}>{profile}  ·  Réponses en {{fr:'français',en:'anglais',wo:'wolof'}[lang]}</Text>
     <ScrollView ref={list} style={{flex:1}} contentContainerStyle={s.thread} keyboardShouldPersistTaps="handled"
-      onContentSizeChange={()=>list.current?.scrollToEnd({animated:false})}>
+      onContentSizeChange={()=>{
+        if(resume.current){resume.current=false;list.current?.scrollToEnd({animated:false});}
+      }}>
       {!history.length&&!job&&!mode&&<View style={s.welcome}>
         <Ionicons name="chatbubbles-outline" color="#FFCA79" size={30}/>
         <Text style={s.heading}>Salaam aleekum !</Text>
         <Text style={[s.body,{color:'#fff7ea'}]}>{initial&&draft?'Tu peux modifier ta question avant de l’envoyer.':'Que veux-tu savoir sur le Sénégal ?'}</Text>
       </View>}
       {history.map((item,i)=><Bubble key={i} item={item}/>)}
-      {job&&!job.voice&&<Bubble item={{role:'user',content:job.question,filename:job.filename}}/>}
+      {job&&!job.voice&&<Bubble key={'question-'+job.id} onLayout={e=>{
+        const y=anchor(pending,job.id,e.nativeEvent.layout.y);
+        if(y!==undefined)list.current?.scrollTo({y,animated:false});
+      }} item={{role:'user',content:job.question,filename:job.filename}}/>}
       {job&&(partial?<Bubble item={{role:'assistant',content:partial}}/>:
         <View style={s.wait}><ActivityIndicator color={accent}/><Text style={s.note}>{job?.voice?'Transcription…':'Teranga prépare ta réponse…'}</Text></View>)}
-      {!!error&&<Text accessibilityRole="alert" style={[s.body,{color:warning}]}>{error}</Text>}
+      {!!error&&<Text onLayout={()=>list.current?.scrollToEnd({animated:false})} accessibilityRole="alert" style={[s.body,{color:warning}]}>{error}</Text>}
       {!!history.length&&!job&&!mode&&<Pressable accessibilityRole="button" onPress={listen} style={s.action}>
         <Text style={s.link}>{speaking?'Arrêter la lecture':'Écouter la dernière réponse'}</Text>
+      </Pressable>}
+      {!!history.length&&!job&&!mode&&<Pressable accessibilityRole="button" style={s.action}
+        onPress={()=>Share.share({message:history[history.length-1].content}).catch(()=>Alert.alert('Partage indisponible.'))}>
+        <Text style={s.link}>Partager la dernière réponse</Text>
       </Pressable>}
     </ScrollView>
     {mode?<MediaTools mode={mode} close={()=>setMode(null)} attach={data=>{setAttachment(data);setMode(null);setError('');}} transcribe={transcribe}/>:<>
@@ -195,10 +209,11 @@ export default function Discussion({saved=[],remember,initial,submit,tool,profil
   </KeyboardAvoidingView>;
 }
 const useTheme=themed(({ink,accent,muted,paper,card,sea,line,gold})=>StyleSheet.create({
-  root:{flex:1,backgroundColor:paper},row:{flexDirection:'row',alignItems:'center',justifyContent:'space-between',paddingHorizontal:12,paddingRight:55},
+  root:{flex:1,backgroundColor:paper},row:{flexDirection:'row',alignItems:'center',justifyContent:'space-between',paddingHorizontal:12},
   action:{minHeight:46,justifyContent:'center',paddingHorizontal:4},link:{color:accent,fontWeight:'700',fontSize:15},
   brand:{fontSize:20,color:ink,fontWeight:'900',flexShrink:1},meta:{color:muted,fontSize:13,textAlign:'center',paddingVertical:6},
   thread:{padding:16,gap:12},welcome:{backgroundColor:sea,borderRadius:24,padding:22,gap:8},
+  marker:{color:accent,fontWeight:'800'},
   heading:{fontSize:26,fontWeight:'800',color:'white'},body:{fontSize:17,lineHeight:25,color:ink},
   bubble:{borderRadius:20,padding:15,maxWidth:'94%',gap:8},mine:{backgroundColor:'#47341d',alignSelf:'flex-end',borderBottomRightRadius:4},
   theirs:{backgroundColor:card,alignSelf:'flex-start',width:'94%',borderBottomLeftRadius:4},

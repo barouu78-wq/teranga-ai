@@ -299,3 +299,21 @@ test('Un second appui sur chaque onglet remonte au début sans perdre la saisie'
   scrollToTop({scrollToOffset:opts=>calls.push(opts)});
   assert.deepEqual(calls,[{y:0,animated:true},{offset:0,animated:true}]);
 });
+
+test('Les repères de voyage préservent mot pour mot le texte de la réponse',()=>{
+  const {sections}=require('../src/reading');
+  const text='Avec 500 €\n\nJours 1–2 : Dakar\nJour 3: Saly\nDay 4 - Gorée\nBudget : 500 €\n7 jours : repos';
+  const parts=sections(text);
+  assert.equal(parts.join(''),text);
+  assert.deepEqual(parts.filter((_,i)=>i%2),['Jours 1–2 :','Jour 3:','Day 4 -','Budget :']);
+  assert.deepEqual(sections('Le jour 3 : repos'),['Le jour 3 : repos']);
+});
+test('Une seule remontée à la question par envoi, même pendant le flux',()=>{
+  const {anchor}=require('../src/reading');
+  const pending={current:2};
+  assert.equal(anchor(pending,1,200),undefined);
+  assert.equal(anchor(pending,2,350),338);
+  assert.equal(anchor(pending,2,350),undefined);
+  pending.current=3;
+  assert.equal(anchor(pending,3,5),0);
+});
