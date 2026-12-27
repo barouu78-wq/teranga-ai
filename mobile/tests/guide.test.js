@@ -233,3 +233,44 @@ test('Itinéraire transmis au serveur sans navigation ni HTML',async()=>{
   assert.match(planText(results[0]),/Saly.*\n.*Plage/);
   assert.ok(!JSON.stringify(results).includes('privé'));
 });
+
+const {convert,forecast,coordinates,weatherURL,previous}=require('../src/practical');
+test('Euros et FCFA dans les deux sens',()=>{
+  assert.equal(convert('100',false),65596);
+  assert.equal(convert('65 596',true),100);
+  assert.equal(convert('2,50',false),1640);
+  for(const x of ['','-1','1,2.1','12a','1 2','1e3'])assert.equal(convert(x,false),null);
+});
+test('Les 14 villes utilisent leurs coordonnées sans géolocalisation',()=>{
+  assert.deepEqual(Object.keys(coordinates).sort(),catalogue.Régions.map(x=>x.title).sort());
+  assert.equal(new URL(weatherURL('Dakar')).searchParams.get('latitude'),'14.7167');
+  assert.equal(weatherURL('Autre'),null);
+});
+test('Un relevé manquant ou périmé est écarté',()=>{
+  const now=Date.parse('2027-01-01T10:00Z');
+  const current={time:'2027-01-01T09:45',temperature_2m:0,relative_humidity_2m:60,wind_speed_10m:14};
+  assert.equal(forecast({current},now).temperature,0);
+  assert.throws(()=>forecast({current},now+86400000));
+  assert.throws(()=>forecast({current:{...current,temperature_2m:null}},now));
+});
+test('Accès aux destinations dans le guide local',()=>{
+  assert.ok(places.find(x=>x.key==='goree').access.includes('Chaloupe'));
+  assert.ok(places.filter(x=>x.access).length>=95);
+});
+test('Le démarrage groupé arrête la procédure au premier échec',()=>{
+  const {run}=require('../installer.cjs');
+  const calls=[];
+  assert.equal(run(cmd=>{calls.push(cmd);return cmd==='test'?1:0;}),1);
+  assert.deepEqual(calls,['install --no-audit','test']);
+  const ok=[];
+  assert.equal(run(cmd=>{ok.push(cmd);return 0;}),0);
+  assert.equal(ok.filter(x=>x.startsWith('install')).length,1);
+  assert.equal(ok.at(-1),'run tunnel');
+});
+test('La reprise est explicite et limitée au même profil et à la même langue',()=>{
+  const saved={profile:'Voyageur',lang:'fr',messages:[{content:'bonjour'}]};
+  assert.equal(previous(saved,'Voyageur','fr').length,1);
+  assert.deepEqual(previous(saved,'Voyageur','wo'),[]);
+  assert.deepEqual(previous(saved,'Diaspora','fr'),[]);
+  assert.deepEqual(previous(null,'Voyageur','fr'),[]);
+});

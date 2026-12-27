@@ -28,7 +28,7 @@ function Bubble({item}){
   </View>;
 }
 
-export default function Discussion({initial,submit,tool,profile,lang,close}){
+export default function Discussion({saved=[],remember,initial,submit,tool,profile,lang,close}){
   const {s,muted,accent,onGold,error:warning}=useTheme();
   const [mode,setMode]=useState(tool);
   const [attachment,setAttachment]=useState(null);
@@ -60,7 +60,7 @@ export default function Discussion({initial,submit,tool,profile,lang,close}){
     }catch{done();Alert.alert('Lecture indisponible.');}
   }
   const [draft,setDraft]=useState(initial);
-  const [history,setHistory]=useState([]);
+  const [history,setHistory]=useState(saved);
   const [job,setJob]=useState(null);
   const [partial,setPartial]=useState('');
   const [error,setError]=useState('');
@@ -84,7 +84,9 @@ export default function Discussion({initial,submit,tool,profile,lang,close}){
       setDraft(task.question);
     }else{
       setAttachment(null);
-      setHistory(old=>[...old.slice(-38),{role:'user',content:task.question,filename:task.filename},task.answer]);
+      const next=[...history.slice(-38),{role:'user',content:task.question,filename:task.filename},task.answer];
+      setHistory(next);
+      remember?.({profile,lang,messages:next.map(({role,content})=>({role,content}))});
     }
   }
   function arm(task){
@@ -135,7 +137,7 @@ export default function Discussion({initial,submit,tool,profile,lang,close}){
   function clear(){
     const reset=()=>{
       finish(active.current,'Annulé');
-      silence();setMode(null);setAttachment(null);setDraft('');setHistory([]);setError('');
+      silence();setMode(null);setAttachment(null);setDraft('');setHistory([]);remember?.(null);setError('');
     };
     Alert.alert('Nouvelle discussion ?','Les messages et le brouillon seront effacés de cet écran.',[
       {text:'Annuler',style:'cancel'},{text:'Effacer',style:'destructive',onPress:reset}
@@ -170,7 +172,7 @@ export default function Discussion({initial,submit,tool,profile,lang,close}){
     {attachment&&!job&&<Pressable accessibilityRole="button" onPress={()=>setAttachment(null)} style={s.action}>
       <Text style={s.link} numberOfLines={1}>Retirer · {attachment.nom}</Text>
     </Pressable>}
-    <Text style={s.meta}>Historique sur cet écran jusqu’au retour.</Text>
+    <Text style={s.meta}>{remember?'Texte conservé pour cette session · Nouveau pour effacer':'Historique sur cet écran jusqu’au retour.'}</Text>
     <View style={s.compose}>
       {!job&&['file','mic'].map(t=><Pressable key={t} style={s.tool} accessibilityRole="button"
         accessibilityLabel={t==='mic'?'Dicter':'Joindre'} onPress={()=>{silence();Keyboard.dismiss();setMode(t);}}>

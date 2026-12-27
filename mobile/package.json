@@ -1,6 +1,6 @@
 {
   "name": "teranga-mobile",
-  "version": "0.6.1",
+  "version": "0.7.0",
   "private": true,
   "main": "index.js",
   "scripts": {
@@ -8,7 +8,10 @@
     "test": "node preparer.js && node --test tests/guide.test.js",
     "start": "node preparer.js && expo start --go",
     "tunnel": "node preparer.js && expo start --go --tunnel",
-    "verifier": "npm test && expo install --check && expo export --platform android --output-dir dist/android && expo export --platform ios --output-dir dist/ios"
+    "verifier": "npm test && expo install --check && expo export --platform android --output-dir dist/android && expo export --platform ios --output-dir dist/ios",
+    "compatibilite": "expo install --check",
+    "export:android": "expo export --platform android --output-dir dist/android",
+    "export:ios": "expo export --platform ios --output-dir dist/ios"
   },
   "dependencies": {
     "@expo/vector-icons": "15.0.2",

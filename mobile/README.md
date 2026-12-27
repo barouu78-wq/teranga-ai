@@ -1,8 +1,23 @@
 # Teranga AI pour Android et iPhone
 
-Version de travail 0.6.1 · Expo SDK 58 · interface française
+Version de travail 0.7.0 · Expo SDK 58 · interface française
 
 Le code mobile est indépendant du site Flask. Il réutilise la base publique du dépôt. Le projet de démonstration test-mobile reste intact. Seule la branche mobile-expo est concernée. Aucune modification du site ni de la fiche Google Play.
+
+## Mise à jour groupée sur le PC déjà configuré
+
+Arrêter le tunnel avec Ctrl+C. Depuis PowerShell, ce bloc vérifie la branche et interrompt la procédure si la mise à jour échoue.
+
+```powershell
+Set-Location "$HOME\TerangaMobile\mobile" -ErrorAction Stop
+if ((git branch --show-current) -ne "mobile-expo") { throw "Branche incorrecte" }
+git pull --ff-only
+if ($LASTEXITCODE -eq 0) { node installer.cjs }
+```
+
+Le script installe les dépendances en une passe puis lance les tests, le contrôle Expo, l’audit npm avec arrêt au niveau élevé, les exports JavaScript Android et iOS puis le tunnel Expo Go. Aucun correctif forcé ni publication en boutique. Un export ne produit ni APK ni application signée. Pour un simple redémarrage, utiliser npm.cmd run tunnel.
+
+Dans Services, tester le convertisseur hors connexion et les indications d’accès des 95 lieux renseignés. Les informations de transport restent indicatives. La météo appelle Open-Meteo pour la ville choisie et écarte les données de plus de deux heures. Vérifier la connexion, la coupure réseau et le changement de ville.
 
 ## Premier essai sur Windows
 
@@ -32,7 +47,7 @@ npm.cmd run tunnel
 
 - Le logo baobab est une copie PNG du symbole sn-logo du site. Les illustrations de static sont copiées au démarrage. La lune et le soleil alternent entre thèmes clair et nuit. Ce choix reste sur le téléphone. Les pages web gardent leurs propres couleurs. Toucher le profil pour ouvrir les quatre choix. Les raccourcis du guide réinitialisent la recherche et la région.
 - L’accueil adapte deux questions à chaque profil. Le choix FR, EN ou WO concerne la langue de réponse dans la discussion. Le profil et la langue de réponse sont enregistrés localement. Le profil personnalise les suggestions mobiles.
-- La discussion utilise une interface React Native. Depuis l’accueil ou une fiche, la question est modifiable. La flèche d’accueil envoie le texte saisi directement. Les suggestions attendent une validation. Le téléphone conserve jusqu’à 20 échanges en mémoire sur cet écran. Retour ferme la discussion et Nouveau la réinitialise. Ces actions ne suppriment aucune donnée du serveur.
+- La discussion utilise une interface React Native. Depuis l’accueil ou une fiche, la question est modifiable. La flèche d’accueil envoie le texte saisi directement. Les suggestions attendent une validation. Le téléphone conserve jusqu’à 20 échanges en mémoire sur cet écran. Depuis l’accueil, Reprendre la discussion restaure uniquement les textes du dernier échange et son historique, pour le même profil et la même langue. Nouveau efface cette copie. La fermeture de l’application termine la session. Les discussions ouvertes depuis les fiches sont indépendantes. Ces actions ne suppriment aucune donnée du serveur.
 - À chaque envoi, une WebView invisible ouvre /csrf sur teranga-ai.fr puis récupère le jeton et transmet à /chat le texte, le profil, la langue et au plus 12 messages précédents. Le flux est affiché progressivement. Aucun secret fournisseur embarqué. En cas de coupure, le brouillon est restauré sans nouvel envoi automatique. Arrêter interrompt la lecture côté téléphone, sans garantie d’annuler le traitement distant.
 - Photos charge à la demande les images du lieu dans la fiche. Galerie du site garde la page complète accessible. Les réponses peuvent afficher des sources HTTPS et jusqu’à quatre images via le relais du site.
 - Le guide embarque les fiches du fichier data/senegal_knowledge.json. Le script preparer.js produit src/catalogue.json avant démarrage. Toute modification du contenu se fait dans la source commune, avec vérification des sources. Les photos et les cartes nécessitent une connexion.
@@ -45,11 +60,11 @@ Le micro demande la permission au démarrage de la dictée. Arrêter et transcri
 
 Le trombone accepte une photo convertie en JPEG ou un PDF ou DOCX de 2 Mo maximum. Saisir une question et vérifier le nom du fichier avant de valider. Le fichier est envoyé à /chat. Le sélecteur système peut conserver des copies en cache. Ne pas utiliser de données sensibles pour les tests.
 
-## Vérifier la mise à jour 0.6.1
+## Vérifier la mise à jour 0.7.0
  
 Depuis Accueil puis Services, tester les deux accès au voyage, la validation des dates, la génération, le partage et le retour. Vérifier les autres services sans ouverture automatique du navigateur.
 
-Dans le dossier mobile, arrêter le serveur avec Ctrl+C. Lancer git pull --ff-only puis npm.cmd install, npm.cmd test, npm.cmd audit et enfin npm.cmd run tunnel. Vérifier ces parcours sur appareil.
+Après la mise à jour groupée, vérifier ces parcours sur appareil.
 
 - Sur Android et iOS, tester le refus du micro, la dictée, son annulation et la correction du brouillon. Vérifier la lecture et son arrêt. Tester photo, PDF et DOCX de démonstration, retrait avant envoi et rejet au-delà de 2 Mo. Vérifier que la question suivante ne renvoie pas le fichier.
 - Activer le mode nuit, relancer et contrôler sa mémorisation. Tester le menu de profil, les quatre raccourcis et les grands caractères. Revenir au thème clair avec le soleil.

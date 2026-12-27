@@ -1,5 +1,7 @@
 const {session}=require('./chat');
 function service(path){
+  if(path==='/meteo-dakar')return {kind:'weather'};
+  if(path==='/transport-senegal')return {kind:'transport'};
   if(path==='/trip-planner')return {trip:true};
   return /^\/[a-z0-9-]+$/.test(path)?{url:'https://teranga-ai.fr'+path}:null;
 }

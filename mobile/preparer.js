@@ -5,7 +5,7 @@ const {places,regions,dishes,wolof_phrases} = require('../data/senegal_knowledge
 const catalogue = {
   Lieux: places.map(p=>({
     key:p.id,photo:p.image_queries?.[0],title:p.name,label:p.region,text:p.summary,aliases:p.aliases,
-    history:p.history,see:p.what_to_see,latitude:p.latitude,longitude:p.longitude
+    access:p.access,history:p.history,see:p.what_to_see,latitude:p.latitude,longitude:p.longitude
   })),
   Régions: regions.map(r=>({
     key:'region-'+r.id,title:r.name,label:'Région',text:r.regional_dossier.identity,

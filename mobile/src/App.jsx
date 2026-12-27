@@ -14,6 +14,8 @@ const tabs=['Accueil','Explorer','Carnet','Services'];
 const icons=['home-outline','compass-outline','bookmark-outline','grid-outline'];
 const categories=Object.keys(catalogue);
 const {profiles,preferences,inRegion,around}=require('./explorer');
+import PracticalScreen from './PracticalScreen';
+const {previous}=require('./practical');
 import TripScreen from './TripScreen';
 const {service}=require('./trip');
 import Online from './Online';
@@ -21,7 +23,7 @@ import Gallery from './Gallery';
 import Discussion from './Discussion';
 const selectionKey='teranga.preferences.v1';
 const services=[
-  ['Itinéraire','/trip-planner'],['Météo de Dakar','/meteo-dakar'],['Transports','/transport-senegal'],
+  ['Itinéraire','/trip-planner'],['Météo du Sénégal','/meteo-dakar'],['Transports','/transport-senegal'],
   ['Démarches','/demarches-senegal'],['Diaspora','/diaspora-senegalaise'],['Emploi','/emploi-senegal'],
   ['Créer un CV','/cv'],['Formation','/formation-senegal'],['Opportunités','/opportunities'],
   ['Entreprendre','/entreprendre-senegal'],['Urgences','/urgences']
@@ -83,6 +85,7 @@ function Detail({profile,item,close,saved,save,show,lang,trail}){
           <Gallery item={item}/>
           <Button label="Galerie du site" symbol="images-outline" action={()=>setPage('https://teranga-ai.fr/lieux/'+item.key+'#gallery')}/>
         </>}
+        {!!item.access&&<View><Text style={s.name}>Comment y aller ?</Text><Text selectable style={s.body}>{item.access}</Text></View>}
         {item.history && <Text selectable style={s.body}>{item.history}</Text>}
         {item.en && <Text style={s.body}>{item.en}</Text>}
         {[[item.see,'À découvrir'],[item.foods,'À goûter'],[item.where,'Où le trouver']].map(([value,label])=>
@@ -135,6 +138,8 @@ function Teranga({isNight,toggleTheme}){
   const current=stack[stack.length-1];
   const saved=ids.map(id=>items.find(x=>x.key===id)).filter(Boolean);
   const language=lang.toLowerCase();
+  const [last,remember]=useState(null);
+  const recent=previous(last,profile,language);
   useEffect(()=>{
     let active=true;
     const initial=choices.current;
@@ -216,6 +221,7 @@ function Teranga({isNight,toggleTheme}){
           </Pressable>
         </View>
       </View>
+      {recent.length>0&&<Button label="Reprendre la discussion" symbol="chatbubbles-outline" action={()=>setPage({question:'',resume:true})}/>}
       {choosing&&<Choices options={Object.keys(profiles)} value={profile} grid select={profile=>{choose({profile});setChoosing(false);}}/>}
       <View style={s.group}>
         {[['Créer mon CV','document-text-outline','/cv'],['Planifier mon voyage','calendar-outline','/trip-planner'],['Aller à Gorée','boat-outline',null]].map(([label,symbol,path])=>
@@ -268,6 +274,7 @@ function Teranga({isNight,toggleTheme}){
     {tab===3 && <ScrollView contentContainerStyle={s.space}>
       <Text accessibilityRole="header" style={s.title}>Services</Text>
       <Text style={s.description}>Ces outils restent dans Teranga. Une connexion est nécessaire pour les services en ligne.</Text>
+      <Button leading="cash-outline" label="Convertisseur EUR / FCFA" action={()=>setPage({kind:'money'})}/>
       {services.map(([name,path],i)=><Button leading={serviceIcons[i]+'-outline'} key={path} symbol="chevron-forward" label={name} action={()=>setPage(service(path))}/>)}
     </ScrollView>}
     <View style={s.nav}>{tabs.map((name,i)=>
@@ -275,11 +282,12 @@ function Teranga({isNight,toggleTheme}){
         {icon(i===tab?icons[i].replace('-outline',''):icons[i],i===tab?accent:muted,22)}
         <Text style={[s.navText,i===tab&&{color:accent,fontWeight:'800'}]}>{name}</Text>
       </Pressable>)}</View>
-    {page&&<Modal visible animationType="slide" onRequestClose={()=>setPage(null)}>
+    {page&&<Modal visible animationType="slide" onRequestClose={()=>setPage(page.back||null)}>
       <SafeAreaView style={s.page}>
-        {page.trip?<TripScreen profile={profile} lang={language} close={()=>setPage(null)}/>:
-          page.url?<Online url={page.url} close={()=>setPage(null)}/>:
-          <Discussion initial={page.question} submit={page.submit} tool={page.tool} profile={profile} lang={language} close={()=>setPage(null)}/>}
+        {page.kind?<PracticalScreen kind={page.kind} close={()=>setPage(null)} online={()=>setPage({url:'https://teranga-ai.fr/transport-senegal',back:page})}/>:
+          page.trip?<TripScreen profile={profile} lang={language} close={()=>setPage(null)}/>:
+          page.url?<Online url={page.url} close={()=>setPage(page.back||null)}/>:
+          <Discussion saved={page.resume?recent:[]} remember={remember} initial={page.question} submit={page.submit} tool={page.tool} profile={profile} lang={language} close={()=>setPage(null)}/>}
       </SafeAreaView>
     </Modal>}
     {current&&<Detail profile={profile} trail={stack.map(x=>x.key)} key={current.key} item={current} saved={ids.includes(current.key)} lang={language}

@@ -2,7 +2,7 @@
   "expo": {
     "name": "Teranga AI",
     "slug": "teranga-mobile",
-    "version": "0.6.1",
+    "version": "0.7.0",
     "platforms": [
       "android",
       "ios"
