@@ -116,3 +116,9 @@ Après la mise à jour, lancer node installer.cjs depuis mobile pour installer a
 Dans le planificateur, essayer le calendrier et la saisie manuelle. Vérifier le retour entre 1 et 90 jours après le départ et le changement de mois.
 
 Depuis la discussion de l’accueil, enregistrer volontairement une copie du texte dans le carnet. Une seule copie par profil et langue, limitée à 20 échanges, sans les fichiers joints. AsyncStorage ne chiffre pas ces textes. Les profils ne sont pas des comptes protégés. Ne pas enregistrer de données sensibles. Vérifier la relecture après redémarrage, le changement de langue et la suppression dans Carnet. Nouveau ne supprime pas cette copie.
+
+## Essai interne séparé
+
+Le profil EAS preview prépare Teranga Test avec l’identifiant provisoire fr.terangaai.preview sur Android et iOS. Le profil Android vise un APK interne. Aucun profil de publication ni envoi automatique. Le mode Expo Go garde sa configuration. Vérifier la disponibilité de l’identifiant iOS, les droits et la signature avant une compilation. Le projet EAS n’est pas lié par ces fichiers. Avant tout envoi, contrôler le contenu de l’archive du dépôt et la présence de data/senegal_knowledge.json et des deux images static/savane-mobile*.webp nécessaires à preparer.js.
+
+L’écran de secours couvre les erreurs de rendu des composants enfants de Teranga. Il remonte l’accueil sans réexpédier une question. Les opérations réseau, gestionnaires de clic, erreurs natives ou de démarrage exigent leurs propres contrôles. Aucun rapport automatique à un service externe.

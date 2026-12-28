@@ -1,3 +1,4 @@
+import Recovery from './Recovery';
 import React, {useEffect, useRef, useState} from 'react';
 import {Alert, Image, Keyboard, FlatList, Linking, Modal, Pressable, ScrollView, Share, StatusBar, StyleSheet, Text, TextInput, View} from 'react-native';
 import {SafeAreaProvider, SafeAreaView} from 'react-native-safe-area-context';
@@ -359,7 +360,7 @@ export default function App(){
     AsyncStorage.setItem(themeKey,isNight?'day':'night').catch(()=>Alert.alert('Thème non sauvegardé'));
   }
   return <SafeAreaProvider><Theme.Provider value={isNight?night:day}>
-    <Teranga isNight={isNight} toggleTheme={toggleTheme}/>
+    <Recovery><Teranga isNight={isNight} toggleTheme={toggleTheme}/></Recovery>
   </Theme.Provider></SafeAreaProvider>;
 }
 const useTheme=themed(({ink,accent,muted,card,soft,paper,primary,onPrimary,line,gold})=>StyleSheet.create({

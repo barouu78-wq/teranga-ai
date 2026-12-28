@@ -5,11 +5,16 @@ function normal(text) {
   return text.toLowerCase().normalize('NFD').replace(/[\u0300-\u036f]/g,'')
     .replace(/[’'–-]/g,' ').replace(/\s+/g,' ').trim();
 }
+// Indexer une fois les fiches fixes du guide, jamais les recherches saisies.
+function indexText(item){
+  return normal([item.title,item.label,...(item.aliases||[]),item.en && item.text,item.en].join(' '));
+}
+const index=new Map(items.map(item=>[item,indexText(item)]));
 function findItems(list, search) {
+  if(!search.trim())return list;
   const words = normal(search).split(' ');
   return list.filter(item=>{
-    const tokens = normal([item.title,item.label,...(item.aliases||[]),
-      item.en && item.text,item.en].join(' '));
+    const tokens=index.get(item)??indexText(item);
     return words.every(w=>tokens.includes(w));
   });
 }

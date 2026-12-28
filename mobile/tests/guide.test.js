@@ -391,3 +391,29 @@ test('Expo Doctor bloque les exports et le tunnel en cas de problème',()=>{
   assert.equal(run(cmd=>{calls.push(cmd);return cmd==='exec --yes -- expo-doctor'?2:0;}),2);
   assert.deepEqual(calls,['install --no-audit','test','run compatibilite','exec --yes -- expo-doctor']);
 });
+
+test('Les profils internes sont isolés de la version des boutiques',()=>{
+  const {build}=require('../eas.json');
+  const configure=require('../app.config.js');
+  const {expo}=require('../app.json');
+  const old=process.env.APP_VARIANT;
+  try{
+    delete process.env.APP_VARIANT;
+    assert.deepEqual(configure({config:expo}),expo);
+    process.env.APP_VARIANT=build.preview.env.APP_VARIANT;
+    const testApp=configure({config:expo});
+    assert.equal(build.preview.distribution,'internal');
+    assert.equal(build.preview.android.buildType,'apk');
+    assert.equal(testApp.android.package,'fr.terangaai.preview');
+    assert.notEqual(testApp.android.package,'fr.teranga_ai');
+    assert.equal(testApp.ios.bundleIdentifier,'fr.terangaai.preview');
+    assert.equal(testApp.name,'Teranga Test');
+    assert.deepEqual(testApp.plugins,expo.plugins);
+    assert.equal(build.production,undefined);
+  }finally{if(old===undefined)delete process.env.APP_VARIANT;else process.env.APP_VARIANT=old;}
+});
+
+test('Une recherche vide réutilise la liste sans la recopier',()=>{
+  assert.equal(findItems(places,'  '),places);
+  assert.deepEqual(findItems(places,'goree'),findItems(places,'Gorée'));
+});
