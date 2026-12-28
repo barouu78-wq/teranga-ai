@@ -5,7 +5,7 @@ import {WebView} from 'react-native-webview';
 import * as Print from 'expo-print';
 import * as Sharing from 'expo-sharing';
 const {session,decode}=require('./chat');
-const {documentScript,draft,documentHTML,documentResult,documentError,validateForm}=require('./documentModel');
+const {templates,documentScript,draft,documentHTML,documentResult,documentError,validateForm}=require('./documentModel');
 const {themed}=require('./theme');
 const source={uri:session};
 const useTheme=themed(()=>({}));
@@ -15,13 +15,16 @@ export default function Documents({close,initialMode='cv',backRef}){
   const [mode,setMode]=useState(initialMode);
   const cv=mode==='cv';
   const [form,setForm]=useState({nom:'',contact:'',poste:'',entreprise:'',offre:'',parcours:'',
-    corps:'',formation:'',competences:'',langues:''});
+    corps:'',guide:false,motivation:'',exemple:'',disponibilite:'',precision:'',formation:'',competences:'',langues:''});
   const [drafts,setDrafts]=useState({cv:null,lettre:null});
   const [editing,setEditing]=useState(false),[expanded,setExpanded]=useState(false);
   const [message,setMessage]=useState(''),[job,setJob]=useState(null),[printing,setPrinting]=useState(false);
   const [picking,pick]=useState(false);
   const active=useRef(null),scroll=useRef(null),exporting=useRef(false);
   const preview=drafts[mode];
+  const [styles,setStyles]=useState({cv:'teranga',lettre:'teranga'});
+  const [layout,setLayout]=useState(false);
+  const template=styles[mode];
   useEffect(()=>()=>{clearTimeout(active.current?.timer);active.current=null;},[]);
   useImperativeHandle(backRef,()=>back);
   const text={color:ink,fontSize:16,lineHeight:24};
@@ -45,6 +48,7 @@ export default function Documents({close,initialMode='cv',backRef}){
   function back(){
     if(exporting.current)return;
     top();
+    if(layout){setLayout(false);return;}
     if(active.current){finish(active.current,{cancel:true});return;}
     if(picking){pick(false);return;}
     if(editing){setEditing(false);return;}
@@ -98,13 +102,35 @@ export default function Documents({close,initialMode='cv',backRef}){
     if(!preview.text.trim()){setMessage('Ton document est vide.');return;}
     exporting.current=true;setPrinting(true);
     try{
-      const html=documentHTML(preview.text,mode);
+      const html=documentHTML(preview.text,mode,template);
       if(!await Sharing.isAvailableAsync()){await Print.printAsync({html});return;}
       const {uri}=await Print.printToFileAsync({html,width:595,height:842});
       await Sharing.shareAsync(uri,{mimeType:'application/pdf',UTI:'com.adobe.pdf'});
     }catch{setMessage('Export interrompu. Ton texte reste disponible ici.');}
     finally{exporting.current=false;setPrinting(false);}
   }
+  function models(){
+    return <View style={{gap:8}}>
+      <Text style={{color:accent,fontWeight:'800'}}>Modèle du PDF</Text>
+      <View style={{flexDirection:'row',flexWrap:'wrap',gap:6}}>
+        {Object.keys(templates).map(key=><View key={key}>
+          {button(templates[key].label,()=>setStyles(old=>({...old,[mode]:key})),template===key)}
+        </View>)}
+      </View>
+      <Text style={help}>{templates[template].description}</Text>
+    </View>;
+  }
+  if(layout)return <View style={{flex:1,backgroundColor:paper,padding:12,gap:10}}>
+    {button('Retour au texte',back)}
+    {models()}
+    <WebView key={template} style={{flex:1}} source={{html:documentHTML(preview.text,mode,template,true)}}
+      javaScriptEnabled={false} domStorageEnabled={false} allowFileAccess={false} incognito
+      originWhitelist={['*']} onShouldStartLoadWithRequest={r=>r.url==='about:blank'||r.url.startsWith('data:text/html')}
+      dataDetectorTypes="none" onOpenWindow={()=>{}}/>
+    <Text style={help}>Aperçu continu. Les sauts de page apparaissent dans le PDF.</Text>
+    {!!message&&<Text accessibilityRole="alert" style={{color:error}}>{message}</Text>}
+    {button(printing?'Préparation…':'Partager ou enregistrer le PDF',share,true)}
+  </View>;
   return <View style={{flex:1,backgroundColor:paper}}>
     <View style={{alignItems:'flex-start',paddingHorizontal:16}}>{button('Retour',back)}</View>
     <ScrollView ref={scroll} automaticallyAdjustKeyboardInsets keyboardDismissMode="on-drag" keyboardShouldPersistTaps="handled" contentContainerStyle={{padding:16,gap:14}}>
@@ -124,6 +150,12 @@ export default function Documents({close,initialMode='cv',backRef}){
         </View></>:editing&&preview?<><Text style={text}>Aperçu modifiable · Relis ton document avant de le partager.</Text>
         {!!preview.notes&&<Text style={{color:accent}}>À vérifier avant l’envoi (hors PDF){'\n'}{preview.notes}</Text>}
         {cv&&!!preview.letter&&button('Ouvrir la lettre jointe au CV',openLetter)}
+        {models()}
+        {button('Voir la mise en page',()=>{
+          top();
+          if(preview.text.trim())setLayout(true);
+          else setMessage('Ton document est vide.');
+        })}
         <TextInput key={mode} accessibilityLabel="Texte du document" multiline scrollEnabled={false} editable={!printing} value={preview.text}
           onChangeText={value=>setDrafts(old=>({...old,[mode]:{...old[mode],text:value}}))}
           style={[input,{minHeight:260,textAlignVertical:'top',lineHeight:24}]}/>
@@ -154,15 +186,27 @@ export default function Documents({close,initialMode='cv',backRef}){
           </>}
           {!!form.fichier&&<Text style={help}>Sans IA, seul le texte saisi figurera dans ton CV.</Text>}
         </>:<>
-          {field('corps','Texte de ta lettre sans IA',6000,'Explique ta motivation et tes compétences. La date, les salutations et la signature sont ajoutées.',true)}
-          <Text style={help}>Le texte de cette case reste sur ton téléphone. La rédaction avec IA utilise le parcours ci-dessous.</Text>
+          <Text style={{color:accent,fontWeight:'800'}}>Écrire sans IA</Text>
+          <View style={{flexDirection:'row',flexWrap:'wrap',gap:8}}>
+            {button('Texte libre',()=>{setMessage('');setForm(old=>({...old,guide:false}));},!form.guide)}
+            {button('Lettre guidée',()=>{setMessage('');setForm(old=>({...old,guide:true}));},form.guide)}
+          </View>
+          {form.guide?<><Text style={help}>Écris tes réponses en phrases complètes. Teranga ajoute la date, l’objet, les salutations, la demande d’entretien et la signature.</Text>
+            {field('motivation','Pourquoi ce poste ?',1600,'Ce qui m’attire dans votre entreprise, c’est…',true)}
+            {field('exemple','Un exemple concret',2000,'Pendant mon stage, j’ai…',true)}
+            {field('disponibilite','Disponibilité (facultatif)',400,'Je peux commencer dès le…')}
+          </>:field('corps','Texte de ta lettre sans IA',6000,'Explique ta motivation et tes compétences. La date, les salutations et la signature sont ajoutées.',true)}
+          <Text style={help}>Le texte libre et les réponses guidées restent sur ton téléphone. La rédaction avec IA utilise le parcours ci-dessous.</Text>
         </>}
         {button('Prévisualiser sans IA',()=>start(false),true)}
         <Text style={{color:accent,fontWeight:'800'}}>Rédaction avec l’IA</Text>
         {cv?(form.fichier?button('Retirer · '+form.fichier.nom,()=>setForm(old=>({...old,fichier:null}))):
           button('Joindre un CV · PDF, DOCX ou photo',()=>{top();pick(true);})):
-          field('parcours','Ton parcours pour l’IA',6000,'Décris tes expériences, tes compétences et ta motivation.',true)}
-        <Text style={help}>Teranga transmet à Claude le poste, l’offre et ton parcours{cv?' avec les rubriques du CV'+(form.fichier?' et le fichier joint, y compris les coordonnées qu’il contient':''):' et l’entreprise, sans la pièce jointe du CV'}. Les champs nom et coordonnées restent sur ton téléphone. Évite les informations sensibles.</Text>
+          <>
+            {field('parcours','Ton parcours pour l’IA',6000,'Décris tes expériences et tes compétences.',true)}
+            {field('precision','Points à mettre en avant (facultatif)',1000,'Pourquoi cette entreprise ? Quel résultat concret veux-tu souligner ?',true)}
+          </>}
+        <Text style={help}>Teranga transmet à Claude le poste, l’offre et ton parcours{cv?' avec les rubriques du CV'+(form.fichier?' et le fichier joint, y compris les coordonnées qu’il contient':''):', tes points à mettre en avant et l’entreprise, sans la pièce jointe du CV'}. Les champs nom et coordonnées restent sur ton téléphone. Évite les informations sensibles.</Text>
         {button('Rédiger avec l’IA',()=>start(true))}
       </>}
     </ScrollView>

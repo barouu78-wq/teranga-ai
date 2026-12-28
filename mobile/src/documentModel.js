@@ -6,11 +6,11 @@ const section=(label,text)=>clean(text)&&label+'\n'+clean(text);
 const extras=[['formation','Formation'],['competences','Compétences'],['langues','Langues']];
 
 function career(mode,form,ai){
-  const fields=mode==='cv'?extras:[];
+  const fields=mode==='cv'?extras:[['precision','Points à mettre en avant']];
   const parts=[form.parcours,...fields.map(([key])=>form[key])].map(clean);
   const parcours=join([parts[0],...fields.map(([key,label])=>section(label,form[key]))],'\n');
   if(ai){
-    if(!(mode==='cv'&&form.fichier)&&Array.from(parts.join('')).length<20)
+    if(!(mode==='cv'&&form.fichier)&&Array.from(mode==='cv'?parts.join(''):parts[0]).length<20)
       throw Error('Décris ton parcours en au moins 20 caractères.');
     if(Array.from(parcours).length>6000)
       throw Error('Raccourcis ton parcours et ses rubriques pour rester sous 6 000 caractères, titres compris.');
@@ -20,12 +20,26 @@ function career(mode,form,ai){
   return parcours;
 }
 
+function manualLetter(form){
+  if(!form.guide){
+    if(!clean(form.corps))throw Error('Écris le texte de ta lettre pour la prévisualiser sans IA.');
+    return clean(form.corps);
+  }
+  if(!clean(form.motivation))throw Error('Explique pourquoi ce poste t’intéresse.');
+  if(!clean(form.exemple))throw Error('Ajoute un exemple concret de ton parcours.');
+  const sentence=value=>{
+    const text=clean(value);
+    return !text||/[.!?…»]$/.test(text)?text:text+'.';
+  };
+  return join([sentence(form.motivation),sentence(form.exemple),sentence(form.disponibilite),
+    'Je me tiens à votre disposition pour un entretien.']);
+}
+
 function validateForm(mode,form,ai){
   if(!clean(form.nom))throw Error('Indique ton prénom et ton nom.');
   if(!clean(form.poste))throw Error('Indique le poste visé.');
-  if(!ai&&mode==='lettre'){
-    if(!clean(form.corps))throw Error('Écris le texte de ta lettre pour la prévisualiser sans IA.');
-  }else career(mode,form,ai);
+  if(!ai&&mode==='lettre')manualLetter(form);
+  else career(mode,form,ai);
 }
 
 function documentScript(mode,form){
@@ -60,7 +74,7 @@ function draft(mode,form,result){
   const header=join([form.nom,form.contact],'\n');
   const poste=clean(form.poste);
   if(mode==='lettre'){
-    const body=clean(result===undefined?form.corps:result?.corps);
+    const body=clean(result===undefined?manualLetter(form):result?.corps);
     if(!body)throw Error(result===undefined?'Écris le texte de ta lettre.':empty);
     const date=new Date().toLocaleDateString('fr-FR',{year:'numeric',month:'long',day:'numeric'});
     const type=clean(form.offre)?'Candidature':'Candidature spontanée';
@@ -105,11 +119,29 @@ function documentResult(mode,form,data){
   return {
     text:draft(mode,form,result),
     notes:join([result.alerte,...list(result.a_verifier),...list(result.manque)],'\n'),
-    letter:mode==='cv'&&clean(result.lettre)?draft('lettre',form,{corps:result.lettre}):null
+    letter:mode==='cv'&&clean(result.lettre)?draft('lettre',{...form,entreprise:''},{corps:result.lettre}):null
   };
 }
 
-function documentHTML(text,mode='cv'){
+const templates={
+  teranga:{label:'Teranga',description:'Titres verts et filet doré',css:''},
+  classique:{label:'Classique',description:'Noir et blanc, en-tête centré',css:`
+    body{font-family:Georgia,"Times New Roman",serif;font-size:12pt;color:#111}
+    header{text-align:center;border-bottom:1pt solid #222}
+    header,header::first-line,h2,.poste,.objet{color:#111}
+    .poste{text-align:center}h2{border:0;padding:0;font-size:13pt}`},
+  compact:{label:'Compact',description:'Espacements réduits pour un parcours détaillé',css:`
+    @page{margin:14mm}
+    body{font-size:10.5pt;line-height:1.32}
+    header{border:0;border-left:3pt solid #234d76;padding:0 0 0 10pt;margin-bottom:8pt}
+    header::first-line,h2,.poste,.objet{color:#183e63}
+    header::first-line{font-size:16pt}.poste{font-size:13pt}
+    h2{margin:8pt 0 3pt;padding:0;border:none;font-size:11pt}
+    p{margin-bottom:6pt}.objet{margin:12pt 0}`}
+};
+
+function documentHTML(text,mode='cv',template='teranga',screen=false){
+  const style=Object.hasOwn(templates,template)?templates[template]:templates.teranga;
   const escaped=text.replace(/&/g,'&amp;').replace(/</g,'&lt;').replace(/>/g,'&gt;').replace(/\r\n?/g,'\n');
   const blocks=escaped.split(/(\n{2,})/);
   const body=blocks.map((block,i)=>{
@@ -127,6 +159,8 @@ function documentHTML(text,mode='cv'){
     return '<p>'+block+'</p>';
   }).join('');
   return `<!doctype html><html lang="fr"><head><meta charset="utf-8">
+    <meta http-equiv="Content-Security-Policy" content="default-src 'none'; style-src 'unsafe-inline'">
+    ${screen?'<meta name="viewport" content="width=794">':''}
     <style>@page{size:A4;margin:18mm}
     *{box-sizing:border-box}
     body{margin:0;color:#212a2a;font:11pt/1.45 Arial,sans-serif;overflow-wrap:anywhere;white-space:pre-wrap}
@@ -137,6 +171,8 @@ function documentHTML(text,mode='cv'){
     .poste{font-size:15pt}.objet{margin:20pt 0 15pt}.date,.signature{text-align:right}
     .signature{break-before:avoid;font-weight:bold}
     p{margin:0 0 10pt;orphans:3;widows:3}
+    ${style.css}
+    ${screen?'html{background:#e2e4e6}body{background:white;margin:10px;padding:55px;min-height:1100px}':''}
     </style></head><body>${body}</body></html>`;
 }
-module.exports={documentScript,draft,documentHTML,documentResult,documentError,validateForm};
+module.exports={templates,documentScript,draft,documentHTML,documentResult,documentError,validateForm};

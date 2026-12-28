@@ -102,3 +102,38 @@ test('Les PDF structurent les rubriques du CV et la lettre sans injecter de HTML
   assert.ok(!letter.includes('<script>'));
   for(const doc of [cv,letter])assert.match(doc,/size:A4/);
 });
+
+test('Les trois modèles gardent le texte et refusent les styles inconnus',()=>{
+  const text='Saliou\nDakar\n\nComptable\n\nFormation\nBTS & stage <script>';
+  const styles=['teranga','classique','compact'].map(key=>documentHTML(text,'cv',key));
+  assert.equal(new Set(styles).size,3);
+  for(const html of styles){
+    assert.match(html,/BTS &amp; stage &lt;script&gt;/);
+    assert.match(html,/default-src 'none'/);
+    assert.equal(html.split('<body>')[1],styles[0].split('<body>')[1]);
+  }
+  assert.equal(documentHTML(text,'cv','</style><script>'),styles[0]);
+});
+
+test('Lettre guidée hors ligne avec exemple concret et disponibilité facultative',()=>{
+  const guided={...form,guide:true,corps:'Autre version',motivation:'Votre offre correspond à mon projet',exemple:'J’ai suivi les factures.',disponibilite:'Je suis disponible en mars.'};
+  validateForm('lettre',guided,false);
+  const letter=draft('lettre',guided);
+  assert.match(letter,/Votre offre correspond à mon projet\.\n\nJ’ai suivi les factures\.\n\nJe suis disponible en mars\./);
+  assert.doesNotMatch(letter,/Autre version|Stage en comptabilité/);
+  assert.throws(()=>validateForm('lettre',{...guided,exemple:' '},false),/exemple/);
+  assert.doesNotMatch(draft('lettre',{...guided,guide:false}),/factures/);
+  assert.doesNotMatch(documentScript('lettre',guided),/factures|Autre version|disponible en mars/);
+});
+
+test('Les précisions IA restent limitées à la lettre et respectent le plafond',()=>{
+  const data={...form,precision:'Mettre en avant la relation client'};
+  assert.match(documentScript('lettre',data),/relation client/);
+  assert.doesNotMatch(documentScript('cv',data),/relation client/);
+  assert.throws(()=>documentScript('lettre',{...data,parcours:'x'.repeat(6000)}),/6 000/);
+});
+
+test('Une entreprise saisie dans une autre lettre ne contamine pas la lettre jointe au CV',()=>{
+  const result=documentResult('cv',{...form,offre:'Nouveau poste'},{cv:{profil:'Profil',lettre:'Je vous propose ma candidature.'}});
+  assert.doesNotMatch(result.letter,/Société/);
+});
