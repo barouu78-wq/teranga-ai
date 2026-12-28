@@ -417,3 +417,29 @@ test('Une recherche vide réutilise la liste sans la recopier',()=>{
   assert.equal(findItems(places,'  '),places);
   assert.deepEqual(findItems(places,'goree'),findItems(places,'Gorée'));
 });
+
+test('Le dossier de test contient le guide et les images sans les fichiers du serveur',t=>{
+  const {preparePreview}=require('../essai.cjs');
+  const fs=require('node:fs'),path=require('node:path');
+  const tmp=fs.mkdtempSync(path.join(require('node:os').tmpdir(),'teranga-check-'));
+  t.after(()=>fs.rmSync(tmp,{recursive:true,force:true}));
+  // Le dépôt peut être testé avant npm install, avec un verrou fictif pour ce contrôle.
+  const pkg=require('../package.json');
+  const lock={lockfileVersion:3,packages:{'':{dependencies:pkg.dependencies}}};
+  const dir=preparePreview(tmp,lock);
+  const files=fs.readdirSync(dir,{recursive:true});
+  for(const name of ['src/catalogue.json','src/savane-mobile.webp','src/savane-mobile-nuit.webp','src/services.json','app.config.js','package-lock.json']){
+    assert.ok(fs.statSync(path.join(dir,name)).isFile(),name);
+  }
+  assert.equal(require(path.join(dir,'src/guide.js')).catalogue.Lieux.length,98);
+  assert.equal(require(path.join(dir,'package.json')).scripts.prepare,undefined);
+  assert.ok(files.every(name=>!/(node_modules|\.env|\.git|tests|preparer\.js|installer\.cjs|\.pem|\.jks|\.p12|\.py$)/.test(name)));
+  assert.notEqual(preparePreview(tmp,lock),dir);
+});
+
+test('Le contrôle du verrou refuse des dépendances divergentes ou un registre privé',()=>{
+  const {verifyLock}=require('../essai.cjs');
+  const deps=require('../package.json').dependencies;
+  assert.throws(()=>verifyLock({packages:{'':{dependencies:{}}}}),/npm install/);
+  assert.throws(()=>verifyLock({packages:{'':{dependencies:deps},a:{resolved:'https://example.org/a'}}}),/registre/);
+});

@@ -122,3 +122,19 @@ Depuis la discussion de l’accueil, enregistrer volontairement une copie du tex
 Le profil EAS preview prépare Teranga Test avec l’identifiant provisoire fr.terangaai.preview sur Android et iOS. Le profil Android vise un APK interne. Aucun profil de publication ni envoi automatique. Le mode Expo Go garde sa configuration. Vérifier la disponibilité de l’identifiant iOS, les droits et la signature avant une compilation. Le projet EAS n’est pas lié par ces fichiers. Avant tout envoi, contrôler le contenu de l’archive du dépôt et la présence de data/senegal_knowledge.json et des deux images static/savane-mobile*.webp nécessaires à preparer.js.
 
 L’écran de secours couvre les erreurs de rendu des composants enfants de Teranga. Il remonte l’accueil sans réexpédier une question. Les opérations réseau, gestionnaires de clic, erreurs natives ou de démarrage exigent leurs propres contrôles. Aucun rapport automatique à un service externe.
+
+### Isoler les sources de Teranga Test
+
+Depuis mobile, après npm install, exécuter `node essai.cjs`. Ce script régénère le catalogue et les deux paysages puis affiche le chemin d’un nouveau dossier temporaire. Il sélectionne les fichiers mobiles par nom et inclut le verrou npm local. Il faut mettre à jour la liste dans essai.cjs quand on ajoute un module ou une image. Les tests et les scripts de préparation restent dans le dépôt. La copie ne contient ni le serveur Flask ni le dossier Git.
+
+Pour contrôler la copie, ouvrir une seconde fenêtre PowerShell dans le chemin affiché et lancer les commandes une par une. En cas d’erreur, s’arrêter à la première commande en échec.
+
+```powershell
+$env:APP_VARIANT = "preview"
+npm.cmd ci
+npx.cmd --yes expo-doctor
+npm.cmd run export:android
+npm.cmd run export:ios
+```
+
+La commande de préparation ne transmet aucun fichier. Les exports restent locaux. Pour une inspection EAS ultérieure, travailler dans cette copie, définir EAS_NO_VCS à 1 et EAS_PROJECT_ROOT au chemin absolu de la copie dans cette fenêtre. Contrôler l’archive avec eas build:inspect au stade archive et le profil preview avant toute compilation. Une connexion Expo peut être demandée. Relancer la préparation après chaque modification du projet. Ce dossier temporaire ne sert pas à conserver la configuration de signature.
