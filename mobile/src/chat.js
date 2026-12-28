@@ -7,10 +7,21 @@ function request(text,past,language,profile,fichier){
   return {message,history,language,...(fichier?{fichier}:{}),audience:audiences[profile]||'general'};
 }
 
+function uniqueImages(value){
+  const seen=new Set(),result=[];
+  for(const image of Array.isArray(value)?value:[value]){
+    const url=image?.url;
+    if(typeof url!=='string'||url.length>=3000||!/^https:\/\/[^\s\\]+$/.test(url)||
+      image.credit==='Google Images'||seen.has(url))continue;
+    try{encodeURIComponent(url);}catch{continue;}
+    seen.add(url);
+    result.push(image);
+    if(result.length===4)break;
+  }
+  return result;
+}
 function photos(value){
-  return (Array.isArray(value)?value:[value]).filter(p=>typeof p?.url==='string'&&
-    /^https:\/\/[^\s]+$/.test(p.url)&&p.url.length<3000&&p.credit!=='Google Images')
-    .slice(0,4).map(p=>({
+  return uniqueImages(value).map(p=>({
       uri:'https://teranga-ai.fr/image-proxy?url='+encodeURIComponent(p.url),
       label:typeof p.alt==='string'?p.alt:'Photo',
       credit:typeof p.credit==='string'?p.credit:''
@@ -59,7 +70,7 @@ function transport(body,voice=false){
         if(!raw.trim())return false;
         const item=JSON.parse(raw);
         if(item.error){emit({error:503});return true;}
-        if(item.reply){emit({d:item.reply,img:item.image,s:item.sources,done:true});return true;}
+        if(item.reply){emit({d:item.reply,img:item.image,s:item.sources,places:item.places,done:true});return true;}
         emit(item);
         return !!item.done;
       }
@@ -80,4 +91,4 @@ function transport(body,voice=false){
     }catch{emit({error:500});}
   })()`;
 }
-module.exports={session,request,photos,decode,transport};
+module.exports={uniqueImages,session,request,photos,decode,transport};

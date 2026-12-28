@@ -113,8 +113,7 @@ function Teranga({isNight,toggleTheme}){
   function ask(){
     if(!draft.trim())return;
     Keyboard.dismiss();
-    setPage({question:draft.trim(),submit:true});
-    setDraft('');
+    setPage({question:draft.trim(),submit:true,home:true});
   }
   const [choosing,setChoosing]=useState(false);
   const [tab,setTab]=useState(0);
@@ -252,11 +251,11 @@ function Teranga({isNight,toggleTheme}){
           </Pressable>
           {['file','mic'].map(tool=><Pressable key={tool} accessibilityRole="button" style={s.mode}
             accessibilityLabel={tool==='mic'?'Dicter une question':'Joindre un fichier'}
-            onPress={()=>{Keyboard.dismiss();setPage({question:draft,tool});setDraft('');}}>
+            onPress={()=>{Keyboard.dismiss();setPage({question:draft,tool,home:true});}}>
             {icon(tool==='mic'?'mic-outline':'attach-outline',accent,23)}
           </Pressable>)}
           <Pressable accessibilityRole="button" accessibilityLabel={draft.trim()?'Envoyer ma question':'Poser une question'}
-            style={s.send} onPress={draft.trim()?ask:()=>setPage({question:''})}>
+            style={s.send} onPress={draft.trim()?ask:()=>setPage({question:'',home:true})}>
             {icon('arrow-up',onGold,24)}
           </Pressable>
         </View>
@@ -336,7 +335,7 @@ function Teranga({isNight,toggleTheme}){
             documents={documents=>setPage({documents,back:page})} ask={question=>setPage({question,back:page})}/>:
           page.kind?<PracticalScreen kind={page.kind} close={()=>setPage(null)} online={()=>setPage({guide:'/transport-senegal',back:page})}/>:
           page.trip?<TripScreen profile={profile} lang={language} close={()=>setPage(null)}/>:
-          <Discussion saved={page.copy||(page.resume?recent:[])} saveCopy={saveCopy} remember={remember} initial={page.question} submit={page.submit} tool={page.tool} profile={profile} lang={language} close={()=>setPage(page.back||null)}/>}
+          <Discussion onHomeDraft={page.home?setDraft:undefined} saved={page.copy||(page.resume?recent:[])} saveCopy={saveCopy} remember={remember} initial={page.question} submit={page.submit} tool={page.tool} profile={profile} lang={language} close={()=>setPage(page.back||null)}/>}
       </SafeAreaView>
     </Modal>}
     {current&&<Detail profile={profile} trail={stack.map(x=>x.key)} key={current.key} item={current} saved={ids.includes(current.key)} lang={language}

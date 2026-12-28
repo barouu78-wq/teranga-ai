@@ -1,18 +1,47 @@
 
 import React,{useEffect,useRef,useState} from 'react';
-import {ActivityIndicator,Alert,Image,Keyboard,KeyboardAvoidingView,Linking,Platform,Pressable,ScrollView,Share,StyleSheet,Text,TextInput,View} from 'react-native';
+import {ActivityIndicator,Alert,Image,Keyboard,KeyboardAvoidingView,Modal,Platform,Pressable,ScrollView,Share,StyleSheet,Text,TextInput,View} from 'react-native';
 import MediaTools from './MediaTools';
+import Online,{external} from './Online';
+import Gallery from './Gallery';
+import {SafeAreaView} from 'react-native-safe-area-context';
 import * as Speech from 'expo-speech';
 const {dictation}=require('./media');
 import {WebView} from 'react-native-webview';
 const {themed}=require("./theme");
 import Ionicons from '@expo/vector-icons/Ionicons';
 const {session,request,photos,decode,transport}=require('./chat');
-const {sections,anchor}=require('./reading');
+const {sections,anchor,resources,resumeMessages}=require('./reading');
 const source={uri:session};
 
 
-function Bubble({item,onLayout}){
+function PlaceSheet({place,close}){
+  const {s}=useTheme();
+  const [pictures,setPictures]=useState(false);
+  return <>
+    <Pressable onPress={close} accessibilityRole="button" style={s.back}>
+      <Text style={s.link}>Retour à la discussion</Text>
+    </Pressable>
+    <ScrollView contentContainerStyle={s.thread}>
+      <Text style={s.note}>{place.label}</Text>
+      <Text accessibilityRole="header" style={s.placeTitle}>{place.title}</Text>
+      <Text selectable style={s.body}>{place.text}</Text>
+      <Pressable style={s.place} accessibilityRole="button" accessibilityState={{expanded:pictures}}
+        onPress={()=>setPictures(v=>!v)}>
+        <Text style={s.link}>{pictures?'Masquer les photos':'Voir les photos'}</Text>
+      </Pressable>
+      {pictures&&<Gallery item={place}/>}
+      {!!place.access&&<>
+        <Text style={s.brand}>Comment y aller ?</Text>
+        <Text selectable style={s.body}>{place.access}</Text>
+      </>}
+      {!!place.history&&<Text selectable style={s.body}>{place.history}</Text>}
+      {!!place.see&&<><Text style={s.brand}>À découvrir</Text><Text selectable style={s.body}>{place.see.replace(/;\s*/g,' · ')}</Text></>}
+    </ScrollView>
+  </>;
+}
+
+function Bubble({item,onLayout,openSource}){
   const {s}=useTheme();
   const mine=item.role==='user';
   return <View onLayout={onLayout} style={[s.bubble,mine?s.mine:s.theirs]}>
@@ -22,14 +51,21 @@ function Bubble({item,onLayout}){
       <Image source={{uri}} accessibilityLabel={label} style={s.photo}/>
       {!!credit&&<Text style={s.note}>{credit}</Text>}
     </View>)}
-    {item.links?.map(({url},i)=><Pressable key={i} style={s.action} accessibilityRole="link"
-      onPress={()=>Linking.openURL(url).catch(()=>Alert.alert('Lien indisponible'))}>
-      <Text style={s.link} numberOfLines={2}>{url}</Text>
+    {item.places?.map(place=><Pressable key={place.key} style={s.place} accessibilityRole="button"
+      accessibilityLabel={'Fiche de '+place.title} onPress={()=>openSource({place})}>
+      <Ionicons name="location-outline" color={s.link.color} size={21}/>
+      <View style={{flex:1}}><Text style={s.link}>{place.title}</Text><Text style={s.note}>{place.label}</Text></View>
+      <Ionicons name="chevron-forward" color={s.link.color} size={18}/>
+    </Pressable>)}
+    {item.links?.map(link=><Pressable key={link.url} style={s.action} accessibilityRole="link"
+      accessibilityLabel={link.url} onPress={()=>openSource(link)}>
+      <Text style={s.note}>{link.internal?(/\/go\//.test(link.url)?'Lien partenaire':'Sur Teranga'):'Source externe'}</Text>
+      <Text style={s.link} numberOfLines={2}>{link.url}</Text>
     </Pressable>)}
   </View>;
 }
 
-export default function Discussion({saved=[],saveCopy,remember,initial,submit,tool,profile,lang,close}){
+export default function Discussion({onHomeDraft,saved=[],saveCopy,remember,initial,submit,tool,profile,lang,close}){
   const {s,muted,accent,onGold,error:warning}=useTheme();
   const [mode,setMode]=useState(tool);
   const [attachment,setAttachment]=useState(null);
@@ -60,7 +96,17 @@ export default function Discussion({saved=[],saveCopy,remember,initial,submit,to
       next();
     }catch{done();Alert.alert('Lecture indisponible.');}
   }
-  const [draft,setDraft]=useState(initial);
+  const [sheet,setSheet]=useState(null);
+  function openSource(link){
+    Keyboard.dismiss();
+    if(link.place||link.internal)setSheet(link);
+    else external(link.url);
+  }
+  const [draft,updateDraft]=useState(initial);
+  function setDraft(text){
+    updateDraft(text);
+    onHomeDraft?.(text);
+  }
   const [history,setHistory]=useState(saved);
   const [job,setJob]=useState(null);
   const [partial,setPartial]=useState('');
@@ -86,10 +132,12 @@ export default function Discussion({saved=[],saveCopy,remember,initial,submit,to
       setError(reason);
       setDraft(task.question);
     }else{
+      onHomeDraft?.('');
       setAttachment(null);
+      Object.assign(task.answer,resources(task.mentions,task.sources));
       const next=[...history.slice(-38),{role:'user',content:task.question,filename:task.filename},task.answer];
       setHistory(next);
-      remember?.({profile,lang,messages:next.map(({role,content})=>({role,content}))});
+      remember?.({profile,lang,messages:resumeMessages(next)});
     }
   }
   function arm(task){
@@ -114,7 +162,8 @@ export default function Discussion({saved=[],saveCopy,remember,initial,submit,to
     active.current=task;
     arm(task);
     setError('');
-    setDraft('');
+    // Conserver la saisie sur l’accueil jusqu’à la réponse complète.
+    updateDraft('');
     setJob(task);
   }
   function receive({nativeEvent}){
@@ -136,7 +185,8 @@ export default function Discussion({saved=[],saveCopy,remember,initial,submit,to
       setPartial(answer.content);
     }
     if(event.img)answer.pictures=photos(event.img);
-    if(Array.isArray(event.s))answer.links=event.s.filter(x=>typeof x?.url==='string'&&/^https:\/\/[^\s]+$/.test(x.url)).slice(0,5);
+    if(Array.isArray(event.s))job.sources=event.s;
+    if(Array.isArray(event.places))job.mentions=event.places;
     if(event.done)finish(job,answer.content.trim()?null:'Réponse vide. Réessaie.');
   }
   function clear(){
@@ -166,7 +216,7 @@ export default function Discussion({saved=[],saveCopy,remember,initial,submit,to
         <Text style={s.heading}>Salaam aleekum !</Text>
         <Text style={[s.body,{color:'#fff7ea'}]}>{initial&&draft?'Tu peux modifier ta question avant de l’envoyer.':'Que veux-tu savoir sur le Sénégal ?'}</Text>
       </View>}
-      {history.map((item,i)=><Bubble key={i} item={item}/>)}
+      {history.map((item,i)=><Bubble key={i} item={item} openSource={openSource}/>)}
       {job&&!job.voice&&<Bubble key={'question-'+job.id} onLayout={e=>{
         const y=anchor(pending,job.id,e.nativeEvent.layout.y);
         if(y!==undefined)list.current?.scrollTo({y,animated:false});
@@ -209,12 +259,21 @@ export default function Discussion({saved=[],saveCopy,remember,initial,submit,to
         injectedJavaScript={job.script} injectedJavaScriptForMainFrameOnly
         onMessage={receive} onError={offline} onHttpError={offline} onContentProcessDidTerminate={offline} onRenderProcessGone={offline}/>
     </View>}
+    {sheet&&<Modal visible animationType="slide" onRequestClose={()=>setSheet(null)}>
+      <SafeAreaView style={s.root}>
+        {sheet.place?<PlaceSheet place={sheet.place} close={()=>setSheet(null)}/>:
+          <Online url={sheet.url} close={()=>setSheet(null)}/>}
+      </SafeAreaView>
+    </Modal>}
   </KeyboardAvoidingView>;
 }
 const useTheme=themed(({ink,accent,muted,paper,card,sea,line,gold})=>StyleSheet.create({
   root:{flex:1,backgroundColor:paper},row:{flexDirection:'row',alignItems:'center',justifyContent:'space-between',paddingHorizontal:12},
   action:{minHeight:46,justifyContent:'center',paddingHorizontal:4},link:{color:accent,fontWeight:'700',fontSize:15},
   brand:{fontSize:20,color:ink,fontWeight:'900',flexShrink:1},meta:{color:muted,fontSize:13,textAlign:'center',paddingVertical:6},
+  back:{minHeight:48,justifyContent:'center',paddingHorizontal:16,borderBottomWidth:1,borderColor:line},
+  placeTitle:{color:ink,fontWeight:'900',fontSize:28},
+  place:{minHeight:52,flexDirection:'row',alignItems:'center',gap:8,padding:12,borderWidth:1,borderRadius:16,borderColor:line,backgroundColor:paper},
   thread:{padding:16,gap:12},welcome:{backgroundColor:sea,borderRadius:24,padding:22,gap:8},
   marker:{color:accent,fontWeight:'800'},
   heading:{fontSize:26,fontWeight:'800',color:'white'},body:{fontSize:17,lineHeight:25,color:ink},

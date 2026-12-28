@@ -443,3 +443,61 @@ test('Le contrôle du verrou refuse des dépendances divergentes ou un registre 
   assert.throws(()=>verifyLock({packages:{'':{dependencies:{}}}}),/npm install/);
   assert.throws(()=>verifyLock({packages:{'':{dependencies:deps},a:{resolved:'https://example.org/a'}}}),/registre/);
 });
+
+test('Le chat retrouve les fiches par identifiant et garde les sources distinctes',()=>{
+  const {resources}=require('../src/reading');
+  const data=resources([{id:'saly',name:'Dakar',book:[{}]},null,{id:'saly'},{id:'inconnu'}],[
+    {url:'https://teranga-ai.fr/lieux/saly'},
+    {url:'https://www.teranga-ai.fr/lieux/goree?lang=fr'},
+    {url:'https://teranga-ai.fr/guide'},
+    {url:'https://example.org/a'},{url:'https://example.org/a'}
+  ]);
+  assert.deepEqual(data.places.map(p=>p.title),['Saly','Île de Gorée']);
+  assert.equal(data.places[0],places.find(p=>p.key==='saly'));
+  assert.deepEqual(data.links,[
+    {url:'https://teranga-ai.fr/guide',internal:true},
+    {url:'https://example.org/a',internal:false}
+  ]);
+});
+test('Les sources ne sortent pas en silence et les URL mal formées sont écartées',()=>{
+  const {resources}=require('../src/reading');
+  const links=['javascript:alert(1)','file:///tmp','https://','https://teranga-ai.fr@ailleurs.com',
+    'https://teranga-ai.fr.fake/lieux/saly','https://teranga-ai.fr/lieux/inconnu','https://example.org/ avec espace'];
+  assert.deepEqual(resources({},links.map(url=>({url}))),{places:[],links:[
+    {url:links[4],internal:false},{url:links[5],internal:true}]});
+  assert.deepEqual(resources(null,null),{places:[],links:[]});
+});
+test('Une réponse JSON de secours conserve les lieux du guide',async()=>{
+  const events=[];
+  const run=new Function('location','window','fetch','return '+transport(request('Saly',[],'fr','Voyageur')));
+  await run({href:session},{ReactNativeWebView:{postMessage:v=>events.push(JSON.parse(v))}},
+    async path=>Response.json(path==='/csrf'?{token:'ok'}:{reply:'Visite',places:[{id:'saly'}]}));
+  assert.deepEqual(events,[{d:'Visite',places:[{id:'saly'}],done:true}]);
+});
+test('Les quatre photos sont uniques même après lecture du cache',()=>{
+  const {snapshot,restorePhotos}=require('../src/photoCache');
+  const images=['a','a','a','a','b','c','d','e'].map(id=>({url:'https://example.org/'+id,credit:id}));
+  for(const list of [photos(images),restorePhotos(snapshot('saly',images),'saly')]){
+    assert.deepEqual(list.map(i=>i.credit),['a','b','c','d']);
+  }
+  assert.deepEqual(restorePhotos(JSON.stringify({key:'saly',at:Date.now(),items:images[0]}),'saly'),[]);
+});
+
+test('La reprise temporaire garde les fiches sans les transmettre au serveur ni au carnet',()=>{
+  const {resumeMessages}=require('../src/reading');
+  const {archive,readArchive}=require('../src/archive');
+  const saly=places.find(x=>x.key==='saly');
+  const history=resumeMessages([
+    {role:'user',content:'Saly',filename:'privé.pdf'},
+    {role:'assistant',content:'Voici',places:[saly],pictures:[{}],links:[{}]}
+  ]);
+  assert.deepEqual(history[1].places,[saly]);
+  const plain=[{role:'user',content:'Saly'},{role:'assistant',content:'Voici'}];
+  assert.deepEqual(history[0],plain[0]);
+  assert.deepEqual(Object.keys(history[1]).sort(),['content','places','role']);
+  assert.deepEqual(request('Suite',history,'fr','Voyageur').history,plain);
+  assert.deepEqual(readArchive(archive(history,'Voyageur','fr'),'Voyageur','fr'),plain);
+});
+test('Une adresse de photo illisible ne bloque pas les autres images',()=>{
+  assert.deepEqual(photos([{url:'https://example.org/'+String.fromCharCode(0xd800)},{url:'https://example.org/ok'}]),photos({url:'https://example.org/ok'}));
+});

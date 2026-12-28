@@ -6,11 +6,11 @@ const {themed}=require("./theme");
 const {internalPage}=require('./explorer');
 
 function visit(url){
-  if(typeof url!=='string'||!url.startsWith('https://'))return;
+  if(typeof url!=='string'||!/^https:\/\//i.test(url))return;
   Linking.openURL(url).catch(()=>Alert.alert('Impossible d’ouvrir ce lien.'));
 }
-function external(url){
-  if(!url?.startsWith('https://'))return;
+export function external(url){
+  if(!/^https:\/\//i.test(url))return;
   Alert.alert('Ouvrir dans le navigateur ?',url.slice(0,160),[
     {text:'Annuler',style:'cancel'},{text:'Ouvrir',onPress:()=>visit(url)}
   ]);

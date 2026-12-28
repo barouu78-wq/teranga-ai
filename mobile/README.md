@@ -138,3 +138,10 @@ npm.cmd run export:ios
 ```
 
 La commande de préparation ne transmet aucun fichier. Les exports restent locaux. Pour une inspection EAS ultérieure, travailler dans cette copie, définir EAS_NO_VCS à 1 et EAS_PROJECT_ROOT au chemin absolu de la copie dans cette fenêtre. Contrôler l’archive avec eas build:inspect au stade archive et le profil preview avant toute compilation. Une connexion Expo peut être demandée. Relancer la préparation après chaque modification du projet. Ce dossier temporaire ne sert pas à conserver la configuration de signature.
+
+### Vérifier le chat après la mise à jour
+
+- Écrire une question à l’accueil, ouvrir le micro puis revenir sans enregistrer. Vérifier la saisie. Refaire le test avec le trombone et le retour système Android.
+- Demander des renseignements sur Saly. Si la réponse contient une référence à Saly, ouvrir sa fiche et ses photos, puis revenir à la réponse. Vérifier que les détails proviennent du guide de Thiès. La fiche reste accessible à la reprise de la session en mémoire. La copie du carnet reste limitée au texte.
+- Ouvrir une source Teranga dans la discussion. Pour un lien externe, essayer Annuler avant de vérifier l’ouverture volontaire. Vérifier les thèmes clair et sombre.
+- Les changements nécessitent une nouvelle copie de test pour une future compilation. Un APK déjà généré conserve son code d’origine.
