@@ -15,7 +15,7 @@ git pull --ff-only
 if ($LASTEXITCODE -eq 0) { node installer.cjs }
 ```
 
-Le script installe les dépendances en une passe puis lance les tests, le contrôle Expo, l’audit npm avec arrêt au niveau élevé, les exports JavaScript Android et iOS puis le tunnel Expo Go. Aucun correctif forcé ni publication en boutique. Un export ne produit ni APK ni application signée. Pour un simple redémarrage, utiliser npm.cmd run tunnel.
+Le script installe les dépendances en une passe puis lance les tests, le contrôle des versions, Expo Doctor, l’audit npm avec arrêt au niveau élevé, les exports JavaScript Android et iOS puis le tunnel Expo Go. Aucun correctif forcé ni publication en boutique. Un export ne produit ni APK ni application signée. Pour un simple redémarrage, utiliser npm.cmd run tunnel.
 
 Dans Services, tester le convertisseur hors connexion et les indications d’accès des 95 lieux renseignés. Les informations de transport restent indicatives. La météo appelle Open-Meteo pour la ville choisie et écarte les données de plus de deux heures. Vérifier la connexion, la coupure réseau et le changement de ville.
 

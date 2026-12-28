@@ -384,3 +384,10 @@ test('Copie volontaire limitée à 20 échanges et isolée par profil et langue'
   assert.deepEqual(readArchive('{','Voyageur','fr'),[]);
   assert.throws(()=>archive([{role:'system',content:'x'}],'Voyageur','fr'));
 });
+
+test('Expo Doctor bloque les exports et le tunnel en cas de problème',()=>{
+  const {run}=require('../installer.cjs');
+  const calls=[];
+  assert.equal(run(cmd=>{calls.push(cmd);return cmd==='exec --yes -- expo-doctor'?2:0;}),2);
+  assert.deepEqual(calls,['install --no-audit','test','run compatibilite','exec --yes -- expo-doctor']);
+});
