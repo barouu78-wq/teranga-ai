@@ -33,7 +33,7 @@ const services=[
   ['Créer un CV','/cv'],['Formation','/formation-senegal'],['Opportunités','/opportunities'],
   ['Entreprendre','/entreprendre-senegal'],['Urgences','/urgences'],['Lettre de motivation','/lettre-de-motivation']
 ];
-const {archiveKey,archive,readArchive}=require('./archive');
+const {updateSession,archiveKey,archive,readArchive}=require('./archive');
 const storageKey='teranga.carnet.v1';
 const open=url=>Linking.openURL(url).catch(()=>Alert.alert('Lien indisponible','Vérifie ta connexion et réessaie.'));
 const icon=(name,color=day.accent,size=22)=><Ionicons name={name} size={size} color={color} accessible={false}/>;
@@ -109,7 +109,7 @@ function Detail({profile,item,close,saved,save,show,lang,trail}){
 }
 function Teranga({isNight,toggleTheme}){
   const {s,accent,muted,gold,onGold}=useTheme();
-  const [draft,setDraft]=useState('');
+  const [sessions,setSessions]=useState({});
   function ask(){
     if(!draft.trim())return;
     Keyboard.dismiss();
@@ -120,7 +120,7 @@ function Teranga({isNight,toggleTheme}){
   const [profile,setProfile]=useState('Voyageur');
   const [lang,setLang]=useState('FR');
   const [page,setPage]=useState(null);
-  const documentBack=useRef(null);
+  const documentBack=useRef(null),tripBack=useRef(null);
   const [region,setRegion]=useState('Toutes');
   const [filters,setFilters]=useState(false);
   const choices=useRef({profile,lang});
@@ -144,13 +144,18 @@ function Teranga({isNight,toggleTheme}){
   const current=stack[stack.length-1];
   const saved=ids.map(id=>items.find(x=>x.key===id)).filter(Boolean);
   const language=lang.toLowerCase();
-  const [last,remember]=useState(null);
   const slot=archiveKey(profile,language);
+  const {draft='',last=null}=sessions[slot]||{};
+  function setDraft(draft){setSessions(old=>updateSession(old,slot,{draft}));}
+  function remember(last){setSessions(old=>updateSession(old,slot,{last}));}
   const [copy,setCopy]=useState(null);
+  const copyQueue=useRef(Promise.resolve());
   const [revision,reloadCopy]=useState(0);
+  const [initialized,setInitialized]=useState(false);
   useEffect(()=>{
     let live=true;
-    AsyncStorage.getItem(slot).then(raw=>{
+    setCopy(null);
+    copyQueue.current.then(()=>AsyncStorage.getItem(slot)).then(raw=>{
       if(!live)return;
       const messages=readArchive(raw,profile,language);
       setCopy(messages.length?{slot,messages}:null);
@@ -163,7 +168,10 @@ function Teranga({isNight,toggleTheme}){
         {text:'Annuler',style:'cancel'},
         {text:'Enregistrer',onPress:async()=>{
           try{
-            await AsyncStorage.setItem(slot,archive(history,profile,language));
+            const raw=archive(history,profile,language);
+            const write=copyQueue.current.then(()=>AsyncStorage.setItem(slot,raw));
+            copyQueue.current=write.catch(()=>{});
+            await write;
             reloadCopy(n=>n+1);
             Alert.alert('Copie enregistrée dans le carnet.');
           }catch{Alert.alert('Enregistrement impossible. Vérifie la taille de la discussion et l’espace disponible.');}
@@ -174,7 +182,13 @@ function Teranga({isNight,toggleTheme}){
     Alert.alert('Supprimer la copie du carnet ?', 'La discussion en cours reste ouverte pour cette session.',[
       {text:'Annuler',style:'cancel'},
       {text:'Supprimer',style:'destructive',onPress:async()=>{
-        try{await AsyncStorage.removeItem(slot);reloadCopy(n=>n+1);}
+        try{
+          const remove=copyQueue.current.then(()=>AsyncStorage.removeItem(slot));
+          copyQueue.current=remove.catch(()=>{});
+          await remove;
+          setCopy(old=>old?.slot===slot?null:old);
+          reloadCopy(n=>n+1);
+        }
         catch{Alert.alert('Suppression impossible.');}
       }}
     ]);
@@ -189,7 +203,7 @@ function Teranga({isNight,toggleTheme}){
       choices.current=value;
       setProfile(value.profile);
       setLang(value.lang);
-    }).catch(()=>{});
+    }).catch(()=>{}).finally(()=>{if(active)setInitialized(true);});
     AsyncStorage.getItem(storageKey).then(value=>{
       if(active){setIds(restore(value));setReady(true);}
     }).catch(()=>{if(active)setWarning('Lecture du carnet impossible. Relance l’application.');});
@@ -213,6 +227,7 @@ function Teranga({isNight,toggleTheme}){
   const pool=category==='Lieux'?inRegion(catalogue.Lieux,region):catalogue[category];
   const visible=tab===1?findItems(pool,search):tab===2?saved:[];
   const row=item=><Card key={item.key} item={item} saved={ids.includes(item.key)} show={show}/>;
+  if(!initialized)return <SafeAreaView style={s.page}><Text style={s.intro}>Ouverture de Teranga…</Text></SafeAreaView>;
   return <SafeAreaView style={s.page}>
     <StatusBar barStyle={isNight?'light-content':'dark-content'}/>
     <View style={s.brand}>
@@ -331,6 +346,7 @@ function Teranga({isNight,toggleTheme}){
       </Pressable>)}</View>
     {page&&<Modal visible animationType="slide" onRequestClose={()=>{
       if(page.documents&&documentBack.current)documentBack.current();
+      else if(page.trip&&tripBack.current)tripBack.current();
       else setPage(page.back||null);
     }}>
       <SafeAreaView style={s.page}>
@@ -338,7 +354,7 @@ function Teranga({isNight,toggleTheme}){
           page.guide?<DirectoryScreen key={page.guide} path={page.guide} close={()=>setPage(page.back||null)}
             documents={documents=>setPage({documents,back:page})} ask={question=>setPage({question,back:page})}/>:
           page.kind?<PracticalScreen kind={page.kind} close={()=>setPage(null)} online={()=>setPage({guide:'/transport-senegal',back:page})}/>:
-          page.trip?<TripScreen profile={profile} lang={language} close={()=>setPage(null)}/>:
+          page.trip?<TripScreen backRef={tripBack} profile={profile} lang={language} close={()=>setPage(null)}/>:
           <Discussion onHomeDraft={page.home?setDraft:undefined} saved={page.copy||(page.resume?recent:[])} saveCopy={saveCopy} remember={remember} initial={page.question} submit={page.submit} tool={page.tool} profile={profile} lang={language} close={()=>setPage(page.back||null)}/>}
       </SafeAreaView>
     </Modal>}

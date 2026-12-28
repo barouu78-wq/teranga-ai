@@ -1,15 +1,15 @@
-import React,{useEffect,useRef,useState} from 'react';
-import {ActivityIndicator,Keyboard,Platform,Pressable,ScrollView,Share,Text,TextInput,View} from 'react-native';
+import React,{useEffect,useImperativeHandle,useRef,useState} from 'react';
+import {ActivityIndicator,Alert,Keyboard,Platform,Pressable,ScrollView,Share,Text,TextInput,View} from 'react-native';
 import DateTimePicker from '@react-native-community/datetimepicker';
 const {calendar,formatDay}=require('./calendar');
 import {WebView} from 'react-native-webview';
 const {session,request,decode}=require('./chat');
 const {catalogue}=require('./guide');
-const {dates,planScript,planText}=require('./trip');
+const {dates,planScript,keepPlan}=require('./trip');
 const {themed}=require('./theme');
 const source={uri:session};
 const useTheme=themed(()=>({}));
-export default function TripScreen({close,profile,lang}){
+export default function TripScreen({close,profile,lang,backRef}){
   const {ink,paper,accent,muted,card,primary,onPrimary,line,error}=useTheme();
   const [start,setStart]=useState(''),[end,setEnd]=useState('');
   const [picker,pick]=useState(null);
@@ -30,7 +30,8 @@ export default function TripScreen({close,profile,lang}){
   const [adults,setAdults]=useState('1'),[children,setChildren]=useState('0');
   const [budget,setBudget]=useState('Confort'),[pace,setPace]=useState('Équilibré');
   const [regions,setRegions]=useState([]),[interests,setInterests]=useState([]);
-  const [result,setResult]=useState(''),[message,setMessage]=useState('');
+  const [result,setResult]=useState(null),[message,setMessage]=useState('');
+  const [viewing,setViewing]=useState(false);
   const [job,setJob]=useState(null),active=useRef(null),scroll=useRef(null);
   useEffect(()=>()=>{clearTimeout(active.current?.timer);active.current=null;},[]);
   const title={color:ink,fontWeight:'800',fontSize:19};
@@ -57,6 +58,19 @@ export default function TripScreen({close,profile,lang}){
     </View>;
   }
   function top(){scroll.current?.scrollTo({y:0,animated:false});}
+  useImperativeHandle(backRef,()=>back);
+  function back(){
+    Keyboard.dismiss();
+    if(picker){pick(null);return;}
+    if(active.current){finish(active.current,{cancel:true});return;}
+    if(viewing){setViewing(false);setMessage('');top();return;}
+    if(!result&&!start&&!end&&!regions.length&&!interests.length&&adults==='1'&&children==='0'&&budget==='Confort'&&pace==='Équilibré'){
+      close();return;
+    }
+    Alert.alert('Quitter le voyage ?','Tes choix et ton itinéraire seront effacés de cet écran.',[
+      {text:'Rester',style:'cancel'},{text:'Quitter',style:'destructive',onPress:close}
+    ]);
+  }
   function submit(){
     if(active.current)return;
     pick(null);Keyboard.dismiss();top();
@@ -73,13 +87,14 @@ export default function TripScreen({close,profile,lang}){
   function finish(task,data){
     if(!task||active.current!==task)return;
     clearTimeout(task.timer);active.current=null;setJob(null);
-    const answer=planText(data);
-    setResult(answer);
-    setMessage(answer||data?.cancel?'':data?.error===429?'Trop de demandes. Réessaie plus tard.':'Itinéraire indisponible. Tes choix sont conservés, tu peux réessayer.');
+    const next=keepPlan(result,data,start,end);
+    const success=next!==result;
+    if(success){setResult(next);setViewing(true);}
+    setMessage(success||data?.cancel?'':data?.error===429?'Trop de demandes. Réessaie plus tard.':'Itinéraire indisponible. Tes choix sont conservés, tu peux réessayer.');
     top();
   }
   return <View style={{flex:1,backgroundColor:paper}}>
-    <View style={{alignItems:'flex-start',paddingHorizontal:16}}>{button('Retour',close)}</View>
+    <View style={{alignItems:'flex-start',paddingHorizontal:16}}>{button('Retour',back)}</View>
     <ScrollView ref={scroll} keyboardShouldPersistTaps="handled" automaticallyAdjustKeyboardInsets contentContainerStyle={{padding:16,gap:14}}>
       <Text style={{color:accent,fontWeight:'800',letterSpacing:2}}>TERANGA AI · VOYAGE</Text>
       <Text accessibilityRole="header" style={[title,{fontSize:29}]}>Mon voyage au Sénégal</Text>
@@ -89,12 +104,16 @@ export default function TripScreen({close,profile,lang}){
         <View pointerEvents="none" accessibilityElementsHidden importantForAccessibility="no-hide-descendants" style={{width:2,height:2,opacity:0}}>
           <WebView source={source} injectedJavaScript={job.script} injectedJavaScriptForMainFrameOnly
             originWhitelist={['*']} allowFileAccess={false} mixedContentMode="never" onOpenWindow={()=>{}}
-            onShouldStartLoadWithRequest={r=>r.url===session} onError={()=>finish(job,null)} onHttpError={()=>finish(job,null)}
+            onShouldStartLoadWithRequest={r=>r.url===session} onError={()=>finish(job,null)} onHttpError={({nativeEvent:e})=>finish(job,{error:e.statusCode})}
+            onRenderProcessGone={()=>finish(job,null)} onContentProcessDidTerminate={()=>finish(job,null)}
             onMessage={({nativeEvent:e})=>finish(job,decode(e.url,e.data))}/>
-        </View></>:result?<><Text style={title}>{start} → {end}</Text>
-          <Text selectable style={text}>{result}</Text>
-          {button('Partager mon itinéraire',()=>Share.share({message:start+' → '+end+'\n'+result}).catch(()=>setMessage('Partage indisponible.')),true)}
-          {button('Modifier mes choix',()=>{setResult('');setMessage('');top();})}</>:<>
+        </View></>:viewing&&result?<><Text style={title}>{result.start} → {result.end}</Text>
+          <Text selectable style={text}>{result.text}</Text>
+          {button('Partager mon itinéraire',()=>Share.share({message:result.start+' → '+result.end+'\n'+result.text}).catch(()=>setMessage('Partage indisponible.')),true)}
+          {button('Modifier mes choix',back)}</>:<>
+        {!!result&&button('Revoir mon itinéraire · '+result.start+' → '+result.end,()=>{
+          Keyboard.dismiss();pick(null);setMessage('');setViewing(true);top();
+        })}
         <View style={{flexDirection:'row',gap:10}}>{field('Départ',start,setStart,true)}{field('Retour prévu',end,setEnd,true)}</View>
         {picker&&<View>
           <DateTimePicker key={String(picker.returning)} mode="date" value={picker.value}

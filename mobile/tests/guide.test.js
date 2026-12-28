@@ -536,3 +536,30 @@ test('Le démarrage rapide évite les exports et bloque le tunnel au premier éc
     assert.equal(steps.includes('run tunnel'),!options.checkOnly);
   }
 });
+
+test('La saisie et la reprise en mémoire sont indépendantes par profil et langue',()=>{
+  const {archiveKey,updateSession}=require('../src/archive');
+  const fr=archiveKey('Voyageur','fr'),wo=archiveKey('Voyageur','wo'),diaspora=archiveKey('Diaspora','fr');
+  const initial=updateSession({},fr,{draft:'Brouillon'});
+  const next=updateSession(initial,wo,{draft:'Wolof'});
+  const saved=updateSession(next,fr,{last:{messages:['réponse']}});
+  assert.equal(saved[fr].draft,'Brouillon');
+  assert.equal(saved[diaspora],undefined);
+  assert.equal(initial[wo],undefined);
+  assert.equal(updateSession(saved,wo,{last:null})[fr].last.messages[0],'réponse');
+  assert.equal(updateSession(saved,fr,{draft:'',last:null})[wo].draft,'Wolof');
+});
+test('Un échec de modification conserve le voyage et les dates du dernier résultat',()=>{
+  const {keepPlan}=require('../src/trip');
+  const plan=keepPlan(null,{itinerary:'Dakar et Gorée'},'01/01/2027','04/01/2027');
+  assert.deepEqual(plan,{text:'Dakar et Gorée',start:'01/01/2027',end:'04/01/2027'});
+  for(const data of [null,{cancel:true},{error:429},{plan:{}},{itinerary:'  '}]){
+    assert.equal(keepPlan(plan,data,'10/02/2027','12/02/2027'),plan);
+  }
+  assert.equal(keepPlan(plan,{itinerary:'Saint-Louis'},'10/02/2027','12/02/2027').start,'10/02/2027');
+});
+test('Une copie trop grande est rejetée aussi à la lecture',()=>{
+  const {readArchive}=require('../src/archive');
+  const messages=[{role:'user',content:'x'.repeat(250001)},{role:'assistant',content:'ok'}];
+  assert.deepEqual(readArchive(JSON.stringify({profile:'Voyageur',lang:'fr',messages}),'Voyageur','fr'),[]);
+});

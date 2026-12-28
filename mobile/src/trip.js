@@ -54,4 +54,8 @@ function planText(data){
   if(Array.isArray(plan?.practical_notes))lines.push(...plan.practical_notes.map(clean));
   return lines.filter(Boolean).join('\n\n')||clean(data?.itinerary);
 }
-module.exports={service,dates,planScript,planText};
+function keepPlan(previous,data,start,end){
+  const text=planText(data);
+  return text?{text,start,end}:previous;
+}
+module.exports={keepPlan,service,dates,planScript,planText};
