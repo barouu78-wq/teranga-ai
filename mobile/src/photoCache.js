@@ -16,4 +16,14 @@ function restorePhotos(raw,key,now=Date.now()){
 function offline(state){
   return state.isConnected===false||state.isInternetReachable===false;
 }
-module.exports={snapshot,restorePhotos,offline};
+// Ne jamais contacter le réseau pour illustrer une liste du guide.
+async function thumbnail(raw,key,lookup){
+  const photo=restorePhotos(raw,key)[0];
+  if(!photo)return null;
+  try{
+    const path=await lookup(photo.uri);
+    if(typeof path!=='string'||!path.startsWith('/')||path.startsWith('//'))return null;
+    return {uri:'file://'+path,credit:photo.credit};
+  }catch{return null;}
+}
+module.exports={thumbnail,snapshot,restorePhotos,offline};

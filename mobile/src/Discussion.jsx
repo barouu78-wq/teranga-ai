@@ -9,10 +9,10 @@ import {SafeAreaView} from 'react-native-safe-area-context';
 import * as Speech from 'expo-speech';
 const {dictation}=require('./media');
 import {WebView} from 'react-native-webview';
-const {themed}=require("./theme");
+const {ReducedMotion,themed}=require("./theme");
 import Ionicons from '@expo/vector-icons/Ionicons';
 const {session,request,photos,decode,transport}=require('./chat');
-const {sections,anchor,resources,resumeMessages}=require('./reading');
+const {showEnd,sections,anchor,resources,resumeMessages}=require('./reading');
 const source={uri:session};
 
 
@@ -46,6 +46,10 @@ function Bubble({item,onLayout,openSource}){
   const {s}=useTheme();
   const mine=item.role==='user';
   return <View onLayout={onLayout} style={[s.bubble,mine?s.mine:s.theirs]}>
+    {!mine&&<View style={s.signature}>
+      <Ionicons name="chatbubble-ellipses-outline" size={17} color={s.link.color}/>
+      <Text style={s.link}>Teranga AI</Text>
+    </View>}
     <Text selectable style={[s.body,mine&&{color:'white'}]}>{mine?item.content:sections(item.content).map((part,i)=>i%2?<Text key={i} style={s.marker}>{part}</Text>:part)}</Text>
     {!!item.filename&&<Text style={{color:'white'}}>📎 {item.filename}</Text>}
     {item.pictures?.map(({uri,label,credit},i)=><View key={i}>
@@ -68,6 +72,14 @@ function Bubble({item,onLayout,openSource}){
 
 export default function Discussion({onHomeDraft,saved=[],saveCopy,remember,initial,submit,tool,profile,lang,close}){
   const {s,muted,accent,onGold,error:warning}=useTheme();
+  const reduced=React.useContext(ReducedMotion);
+  const [far,setFar]=useState(false);
+  const metrics=useRef({height:0,offset:0,content:0,far:false});
+  function measure(update){
+    const m=Object.assign(metrics.current,update);
+    const next=showEnd(m);
+    if(m.far!==next){m.far=next;setFar(next);}
+  }
   const [mode,setMode]=useState(tool);
   const [attachment,setAttachment]=useState(null);
   const [speaking,setSpeaking]=useState(false);
@@ -211,7 +223,10 @@ export default function Discussion({onHomeDraft,saved=[],saveCopy,remember,initi
     </View>
     <Text style={s.meta}>{profile}  ·  Réponses en {{fr:'français',en:'anglais',wo:'wolof'}[lang]}</Text>
     <ScrollView ref={list} style={{flex:1}} contentContainerStyle={s.thread} keyboardShouldPersistTaps="handled"
-      onContentSizeChange={()=>{
+      scrollEventThrottle={64} onScroll={e=>measure({offset:e.nativeEvent.contentOffset.y})}
+      onLayout={e=>measure({height:e.nativeEvent.layout.height})}
+      onContentSizeChange={(_,content)=>{
+        measure({content});
         if(resume.current){resume.current=false;list.current?.scrollToEnd({animated:false});}
       }}>
       {!history.length&&!job&&!mode&&<View style={s.welcome}>
@@ -242,6 +257,9 @@ export default function Discussion({onHomeDraft,saved=[],saveCopy,remember,initi
     {attachment&&!job&&<Pressable accessibilityRole="button" onPress={()=>setAttachment(null)} style={s.action}>
       <Text style={s.link} numberOfLines={1}>Retirer · {attachment.nom}</Text>
     </Pressable>}
+    {far&&<Pressable style={s.jump} accessibilityRole="button" onPress={()=>list.current?.scrollToEnd({animated:!reduced})}>
+      <Ionicons name="arrow-down" size={18} color={accent}/><Text style={s.link}>Aller en bas</Text>
+    </Pressable>}
     <Text style={s.meta}>{remember?'Session temporaire · Sauvegarde manuelle':'Historique sur cet écran jusqu’au retour.'}</Text>
     <View style={s.compose}>
       {!job&&['file','mic'].map(t=><Pressable key={t} style={s.tool} accessibilityRole="button"
@@ -262,7 +280,7 @@ export default function Discussion({onHomeDraft,saved=[],saveCopy,remember,initi
         injectedJavaScript={job.script} injectedJavaScriptForMainFrameOnly
         onMessage={receive} onError={offline} onHttpError={offline} onContentProcessDidTerminate={offline} onRenderProcessGone={offline}/>
     </View>}
-    {sheet&&<Modal visible animationType="slide" onRequestClose={()=>{
+    {sheet&&<Modal visible animationType={reduced?'none':'slide'} onRequestClose={()=>{
       if(sheet.documents&&documentBack.current)documentBack.current();
       else setSheet(null);
     }}>
@@ -282,6 +300,8 @@ const useTheme=themed(({ink,accent,muted,paper,card,sea,line,gold,bubble})=>Styl
   placeTitle:{color:ink,fontWeight:'900',fontSize:28},
   place:{minHeight:52,flexDirection:'row',alignItems:'center',gap:8,padding:12,borderWidth:1,borderRadius:16,borderColor:line,backgroundColor:paper},
   thread:{padding:16,gap:12},welcome:{backgroundColor:sea,borderRadius:24,padding:22,gap:8},
+  signature:{flexDirection:'row',alignItems:'center',gap:7,paddingBottom:8,borderBottomWidth:1,borderColor:line},
+  jump:{minHeight:44,alignSelf:'center',flexDirection:'row',alignItems:'center',gap:6,paddingHorizontal:16,backgroundColor:card,borderRadius:24},
   marker:{color:accent,fontWeight:'800'},
   heading:{fontSize:26,fontWeight:'800',color:'white'},body:{fontSize:17,lineHeight:25,color:ink},
   bubble:{borderRadius:20,padding:15,maxWidth:'94%',gap:8},mine:{backgroundColor:bubble,alignSelf:'flex-end',borderBottomRightRadius:4},

@@ -195,3 +195,10 @@ Essayer sur Android et iOS avec des informations fictives. Les vérifications lo
 | CV et lettre | Corriger une lettre puis changer de modèle et consulter le PDF | Texte corrigé, remarques de relecture absentes du PDF |
 | Services | Saisir un montant, changer de ville pour la météo, tester une recherche sans accent | Conversion disponible hors ligne et météo de la ville choisie ou erreur explicite |
 | Permissions | Refuser le micro et la position, annuler le choix de fichier | Retour possible, saisie intacte |
+
+## Vérifier les cartes et la lecture sur téléphone
+
+- Depuis l’accueil, ajouter Gorée au carnet avec le signet. Ouvrir la fiche et retirer le lieu. Vérifier le résultat dans Carnet après redémarrage.
+- Ouvrir les photos d’un lieu puis revenir à la liste. Si la première photo est encore en cache et les données de la galerie ont moins de 24 h, la carte affiche la vignette et le crédit disponible. En mode avion, les autres cartes gardent leur repère sans télécharger d’image.
+- Activer la réduction des animations dans les réglages du téléphone. Changer d’onglet, retoucher l’onglet actif et ouvrir une fiche. Vérifier que les transitions sont désactivées.
+- Dans une longue conversation, remonter puis toucher « Aller en bas ». Vérifier que le bouton disparaît en fin de lecture et que le texte copié garde ses rubriques.

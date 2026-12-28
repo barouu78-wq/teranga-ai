@@ -575,3 +575,39 @@ test('Le choix du thème conserve les réglages existants et revient au thème d
     assert.equal(families[family][isNight?'night':'day'].dark,isNight);
   }
 });
+
+test('Les transitions et le retour en haut respectent la réduction des animations',()=>{
+  const {tabMotion,scrollToTop}=require('../src/navigation');
+  assert.equal(tabMotion(true),null);
+  assert.equal(tabMotion(undefined),null);
+  assert.ok(tabMotion(false).duration<=200);
+  const calls=[];
+  scrollToTop({scrollTo:opts=>calls.push(opts)},true);
+  scrollToTop({scrollToOffset:opts=>calls.push(opts)},true);
+  assert.deepEqual(calls,[{y:0,animated:false},{offset:0,animated:false}]);
+});
+test('Les vignettes utilisent seulement les photos de la bonne fiche déjà en cache',async()=>{
+  const {thumbnail,snapshot}=require('../src/photoCache');
+  const raw=snapshot('saly',[{url:'https://example.org/saly.jpg',credit:'Auteur'}]);
+  const hits=[];
+  const lookup=async url=>{hits.push(url);return '/cache/illustration.jpg';};
+  assert.equal(await thumbnail(raw,'goree',lookup),null);
+  assert.equal(hits.length,0);
+  assert.deepEqual(await thumbnail(raw,'saly',lookup),{uri:'file:///cache/illustration.jpg',credit:'Auteur'});
+  assert.equal(await thumbnail(raw,'saly',async()=>null),null);
+  assert.equal(await thumbnail(raw,'saly',async()=>{throw Error()}),null);
+  assert.equal(await thumbnail(raw,'saly',async()=>'https://example.org/image'),null);
+});
+test('Le chat repère les rubriques pratiques sans modifier le texte à partager',()=>{
+  const {sections}=require('../src/reading');
+  const text='Trajet depuis Dakar\nDurée : 30 minutes\nTarifs : à confirmer\nConseil : réserver\nCost: check first';
+  assert.deepEqual(sections(text).filter((_,i)=>i%2),['Durée :','Tarifs :','Conseil :','Cost:']);
+  assert.equal(sections(text).join(''),text);
+});
+test('Le raccourci de fin de discussion attend la mesure et une distance suffisante',()=>{
+  const {showEnd}=require('../src/reading');
+  assert.equal(showEnd({height:0,offset:0,content:900}),false);
+  assert.equal(showEnd({height:400,offset:320,content:900}),false);
+  assert.equal(showEnd({height:400,offset:319,content:900}),true);
+  assert.equal(showEnd({height:400,offset:-50,content:570}),false);
+});

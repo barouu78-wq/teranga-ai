@@ -1,5 +1,6 @@
 const React=require('react');
 const {day,night}=require('./palette');
+const ReducedMotion=React.createContext(true);
 const Theme=React.createContext(day);
 function themed(make){
   const styles=new Map();
@@ -9,4 +10,4 @@ function themed(make){
     return {...colors,s:styles.get(colors)};
   };
 }
-module.exports={Theme,themed,day,night};
+module.exports={ReducedMotion,Theme,themed,day,night};

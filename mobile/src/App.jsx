@@ -1,14 +1,16 @@
 import Recovery from './Recovery';
 import React, {useEffect, useRef, useState} from 'react';
-import {Alert, Image, Keyboard, FlatList, Linking, Modal, Pressable, ScrollView, Share, StatusBar, StyleSheet, Text, TextInput, View} from 'react-native';
+import {Image as ExpoImage} from 'expo-image';
+import {AccessibilityInfo, Animated, Alert, Image, Keyboard, FlatList, Linking, Modal, Pressable, ScrollView, Share, StatusBar, StyleSheet, Text, TextInput, View} from 'react-native';
 import {SafeAreaProvider, SafeAreaView} from 'react-native-safe-area-context';
 import Ionicons from '@expo/vector-icons/Ionicons';
 import AsyncStorage from '@react-native-async-storage/async-storage';
-const {scrollToTop}=require('./navigation');
+const {thumbnail}=require('./photoCache');
+const {scrollToTop,tabMotion}=require('./navigation');
 
 const {catalogue,items,findItems,toggle,restore,mapUrl} = require('./guide');
 
-const {Theme,themed,day}=require('./theme');
+const {ReducedMotion,Theme,themed,day}=require('./theme');
 const {families,readTheme,themeValue}=require('./palette');
 const profileIcons={Voyageur:'airplane-outline',Résident:'home-outline',Diaspora:'globe-outline',Commerçant:'storefront-outline'};
 const categoryIcons=['location-outline','map-outline','restaurant-outline','chatbox-ellipses-outline'];
@@ -55,24 +57,48 @@ function Choices({options,value,select,grid=false}){
       <Text style={[s.small,value===option&&s.selected]}>{option}</Text>
     </Pressable>)}</View>;
 }
-function Card({item,show,saved}){
-  const {s,accent}=useTheme();
-  return <Pressable accessibilityRole="button" onPress={()=>show(item)} style={({pressed})=>[s.card,pressed&&s.pressed]}>
-    <View style={s.grow}>
-      <Text style={s.tag}>{item.label.toUpperCase()}</Text>
-      <Text style={s.name}>{item.title}</Text>
-      <Text style={s.description} numberOfLines={2}>{item.text}</Text>
-    </View>{icon(saved?'bookmark':'chevron-forward',accent,19)}
-  </Pressable>;
+function Card({item,show,saved,save,refresh}){
+  const {s,accent,soft}=useTheme();
+  const [photo,setPhoto]=useState(null);
+  const place=item.latitude!=null;
+  useEffect(()=>{
+    if(!place)return;
+    let live=true;
+    AsyncStorage.getItem('teranga.gallery.v1.'+item.key)
+      .then(raw=>live?thumbnail(raw,item.key,url=>ExpoImage.getCachePathAsync(url)):null)
+      .then(value=>{if(live)setPhoto(value);}).catch(()=>{if(live)setPhoto(null);});
+    return ()=>{live=false;};
+  },[place,item.key,refresh]);
+  return <View style={s.card}>
+    <Pressable accessibilityRole="button" accessibilityLabel={item.title+', '+item.label}
+      onPress={()=>show(item)} style={({pressed})=>[s.cardMain,pressed&&s.pressed]}>
+      {place&&<View style={[s.thumb,{backgroundColor:soft}]}>
+        {photo?<ExpoImage source={{uri:photo.uri}} style={{width:68,height:82}} contentFit="cover"
+          recyclingKey={item.key} onError={()=>setPhoto(null)}/>:icon('location-outline',accent,28)}
+      </View>}
+      <View style={s.grow}>
+        <Text style={s.tag}>{item.label.toUpperCase()}</Text>
+        <Text style={s.name}>{item.title}</Text>
+        <Text style={s.description} numberOfLines={3}>{item.text}</Text>
+        {!!photo?.credit&&<Text style={s.credit}>{photo.credit}</Text>}
+      </View>
+    </Pressable>
+    <Pressable accessibilityRole="button" accessibilityState={{selected:saved}}
+      accessibilityLabel={(saved?'Retirer du carnet · ':'Ajouter au carnet · ')+item.title}
+      onPress={()=>save(item.key)} style={({pressed})=>[s.bookmark,saved&&{backgroundColor:soft},pressed&&s.pressed]}>
+      {icon(saved?'bookmark':'bookmark-outline',accent,21)}
+    </Pressable>
+  </View>;
 }
 function Detail({profile,item,close,saved,save,show,lang,trail}){
   const {s}=useTheme();
   const [page,setPage]=useState(null);
+  const reduced=React.useContext(ReducedMotion);
   const [gallery,setGallery]=useState(false);
   const closePage=()=>setPage(null);
   const local=around(item,trail);
   const nearby=catalogue.Lieux.filter(p=>p.label===item.title);
-  return <Modal visible animationType="slide" onRequestClose={page?closePage:close}>
+  return <Modal visible animationType={reduced?'none':'slide'} onRequestClose={page?closePage:close}>
     <SafeAreaView style={s.page}>
       {page&&(page.question?<Discussion initial={page.question} submit={page.submit} tool={page.tool} profile={profile} lang={lang} close={closePage}/>:<Online url={page} close={closePage}/>)}
       <ScrollView style={page?{display:'none'}:undefined} contentContainerStyle={s.space}>
@@ -142,6 +168,19 @@ function Teranga({family,isNight,selectTheme,toggleTheme}){
   }
   const [choosing,setChoosing]=useState(false);
   const [tab,setTab]=useState(0);
+  const reduced=React.useContext(ReducedMotion);
+  const [progress]=useState(()=>new Animated.Value(1));
+  const lastTab=useRef(tab);
+  React.useLayoutEffect(()=>{
+    const motion=tabMotion(reduced);
+    const changed=lastTab.current!==tab;
+    lastTab.current=tab;
+    if(!changed||!motion){progress.setValue(1);return;}
+    progress.setValue(0);
+    const animation=Animated.timing(progress,motion);
+    animation.start();
+    return ()=>animation.stop();
+  },[tab,reduced,progress]);
   const [profile,setProfile]=useState('Voyageur');
   const [lang,setLang]=useState('FR');
   const [page,setPage]=useState(null);
@@ -162,6 +201,8 @@ function Teranga({family,isNight,selectTheme,toggleTheme}){
   const [search,setSearch]=useState('');
   const [stack,setStack]=useState([]);
   const [ids,setIds]=useState([]);
+  const latestIds=useRef([]);
+  const [refreshed,refresh]=useState({});
   const [ready,setReady]=useState(false);
   const [warning,setWarning]=useState('');
   const list=useRef(null);
@@ -230,13 +271,14 @@ function Teranga({family,isNight,selectTheme,toggleTheme}){
       setLang(value.lang);
     }).catch(()=>{}).finally(()=>{if(active)setInitialized(true);});
     AsyncStorage.getItem(storageKey).then(value=>{
-      if(active){setIds(restore(value));setReady(true);}
+      if(active){latestIds.current=restore(value);setIds(latestIds.current);setReady(true);}
     }).catch(()=>{if(active)setWarning('Lecture du carnet impossible. Relance l’application.');});
     return ()=>{active=false;};
   },[]);
-  function save(){
+  function save(key){
     if(!ready){Alert.alert('Carnet indisponible',warning||'Chargement en cours');return;}
-    const next=toggle(ids,current.key);
+    const next=toggle(latestIds.current,key);
+    latestIds.current=next;
     setIds(next);
     saving.current=saving.current.then(()=>AsyncStorage.setItem(storageKey,JSON.stringify(next)))
       .then(()=>setWarning('')).catch(()=>{
@@ -246,12 +288,13 @@ function Teranga({family,isNight,selectTheme,toggleTheme}){
   }
   function show(item){setStack(old=>[...old,item]);}
   function navigate(i){
+    Keyboard.dismiss();
     if(i!==tab)setTab(i);
-    else { Keyboard.dismiss(); scrollToTop(list.current); }
+    else scrollToTop(list.current,reduced);
   }
   const pool=category==='Lieux'?inRegion(catalogue.Lieux,region):catalogue[category];
   const visible=tab===1?findItems(pool,search):tab===2?saved:[];
-  const row=item=><Card key={item.key} item={item} saved={ids.includes(item.key)} show={show}/>;
+  const row=item=><Card key={item.key} item={item} saved={ids.includes(item.key)} show={show} save={save} refresh={refreshed[item.key]}/>;
   if(!initialized)return <SafeAreaView style={s.page}><Text style={s.intro}>Ouverture de Teranga…</Text></SafeAreaView>;
   return <SafeAreaView style={s.page}>
     <StatusBar barStyle={isNight?'light-content':'dark-content'}/>
@@ -271,6 +314,8 @@ function Teranga({family,isNight,selectTheme,toggleTheme}){
           style={s.mode} onPress={toggleTheme}>{icon(isNight?'sunny-outline':'moon-outline',accent,21)}</Pressable>
       </View>
     </View>
+    <Animated.View style={{flex:1,opacity:progress.interpolate({inputRange:[0,1],outputRange:[0.72,1]}),
+      transform:[{translateY:progress.interpolate({inputRange:[0,1],outputRange:[6,0]})}]}}>
     {tab===0 && <ScrollView ref={list} keyboardShouldPersistTaps="handled" keyboardDismissMode="on-drag" contentContainerStyle={s.space}>
       <View style={s.hero}>
         <Image accessible={false} style={{width:'100%',height:undefined,aspectRatio:828/330}} resizeMode="cover"
@@ -366,12 +411,13 @@ function Teranga({family,isNight,selectTheme,toggleTheme}){
       <Button leading="cash-outline" label="Convertisseur EUR / FCFA" action={()=>setPage({kind:'money'})}/>
       {services.map(([name,path],i)=><Button leading={serviceIcons[i]+'-outline'} key={path} symbol="chevron-forward" label={name} action={()=>setPage(service(path))}/>)}
     </ScrollView>}
+    </Animated.View>
     <View style={s.nav}>{tabs.map((name,i)=>
       <Pressable key={name} accessibilityRole="tab" accessibilityState={{selected:i===tab}} onPress={()=>navigate(i)} style={[s.navItem,i===tab&&s.activeTab]}>
         {icon(i===tab?icons[i].replace('-outline',''):icons[i],i===tab?accent:muted,22)}
         <Text style={[s.navText,i===tab&&{color:accent,fontWeight:'800'}]}>{name}</Text>
       </Pressable>)}</View>
-    {page&&<Modal visible animationType="slide" onRequestClose={()=>{
+    {page&&<Modal visible animationType={reduced?'none':'slide'} onRequestClose={()=>{
       if(page.documents&&documentBack.current)documentBack.current();
       else if(page.trip&&tripBack.current)tripBack.current();
       else setPage(page.back||null);
@@ -386,13 +432,23 @@ function Teranga({family,isNight,selectTheme,toggleTheme}){
       </SafeAreaView>
     </Modal>}
     {current&&<Detail profile={profile} trail={stack.map(x=>x.key)} key={current.key} item={current} saved={ids.includes(current.key)} lang={language}
-      close={()=>setStack(old=>old.slice(0,-1))} save={save} show={show}/>}
+      close={()=>{
+        if(current.latitude!=null)refresh(old=>({...old,[current.key]:(old[current.key]||0)+1}));
+        setStack(old=>old.slice(0,-1));
+      }} save={()=>save(current.key)} show={show}/>}
   </SafeAreaView>;
 }
 const themeKey='teranga.theme.v1';
 export default function App(){
   const [{family,isNight},setTheme]=useState(()=>readTheme(null));
   const pendingTheme=useRef(Promise.resolve());
+  const [reduced,setReduced]=useState(true);
+  useEffect(()=>{
+    let live=true,updated=false;
+    const sub=AccessibilityInfo.addEventListener('reduceMotionChanged',value=>{updated=true;setReduced(value);});
+    AccessibilityInfo.isReduceMotionEnabled().then(value=>{if(live&&!updated)setReduced(value);}).catch(()=>{});
+    return ()=>{live=false;sub.remove();};
+  },[]);
   const changed=useRef(false);
   useEffect(()=>{
     let live=true;
@@ -407,9 +463,9 @@ export default function App(){
     pendingTheme.current=pendingTheme.current.then(()=>AsyncStorage.setItem(themeKey,themeValue(nextFamily,nextNight)))
       .catch(()=>Alert.alert('Thème non sauvegardé'));
   }
-  return <SafeAreaProvider><Theme.Provider value={families[family][isNight?'night':'day']}>
+  return <SafeAreaProvider><ReducedMotion.Provider value={reduced}><Theme.Provider value={families[family][isNight?'night':'day']}>
     <Recovery><Teranga family={family} isNight={isNight} selectTheme={selectTheme} toggleTheme={()=>selectTheme(family,!isNight)}/></Recovery>
-  </Theme.Provider></SafeAreaProvider>;
+  </Theme.Provider></ReducedMotion.Provider></SafeAreaProvider>;
 }
 const useTheme=themed(({ink,accent,muted,card,soft,paper,primary,onPrimary,line,gold})=>StyleSheet.create({
   grid:{width:'48%',paddingHorizontal:6,gap:6,borderRadius:14},
@@ -446,7 +502,11 @@ const useTheme=themed(({ink,accent,muted,card,soft,paper,primary,onPrimary,line,
   button:{backgroundColor:card,minHeight:53,paddingHorizontal:16,paddingVertical:12,borderRadius:16,flexDirection:'row',alignItems:'center',gap:10},
   action:{flex:1,color:ink,fontWeight:'600',fontSize:16,lineHeight:22},dark:{backgroundColor:primary},
   light:{color:'white'},selected:{color:onPrimary},pressed:{opacity:.64},
-  card:{padding:16,backgroundColor:card,borderRadius:18,flexDirection:'row',alignItems:'center',gap:10},
+  card:{backgroundColor:card,borderRadius:20,flexDirection:'row',alignItems:'flex-start',paddingRight:6,borderWidth:1,borderColor:line},
+  cardMain:{flex:1,paddingLeft:12,paddingVertical:15,flexDirection:'row',alignItems:'center',gap:12},
+  thumb:{width:68,height:82,borderRadius:14,overflow:'hidden',alignItems:'center',justifyContent:'center'},
+  credit:{fontSize:11,color:muted,marginTop:4},
+  bookmark:{width:44,height:44,borderRadius:15,alignItems:'center',justifyContent:'center',marginTop:6},
   input:{backgroundColor:card,fontSize:16,color:ink,borderRadius:14,minHeight:52,paddingHorizontal:14,borderWidth:1,borderColor:muted},
   nav:{flexDirection:'row',paddingVertical:6,paddingHorizontal:8,borderTopWidth:1,borderColor:line},
   activeTab:{backgroundColor:soft,borderRadius:18},

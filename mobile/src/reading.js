@@ -1,5 +1,5 @@
 function sections(text) {
-  return text.split(/^([ \t]*(?:(?:jours?|days?)[ \t]+\d{1,3}(?:[ \t]*(?:[-–—à]|to)[ \t]*\d{1,3})?|budget|total|transport|hébergement|repas)[ \t]*[:–—-])/gim);
+  return text.split(/^([ \t]*(?:(?:jours?|days?)[ \t]+\d{1,3}(?:[ \t]*(?:[-–—à]|to)[ \t]*\d{1,3})?|budget|total|transport|hébergement|repas|durée|tarifs?|prix|horaires?|conseils?|étapes?|coût|cost|duration|tips?|meals|accommodation)[ \t]*[:–—-])/gim);
 }
 
 function anchor(pending,id,y) {
@@ -45,4 +45,7 @@ function resumeMessages(history){
   return history.map(({role,content,places})=>
     role==='assistant'&&places?.length?{role,content,places}:{role,content});
 }
-module.exports={sections,anchor,resources,resumeMessages};
+function showEnd({height,offset,content}){
+  return height>0&&content-height-Math.max(0,offset)>180;
+}
+module.exports={showEnd,sections,anchor,resources,resumeMessages};
