@@ -10,7 +10,7 @@ const {themed}=require('./theme');
 const source={uri:session};
 const useTheme=themed(()=>({}));
 export default function TripScreen({close,profile,lang,backRef}){
-  const {ink,paper,accent,muted,card,primary,onPrimary,line,error}=useTheme();
+  const {ink,paper,accent,muted,card,primary,onPrimary,line,error,dark}=useTheme();
   const [start,setStart]=useState(''),[end,setEnd]=useState('');
   const [picker,pick]=useState(null);
   function openCalendar(returning){
@@ -118,7 +118,7 @@ export default function TripScreen({close,profile,lang,backRef}){
         {picker&&<View>
           <DateTimePicker key={String(picker.returning)} mode="date" value={picker.value}
             display={Platform.OS==='ios'?'spinner':'default'} minimumDate={picker.min} maximumDate={picker.max}
-            themeVariant={paper==='#1b1916'?'dark':'light'}
+            themeVariant={dark?'dark':'light'}
             onDismiss={()=>pick(null)}
             onValueChange={(_,date)=>Platform.OS==='ios'?pick({...picker,value:date}):applyDate(date)}/>
           {Platform.OS==='ios'&&<View style={{flexDirection:'row',justifyContent:'space-between'}}>

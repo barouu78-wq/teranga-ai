@@ -147,17 +147,17 @@ test('Fin prématurée, jeton absent et réponse JSON complète',async()=>{
   assert.deepEqual(await simulate('ok','{"reply":"Très bien"}'),[{d:'Très bien',done:true}]);
 });
 
-test('Contraste des textes de jour et de nuit',()=>{
-  const {day,night}=require('../src/palette');
+test('Contraste des textes de chaque thème de jour et de nuit',()=>{
+  const {families}=require('../src/palette');
   function luminance(hex){
     const rgb=hex.slice(1).match(/../g).map(x=>parseInt(x,16)/255)
       .map(x=>x<=0.04045?x/12.92:((x+0.055)/1.055)**2.4);
     return rgb[0]*0.2126+rgb[1]*0.7152+rgb[2]*0.0722;
   }
-  for(const p of [day,night]){
+  for(const {day,night} of Object.values(families))for(const p of [day,night]){
     for(const [text,base] of [['ink','paper'],['ink','card'],['ink','soft'],['accent','card'],
-      ['accent','paper'],['muted','paper'],['muted','card'],['onPrimary','primary'],['onGold','gold'],['error','paper']]){
-      const [a,b]=[p[text],p[base]].map(luminance).sort((x,y)=>x-y);
+      ['accent','paper'],['muted','paper'],['muted','card'],['onPrimary','primary'],['onGold','gold'],['error','paper'],['accent','soft'],['muted','soft'],['#ffffff','bubble']]){
+      const [a,b]=[p[text]||text,p[base]].map(luminance).sort((x,y)=>x-y);
       assert.ok((b+0.05)/(a+0.05)>=4.5,text+' sur '+base);
     }
   }
@@ -562,4 +562,16 @@ test('Une copie trop grande est rejetée aussi à la lecture',()=>{
   const {readArchive}=require('../src/archive');
   const messages=[{role:'user',content:'x'.repeat(250001)},{role:'assistant',content:'ok'}];
   assert.deepEqual(readArchive(JSON.stringify({profile:'Voyageur',lang:'fr',messages}),'Voyageur','fr'),[]);
+});
+
+test('Le choix du thème conserve les réglages existants et revient au thème du site si inconnu',()=>{
+  const {families,readTheme,themeValue}=require('../src/palette');
+  assert.deepEqual(Object.keys(families),['savane','ocean','laterite']);
+  assert.deepEqual(readTheme('night'),{family:'savane',isNight:true});
+  assert.deepEqual(readTheme(null),{family:'savane',isNight:false});
+  assert.deepEqual(readTheme('constructor:night'),{family:'savane',isNight:false});
+  for(const family of Object.keys(families))for(const isNight of [true,false]){
+    assert.deepEqual(readTheme(themeValue(family,isNight)),{family,isNight});
+    assert.equal(families[family][isNight?'night':'day'].dark,isNight);
+  }
 });

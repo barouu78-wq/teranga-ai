@@ -8,7 +8,8 @@ const {scrollToTop}=require('./navigation');
 
 const {catalogue,items,findItems,toggle,restore,mapUrl} = require('./guide');
 
-const {Theme,themed,day,night}=require('./theme');
+const {Theme,themed,day}=require('./theme');
+const {families,readTheme,themeValue}=require('./palette');
 const profileIcons={Voyageur:'airplane-outline',Résident:'home-outline',Diaspora:'globe-outline',Commerçant:'storefront-outline'};
 const categoryIcons=['location-outline','map-outline','restaurant-outline','chatbox-ellipses-outline'];
 const serviceIcons=['map','partly-sunny','bus','documents','globe','briefcase','document-text','school','rocket','storefront','medkit','pencil'];
@@ -107,7 +108,31 @@ function Detail({profile,item,close,saved,save,show,lang,trail}){
     </SafeAreaView>
   </Modal>;
 }
-function Teranga({isNight,toggleTheme}){
+function Appearance({family,isNight,select}){
+  const {s,accent}=useTheme();
+  return <View style={{gap:10}}>
+    <Text style={s.section} accessibilityRole="header">Apparence</Text>
+    <Text style={s.description}>Choisis tes couleurs. Le soleil et la lune permettent de changer de mode.</Text>
+    {Object.entries(families).map(([id,option])=>{
+      const active=family===id;
+      const colors=option[isNight?'night':'day'];
+      return <Pressable key={id} accessibilityRole="radio" accessibilityState={{checked:active}}
+        accessibilityLabel={'Thème '+option.label} onPress={()=>select(id)}
+        style={({pressed})=>[s.button,{minHeight:64,borderWidth:2,borderColor:active?accent:colors.line,
+          backgroundColor:colors.paper},pressed&&s.pressed]}>
+        <View style={{flexDirection:'row',alignItems:'center'}}>
+          {[colors.sea,colors.accent,colors.gold].map((color,index)=>
+            <View key={index} style={{width:24,height:24,borderRadius:12,marginLeft:index?-6:0,
+              backgroundColor:color,borderWidth:1,borderColor:colors.paper}}/>)}
+        </View>
+        <Text style={[s.action,{color:colors.ink}]}>{option.label}</Text>
+        {icon(active?'checkmark-circle':'ellipse-outline',colors.accent,22)}
+      </Pressable>;
+    })}
+  </View>;
+}
+
+function Teranga({family,isNight,selectTheme,toggleTheme}){
   const {s,accent,muted,gold,onGold}=useTheme();
   const [sessions,setSessions]=useState({});
   function ask(){
@@ -336,6 +361,8 @@ function Teranga({isNight,toggleTheme}){
     {tab===3 && <ScrollView ref={list} contentContainerStyle={s.space}>
       <Text accessibilityRole="header" style={s.title}>Services</Text>
       <Text style={s.description}>Ces outils restent dans Teranga. Une connexion est nécessaire pour les services en ligne.</Text>
+      <Appearance family={family} isNight={isNight} select={selectTheme}/>
+      <Text style={s.section}>Tous les services</Text>
       <Button leading="cash-outline" label="Convertisseur EUR / FCFA" action={()=>setPage({kind:'money'})}/>
       {services.map(([name,path],i)=><Button leading={serviceIcons[i]+'-outline'} key={path} symbol="chevron-forward" label={name} action={()=>setPage(service(path))}/>)}
     </ScrollView>}
@@ -364,22 +391,24 @@ function Teranga({isNight,toggleTheme}){
 }
 const themeKey='teranga.theme.v1';
 export default function App(){
-  const [isNight,setNight]=useState(false);
+  const [{family,isNight},setTheme]=useState(()=>readTheme(null));
+  const pendingTheme=useRef(Promise.resolve());
   const changed=useRef(false);
   useEffect(()=>{
     let live=true;
     AsyncStorage.getItem(themeKey).then(value=>{
-      if(live&&!changed.current)setNight(value==='night');
+      if(live&&!changed.current)setTheme(readTheme(value));
     }).catch(()=>{});
     return ()=>{live=false;};
   },[]);
-  function toggleTheme(){
+  function selectTheme(nextFamily,nextNight=isNight){
     changed.current=true;
-    setNight(!isNight);
-    AsyncStorage.setItem(themeKey,isNight?'day':'night').catch(()=>Alert.alert('Thème non sauvegardé'));
+    setTheme({family:nextFamily,isNight:nextNight});
+    pendingTheme.current=pendingTheme.current.then(()=>AsyncStorage.setItem(themeKey,themeValue(nextFamily,nextNight)))
+      .catch(()=>Alert.alert('Thème non sauvegardé'));
   }
-  return <SafeAreaProvider><Theme.Provider value={isNight?night:day}>
-    <Recovery><Teranga isNight={isNight} toggleTheme={toggleTheme}/></Recovery>
+  return <SafeAreaProvider><Theme.Provider value={families[family][isNight?'night':'day']}>
+    <Recovery><Teranga family={family} isNight={isNight} selectTheme={selectTheme} toggleTheme={()=>selectTheme(family,!isNight)}/></Recovery>
   </Theme.Provider></SafeAreaProvider>;
 }
 const useTheme=themed(({ink,accent,muted,card,soft,paper,primary,onPrimary,line,gold})=>StyleSheet.create({

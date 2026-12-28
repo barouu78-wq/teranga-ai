@@ -58,7 +58,7 @@ npm.cmd run tunnel
 
 ## Fonctionnement
 
-- Le logo baobab est une copie PNG du symbole sn-logo du site. Les illustrations de static sont copiées au démarrage. La lune et le soleil alternent entre thèmes clair et nuit. Ce choix reste sur le téléphone. Les pages web gardent leurs propres couleurs. Toucher le profil pour ouvrir les quatre choix. Les raccourcis du guide réinitialisent la recherche et la région.
+- Dans Services → Apparence, Savane conserve la palette du site. Océan associe bleu profond et turquoise, Latérite combine prune et terracotta. Chaque palette possède un mode jour et nuit. Le choix reste local et ne change ni les PDF ni les pages web. Le logo baobab est une copie PNG du symbole sn-logo du site. Les illustrations de static sont copiées au démarrage. La lune et le soleil alternent entre thèmes clair et nuit. Ce choix reste sur le téléphone. Les pages web gardent leurs propres couleurs. Toucher le profil pour ouvrir les quatre choix. Les raccourcis du guide réinitialisent la recherche et la région.
 - L’accueil adapte deux questions à chaque profil. Le choix FR, EN ou WO concerne la langue de réponse dans la discussion. Le profil et la langue de réponse sont enregistrés localement. Le profil personnalise les suggestions mobiles.
 - La discussion utilise une interface React Native. Depuis l’accueil ou une fiche, la question est modifiable. La flèche d’accueil envoie le texte saisi directement. Les suggestions attendent une validation. Chaque combinaison de profil et de langue conserve en mémoire son brouillon d’accueil et jusqu’à 20 échanges. Reprendre la discussion restaure les textes et les fiches du guide, sans fichiers joints. Nouveau efface la discussion active en mémoire. Les profils ne sont pas des comptes privés. La fermeture de l’application termine la session. Les discussions ouvertes depuis les fiches sont indépendantes. Ces actions ne suppriment aucune donnée du serveur.
 - À chaque envoi, une WebView invisible ouvre /csrf sur teranga-ai.fr puis récupère le jeton et transmet à /chat le texte, le profil, la langue et au plus 12 messages précédents. Le flux est affiché progressivement. Aucun secret fournisseur embarqué. En cas de coupure, le brouillon est restauré sans nouvel envoi automatique. Arrêter interrompt la lecture côté téléphone, sans garantie d’annuler le traitement distant.
@@ -186,6 +186,7 @@ Essayer sur Android et iOS avec des informations fictives. Les vérifications lo
 
 | Écran | Manipulation | Résultat attendu |
 |---|---|---|
+| Apparence | Choisir Océan, passer en mode nuit et relancer, puis recommencer avec Latérite | Le mode et la palette restent actifs sur l’accueil, le chat, le calendrier et le carnet |
 | Accueil | Écrire un brouillon en Voyageur FR, passer à Diaspora puis WO et revenir | Chaque combinaison retrouve son propre texte |
 | Discussion | Couper la connexion pendant une réponse puis revenir | La question reste disponible, sans renvoi automatique |
 | Carnet | Copier un échange, changer de profil, revenir puis supprimer la copie et relancer | La copie reste limitée au profil et à la langue, puis disparaît après suppression |

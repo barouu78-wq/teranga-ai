@@ -274,7 +274,7 @@ export default function Discussion({onHomeDraft,saved=[],saveCopy,remember,initi
     </Modal>}
   </KeyboardAvoidingView>;
 }
-const useTheme=themed(({ink,accent,muted,paper,card,sea,line,gold})=>StyleSheet.create({
+const useTheme=themed(({ink,accent,muted,paper,card,sea,line,gold,bubble})=>StyleSheet.create({
   root:{flex:1,backgroundColor:paper},row:{flexDirection:'row',alignItems:'center',justifyContent:'space-between',paddingHorizontal:12},
   action:{minHeight:46,justifyContent:'center',paddingHorizontal:4},link:{color:accent,fontWeight:'700',fontSize:15},
   brand:{fontSize:20,color:ink,fontWeight:'900',flexShrink:1},meta:{color:muted,fontSize:13,textAlign:'center',paddingVertical:6},
@@ -284,7 +284,7 @@ const useTheme=themed(({ink,accent,muted,paper,card,sea,line,gold})=>StyleSheet.
   thread:{padding:16,gap:12},welcome:{backgroundColor:sea,borderRadius:24,padding:22,gap:8},
   marker:{color:accent,fontWeight:'800'},
   heading:{fontSize:26,fontWeight:'800',color:'white'},body:{fontSize:17,lineHeight:25,color:ink},
-  bubble:{borderRadius:20,padding:15,maxWidth:'94%',gap:8},mine:{backgroundColor:'#47341d',alignSelf:'flex-end',borderBottomRightRadius:4},
+  bubble:{borderRadius:20,padding:15,maxWidth:'94%',gap:8},mine:{backgroundColor:bubble,alignSelf:'flex-end',borderBottomRightRadius:4},
   theirs:{backgroundColor:card,alignSelf:'flex-start',width:'94%',borderBottomLeftRadius:4},
   note:{color:muted,fontSize:14},wait:{flexDirection:'row',alignItems:'center',gap:10},
   photo:{width:'100%',height:175,borderRadius:12},compose:{margin:12,marginTop:4,backgroundColor:card,borderRadius:26,
