@@ -5,7 +5,7 @@ import {WebView} from 'react-native-webview';
 import * as Print from 'expo-print';
 import * as Sharing from 'expo-sharing';
 const {session,decode}=require('./chat');
-const {applicationContext,templates,documentScript,draft,documentHTML,documentResult,documentError,validateForm}=require('./documentModel');
+const {saveDraft,applicationContext,templates,documentScript,draft,documentHTML,documentResult,documentError,validateForm}=require('./documentModel');
 const {themed}=require('./theme');
 const source={uri:session};
 const useTheme=themed(()=>({}));
@@ -54,23 +54,25 @@ export default function Documents({close,initialMode='cv',backRef}){
     if(active.current){finish(active.current,{cancel:true});return;}
     if(picking){pick(false);return;}
     if(editing){setEditing(false);return;}
-    if(!drafts.cv&&!drafts.lettre&&!Object.values(form).some(Boolean)){close();return;}
+    if(!drafts.cv&&!drafts.lettre&&!Object.values(form).some(v=>typeof v==='string'?v.trim():!!v&&typeof v==='object')){close();return;}
     Alert.alert('Quitter la candidature ?','Les champs et les deux brouillons seront effacés de cet écran. Les PDF déjà enregistrés resteront disponibles.',[
       {text:'Rester',style:'cancel'},{text:'Quitter',style:'destructive',onPress:close}
     ]);
   }
   function open(target,value){
     top();
-    if(value)setDrafts(old=>({...old,[target]:{
-      origin:target,context:applicationContext(target,form),...value,original:value.text
-    }}));
+    if(value)setDrafts(old=>saveDraft(old,target,{
+      origin:target,context:applicationContext(target,form),...value
+    }));
     setMode(target);setEditing(true);
   }
   function replace(target,action){
     const previous=drafts[target];
     if(!previous)return action();
+    const extra=target==='cv'&&previous.letter&&drafts.lettre&&drafts.lettre.original!==previous.letter
+      ?' La lettre jointe à ce CV sera aussi remplacée. Ta lettre déjà ouverte restera disponible.':'';
     Alert.alert(target==='cv'?'Remplacer ton CV ?':'Remplacer ta lettre ?',
-      'Le nouvel aperçu remplacera ton brouillon et ses corrections uniquement si la préparation réussit.',[
+      'Le nouvel aperçu remplacera ton brouillon et ses corrections uniquement si la préparation réussit.'+extra,[
         {text:'Conserver',style:'cancel'},{text:'Remplacer',onPress:action}
       ]);
   }
@@ -173,7 +175,7 @@ export default function Documents({close,initialMode='cv',backRef}){
           style={[input,{minHeight:260,textAlignVertical:'top',lineHeight:24}]}/>
         {button(printing?'Préparation…':'Partager ou enregistrer le PDF',share,true)}
         {!cv&&!!drafts.cv&&button('Reprendre mon CV',()=>open('cv'))}
-        {cv&&!preview.letter&&!!drafts.lettre&&button('Reprendre ma lettre',()=>open('lettre'))}
+        {cv&&!!drafts.lettre&&drafts.lettre.original!==preview.letter&&button('Reprendre ma lettre',()=>open('lettre'))}
         {button('Revenir au formulaire',back)}
         <Text style={help}>Tes corrections restent dans cet aperçu jusqu’à la fermeture de la candidature.</Text></>:<>
         <View style={{flexDirection:'row',flexWrap:'wrap',gap:8}}>

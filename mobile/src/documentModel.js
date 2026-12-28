@@ -40,6 +40,15 @@ function applicationContext(mode,form){
   return JSON.stringify([form.nom,form.contact,form.poste,form.offre,mode==='lettre'?form.entreprise:''].map(clean));
 }
 
+function saveDraft(previous,target,value){
+  const next={...previous,[target]:{...value,original:value.text}};
+  const cv=previous.cv;
+  if(target==='cv'&&cv?.letter&&!previous.lettre&&cv.letter!==value.letter){
+    next.lettre={text:cv.letter,original:cv.letter,notes:cv.notes,context:cv.context,origin:'cv'};
+  }
+  return next;
+}
+
 function validateForm(mode,form,ai){
   if(!clean(form.nom))throw Error('Indique ton prénom et ton nom.');
   if(!clean(form.poste))throw Error('Indique le poste visé.');
@@ -183,4 +192,4 @@ function documentHTML(text,mode='cv',template='teranga',screen=false){
     ${screen?'html{background:#e2e4e6}body{background:white;margin:10px;padding:55px;min-height:1100px}':''}
     </style></head><body>${body}</body></html>`;
 }
-module.exports={applicationContext,templates,documentScript,draft,documentHTML,documentResult,documentError,validateForm};
+module.exports={saveDraft,applicationContext,templates,documentScript,draft,documentHTML,documentResult,documentError,validateForm};

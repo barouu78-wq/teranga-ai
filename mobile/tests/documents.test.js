@@ -174,3 +174,17 @@ test('Une coupure ou une réponse illisible ne provoque aucun second envoi',asyn
   assert.match(documentError('network'),/connexion/i);
   assert.match(documentError('invalid'),/illisible/i);
 });
+
+test('Remplacer un CV conserve la lettre jointe non ouverte et les corrections existantes',()=>{
+  const {saveDraft}=require('../src/documentModel');
+  const old={text:'CV initial',letter:'Lettre initiale',notes:'À vérifier',context:'ancienne offre'};
+  const replacement={text:'Autre CV',context:'nouvelle offre'};
+  const result=saveDraft({cv:old,lettre:null},'cv',replacement);
+  assert.equal(result.lettre.text,old.letter);
+  assert.equal(result.lettre.context,old.context);
+  assert.equal(result.lettre.origin,'cv');
+  assert.equal(result.cv.text,replacement.text);
+  const lettre={original:old.letter,text:'Lettre corrigée'};
+  assert.equal(saveDraft({cv:old,lettre},'cv',replacement).lettre,lettre);
+  assert.equal(saveDraft({cv:old,lettre:null},'cv',{...old}).lettre,null);
+});

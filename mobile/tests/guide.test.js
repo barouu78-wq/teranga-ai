@@ -501,3 +501,19 @@ test('La reprise temporaire garde les fiches sans les transmettre au serveur ni 
 test('Une adresse de photo illisible ne bloque pas les autres images',()=>{
   assert.deepEqual(photos([{url:'https://example.org/'+String.fromCharCode(0xd800)},{url:'https://example.org/ok'}]),photos({url:'https://example.org/ok'}));
 });
+
+test('La reprise conserve les installations valides et isole les variables du dossier EAS temporaire',()=>{
+  const {run,localEnv}=require('../installer.cjs');
+  const original={APP_VARIANT:'preview',EAS_NO_VCS:'1',EAS_PROJECT_ROOT:'ancien',PATH:'test'};
+  assert.deepEqual(localEnv(original),{PATH:'test'});
+  assert.equal(original.APP_VARIANT,'preview');
+  const calls=[];
+  assert.equal(run(step=>{calls.push(step);return 0;},{installed:true}),0);
+  assert.equal(calls[0],'test');
+  assert.ok(calls.includes('run export:ios'));
+  assert.equal(calls.at(-1),'run tunnel');
+  const check=[];
+  assert.equal(run(step=>{check.push(step);return 0;},{installed:true,checkOnly:true}),0);
+  assert.equal(check.at(-1),'run export:ios');
+  assert.ok(check.every(s=>!s.includes('tunnel')&&!s.includes('build')&&!s.startsWith('install')));
+});
