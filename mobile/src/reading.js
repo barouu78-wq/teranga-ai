@@ -9,6 +9,7 @@ function anchor(pending,id,y) {
 }
 
 const {catalogue}=require('./guide');
+const {service}=require('./trip');
 const {internalPage}=require('./explorer');
 const byId=new Map(catalogue.Lieux.map(place=>[place.key,place]));
 
@@ -31,7 +32,11 @@ function resources(mentions,sources){
     const internal=internalPage(url);
     const match=internal&&url.match(/^https:\/\/(?:www\.)?teranga-ai\.fr\/lieux\/([a-z0-9-]+)\/?(?:[?#]|$)/i);
     if(match&&insert(match[1]))continue;
-    if(links.length<5&&!links.some(link=>link.url===url))links.push({url,internal});
+    if(links.length<5&&!links.some(link=>link.url===url)){
+      const path=internal&&url.replace(/^https:\/\/(?:www\.)?teranga-ai\.fr/i,'').split(/[?#]/)[0].replace(/\/$/,'');
+      const documents=path&&service(path)?.documents;
+      links.push(documents?{url,internal,documents}:{url,internal});
+    }
   }
   return {places,links};
 }

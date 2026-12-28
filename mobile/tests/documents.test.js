@@ -137,3 +137,40 @@ test('Une entreprise saisie dans une autre lettre ne contamine pas la lettre joi
   const result=documentResult('cv',{...form,offre:'Nouveau poste'},{cv:{profil:'Profil',lettre:'Je vous propose ma candidature.'}});
   assert.doesNotMatch(result.letter,/Société/);
 });
+
+test('Les liens de candidature ouvrent un formulaire natif uniquement sur Teranga',()=>{
+  const {resources}=require('../src/reading');
+  const links=resources([],['https://teranga-ai.fr/cv?source=chat','https://www.teranga-ai.fr/lettre-de-motivation/#intro',
+    'https://teranga-ai.fr/cv/autre','https://teranga-ai.fr.example.com/cv','https://teranga-ai.fr/go/cv'].map(url=>({url}))).links;
+  assert.deepEqual(links.map(l=>l.documents),['cv','lettre',undefined,undefined,undefined]);
+});
+
+test('Les changements de candidature sont signalés sans recopier la pièce jointe',()=>{
+  const {applicationContext}=require('../src/documentModel');
+  const before=applicationContext('lettre',form);
+  assert.notEqual(before,applicationContext('lettre',{...form,entreprise:'Autre'}));
+  assert.notEqual(before,applicationContext('lettre',{...form,poste:'Autre'}));
+  assert.equal(before,applicationContext('lettre',{...form,fichier:{donnees:'test'},poste:' Comptable '}));
+  assert.equal(applicationContext('cv',form),applicationContext('cv',{...form,entreprise:'Autre'}));
+  assert.notEqual(applicationContext('cv',form),applicationContext('cv',{...form,offre:'Autre'}));
+});
+
+test('Une coupure ou une réponse illisible ne provoque aucun second envoi',async()=>{
+  for(const error of ['network','invalid',429,403]){
+    let count=0;
+    const messages=[];
+    const context=vm.createContext({window:{ReactNativeWebView:{postMessage:v=>messages.push(JSON.parse(v))}},location:{href:session},
+      fetch:async url=>{
+        if(url==='/csrf')return {ok:true,json:async()=>({token:'test'})};
+        count++;
+        if(error==='network')throw Error('offline');
+        return {ok:error==='invalid',status:error,json:async()=>{throw Error('json')}};
+      }});
+    const script=documentScript('lettre',form);
+    await Promise.all([vm.runInContext(script,context),vm.runInContext(script,context)]);
+    assert.equal(count,1);
+    assert.deepEqual(messages,[{error}]);
+  }
+  assert.match(documentError('network'),/connexion/i);
+  assert.match(documentError('invalid'),/illisible/i);
+});

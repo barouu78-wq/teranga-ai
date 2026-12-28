@@ -154,3 +154,15 @@ La commande de préparation ne transmet aucun fichier. Les exports restent locau
 - Sur chaque plateforme, contrôler le retour depuis le sélecteur, le clavier et la dernière ligne d’un PDF de plusieurs pages. Vérifier que les remarques de relecture restent hors du PDF. Un fichier joint au CV est réservé à sa rédaction avec IA.
 - Comparer les modèles Teranga, Classique et Compact dans « Voir la mise en page ». Le rendu continu ne prédit pas la pagination. Vérifier le PDF partagé après un changement de modèle, puis contrôler que chaque document garde son propre style.
 - En mode « Lettre guidée », saisir des phrases complètes. Les réponses et le texte libre restent locaux. Pour une rédaction avec IA, seuls le parcours, les points à mettre en avant, le poste, l’entreprise et l’offre alimentent la requête.
+
+### Parcours de candidature sur appareil
+
+Avec la version de test installée (fr.terangaai.preview) et [Maestro](https://github.com/mobile-dev-inc/maestro) disponible sur le poste de test, lancer depuis mobile :
+
+```sh
+maestro test .maestro/candidature.yaml
+```
+
+Utiliser un appareil de test sans brouillon en cours. Le scénario relance l’application sans effacer le stockage et utilise des données fictives. Il vérifie les deux aperçus et le choix du modèle, sans appel de rédaction ni partage. Pour vérifier le fonctionnement hors ligne, couper le réseau avant le lancement. Ce scénario ne cible ni Expo Go ni la version de production.
+
+À contrôler séparément sur Android et iOS : ouvrir les liens /cv et /lettre-de-motivation depuis le chat, revenir à la question non envoyée, modifier le poste après création puis vérifier l’avertissement de partage. Les erreurs réseau ne provoquent pas de renvoi automatique.

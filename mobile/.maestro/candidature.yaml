@@ -1,0 +1,70 @@
+appId: fr.terangaai.preview
+name: Candidature hors ligne
+---
+- launchApp
+- scrollUntilVisible:
+    element: "Créer mon CV"
+    direction: DOWN
+- tapOn: "Créer mon CV"
+- tapOn:
+    id: candidature-nom
+- inputText: "Saliou Test"
+- hideKeyboard
+- scrollUntilVisible:
+    element:
+      id: candidature-poste
+    direction: DOWN
+- tapOn:
+    id: candidature-poste
+- inputText: "Commercial"
+- hideKeyboard
+- scrollUntilVisible:
+    element:
+      id: candidature-parcours
+    direction: DOWN
+- tapOn:
+    id: candidature-parcours
+- inputText: "Stage de six mois en magasin"
+- hideKeyboard
+- scrollUntilVisible:
+    element: "Prévisualiser sans IA"
+    direction: DOWN
+- tapOn: "Prévisualiser sans IA"
+- assertVisible: "Modèle du PDF"
+- tapOn: "Compact"
+- tapOn: "Voir la mise en page"
+- assertVisible: "Retour au texte"
+- tapOn: "Retour au texte"
+- tapOn: "Retour"
+- assertVisible: "Reprendre mon CV"
+- tapOn: "Lettre de motivation"
+- scrollUntilVisible:
+    element: "Lettre guidée"
+    direction: DOWN
+- tapOn: "Lettre guidée"
+- scrollUntilVisible:
+    element:
+      id: candidature-motivation
+    direction: DOWN
+- tapOn:
+    id: candidature-motivation
+- inputText: "Je souhaite travailler au contact des clients."
+- hideKeyboard
+- scrollUntilVisible:
+    element:
+      id: candidature-exemple
+    direction: DOWN
+- tapOn:
+    id: candidature-exemple
+- inputText: "En stage, je conseillais les clients."
+- hideKeyboard
+- scrollUntilVisible:
+    element: "Prévisualiser sans IA"
+    direction: DOWN
+- tapOn: "Prévisualiser sans IA"
+- assertVisible: "Modèle du PDF"
+- tapOn: "Retour"
+- assertVisible: "Reprendre ma lettre"
+- tapOn: "CV"
+- tapOn: "Reprendre mon CV"
+- assertVisible: "Espacements réduits pour un parcours détaillé"

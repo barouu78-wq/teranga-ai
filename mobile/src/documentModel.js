@@ -35,6 +35,11 @@ function manualLetter(form){
     'Je me tiens à votre disposition pour un entretien.']);
 }
 
+// Conserver seulement les champs qui identifient la candidature, jamais le fichier.
+function applicationContext(mode,form){
+  return JSON.stringify([form.nom,form.contact,form.poste,form.offre,mode==='lettre'?form.entreprise:''].map(clean));
+}
+
 function validateForm(mode,form,ai){
   if(!clean(form.nom))throw Error('Indique ton prénom et ton nom.');
   if(!clean(form.poste))throw Error('Indique le poste visé.');
@@ -64,8 +69,9 @@ function documentScript(mode,form){
         headers:{'Content-Type':'application/json','X-CSRF-Token':token},
         body:${JSON.stringify(JSON.stringify(body))}});
       if(!res.ok)return emit({error:res.status});
-      emit(await res.json());
-    }catch{emit({error:500});}
+      try{emit(await res.json());}
+      catch{emit({error:'invalid'});}
+    }catch{emit({error:'network'});}
   })()`;
 }
 
@@ -102,6 +108,8 @@ function draft(mode,form,result){
 
 function documentError(status){
   switch(status){
+    case 'network':return 'Connexion interrompue. Vérifie le réseau ou prépare ton document sans IA.';
+    case 'invalid':return 'Réponse illisible. Ton brouillon précédent reste disponible si tu en avais un.';
     case 400:return 'Vérifie ton parcours, ton annonce et le format du fichier joint.';
     case 401:case 403:return 'Session expirée. Relance la rédaction pour ouvrir une nouvelle session.';
     case 413:return 'Le fichier est trop volumineux. Choisis un fichier de 2 Mo maximum.';
@@ -175,4 +183,4 @@ function documentHTML(text,mode='cv',template='teranga',screen=false){
     ${screen?'html{background:#e2e4e6}body{background:white;margin:10px;padding:55px;min-height:1100px}':''}
     </style></head><body>${body}</body></html>`;
 }
-module.exports={templates,documentScript,draft,documentHTML,documentResult,documentError,validateForm};
+module.exports={applicationContext,templates,documentScript,draft,documentHTML,documentResult,documentError,validateForm};

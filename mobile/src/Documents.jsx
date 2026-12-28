@@ -5,7 +5,7 @@ import {WebView} from 'react-native-webview';
 import * as Print from 'expo-print';
 import * as Sharing from 'expo-sharing';
 const {session,decode}=require('./chat');
-const {templates,documentScript,draft,documentHTML,documentResult,documentError,validateForm}=require('./documentModel');
+const {applicationContext,templates,documentScript,draft,documentHTML,documentResult,documentError,validateForm}=require('./documentModel');
 const {themed}=require('./theme');
 const source={uri:session};
 const useTheme=themed(()=>({}));
@@ -22,6 +22,8 @@ export default function Documents({close,initialMode='cv',backRef}){
   const [picking,pick]=useState(false);
   const active=useRef(null),scroll=useRef(null),exporting=useRef(false);
   const preview=drafts[mode];
+  const changed=preview&&preview.context!==applicationContext(preview.origin,form);
+  const mismatch='Le formulaire a changé depuis cet aperçu. Vérifie les coordonnées, le poste et le destinataire avant de partager.';
   const [styles,setStyles]=useState({cv:'teranga',lettre:'teranga'});
   const [layout,setLayout]=useState(false);
   const template=styles[mode];
@@ -38,7 +40,7 @@ export default function Documents({close,initialMode='cv',backRef}){
   }
   function field(key,label,maxLength,hint,multiline=false){
     return <View style={{gap:5}}><Text style={text}>{label}</Text>
-      <TextInput key={key} value={form[key]} accessibilityLabel={label} maxLength={maxLength} multiline={multiline}
+      <TextInput key={key} testID={'candidature-'+key} value={form[key]} accessibilityLabel={label} maxLength={maxLength} multiline={multiline}
         style={[input,multiline&&{minHeight:108,textAlignVertical:'top'}]} placeholder={hint} placeholderTextColor={muted}
         onChangeText={value=>{setMessage('');setForm(old=>({...old,[key]:value}));}}/></View>;
   }
@@ -59,7 +61,9 @@ export default function Documents({close,initialMode='cv',backRef}){
   }
   function open(target,value){
     top();
-    if(value)setDrafts(old=>({...old,[target]:{...value,original:value.text}}));
+    if(value)setDrafts(old=>({...old,[target]:{
+      origin:target,context:applicationContext(target,form),...value,original:value.text
+    }}));
     setMode(target);setEditing(true);
   }
   function replace(target,action){
@@ -71,9 +75,9 @@ export default function Documents({close,initialMode='cv',backRef}){
       ]);
   }
   function openLetter(){
-    const letter=preview.letter;
+    const letter=drafts.cv.letter;
     if(drafts.lettre?.original===letter){open('lettre');return;}
-    replace('lettre',()=>open('lettre',{text:letter,notes:preview.notes}));
+    replace('lettre',()=>open('lettre',{text:letter,origin:'cv',context:drafts.cv.context,notes:drafts.cv.notes}));
   }
   function start(ai){
     if(active.current||exporting.current)return;
@@ -96,7 +100,14 @@ export default function Documents({close,initialMode='cv',backRef}){
     try{open(task.mode,documentResult(task.mode,task.form,data));}
     catch(e){setMessage(e.message||documentError());}
   }
-  async function share(){
+  function share(){
+    if(changed){
+      Alert.alert('Vérifier la candidature',mismatch,[
+        {text:'Relire',style:'cancel'},{text:'Partager cet aperçu',onPress:exportPDF}
+      ]);
+    }else return exportPDF();
+  }
+  async function exportPDF(){
     if(exporting.current)return;
     top();
     if(!preview.text.trim()){setMessage('Ton document est vide.');return;}
@@ -143,11 +154,12 @@ export default function Documents({close,initialMode='cv',backRef}){
         <View pointerEvents="none" accessibilityElementsHidden importantForAccessibility="no-hide-descendants" style={{width:2,height:2,opacity:0}}>
           <WebView source={source} injectedJavaScript={job.script} injectedJavaScriptForMainFrameOnly
             originWhitelist={['*']} allowFileAccess={false} mixedContentMode="never" onOpenWindow={()=>{}}
-            onShouldStartLoadWithRequest={r=>r.url===session} onError={()=>finish(job,null)}
+            onShouldStartLoadWithRequest={r=>r.url===session} onError={()=>finish(job,{error:'network'})}
             onHttpError={({nativeEvent:e})=>finish(job,{error:e.statusCode})}
             onRenderProcessGone={()=>finish(job,null)} onContentProcessDidTerminate={()=>finish(job,null)}
             onMessage={({nativeEvent:e})=>finish(job,decode(e.url,e.data))}/>
         </View></>:editing&&preview?<><Text style={text}>Aperçu modifiable · Relis ton document avant de le partager.</Text>
+        {!!changed&&<Text accessibilityRole="alert" style={{color:accent}}>{mismatch}</Text>}
         {!!preview.notes&&<Text style={{color:accent}}>À vérifier avant l’envoi (hors PDF){'\n'}{preview.notes}</Text>}
         {cv&&!!preview.letter&&button('Ouvrir la lettre jointe au CV',openLetter)}
         {models()}
@@ -156,7 +168,7 @@ export default function Documents({close,initialMode='cv',backRef}){
           if(preview.text.trim())setLayout(true);
           else setMessage('Ton document est vide.');
         })}
-        <TextInput key={mode} accessibilityLabel="Texte du document" multiline scrollEnabled={false} editable={!printing} value={preview.text}
+        <TextInput key={mode} testID="candidature-apercu" accessibilityLabel="Texte du document" multiline scrollEnabled={false} editable={!printing} value={preview.text}
           onChangeText={value=>setDrafts(old=>({...old,[mode]:{...old[mode],text:value}}))}
           style={[input,{minHeight:260,textAlignVertical:'top',lineHeight:24}]}/>
         {button(printing?'Préparation…':'Partager ou enregistrer le PDF',share,true)}
@@ -169,7 +181,7 @@ export default function Documents({close,initialMode='cv',backRef}){
           {button('Lettre de motivation',()=>{top();setMode('lettre');},!cv)}
         </View>
         {!!preview&&button(cv?'Reprendre mon CV':'Reprendre ma lettre',()=>open(mode),true)}
-        {!cv&&!preview&&!!drafts.cv?.letter&&button('Ouvrir la lettre jointe au CV',()=>open('lettre',{text:drafts.cv.letter,notes:drafts.cv.notes}))}
+        {!cv&&!preview&&!!drafts.cv?.letter&&button('Ouvrir la lettre jointe au CV',openLetter)}
         <Text style={help}>Les deux documents partagent ton identité, ton poste, ton offre et ton parcours. Chaque aperçu garde ses propres corrections jusqu’à la fermeture.</Text>
         {field('nom','Prénom et nom',80)}
         {field('contact','Coordonnées (facultatif)',250,'Ville, téléphone, e-mail')}

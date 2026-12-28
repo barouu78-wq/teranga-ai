@@ -1,6 +1,7 @@
 
 import React,{useEffect,useRef,useState} from 'react';
 import {ActivityIndicator,Alert,Image,Keyboard,KeyboardAvoidingView,Modal,Platform,Pressable,ScrollView,Share,StyleSheet,Text,TextInput,View} from 'react-native';
+import Documents from './Documents.jsx';
 import MediaTools from './MediaTools';
 import Online,{external} from './Online';
 import Gallery from './Gallery';
@@ -58,9 +59,9 @@ function Bubble({item,onLayout,openSource}){
       <Ionicons name="chevron-forward" color={s.link.color} size={18}/>
     </Pressable>)}
     {item.links?.map(link=><Pressable key={link.url} style={s.action} accessibilityRole="link"
-      accessibilityLabel={link.url} onPress={()=>openSource(link)}>
+      accessibilityLabel={link.documents?(link.documents==='cv'?'Créer mon CV':'Écrire ma lettre de motivation'):link.url} onPress={()=>openSource(link)}>
       <Text style={s.note}>{link.internal?(/\/go\//.test(link.url)?'Lien partenaire':'Sur Teranga'):'Source externe'}</Text>
-      <Text style={s.link} numberOfLines={2}>{link.url}</Text>
+      <Text style={s.link} numberOfLines={2}>{link.documents?(link.documents==='cv'?'Créer mon CV':'Écrire ma lettre de motivation'):link.url}</Text>
     </Pressable>)}
   </View>;
 }
@@ -96,9 +97,11 @@ export default function Discussion({onHomeDraft,saved=[],saveCopy,remember,initi
       next();
     }catch{done();Alert.alert('Lecture indisponible.');}
   }
+  const documentBack=useRef(null);
   const [sheet,setSheet]=useState(null);
   function openSource(link){
     Keyboard.dismiss();
+    if(link.documents)silence();
     if(link.place||link.internal)setSheet(link);
     else external(link.url);
   }
@@ -259,9 +262,13 @@ export default function Discussion({onHomeDraft,saved=[],saveCopy,remember,initi
         injectedJavaScript={job.script} injectedJavaScriptForMainFrameOnly
         onMessage={receive} onError={offline} onHttpError={offline} onContentProcessDidTerminate={offline} onRenderProcessGone={offline}/>
     </View>}
-    {sheet&&<Modal visible animationType="slide" onRequestClose={()=>setSheet(null)}>
+    {sheet&&<Modal visible animationType="slide" onRequestClose={()=>{
+      if(sheet.documents&&documentBack.current)documentBack.current();
+      else setSheet(null);
+    }}>
       <SafeAreaView style={s.root}>
-        {sheet.place?<PlaceSheet place={sheet.place} close={()=>setSheet(null)}/>:
+        {sheet.documents?<Documents backRef={documentBack} initialMode={sheet.documents} close={()=>setSheet(null)}/>:
+          sheet.place?<PlaceSheet place={sheet.place} close={()=>setSheet(null)}/>:
           <Online url={sheet.url} close={()=>setSheet(null)}/>}
       </SafeAreaView>
     </Modal>}
