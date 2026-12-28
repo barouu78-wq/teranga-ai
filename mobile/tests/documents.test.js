@@ -188,3 +188,30 @@ test('Remplacer un CV conserve la lettre jointe non ouverte et les corrections e
   assert.equal(saveDraft({cv:old,lettre},'cv',replacement).lettre,lettre);
   assert.equal(saveDraft({cv:old,lettre:null},'cv',{...old}).lettre,null);
 });
+
+test('CV joint seul ou avec saisie, le choix local dépend du texte et non du fichier',()=>{
+  const {fileOnly}=require('../src/documentModel');
+  const input={nom:'Test',poste:'Vente',fichier:{nom:'test.pdf'},parcours:'  '};
+  assert.equal(fileOnly(input),true);
+  assert.throws(()=>validateForm('cv',input,false),/fichier/i);
+  assert.doesNotThrow(()=>validateForm('cv',input,true));
+  assert.equal(fileOnly({...input,fichier:null}),false);
+  for(const key of ['parcours','formation','competences','langues']){
+    const filled={...input,[key]:'Exemple'};
+    assert.equal(fileOnly(filled),false);
+    assert.doesNotThrow(()=>validateForm('cv',filled,false));
+    assert.doesNotMatch(draft('cv',filled),/test\.pdf/);
+  }
+});
+test('Cinq styles distincts pour le CV et la lettre, sans modification du contenu',()=>{
+  const {templates}=require('../src/documentModel');
+  for(const mode of ['cv','lettre']){
+    const sample='Exemple\n\nObjet : Vente\n\nFormation\nBTS';
+    const styles=['teranga','classique','compact','ocean','argile'].map(id=>{
+      assert.match(templates[id].color,/^#[a-f0-9]{6}$/i);
+      return documentHTML(sample,mode,id);
+    });
+    assert.equal(new Set(styles).size,5);
+    assert.equal(new Set(styles.map(html=>html.split('<body>')[1])).size,1);
+  }
+});

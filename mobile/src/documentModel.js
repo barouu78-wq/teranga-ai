@@ -5,6 +5,10 @@ const join=(parts,sep='\n\n')=>parts.map(clean).filter(Boolean).join(sep);
 const section=(label,text)=>clean(text)&&label+'\n'+clean(text);
 const extras=[['formation','Formation'],['competences','Compétences'],['langues','Langues']];
 
+function fileOnly(form){
+  return !!form.fichier&&!clean(form.parcours)&&extras.every(([key])=>!clean(form[key]));
+}
+
 function career(mode,form,ai){
   const fields=mode==='cv'?extras:[['precision','Points à mettre en avant']];
   const parts=[form.parcours,...fields.map(([key])=>form[key])].map(clean);
@@ -141,13 +145,21 @@ function documentResult(mode,form,data){
 }
 
 const templates={
-  teranga:{label:'Teranga',description:'Titres verts et filet doré',css:''},
-  classique:{label:'Classique',description:'Noir et blanc, en-tête centré',css:`
+  teranga:{color:'#0c3836',label:'Teranga',description:'Titres verts et filet doré',css:''},
+  classique:{color:'#222222',label:'Classique',description:'Noir et blanc, en-tête centré',css:`
     body{font-family:Georgia,"Times New Roman",serif;font-size:12pt;color:#111}
     header{text-align:center;border-bottom:1pt solid #222}
     header,header::first-line,h2,.poste,.objet{color:#111}
     .poste{text-align:center}h2{border:0;padding:0;font-size:13pt}`},
-  compact:{label:'Compact',description:'Espacements réduits pour un parcours détaillé',css:`
+  ocean:{color:'#135b85',label:'Océan',description:'En-tête bleu et rubriques soulignées',css:`
+    header{border:0;border-top:4pt solid #135b85;padding-top:10pt}
+    header::first-line,h2,.poste,.objet{color:#135b85}
+    h2{border:0;border-bottom:1pt solid #91baca;padding:0 0 4pt;letter-spacing:.5pt}`},
+  argile:{color:'#903e29',label:'Argile',description:'Titres en terre cuite et typographie à empattements',css:`
+    header{border:0;border-bottom:1pt solid #903e29}
+    header::first-line,h2,.poste,.objet{font-family:Georgia,serif;color:#903e29}
+    h2{border:0;border-left:3pt solid #903e29;padding:0 0 0 8pt;font-size:13pt}`},
+  compact:{color:'#183e63',label:'Compact',description:'Espacements réduits pour un parcours détaillé',css:`
     @page{margin:14mm}
     body{font-size:10.5pt;line-height:1.32}
     header{border:0;border-left:3pt solid #234d76;padding:0 0 0 10pt;margin-bottom:8pt}
@@ -192,4 +204,4 @@ function documentHTML(text,mode='cv',template='teranga',screen=false){
     ${screen?'html{background:#e2e4e6}body{background:white;margin:10px;padding:55px;min-height:1100px}':''}
     </style></head><body>${body}</body></html>`;
 }
-module.exports={saveDraft,applicationContext,templates,documentScript,draft,documentHTML,documentResult,documentError,validateForm};
+module.exports={fileOnly,saveDraft,applicationContext,templates,documentScript,draft,documentHTML,documentResult,documentError,validateForm};

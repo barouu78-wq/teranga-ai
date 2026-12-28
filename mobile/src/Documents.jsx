@@ -5,7 +5,7 @@ import {WebView} from 'react-native-webview';
 import * as Print from 'expo-print';
 import * as Sharing from 'expo-sharing';
 const {session,decode}=require('./chat');
-const {saveDraft,applicationContext,templates,documentScript,draft,documentHTML,documentResult,documentError,validateForm}=require('./documentModel');
+const {fileOnly,saveDraft,applicationContext,templates,documentScript,draft,documentHTML,documentResult,documentError,validateForm}=require('./documentModel');
 const {themed}=require('./theme');
 const source={uri:session};
 const useTheme=themed(()=>({}));
@@ -21,6 +21,7 @@ export default function Documents({close,initialMode='cv',backRef}){
   const [message,setMessage]=useState(''),[job,setJob]=useState(null),[printing,setPrinting]=useState(false);
   const [picking,pick]=useState(false);
   const active=useRef(null),scroll=useRef(null),exporting=useRef(false);
+  const onlyFile=cv&&fileOnly(form);
   const preview=drafts[mode];
   const changed=preview&&preview.context!==applicationContext(preview.origin,form);
   const mismatch='Le formulaire a changé depuis cet aperçu. Vérifie les coordonnées, le poste et le destinataire avant de partager.';
@@ -125,11 +126,29 @@ export default function Documents({close,initialMode='cv',backRef}){
   function models(){
     return <View style={{gap:8}}>
       <Text style={{color:accent,fontWeight:'800'}}>Modèle du PDF</Text>
-      <View style={{flexDirection:'row',flexWrap:'wrap',gap:6}}>
-        {Object.keys(templates).map(key=><View key={key}>
-          {button(templates[key].label,()=>setStyles(old=>({...old,[mode]:key})),template===key)}
-        </View>)}
-      </View>
+      <ScrollView horizontal keyboardShouldPersistTaps="handled" style={{flexGrow:0}} contentContainerStyle={{gap:8}}>
+        {Object.entries(templates).map(([key,{color,label,description}])=>{
+          const selected=key===template;
+          return <Pressable key={key} accessibilityRole="radio" accessibilityState={{checked:selected}}
+            accessibilityLabel={label+' · '+description} disabled={printing}
+            onPress={()=>setStyles(old=>({...old,[mode]:key}))}
+            style={{padding:7,minWidth:92,alignItems:'center',gap:5,backgroundColor:card,borderRadius:14,
+              borderWidth:2,borderColor:selected?accent:line}}>
+            {!layout&&<View accessible={false} style={{width:50,height:62,backgroundColor:'white',padding:6,gap:3,borderRadius:3}}>
+              {key==='ocean'&&<View style={{height:3,backgroundColor:color}}/>}
+              <View style={{width:24,height:5,backgroundColor:color,alignSelf:key==='classique'?'center':'flex-start'}}/>
+              <View style={{height:1,backgroundColor:key==='teranga'?'#ba8429':color}}/>
+              {[0,1].map(n=><View key={n} style={{gap:key==='compact'?1:2,borderLeftWidth:key==='argile'?2:0,borderColor:color,paddingLeft:key==='argile'?3:0}}>
+                <View style={{width:17,height:3,backgroundColor:color}}/>
+                <View style={{height:2,backgroundColor:'#92999d'}}/>
+                <View style={{height:2,width:27,backgroundColor:'#92999d'}}/>
+                {key==='compact'&&<View style={{height:2,backgroundColor:'#92999d'}}/>}
+              </View>)}
+            </View>}
+            <Text style={{color:selected?accent:ink,fontWeight:'700',minHeight:layout?30:18}}>{selected?'✓ ':''}{label}</Text>
+          </Pressable>;
+        })}
+      </ScrollView>
       <Text style={help}>{templates[template].description}</Text>
     </View>;
   }
@@ -184,13 +203,20 @@ export default function Documents({close,initialMode='cv',backRef}){
         </View>
         {!!preview&&button(cv?'Reprendre mon CV':'Reprendre ma lettre',()=>open(mode),true)}
         {!cv&&!preview&&!!drafts.cv?.letter&&button('Ouvrir la lettre jointe au CV',openLetter)}
-        <Text style={help}>Les deux documents partagent ton identité, ton poste, ton offre et ton parcours. Chaque aperçu garde ses propres corrections jusqu’à la fermeture.</Text>
+        {models()}
+        <Text style={help}>Le CV et la lettre partagent tes informations. Leurs modèles et corrections restent indépendants.</Text>
         {field('nom','Prénom et nom',80)}
         {field('contact','Coordonnées (facultatif)',250,'Ville, téléphone, e-mail')}
         {field('poste','Poste visé',120,'Ex. conseiller de vente')}
         {!cv&&field('entreprise','Entreprise (facultatif)',120)}
         {field('offre','Offre d’emploi (facultatif)',6000,cv?'Avec une annonce, l’IA peut aussi préparer ta lettre.':'Laisse vide pour une candidature spontanée.',true)}
         {cv?<>
+          {form.fichier?<View style={{gap:8,padding:12,borderRadius:14,backgroundColor:card}}>
+            <Text style={text}>CV joint · {form.fichier.nom}</Text>
+            <Text style={help}>Seule la rédaction du CV avec IA lit ce fichier. Il reste sur ton téléphone jusqu’à cet envoi.</Text>
+            {button('Retirer le fichier',()=>{setMessage('');setForm(old=>({...old,fichier:null}));})}
+          </View>:button('Joindre un CV pour l’IA · PDF, DOCX ou photo',()=>{top();pick(true);})}
+          {onlyFile&&<Text style={help}>Pour utiliser ton fichier, choisis « Rédiger avec mon CV joint » plus bas. Pour rester hors ligne, saisis une expérience ou complète une rubrique.</Text>}
           {field('parcours','Ton parcours',6000,'Expériences, stages, missions et dates',true)}
           {button(expanded?'Masquer les rubriques':'Formation, compétences et langues',()=>setExpanded(!expanded))}
           {expanded&&<>
@@ -198,7 +224,7 @@ export default function Documents({close,initialMode='cv',backRef}){
             {field('competences','Compétences',1500,'Outils et savoir-faire',true)}
             {field('langues','Langues',500,'Langues et niveaux')}
           </>}
-          {!!form.fichier&&<Text style={help}>Sans IA, seul le texte saisi figurera dans ton CV.</Text>}
+
         </>:<>
           <Text style={{color:accent,fontWeight:'800'}}>Écrire sans IA</Text>
           <View style={{flexDirection:'row',flexWrap:'wrap',gap:8}}>
@@ -212,16 +238,14 @@ export default function Documents({close,initialMode='cv',backRef}){
           </>:field('corps','Texte de ta lettre sans IA',6000,'Explique ta motivation et tes compétences. La date, les salutations et la signature sont ajoutées.',true)}
           <Text style={help}>Le texte libre et les réponses guidées restent sur ton téléphone. La rédaction avec IA utilise le parcours ci-dessous.</Text>
         </>}
-        {button('Prévisualiser sans IA',()=>start(false),true)}
+        {!onlyFile&&button(cv&&form.fichier?'Prévisualiser ma saisie sans le fichier (sans IA)':'Prévisualiser sans IA',()=>start(false),true)}
         <Text style={{color:accent,fontWeight:'800'}}>Rédaction avec l’IA</Text>
-        {cv?(form.fichier?button('Retirer · '+form.fichier.nom,()=>setForm(old=>({...old,fichier:null}))):
-          button('Joindre un CV · PDF, DOCX ou photo',()=>{top();pick(true);})):
-          <>
+        {!cv&&<>
             {field('parcours','Ton parcours pour l’IA',6000,'Décris tes expériences et tes compétences.',true)}
             {field('precision','Points à mettre en avant (facultatif)',1000,'Pourquoi cette entreprise ? Quel résultat concret veux-tu souligner ?',true)}
           </>}
         <Text style={help}>Teranga transmet à Claude le poste, l’offre et ton parcours{cv?' avec les rubriques du CV'+(form.fichier?' et le fichier joint, y compris les coordonnées qu’il contient':''):', tes points à mettre en avant et l’entreprise, sans la pièce jointe du CV'}. Les champs nom et coordonnées restent sur ton téléphone. Évite les informations sensibles.</Text>
-        {button('Rédiger avec l’IA',()=>start(true))}
+        {button(cv&&form.fichier?'Rédiger avec mon CV joint':'Rédiger avec l’IA',()=>start(true),onlyFile)}
       </>}
     </ScrollView>
   </View>;
