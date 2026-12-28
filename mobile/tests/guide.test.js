@@ -517,3 +517,22 @@ test('La reprise conserve les installations valides et isole les variables du do
   assert.equal(check.at(-1),'run export:ios');
   assert.ok(check.every(s=>!s.includes('tunnel')&&!s.includes('build')&&!s.startsWith('install')));
 });
+
+test('Le démarrage rapide évite les exports et bloque le tunnel au premier échec',()=>{
+  const {run}=require('../installer.cjs');
+  const fast={installed:true,quick:true};
+  const calls=[];
+  assert.equal(run(cmd=>{calls.push(cmd);return 0;},fast),0);
+  assert.deepEqual(calls,['test','run compatibilite','exec --yes -- expo-doctor','audit --audit-level=high','run tunnel']);
+  for(const stop of calls.slice(0,-1)){
+    const seen=[];
+    assert.equal(run(cmd=>{seen.push(cmd);return cmd===stop?2:0;},fast),2);
+    assert.equal(seen.at(-1),stop);
+  }
+  for(const options of [{quick:true},{...fast,checkOnly:true}]){
+    const steps=[];
+    run(cmd=>{steps.push(cmd);return 0;},options);
+    assert.ok(steps.includes('run export:android')&&steps.includes('run export:ios'));
+    assert.equal(steps.includes('run tunnel'),!options.checkOnly);
+  }
+});

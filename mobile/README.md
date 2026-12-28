@@ -4,6 +4,12 @@ Version de travail 0.8.0 · Expo SDK 58 · interface française
 
 Le code mobile est indépendant du site Flask. Il réutilise la base publique du dépôt. Le projet de démonstration test-mobile reste intact. Seule la branche mobile-expo est concernée. Aucune modification du site ni de la fiche Google Play.
 
+## Démarrage rapide sur Windows
+
+Après la première mise à jour ci-dessous, double-cliquer sur `Teranga-Go.cmd` dans le dossier mobile pour tester le code déjà présent sur le PC. Équivalent PowerShell dans ce dossier : `node installer.cjs --rapide`. Le raccourci ne télécharge pas les changements GitHub. Fermer l’ancien tunnel avant de le lancer.
+
+Avec des dépendances valides, ce mode garde les tests, le contrôle des versions, Expo Doctor et l’audit npm puis démarre le tunnel sans refaire les deux exports. Si des dépendances manquent, il repasse en mode complet. Pour valider une version avant compilation, utiliser `node installer.cjs --controle`.
+
 ## Mise à jour groupée sur le PC déjà configuré
 
 Ouvrir une nouvelle fenêtre PowerShell et arrêter un éventuel ancien tunnel. Le bloc suivant repart du dépôt, même si la fenêtre précédente se trouvait dans un dossier de compilation temporaire.

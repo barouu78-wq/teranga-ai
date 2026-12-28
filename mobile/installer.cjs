@@ -7,8 +7,9 @@ function localEnv(env){
   }
   return copy;
 }
-function run(execute,{installed=false,checkOnly=false}={}){
-  const plan=steps.slice(installed?1:0,checkOnly?-1:undefined);
+function run(execute,{installed=false,checkOnly=false,quick=false}={}){
+  const plan=steps.slice(installed?1:0,checkOnly?-1:undefined)
+    .filter(step=>!(quick&&installed&&!checkOnly&&step.startsWith('run export:')));
   for(const [index,step] of plan.entries()){
     const status=execute(step,index+1,plan.length);
     if(status!==0)return status||1;
@@ -18,6 +19,7 @@ function run(execute,{installed=false,checkOnly=false}={}){
 if(require.main===module){
   const here={cwd:__dirname,encoding:'utf8',env:localEnv(process.env)};
   const checkOnly=process.argv.includes('--controle');
+  const quick=!checkOnly&&process.argv.includes('--rapide');
   const win=process.platform==='win32';
   function npm(step,stdio){
     const command=win?'cmd.exe':'npm';
@@ -29,9 +31,10 @@ if(require.main===module){
     console.error('Arrêt. Ouvre le dossier TerangaMobile de la branche mobile-expo.');
     process.exitCode=1;
   }else{
-    const resume=checkOnly||process.argv.includes('--reprise');
+    const resume=quick||checkOnly||process.argv.includes('--reprise');
     const installed=resume&&npm('ls --depth=0','ignore')===0;
     if(installed)console.log('Dépendances présentes. Installation ignorée.');
+    if(quick)console.log(installed?'Expo Go · démarrage rapide sans exports Android et iOS.':'Dépendances à vérifier · retour à la procédure complète.');
     if(checkOnly&&!installed){
       console.error('Dépendances manquantes ou incompatibles. Relance avec --reprise.');
       process.exitCode=1;
@@ -40,7 +43,7 @@ if(require.main===module){
       const status=npm(step,'inherit');
       if(status!==0)console.error('Arrêt pendant npm '+step+'. Vérifie le message ci-dessus.');
       return status;
-    },{installed,checkOnly});
+    },{installed,checkOnly,quick});
   }
 }
 module.exports={run,localEnv};
