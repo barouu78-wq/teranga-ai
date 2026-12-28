@@ -6,8 +6,14 @@ import re
 import time
 import unicodedata
 from collections.abc import Callable, Mapping, Sequence
+from itertools import islice, zip_longest
 
 from .photo_search import term_position
+from .senegal_knowledge import WOLOF_CITY_NAMES, WOLOF_PLACE_NAMES
+
+_VILLES = {**WOLOF_PLACE_NAMES, **WOLOF_CITY_NAMES}
+_NOM_WOLOF = re.compile(r"\b(?:" + "|".join(map(re.escape, _VILLES)) + r")\b", re.I)
+_SEPARATEUR = re.compile(r"[,;]|\b(?:et|ou|and|or|ak)\b", re.I)
 
 
 # Clé : requête principale, titres cherchés, nombre de photos, page, fournisseurs.
@@ -15,7 +21,7 @@ _TOPIC_IMAGE_CACHE: dict[tuple, tuple[float, list[dict]]] = {}
 _TOPIC_IMAGE_CACHE_TTL = 300.0
 _TOPIC_IMAGE_CACHE_MAX = 128
 # « Plus de photos » : trois suites au plus (32 photos), puis Teranga dit qu'il n'en a pas d'autres. La borne limite
-# aussi les recherches qu'un historique fabriqué pourrait déclencher (chaque page recalcule les précédentes, en cache).
+# aussi la taille des résultats demandés à chaque source.
 MAX_PHOTO_PAGE = 3
 
 
@@ -310,18 +316,8 @@ def fetch_topic_images(
     Une page suivante cherche plus loin dans les mêmes sources et écarte les photos des pages précédentes (en cache) :
     rien de nouveau donne None, jamais la même galerie.
     """
-    if not should_fetch_images(message) or not 0 <= page <= MAX_PHOTO_PAGE:
+    if max_photos < 1 or not should_fetch_images(message) or not 0 <= page <= MAX_PHOTO_PAGE:
         return None
-    shown: set[str] = set()
-    for earlier in range(page):
-        previous = fetch_topic_images(
-            message, knowledge, normalize=normalize, should_fetch_images=should_fetch_images,
-            topic_wikipedia_titles=topic_wikipedia_titles, knowledge_image_titles=knowledge_image_titles,
-            fetch_commons_images=fetch_commons_images,
-            fetch_article_images=fetch_article_images, fetch_city_image=fetch_city_image,
-            image_proxy_url=image_proxy_url, logger=logger, max_photos=max_photos, page=earlier,
-        )
-        shown.update(str(photo.get("url") or "") for photo in previous or [])
     # Chaque page va chercher plus loin : 8 photos par source pour la première, 16 pour la deuxième…
     pool = max_photos * (page + 1)
 
@@ -339,6 +335,7 @@ def fetch_topic_images(
 
     # Les lieux de repère ou exclus (« près de Mbour », « pas de Saly ») ne sont pas
     # ceux dont on veut des photos. Sans autre lieu cité, on garde le message entier.
+    message = _NOM_WOLOF.sub(lambda m: _VILLES[m.group().lower()], str(message))
     focus = _focus_clause(message)
     specific_titles, discovered_titles = resolve(focus)
     if not specific_titles and not discovered_titles and focus != " ".join(str(message or "").split()):
@@ -347,74 +344,103 @@ def fetch_topic_images(
     primary_title = _build_primary_query(message, specific_titles, discovered_titles, normalize)
     titles = list(specific_titles or discovered_titles or [primary_title])
 
-    photos: list[dict] = []
-    seen_urls: set[str] = set(shown)
+    # Résoudre séparément les lieux coordonnés : sinon une fiche précise (Saly)
+    # écarte une région (Dakar), ou ses variantes occupent tous les emplacements.
+    destinations = []
+    separateurs = list(islice(_SEPARATEUR.finditer(focus), 3))
+    if separateurs:
+        debut = 0
+        for fin, suite in [m.span() for m in separateurs] + [(len(focus), len(focus))]:
+            precis, autres = resolve(focus[debut:fin].strip())
+            if not (precis or autres):
+                # Conserver le début d'un nom composé (« Parc forestier et zoologique de Hann »).
+                continue
+            debut = suite
+            titre = (precis or autres)[0]
+            if titre not in destinations:
+                destinations.append(titre)
+    mixte = len(destinations) > 1
+    if mixte:
+        titles = destinations
 
-    # Cache by the actual visual request (query and places searched) so different
-    # requests never reuse another place's gallery.
-    cache_key = (
-        normalize(primary_title),
-        tuple(normalize(title) for title in titles[:4]),
-        max_photos,
-        page,
-        id(fetch_article_images),
-        id(fetch_commons_images),
-        id(fetch_city_image),
+    titres = list(dict.fromkeys(titles))[:4]
+    cle = (
+        mixte, tuple(normalize(t) for t in titres), max_photos,
+        id(fetch_article_images), id(fetch_commons_images), id(fetch_city_image),
     )
-    cached = _cached_topic_images(cache_key)
+    cached = _cached_topic_images((cle, page))
     if cached is not None:
         return cached
 
-    def add(candidates, query):
-        for photo in candidates or []:
-            src = (photo or {}).get("url", "")
-            if not src or src in seen_urls or len(photos) >= max_photos:
-                continue
-            photo["search_query"] = query
-            photo["display_url"] = image_proxy_url(src)
-            seen_urls.add(src)
-            photos.append(photo)
-
-    def finish():
-        if photos:
-            _store_topic_images(cache_key, photos)
-            return [dict(photo) for photo in photos]
-        return None
-
-    # Étape 1, en parallèle pour les photos des articles Wikipédia des
-    # lieux reconnus (choisies par des rédacteurs ; jamais pour une requête
-    # libre comme « plage », dont l'article montrerait le monde entier).
-    # Budget total (étapes 1 et 2) sous le délai d'attente du chat (12 s) : des
-    # photos trouvées trop tard seraient perdues pour la réponse.
+    # Une seule recherche par source et titre, même à froid. Rejouer les pages
+    # manquantes avec les préfixes des mêmes résultats, sans appel récursif.
     deadline = time.monotonic() + PHOTO_TOTAL_BUDGET_SECONDS
-    article_titles = [str(t or "").strip() for t in list(specific_titles or discovered_titles)[:2]]
-    article_titles = [t for t in dict.fromkeys(article_titles) if t] if fetch_article_images else []
-    jobs = []
-    for title in article_titles:
-        jobs.append(("article", title, lambda title=title: fetch_article_images(title, limit=pool)))
-    results = _run_parallel(jobs, logger)
-    for title in article_titles:
-        add(results.get(("article", title)), title)
-    if len(photos) >= 4:
-        return finish()
+    articles = titres[:2] if fetch_article_images and (specific_titles or discovered_titles or mixte) else []
+    jobs = [("article", t, lambda t=t: fetch_article_images(t, limit=pool)) for t in articles]
+    resultats = _run_parallel(jobs, logger)
+    vus = set()
 
-    # Étape 2 (seulement s'il manque des photos) : recherche Commons, en
-    # parallèle sur les premiers titres.
-    commons_titles = [t for t in dict.fromkeys(str(t or "").strip() for t in titles) if t][:4]
-    remaining = deadline - time.monotonic()
-    if remaining < 1:
-        return finish()
-    jobs = [("commons", t, lambda t=t: fetch_commons_images(t, limit=4 * (page + 1))) for t in commons_titles]
-    results = _run_parallel(jobs, logger, budget=min(PHOTO_SEARCH_BUDGET_SECONDS, remaining))
-    for title in commons_titles:
-        add(results.get(("commons", title)), title)
-    for title in commons_titles:
-        if photos or time.monotonic() >= deadline:
-            break
-        try:
-            fallback = fetch_city_image(title)
-        except Exception:
-            logger.exception("Erreur fallback photo pour %s", title)
-            fallback = None
-        add([fallback] if fallback else [], title)
-    return finish()
+    def selection(numero, avec_commons):
+        # Alterner les destinations, mais privilégier le premier article
+        # lorsque plusieurs titres décrivent un seul et même lieu.
+        groupes = []
+        for titre in titres:
+            candidats = (resultats.get(("article", titre)) or [])[:max_photos * (numero + 1)]
+            if avec_commons:
+                candidats = candidats + (resultats.get(("commons", titre)) or [])[:4 * (numero + 1)]
+            groupes.append([(titre, photo) for photo in candidats])
+        if mixte:
+            lignes = zip_longest(*groupes)
+        else:
+            lignes = groupes
+        photos = []
+        utilises = vus.copy()
+        for ligne in lignes:
+            for element in ligne:
+                if not element:
+                    continue
+                titre, photo = element
+                src = (photo or {}).get("url")
+                if not src or src in utilises:
+                    continue
+                utilises.add(src)
+                photos.append(dict(photo, search_query=titre, display_url=image_proxy_url(src)))
+                if len(photos) == max_photos:
+                    return photos
+        return photos
+
+    for numero in range(page + 1):
+        precedentes = _cached_topic_images((cle, numero)) if numero < page else None
+        if precedentes is not None:
+            vus.update(photo["url"] for photo in precedentes)
+            continue
+        photos = selection(numero, False)
+        couverts = {photo["search_query"] for photo in photos}
+        manque = [t for t in titres if t not in couverts] if mixte else []
+        restants = titres if len(photos) < min(4, max_photos) else manque
+        if restants:
+            jobs = [("commons", t, lambda t=t: fetch_commons_images(t, limit=4 * (page + 1)))
+                    for t in restants if ("commons", t) not in resultats]
+            restant = deadline - time.monotonic()
+            if jobs and restant >= 1:
+                reponses = _run_parallel(jobs, logger, budget=min(PHOTO_SEARCH_BUDGET_SECONDS, restant))
+                for source, titre, _ in jobs:
+                    resultats[source, titre] = reponses.get((source, titre)) or []
+            photos = selection(numero, True)
+        # La vignette de secours est unique : elle ne renouvelle pas la galerie.
+        if not photos and numero == 0:
+            for titre in titres:
+                restant = deadline - time.monotonic()
+                if restant <= 0:
+                    break
+                job = ("ville", titre, lambda t=titre: fetch_city_image(t))
+                image = _run_parallel([job], logger, budget=restant).get(("ville", titre))
+                if image and image.get("url"):
+                    photos = [dict(image, search_query=titre, display_url=image_proxy_url(image["url"]))]
+                    break
+        if photos:
+            if mixte:
+                photos[0]["gallery_subjects"] = list(dict.fromkeys(photo["search_query"] for photo in photos))
+            vus.update(photo["url"] for photo in photos)
+            _store_topic_images((cle, numero), photos)
+    return photos or None
