@@ -1,8 +1,41 @@
 const {session}=require('./chat');
-function documentScript(mode,{poste,parcours,offre,entreprise,fichier}){
-  if(!(mode==='cv'&&fichier)&&parcours.trim().length<20)throw Error('Décris ton parcours en au moins 20 caractères.');
+const clean=value=>typeof value==='string'?value.trim():'';
+const list=value=>Array.isArray(value)?value:[];
+const join=(parts,sep='\n\n')=>parts.map(clean).filter(Boolean).join(sep);
+const section=(label,text)=>clean(text)&&label+'\n'+clean(text);
+const extras=[['formation','Formation'],['competences','Compétences'],['langues','Langues']];
+
+function career(mode,form,ai){
+  const fields=mode==='cv'?extras:[];
+  const parts=[form.parcours,...fields.map(([key])=>form[key])].map(clean);
+  const parcours=join([parts[0],...fields.map(([key,label])=>section(label,form[key]))],'\n');
+  if(ai){
+    if(!(mode==='cv'&&form.fichier)&&Array.from(parts.join('')).length<20)
+      throw Error('Décris ton parcours en au moins 20 caractères.');
+    if(Array.from(parcours).length>6000)
+      throw Error('Raccourcis ton parcours et ses rubriques pour rester sous 6 000 caractères, titres compris.');
+  }else if(!parcours){
+    throw Error(form.fichier?'Sans IA, le fichier ne sera pas lu. Ajoute une formation ou une expérience.':'Ajoute ton parcours, une formation, une compétence ou une langue.');
+  }
+  return parcours;
+}
+
+function validateForm(mode,form,ai){
+  if(!clean(form.nom))throw Error('Indique ton prénom et ton nom.');
+  if(!clean(form.poste))throw Error('Indique le poste visé.');
+  if(!ai&&mode==='lettre'){
+    if(!clean(form.corps))throw Error('Écris le texte de ta lettre pour la prévisualiser sans IA.');
+  }else career(mode,form,ai);
+}
+
+function documentScript(mode,form){
   const letter=mode==='lettre';
-  const body={...(!letter&&fichier?{fichier}:{}),poste,parcours,offre,...(letter?{entreprise,type:offre.trim()?'offre':'spontanee'}:{})};
+  const offre=clean(form.offre);
+  const body={
+    poste:clean(form.poste),parcours:career(mode,form,true),offre,
+    ...(!letter&&form.fichier?{fichier:form.fichier}:{}),
+    ...(letter?{entreprise:clean(form.entreprise),type:offre?'offre':'spontanee'}:{})
+  };
   return `(async function(){
     if(location.href!==${JSON.stringify(session)}||window.documentStarted)return;
     window.documentStarted=true;
@@ -22,37 +55,88 @@ function documentScript(mode,{poste,parcours,offre,entreprise,fichier}){
   })()`;
 }
 
-function draft(mode,{nom,contact,poste,entreprise,parcours},result){
-  const join=(parts,sep='\n\n')=>parts.filter(Boolean).join(sep);
-  const header=join([nom,contact],'\n');
-  const empty='Réponse incomplète. Réessaie ou rédige ton document sans IA.';
+const empty='Réponse incomplète. Réessaie ou rédige ton document sans IA.';
+function draft(mode,form,result){
+  const header=join([form.nom,form.contact],'\n');
+  const poste=clean(form.poste);
   if(mode==='lettre'){
-    if(result!==undefined&&!result?.corps?.trim())throw Error(empty);
+    const body=clean(result===undefined?form.corps:result?.corps);
+    if(!body)throw Error(result===undefined?'Écris le texte de ta lettre.':empty);
     const date=new Date().toLocaleDateString('fr-FR',{year:'numeric',month:'long',day:'numeric'});
-    return join([header,entreprise||result?.employeur,date,'Objet : Candidature au poste de '+poste,
-      'Madame, Monsieur,',result?.corps||parcours,
-      'Je vous prie d’agréer, Madame, Monsieur, mes salutations distinguées.',nom]);
+    const type=clean(form.offre)?'Candidature':'Candidature spontanée';
+    return join([header,clean(form.entreprise)||result?.employeur,date,'Objet : '+type+' au poste de '+poste,
+      'Madame, Monsieur,',body,
+      'Je vous prie d’agréer, Madame, Monsieur, mes salutations distinguées.',form.nom]);
   }
-  if(result===undefined)return join([header,poste,'Parcours\n'+parcours]);
-  const section=(label,text)=>text&&label+'\n'+text;
+  if(result===undefined){
+    career('cv',form,false);
+    return join([header,poste,section('Parcours',form.parcours),...extras.map(([key,label])=>section(label,form[key]))]);
+  }
   const line=parts=>join(parts,' · ');
   const content=join([
-    section('Profil',result.profil),
-    section('Expérience',join((result.experiences||[]).map(e=>join([
-      line([e.poste,e.employeur,e.lieu,e.dates]),...(e.taches||[]).map(t=>'- '+t)],'\n')))),
-    section('Formation',join((result.formations||[]).map(f=>line([f.diplome,f.etablissement,f.dates])),'\n')),
-    section('Compétences',join(result.competences||[],', ')),
-    section('Langues',join(result.langues||[],', '))
+    section('Profil',result?.profil),
+    section('Expérience',join(list(result?.experiences).map(e=>join([
+      line([e?.poste,e?.employeur,e?.lieu,e?.dates]),
+      ...list(e?.taches).map(clean).filter(Boolean).map(t=>'– '+t)],'\n')))),
+    section('Formation',join(list(result?.formations).map(f=>line([f?.diplome,f?.etablissement,f?.dates])),'\n')),
+    section('Compétences',join(list(result?.competences),', ')),
+    section('Langues',join(list(result?.langues),', '))
   ]);
-  if(!content.trim())throw Error(empty);
-  return join([header,result.titre||poste,content]);
+  if(!content)throw Error(empty);
+  return join([header,clean(result.titre)||poste,content]);
 }
 
-function documentHTML(text){
-  const escaped=text.replace(/&/g,'&amp;').replace(/</g,'&lt;').replace(/>/g,'&gt;');
-  return `<!doctype html><html lang="fr"><head><meta charset="utf-8">
-    <style>@page{size:A4;margin:18mm}body{font:11pt/1.45 Arial,sans-serif;color:black;
-    white-space:pre-wrap;overflow-wrap:anywhere}body::first-line{font-size:16pt;font-weight:bold}</style>
-    </head><body>${escaped}</body></html>`;
+function documentError(status){
+  switch(status){
+    case 400:return 'Vérifie ton parcours, ton annonce et le format du fichier joint.';
+    case 401:case 403:return 'Session expirée. Relance la rédaction pour ouvrir une nouvelle session.';
+    case 413:return 'Le fichier est trop volumineux. Choisis un fichier de 2 Mo maximum.';
+    case 429:return 'Trop de demandes. Réessaie plus tard.';
+    case 'timeout':return 'Délai dépassé. Vérifie ta connexion avant de réessayer.';
+    case 503:return 'L’IA est momentanément indisponible. Tu peux continuer sans IA.';
+    default:return 'Rédaction indisponible. Réessaie ou continue sans IA.';
+  }
 }
-module.exports={documentScript,draft,documentHTML};
+
+function documentResult(mode,form,data){
+  if(!data||data.error)throw Error(documentError(data?.error));
+  const result=data[mode];
+  if(!result)throw Error(empty);
+  return {
+    text:draft(mode,form,result),
+    notes:join([result.alerte,...list(result.a_verifier),...list(result.manque)],'\n'),
+    letter:mode==='cv'&&clean(result.lettre)?draft('lettre',form,{corps:result.lettre}):null
+  };
+}
+
+function documentHTML(text,mode='cv'){
+  const escaped=text.replace(/&/g,'&amp;').replace(/</g,'&lt;').replace(/>/g,'&gt;').replace(/\r\n?/g,'\n');
+  const blocks=escaped.split(/(\n{2,})/);
+  const body=blocks.map((block,i)=>{
+    if(i%2)return block.length>2?'<div>'+block.slice(2)+'</div>':'';
+    if(!i&&blocks.length>1)return '<header>'+block+'</header>';
+    if(mode==='cv'){
+      const match=/^(Profil|Expérience|Formation|Compétences|Langues|Parcours)\n/.exec(block);
+      if(match)return '<h2>'+match[1]+'</h2><p>'+block.slice(match[0].length)+'</p>';
+      if(i===2)return '<p class="poste">'+block+'</p>';
+    }else{
+      if(block.startsWith('Objet :'))return '<p class="objet">'+block+'</p>';
+      if(i===blocks.length-1&&i>0)return '<p class="signature">'+block+'</p>';
+      if(/^\d{1,2} \S+ \d{4}$/.test(block))return '<p class="date">'+block+'</p>';
+    }
+    return '<p>'+block+'</p>';
+  }).join('');
+  return `<!doctype html><html lang="fr"><head><meta charset="utf-8">
+    <style>@page{size:A4;margin:18mm}
+    *{box-sizing:border-box}
+    body{margin:0;color:#212a2a;font:11pt/1.45 Arial,sans-serif;overflow-wrap:anywhere;white-space:pre-wrap}
+    header{border-bottom:2pt solid #ba8429;color:#344949;padding-bottom:9pt;margin-bottom:12pt;break-after:avoid}
+    header::first-line{font-size:19pt;font-weight:bold;color:#0c3836}
+    h2,.poste,.objet{color:#0c3836;break-after:avoid;font-weight:bold}
+    h2{border-top:1px solid #cedad7;padding-top:7pt;font-size:12pt;margin:14pt 0 5pt}
+    .poste{font-size:15pt}.objet{margin:20pt 0 15pt}.date,.signature{text-align:right}
+    .signature{break-before:avoid;font-weight:bold}
+    p{margin:0 0 10pt;orphans:3;widows:3}
+    </style></head><body>${body}</body></html>`;
+}
+module.exports={documentScript,draft,documentHTML,documentResult,documentError,validateForm};

@@ -120,6 +120,7 @@ function Teranga({isNight,toggleTheme}){
   const [profile,setProfile]=useState('Voyageur');
   const [lang,setLang]=useState('FR');
   const [page,setPage]=useState(null);
+  const documentBack=useRef(null);
   const [region,setRegion]=useState('Toutes');
   const [filters,setFilters]=useState(false);
   const choices=useRef({profile,lang});
@@ -263,7 +264,7 @@ function Teranga({isNight,toggleTheme}){
       {recent.length>0&&<Button label="Reprendre la discussion" symbol="chatbubbles-outline" action={()=>setPage({question:'',resume:true})}/>}
       {choosing&&<Choices options={Object.keys(profiles)} value={profile} grid select={profile=>{choose({profile});setChoosing(false);}}/>}
       <View style={s.group}>
-        {[['Créer mon CV','document-text-outline','/cv'],['Planifier mon voyage','calendar-outline','/trip-planner'],['Aller à Gorée','boat-outline',null]].map(([label,symbol,path])=>
+        {[['Créer mon CV','document-text-outline','/cv'],['Écrire ma lettre de motivation','pencil-outline','/lettre-de-motivation'],['Planifier mon voyage','calendar-outline','/trip-planner'],['Aller à Gorée','boat-outline',null]].map(([label,symbol,path])=>
           <Pressable key={label} accessibilityRole="button" style={({pressed})=>[s.prompt,s.divider,pressed&&s.pressed]}
             onPress={()=>path?setPage(service(path)):show(catalogue.Lieux.find(x=>x.key==='goree'))}>
             {icon(symbol,accent,20)}<Text style={s.action}>{label}</Text>{icon('chevron-forward',muted,18)}
@@ -328,9 +329,12 @@ function Teranga({isNight,toggleTheme}){
         {icon(i===tab?icons[i].replace('-outline',''):icons[i],i===tab?accent:muted,22)}
         <Text style={[s.navText,i===tab&&{color:accent,fontWeight:'800'}]}>{name}</Text>
       </Pressable>)}</View>
-    {page&&<Modal visible animationType="slide" onRequestClose={()=>setPage(page.back||null)}>
+    {page&&<Modal visible animationType="slide" onRequestClose={()=>{
+      if(page.documents&&documentBack.current)documentBack.current();
+      else setPage(page.back||null);
+    }}>
       <SafeAreaView style={s.page}>
-        {page.documents?<Documents initialMode={page.documents} close={()=>setPage(page.back||null)}/>:
+        {page.documents?<Documents backRef={documentBack} initialMode={page.documents} close={()=>setPage(page.back||null)}/>:
           page.guide?<DirectoryScreen key={page.guide} path={page.guide} close={()=>setPage(page.back||null)}
             documents={documents=>setPage({documents,back:page})} ask={question=>setPage({question,back:page})}/>:
           page.kind?<PracticalScreen kind={page.kind} close={()=>setPage(null)} online={()=>setPage({guide:'/transport-senegal',back:page})}/>:

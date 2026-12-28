@@ -46,3 +46,59 @@ test('La pièce jointe peut remplacer le récit du CV et reste exclue de la lett
     assert.deepEqual(body.fichier,mode==='cv'?fichier:undefined);
   }
 });
+
+const {documentResult,documentError,validateForm}=require('../src/documentModel');
+test('La lettre locale utilise le texte dédié et jamais le récit du CV',()=>{
+  const text=draft('lettre',{...form,corps:'Je souhaite rejoindre votre équipe.'});
+  assert.match(text,/Je souhaite rejoindre votre équipe/);
+  assert.doesNotMatch(text,/Stage en comptabilité/);
+  assert.throws(()=>draft('lettre',form),/lettre/);
+  assert.match(text,/Candidature spontanée/);
+  assert.doesNotMatch(draft('lettre',{...form,offre:'Offre test',corps:'Mon texte.'}),/spontanée/);
+});
+test('Un CV local peut présenter une formation sans expérience professionnelle',()=>{
+  const data={...form,parcours:'',formation:'BTS gestion',competences:'Excel',langues:'Wolof'};
+  validateForm('cv',data,false);
+  const text=draft('cv',data);
+  assert.match(text,/Formation\nBTS gestion[\s\S]*Compétences\nExcel[\s\S]*Langues\nWolof/);
+  assert.doesNotMatch(text,/Parcours|undefined/);
+  assert.throws(()=>validateForm('cv',{...form,parcours:'',fichier:{}},false),/fichier/i);
+  assert.throws(()=>validateForm('lettre',{...form,parcours:'',fichier:{}},true),/parcours/);
+});
+test('La lettre fournie avec le CV reste séparée et récupérable sans nouvel appel',()=>{
+  const data={...form,offre:'Offre',entreprise:''};
+  const result=documentResult('cv',data,{cv:{titre:'Comptable',profil:'Profil de test',lettre:'Une lettre unique.',a_verifier:['Durée ?']}});
+  assert.ok(result.text.includes('Profil de test'));
+  assert.doesNotMatch(result.text,/Une lettre|Durée/);
+  assert.match(result.notes,/Durée/);
+  assert.match(result.letter,/Madame, Monsieur,[\s\S]*Une lettre unique.[\s\S]*Saliou$/);
+  assert.doesNotMatch(result.letter,/Durée|Profil de test/);
+  assert.throws(()=>documentResult('cv',data,{cv:{experiences:[{}]}}));
+});
+test('Les erreurs de rédaction distinguent fichier, quota, session et délai',()=>{
+  assert.match(documentError(413),/fichier/i);
+  assert.match(documentError(429),/demandes/i);
+  assert.match(documentError(403),/session/i);
+  assert.match(documentError('timeout'),/délai/i);
+});
+test('Les précisions du CV sont envoyées uniquement pour le CV, sans coordonnées',async()=>{
+  for(const mode of ['cv','lettre']){
+    let payload;
+    const script=documentScript(mode,{...form,formation:'BTS',competences:'Excel',langues:'Wolof',corps:'Confidentiel'});
+    await vm.runInNewContext(script,{window:{ReactNativeWebView:{postMessage(){}}},location:{href:session},
+      fetch:async(url,opt)=>{if(opt.body)payload=JSON.parse(opt.body);return {ok:true,json:async()=>({token:'test'})};}});
+    assert.equal(payload.parcours.includes('Wolof'),mode==='cv');
+    assert.doesNotMatch(JSON.stringify(payload),/Saliou|Dakar|Confidentiel/);
+  }
+  assert.throws(()=>documentScript('cv',{...form,parcours:'a'.repeat(6000),formation:'BTS'}),/6 000/);
+});
+test('Les PDF structurent les rubriques du CV et la lettre sans injecter de HTML',()=>{
+  const cv=documentHTML(draft('cv',{...form,formation:'CAP <test>'}),'cv');
+  const letter=documentHTML(draft('lettre',{...form,corps:'Une lettre <script>.'}),'lettre');
+  assert.match(cv,/<h2>Formation<\/h2>/);
+  assert.match(cv,/CAP &lt;test&gt;/);
+  assert.match(letter,/class="objet"/);
+  assert.match(letter,/class="signature"/);
+  assert.ok(!letter.includes('<script>'));
+  for(const doc of [cv,letter])assert.match(doc,/size:A4/);
+});

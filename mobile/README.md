@@ -145,3 +145,10 @@ La commande de préparation ne transmet aucun fichier. Les exports restent locau
 - Demander des renseignements sur Saly. Si la réponse contient une référence à Saly, ouvrir sa fiche et ses photos, puis revenir à la réponse. Vérifier que les détails proviennent du guide de Thiès. La fiche reste accessible à la reprise de la session en mémoire. La copie du carnet reste limitée au texte.
 - Ouvrir une source Teranga dans la discussion. Pour un lien externe, essayer Annuler avant de vérifier l’ouverture volontaire. Vérifier les thèmes clair et sombre.
 - Les changements nécessitent une nouvelle copie de test pour une future compilation. Un APK déjà généré conserve son code d’origine.
+
+### Vérifier le CV et la lettre de motivation
+
+- Depuis l’accueil, ouvrir chaque outil. Sans connexion, préparer un CV avec une formation seule, corriger l’aperçu puis revenir au formulaire. Écrire une lettre avec son propre texte. Reprendre le CV et vérifier que les corrections sont intactes.
+- Les champs communs alimentent les prochaines préparations. Les aperçus existants restent indépendants. Quitter la candidature après confirmation efface les brouillons de l’écran. Enregistrer les PDF à conserver avant de quitter.
+- Avec des données fictives, vérifier qu’une lettre fournie avec le CV s’ouvre sans deuxième demande. Modifier la lettre, revenir au CV puis rouvrir la lettre. Annuler une nouvelle rédaction et vérifier que les deux textes restent disponibles.
+- Sur chaque plateforme, contrôler le retour depuis le sélecteur, le clavier et la dernière ligne d’un PDF de plusieurs pages. Vérifier que les remarques de relecture restent hors du PDF. Un fichier joint au CV est réservé à sa rédaction avec IA.
