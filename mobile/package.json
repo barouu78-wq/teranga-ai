@@ -53,5 +53,12 @@
     "@expo/fingerprint": {
       "minimatch": "11.0.10"
     }
+  },
+  "expo": {
+    "install": {
+      "exclude": [
+        "jest"
+      ]
+    }
   }
 }
