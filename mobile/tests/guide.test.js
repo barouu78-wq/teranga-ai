@@ -669,3 +669,23 @@ test('L’application a une icône opaque de 1024 px, un premier plan Android et
     for(const file of [expo.icon,expo.android.adaptiveIcon.foregroundImage,splash.image])assert.ok(fs.existsSync(path.join(dir,file)),file);
   }finally{fs.rmSync(tmp,{recursive:true,force:true});}
 });
+
+test('TestFlight prépare uniquement la copie iOS et conserve le projet EAS',()=>{
+  const {configureApple}=require('../testflight.cjs');
+  const app={expo:{...require('../app.json').expo,extra:{eas:{projectId:'12345678-1111-2222-3333-123456789012'}}}};
+  const eas=require('../eas.json');
+  const before=JSON.stringify({app,eas});
+  const result=configureApple(app,eas);
+  const profile=result.eas.build.testflight;
+  assert.equal(profile.distribution,'store');
+  assert.equal(profile.ios.autoIncrement,true);
+  assert.equal(result.eas.cli.appVersionSource,'remote');
+  assert.equal(result.app.expo.ios.bundleIdentifier,'fr.terangaai.mobile');
+  assert.deepEqual(result.app.expo.extra,app.expo.extra);
+  assert.deepEqual(result.app.expo.android,app.expo.android);
+  assert.deepEqual(result.eas.build.preview,eas.build.preview);
+  assert.equal(JSON.stringify({app,eas}),before);
+  assert.throws(()=>configureApple({expo:{...app.expo,extra:{}}},eas),/EAS/);
+  assert.throws(()=>configureApple(app,eas,'fr.terangaai.preview'),/identifiant/);
+  assert.throws(()=>configureApple(app,eas,'fr.teranga_ai'),/identifiant/);
+});

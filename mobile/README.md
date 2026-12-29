@@ -225,3 +225,21 @@ Essayer sur Android et iOS avec des informations fictives. Les vérifications lo
 Les données de référence proviennent de la version dcbb505 du site. Les fiches et les questions fréquentes de services/seo.py complètent src/services.json, avec l’annuaire de services/youth_projects.py. Les circuits de services/itineraires.py utilisent les identifiants du catalogue et les régions de services/trip_planner.py. Ce sont des instantanés à réviser quand la source change. Les 15 styles web sont adaptés au générateur mobile à une colonne, en plus d’Atlas et Argile.
 
 Vérifier sur téléphone le plein écran des photos, les filtres de l’annuaire et les liens des guides. Les options web complémentaires se trouvent dans Services → Version web intégrée. Les accès en ligne ne synchronisent pas automatiquement les données saisies dans les écrans natifs.
+
+## Préparer une copie TestFlight sur Windows
+
+Depuis le dossier mobile lié à EAS, vérifier le compte et le projet avec eas.cmd project:info. L’identifiant proposé fr.terangaai.mobile doit être disponible dans l’équipe Apple. Si la fiche existe, utiliser son identifiant exact comme argument de testflight.cjs.
+
+```powershell
+$copie = node testflight.cjs fr.terangaai.mobile
+if ($LASTEXITCODE -ne 0 -or !$copie) { throw "Préparation interrompue" }
+Set-Location -LiteralPath $copie -ErrorAction Stop
+$env:APP_VARIANT = "testflight"
+$env:EAS_NO_VCS = "1"
+$env:EAS_PROJECT_ROOT = "$PWD"
+npm.cmd ci
+if ($LASTEXITCODE -ne 0) { throw "Installation interrompue" }
+npx.cmd expo config --type public
+```
+
+Le profil testflight est créé uniquement dans cette copie autonome. Vérifier le nom, l’identifiant iOS et le lien EAS. Si le propriétaire confirme la compilation distante et son coût éventuel, utiliser dans cette copie `eas.cmd build --platform ios --profile testflight`. Vérifier l’équipe Apple et la signature dans EAS. Créer la fiche iOS correspondante dans App Store Connect si elle manque. L’envoi à Apple est une action séparée, avec `eas.cmd submit --platform ios --id ID_DE_COMPILATION_EAS` en remplaçant le dernier argument. Vérifier la conformité et l’accès du groupe interne TestFlight après traitement. Fermer cette console pour retrouver les variables habituelles.
