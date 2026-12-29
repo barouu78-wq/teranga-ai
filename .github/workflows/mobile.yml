@@ -1,0 +1,46 @@
+name: mobile
+# Contrôles de l'application Expo (dossier mobile/). Aucune compilation signée ni publication.
+
+on:
+  workflow_dispatch:
+  push:
+    paths:
+      - "mobile/**"
+      - "data/senegal_knowledge.json"
+      - "static/savane-mobile*.webp"
+      - ".github/workflows/mobile.yml"
+
+permissions:
+  contents: read
+
+jobs:
+  controles:
+    runs-on: ubuntu-latest
+    timeout-minutes: 20
+    defaults:
+      run:
+        working-directory: mobile
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+      - uses: actions/setup-node@8fccf151e3ba8038c300f83b40c8fd1e94f9c5ce # v7.2.0
+        with:
+          node-version: "22"
+          cache: npm
+          cache-dependency-path: mobile/package-lock.json
+      - run: npm ci
+      - name: Analyse du code
+        run: npm run lint
+      - name: Tests de la logique
+        run: npm test
+      - name: Tests des écrans
+        run: npm run test:ecrans
+      - name: Vulnérabilités connues
+        run: npm audit --audit-level=high
+      - name: Versions compatibles avec le SDK Expo
+        run: npm run compatibilite
+      - name: Expo Doctor
+        run: npx --yes expo-doctor
+      - name: Le code se prépare pour Android
+        run: npm run export:android
+      - name: Le code se prépare pour iPhone
+        run: npm run export:ios
