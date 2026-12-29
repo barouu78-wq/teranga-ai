@@ -145,7 +145,30 @@ function documentResult(mode,form,data){
 }
 
 const tones={prune:'#64365c',sapin:'#115347',indigo:'#283e78',brique:'#903e29',encre:'#20242a'};
+function storedDraft(value){
+  if(typeof value?.text!=='string'||!value.text.trim()||value.text.length>100000)return null;
+  return {text:value.text,style:Object.hasOwn(templates,value.style)?value.style:'teranga',
+    tone:Object.hasOwn(tones,value.tone)?value.tone:''};
+}
+// Variantes imprimables à partir des styles du site. Une colonne pour les textes corrigés.
+function variant(label,color,description,css){
+  return {label,color,description,css:'header::first-line,h2,.poste,.objet{color:'+color+'}'+css};
+}
+const siteStyles={
+  sobre:variant('Sobre','#0f6a43','Titres verts et filets fins','header{border-color:#0f6a43}h2{border:0;border-bottom:1px solid #ddd;padding:0 0 4pt}'),
+  campus:variant('Campus','#115e59','Formation en premier pour les stages et débuts de carrière','header{padding:10pt;background:#e2f5ee;border:0;border-top:5pt solid #115e59}h2{border:0;border-bottom:1pt solid #8cc4b6}'),
+  parcours:variant('Parcours','#183853','Expériences soulignées par une frise','header{border-left:6pt solid #f7ac45;border-bottom:none;padding-left:12pt}h2+p{border-left:2pt solid #183853;padding-left:12pt}'),
+  signature:variant('Signature','#752540','Initiales et titres bordeaux','header{border-color:#752540}header::first-line,h2{font-family:Georgia,serif}.mono{float:left;padding:8pt;margin-right:10pt;background:#752540;color:white;border-radius:50% 50% 4pt 4pt;font:italic 16pt Georgia}'),
+  moderne:variant('Moderne','#795200','Anthracite et doré','header{border-top:7pt solid #14110d;padding-top:10pt;border-color:#14110d #14110d #e8b04b}h2{background:#f8eed7;padding:5pt;border:0}'),
+  minimal:variant('Minimal','#454545','Titres fins et espacés','header,h2{border:none}header::first-line{font-weight:500;letter-spacing:-.4pt}h2{font-size:10pt;letter-spacing:2pt}'),
+  creatif:variant('Créatif','#5b2a86','Dégradé violet et corail','header{border:0;padding-top:16pt;background:linear-gradient(120deg,#5b2a86,#e05a47) top/100% 7pt no-repeat}h2{border:0;border-left:4pt solid #e05a47;padding:0 6pt}'),
+  baobab:variant('Baobab','#a2462b','Brun et terre cuite','header{border-bottom:4pt solid #a2462b}header::first-line{color:#4a2a1a}h2{border:0;padding:5pt;background:#faede2}'),
+  elegant:variant('Élégant','#1d2b4f','Bleu marine et or fin','header{border:1pt solid #c9a24d;padding:12pt}header::first-line{font:normal 21pt Georgia,serif}h2{border:0;border-bottom:1pt solid #c9a24d;padding:0 0 4pt}'),
+  'passe-partout':variant('Passe-partout','#111111','Noir et blanc sur une seule colonne','body{font-family:Arial,sans-serif}header{border-bottom:1px solid #111}header::first-line{font-size:16pt}h2{border:0;font-size:11pt;letter-spacing:.6pt;padding:0}'),
+  sahel:variant('Sahel','#23305e','Indigo et jaune sable','header{border-left:8pt solid #23305e;border-bottom:0;padding:12pt;background:#f6ecd9}h2{border:0;border-bottom:2pt solid #e9c46a;padding:0 0 4pt}')
+};
 const templates={
+  ...siteStyles,
   atlas:{color:'#283e78',label:'Atlas',description:'En-tête encadré et titres espacés',css:`
     header{border:1.5pt solid #283e78;padding:12pt;border-radius:6pt}
     header::first-line,h2,.poste,.objet{color:#283e78}
@@ -182,6 +205,13 @@ function documentHTML(text,mode='cv',template='teranga',screen=false,{tone,portr
   const style=Object.hasOwn(templates,template)?templates[template]:templates.teranga;
   const escaped=text.replace(/&/g,'&amp;').replace(/</g,'&lt;').replace(/>/g,'&gt;').replace(/\r\n?/g,'\n');
   const blocks=escaped.split(/(\n{2,})/);
+  if(mode==='cv'&&template==='campus'){
+    const training=blocks.findIndex(b=>b.startsWith('Formation\n'));
+    const work=blocks.findIndex(b=>/^(Expérience|Parcours)\n/.test(b));
+    if(work>0&&training>work) [blocks[training],blocks[work]]=[blocks[work],blocks[training]];
+  }
+  const initials=text.trim().split('\n')[0].split(/\s+/).slice(0,2).map(w=>Array.from(w)[0]).join('').replace(/[^\p{L}]/gu,'').toUpperCase();
+  const badge=template==='signature'&&!hasPhoto&&initials?'<span class="mono">'+initials+'</span>':'';
   const body=blocks.map((block,i)=>{
     if(i%2)return block.length>2?'<div>'+block.slice(2)+'</div>':'';
     if(!i&&blocks.length>1)return '<header>'+block+'</header>';
@@ -200,7 +230,7 @@ function documentHTML(text,mode='cv',template='teranga',screen=false,{tone,portr
     <meta http-equiv="Content-Security-Policy" content="default-src 'none'; img-src data:; style-src 'unsafe-inline'">
     ${screen?'<meta name="viewport" content="width=794">':''}
     <style>@page{size:A4;margin:18mm}
-    *{box-sizing:border-box}
+    *{box-sizing:border-box;-webkit-print-color-adjust:exact;print-color-adjust:exact}
     body{margin:0;color:#212a2a;font:11pt/1.45 Arial,sans-serif;overflow-wrap:anywhere;white-space:pre-wrap}
     header{border-bottom:2pt solid #ba8429;color:#344949;padding-bottom:9pt;margin-bottom:12pt;break-after:avoid}
     header::first-line{font-size:19pt;font-weight:bold;color:#0c3836}
@@ -213,6 +243,6 @@ function documentHTML(text,mode='cv',template='teranga',screen=false,{tone,portr
     ${color?'header,header::first-line,h2,.poste,.objet{color:'+color+';border-color:'+color+'}':''}
     ${hasPhoto?'img{float:right;object-fit:cover;border-radius:50%;margin:0 0 6pt 12pt}header{min-height:76pt;break-inside:avoid}':''}
     ${screen?'html{background:#e2e4e6}body{background:white;margin:10px;padding:55px;min-height:1100px}':''}
-    </style></head><body>${photo}${body}</body></html>`;
+    </style></head><body>${badge}${photo}${body}</body></html>`;
 }
-module.exports={tones,fileOnly,saveDraft,applicationContext,templates,documentScript,draft,documentHTML,documentResult,documentError,validateForm};
+module.exports={storedDraft,tones,fileOnly,saveDraft,applicationContext,templates,documentScript,draft,documentHTML,documentResult,documentError,validateForm};

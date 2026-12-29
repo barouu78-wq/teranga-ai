@@ -65,7 +65,7 @@ npm.cmd run tunnel
 - Photos charge à la demande les images du lieu dans la fiche. Galerie du site garde la page complète accessible. Les réponses peuvent afficher des sources HTTPS et jusqu’à quatre images via le relais du site.
 - Le guide embarque les fiches du fichier data/senegal_knowledge.json. Le script preparer.js produit src/catalogue.json avant démarrage. Toute modification du contenu se fait dans la source commune, avec vérification des sources. Les photos et les cartes nécessitent une connexion.
 - Les identifiants des favoris sont gardés sur cet appareil dans AsyncStorage. Le partage utilise la feuille système. Pour effacer une fiche, ouvrir le carnet, la sélectionner et la retirer.
-- Planifier mon voyage et Itinéraire utilisent le même formulaire React Native. La génération passe par le serveur Teranga, avec partage du texte. La carte et l’éditeur avancé du site restent propres au web. Les services ont des écrans React Native. La galerie web reste facultative. Les cartes externes et les sources sont des liens sortants.
+- Planifier mon voyage et Itinéraire utilisent le même formulaire React Native. La génération passe par le serveur Teranga, avec partage du texte. Cinq circuits du site sont intégrés hors ligne. Les journées structurées peuvent être modifiées, réordonnées, ajoutées ou supprimées. Les dates, le résumé et les conseils ne sont pas recalculés. Tester la lecture, l’impression et le partage avec des données fictives. Ouvrir la carte en ligne à la demande transmet à OpenStreetMap le cadre des régions du voyage. Les services ont des écrans React Native. La galerie web reste facultative. Les cartes externes et les sources sont des liens sortants.
 
 Dans Explorer → Lieux, tester Autour de moi, le refus de permission et les résultats à moins de 100 km. Les coordonnées du téléphone servent uniquement au calcul local. Dans Carnet, programmer puis annuler un rappel local. Vérifier la réception hors de l’application sur les deux plateformes.
 
@@ -162,10 +162,10 @@ La commande de préparation ne transmet aucun fichier. Les exports restent locau
 ### Vérifier le CV et la lettre de motivation
 
 - Depuis l’accueil, ouvrir chaque outil. Sans connexion, préparer un CV avec une formation seule, corriger l’aperçu puis revenir au formulaire. Écrire une lettre avec son propre texte. Reprendre le CV et vérifier que les corrections sont intactes.
-- Les champs communs alimentent les prochaines préparations. Les aperçus existants restent indépendants. Quitter la candidature après confirmation efface les brouillons de l’écran. Enregistrer les PDF à conserver avant de quitter.
+- Les champs communs alimentent les prochaines préparations. Les aperçus existants restent indépendants. Quitter la candidature après confirmation efface les brouillons de l’écran. L’enregistrement volontaire conserve une copie du texte par type, son modèle et sa couleur dans AsyncStorage sans chiffrement applicatif. Les pièces jointes, le portrait et le formulaire sont exclus. Tester la reprise après redémarrage puis l’effacement de chaque copie. Les fichiers PDF partagés restent indépendants.
 - Avec des données fictives, vérifier qu’une lettre fournie avec le CV s’ouvre sans deuxième demande. Modifier la lettre, revenir au CV puis rouvrir la lettre. Annuler une nouvelle rédaction et vérifier que les deux textes restent disponibles.
 - Sur chaque plateforme, contrôler le retour depuis le sélecteur, le clavier et la dernière ligne d’un PDF de plusieurs pages. Vérifier que les remarques de relecture restent hors du PDF. Un fichier joint au CV est réservé à sa rédaction avec IA.
-- Comparer les modèles Teranga, Classique et Compact dans « Voir la mise en page ». Le rendu continu ne prédit pas la pagination. Vérifier le PDF partagé après un changement de modèle, puis contrôler que chaque document garde son propre style.
+- Comparer les 17 modèles sur un exemple fictif puis sur un aperçu corrigé dans « Voir la mise en page ». Le rendu continu ne prédit pas la pagination. Vérifier le PDF partagé après un changement de modèle, puis contrôler que chaque document garde son propre style.
 - En mode « Lettre guidée », saisir des phrases complètes. Les réponses et le texte libre restent locaux. Pour une rédaction avec IA, seuls le parcours, les points à mettre en avant, le poste, l’entreprise et l’offre alimentent la requête.
 
 ### Parcours de candidature sur appareil
@@ -202,3 +202,9 @@ Essayer sur Android et iOS avec des informations fictives. Les vérifications lo
 - Ouvrir les photos d’un lieu puis revenir à la liste. Si la première photo est encore en cache et les données de la galerie ont moins de 24 h, la carte affiche la vignette et le crédit disponible. En mode avion, les autres cartes gardent leur repère sans télécharger d’image.
 - Activer la réduction des animations dans les réglages du téléphone. Changer d’onglet, retoucher l’onglet actif et ouvrir une fiche. Vérifier que les transitions sont désactivées.
 - Dans une longue conversation, remonter puis toucher « Aller en bas ». Vérifier que le bouton disparaît en fin de lecture et que le texte copié garde ses rubriques.
+
+## Contenus repris du site
+
+Les données de référence proviennent de la version dcbb505 du site. Les fiches et les questions fréquentes de services/seo.py complètent src/services.json, avec l’annuaire de services/youth_projects.py. Les circuits de services/itineraires.py utilisent les identifiants du catalogue et les régions de services/trip_planner.py. Ce sont des instantanés à réviser quand la source change. Les 15 styles web sont adaptés au générateur mobile à une colonne, en plus d’Atlas et Argile.
+
+Vérifier sur téléphone le plein écran des photos, les filtres de l’annuaire et les liens des guides. Les options web complémentaires se trouvent dans Services → Version web intégrée. Les accès en ligne ne synchronisent pas automatiquement les données saisies dans les écrans natifs.

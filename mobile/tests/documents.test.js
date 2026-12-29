@@ -240,3 +240,22 @@ test('Les copies temporaires sont ciblées sans toucher aux originaux ni aux PDF
   for(const name of ['CV-1800000000000.pdf','Lettre-1799999999999.pdf','autre.pdf','../CV-1799900000000.pdf'])
     assert.equal(expiredExport(name,now),false);
 });
+
+test('Les 15 modèles du site et les deux styles mobiles fonctionnent sur les deux documents',()=>{
+  const {templates}=require('../src/documentModel');
+  const ids='sobre campus parcours signature moderne teranga classique minimal creatif ocean baobab elegant passe-partout compact sahel atlas argile'.split(' ');
+  for(const mode of ['cv','lettre']){
+    const pages=ids.map(id=>documentHTML('Test Exemple\n\nVente\n\nParcours\nStage\n\nFormation\nBTS',mode,id));
+    assert.equal(new Set(pages).size,17);
+    for(const html of pages)assert.ok(html.includes('Stage')&&html.includes('BTS'));
+    if(mode==='cv')assert.ok(pages[1].indexOf('BTS')<pages[1].indexOf('Stage'));
+  }
+  assert.equal(Object.keys(templates).length,17);
+});
+test('Copie volontaire du résultat sans fichier, photo, offre ou contexte',()=>{
+  const {storedDraft}=require('../src/documentModel');
+  const data=storedDraft({text:'Texte corrigé',style:'campus',tone:'prune',portrait:'privé',fichier:'privé',offre:'privé',context:'privé'});
+  assert.deepEqual(data,{text:'Texte corrigé',style:'campus',tone:'prune'});
+  assert.equal(storedDraft({text:1}),null);
+  assert.equal(storedDraft({text:'Test',style:'constructor'}).style,'teranga');
+});

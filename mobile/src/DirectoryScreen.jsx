@@ -1,7 +1,7 @@
 import React,{useState} from 'react';
 import {Alert,Linking,Pressable,ScrollView,StyleSheet,Text,TextInput,View} from 'react-native';
 import Ionicons from '@expo/vector-icons/Ionicons';
-const {entries,pages,sectors}=require('./directory');
+const {guides,entries,pages,sectors}=require('./directory');
 const {themed}=require('./theme');
 
 function external(url){
@@ -9,13 +9,14 @@ function external(url){
   Alert.alert('Ouvrir ce site externe ?',url,[{text:'Annuler',style:'cancel'},
     {text:'Ouvrir',onPress:()=>Linking.openURL(url).catch(()=>Alert.alert('Lien indisponible'))}]);
 }
-export default function DirectoryScreen({path,close,ask,documents}){
+export default function DirectoryScreen({path,close,ask,documents,navigate,online}){
   const {s,accent,muted}=useTheme();
   const [query,search]=useState('');
   const [sector,choose]=useState('');
   const [expanded,toggle]=useState(null);
-  const page=pages[path], urgent=path==='/urgences';
-  const results=entries(path,query,sector);
+  const index=path==='/guides';
+  const page=index?{title:'Guides du Sénégal',intro:'Consulte les fiches sans connexion. Vérifie les informations qui peuvent évoluer sur le site.'}:pages[path], urgent=path==='/urgences';
+  const results=index?guides(query):entries(path,query,sector);
   const action=(title,onPress,icon='arrow-forward-outline')=>
     <Pressable key={title} accessibilityRole="button" onPress={onPress} style={s.row}>
       <Text style={s.link}>{title}</Text><Ionicons name={icon} color={accent} size={20}/>
@@ -32,14 +33,22 @@ export default function DirectoryScreen({path,close,ask,documents}){
       </View>}
       {!urgent&&<TextInput accessibilityLabel="Rechercher dans ce service" placeholder="Rechercher dans ce service"
         placeholderTextColor={muted} style={s.input} value={query} onChangeText={search} clearButtonMode="while-editing"/>}
-      {path==='/opportunities'&&<View style={s.wrap}>
-        {Object.entries({'':'Tous',...sectors}).map(([id,label])=>
+      {(path==='/opportunities'||path==='/partners')&&<View style={s.wrap}>
+        {Object.entries({'':'Tous',...sectors}).filter(([id])=>!id||page.sections.some(item=>item.categories?.includes(id))).map(([id,label])=>
           <Pressable key={id} accessibilityRole="button" accessibilityState={{selected:sector===id}}
             style={[s.chip,id===sector&&s.active]} onPress={()=>choose(id)}>
             <Text style={[s.body,id===sector&&s.selected]}>{label}</Text></Pressable>)}
       </View>}
       {!results.length&&action('Aucun résultat · Tout afficher',()=>{search('');choose('');},'refresh-outline')}
+      {index&&!query&&<View style={s.card}>
+        <Text style={s.heading}>En ligne dans Teranga</Text>
+        {action('Tous les outils du site',()=>online('/'))}
+        {action('Avis',()=>online('/avis'))}
+        {action('Offres partenaires',()=>online('/offres-partenaires'))}
+        {action('Senegal travel guide · English',()=>online('/en/senegal-travel-guide'))}
+      </View>}
       {results.map(item=>{
+        if(index)return <View key={item.path} style={s.card}>{action(item.title,()=>navigate(item.path))}</View>;
         const open=urgent||!!item.categories||page.jobs?.includes(item)||expanded===item;
         return <View key={item.title} style={s.card}>
           {urgent||item.categories||page.jobs?.includes(item)?<Text style={s.heading}>{item.title}</Text>:
@@ -48,12 +57,14 @@ export default function DirectoryScreen({path,close,ask,documents}){
             </Pressable>}
           {open&&<>
             {item.dial&&action('Appeler le '+item.number,()=>Linking.openURL('tel:'+item.dial).catch(()=>Alert.alert('Compose le '+item.number)), 'call-outline')}
+            {item.email&&action(item.email,()=>Linking.openURL('mailto:'+item.email).catch(()=>Alert.alert('Écris à '+item.email)),'mail-outline')}
             <Text selectable style={s.body}>{item.text}</Text>
             {item.links?.map(l=>action(l.label,()=>external(l.url),'open-outline'))}
             {!urgent&&!page.jobs?.includes(item)&&action('Demander à Teranga',()=>ask('Peux-tu me guider sur ce sujet au Sénégal — '+item.title+' ?'),'chatbubble-outline')}
           </>}
         </View>;
       })}
+      {!index&&action('Consulter la page du site',()=>online(path),'globe-outline')}
       {page.prompts&&!query&&<View style={s.card}>
         <Text style={s.heading}>Questions à Teranga</Text>
         {page.prompts.map(([label,q])=>action(label,()=>ask(q)))}

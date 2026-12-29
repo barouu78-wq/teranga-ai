@@ -1,5 +1,6 @@
 import React,{useEffect,useRef,useState} from 'react';
-import {AccessibilityInfo,ActivityIndicator,Animated,Pressable,ScrollView,Text,View} from 'react-native';
+import {AccessibilityInfo,ActivityIndicator,Animated,Modal,Pressable,ScrollView,Text,View} from 'react-native';
+import {SafeAreaProvider,SafeAreaView} from 'react-native-safe-area-context';
 import {Image} from 'expo-image';
 import {useNetworkState} from 'expo-network';
 import AsyncStorage from '@react-native-async-storage/async-storage';
@@ -8,7 +9,7 @@ const {photoURL}=require('./media');
 const {themed}=require('./theme');
 const useTheme=themed(()=>({}));
 
-function Picture({photo}){
+function Picture({photo,open}){
   const {muted}=useTheme();
   const opacity=useRef(new Animated.Value(0)).current;
   const [failed,setFailed]=useState(false);
@@ -19,16 +20,17 @@ function Picture({photo}){
   }
   return <View style={{width:260,gap:6}}>
     {failed?<Text style={{color:muted}}>Photo indisponible</Text>:
-      <Animated.View style={{opacity}}>
+      <Pressable accessibilityRole="button" accessibilityLabel={"Agrandir · "+photo.label} onPress={open}><Animated.View style={{opacity}}>
         <Image source={{uri:photo.uri}} accessible accessibilityLabel={photo.label} cachePolicy="memory-disk"
           contentFit="cover" style={{width:260,height:175,borderRadius:18}}
-        onLoad={reveal} onError={()=>setFailed(true)}/></Animated.View>}
+        onLoad={reveal} onError={()=>setFailed(true)}/></Animated.View></Pressable>}
     <Text style={{color:muted}}>{photo.credit||photo.label}</Text>
   </View>;
 }
 
 export default function Gallery({item}){
   const {accent,muted}=useTheme();
+  const [slide,select]=useState(null);
   const disconnected=offline(useNetworkState());
   const [attempt,retry]=useState(0);
   const [result,setResult]=useState(null);
@@ -74,10 +76,26 @@ export default function Gallery({item}){
     return ()=>{live=false;clearTimeout(timer);controller.abort();};
   },[item,attempt,disconnected]);
   if(result?.id!==item.key||!result.images)return <ActivityIndicator color={accent}/>;
+  const photo=result.images[slide];
+  function control(label,onPress){
+    return <Pressable accessibilityRole="button" onPress={onPress} style={{padding:14}}>
+      <Text style={{color:'#fff',fontWeight:'700'}}>{label}</Text></Pressable>;
+  }
   return <View style={{gap:8}}>
+    {!!photo&&<Modal visible onRequestClose={()=>select(null)}>
+      <SafeAreaProvider><SafeAreaView style={{flex:1,backgroundColor:'#101010',padding:12}}>
+        {control('Fermer',()=>select(null))}
+        <Image source={{uri:photo.uri}} accessibilityLabel={photo.label} accessible contentFit="contain" cachePolicy="memory-disk" style={{flex:1}}/>
+        <Text style={{color:'white',textAlign:'center'}}>{slide+1} / {result.images.length} · {photo.credit||photo.label}</Text>
+        <View style={{flexDirection:'row',justifyContent:'space-between'}}>
+          {slide>0&&control('Précédente',()=>select(slide-1))}
+          {slide+1<result.images.length&&control('Suivante',()=>select(slide+1))}
+        </View>
+      </SafeAreaView></SafeAreaProvider>
+    </Modal>}
     {!!result.note&&<Text style={{color:muted}}>{result.note}</Text>}
     {!!result.images.length&&<ScrollView horizontal contentContainerStyle={{gap:10}}>
-      {result.images.map((photo,i)=><Picture photo={photo} key={attempt+'-'+i+'-'+photo.uri}/>)}
+      {result.images.map((photo,i)=><Picture photo={photo} open={()=>select(i)} key={attempt+'-'+i+'-'+photo.uri}/>)}
     </ScrollView>}
     {!disconnected&&<Pressable accessibilityRole="button" onPress={()=>retry(n=>n+1)} style={{minHeight:44,justifyContent:'center'}}>
       <Text style={{color:accent,fontWeight:'700'}}>{result.images.length?'Actualiser les photos':'Réessayer'}</Text>

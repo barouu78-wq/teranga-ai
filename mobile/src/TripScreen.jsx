@@ -1,11 +1,13 @@
 import React,{useEffect,useImperativeHandle,useRef,useState} from 'react';
 import {ActivityIndicator,Alert,Keyboard,Platform,Pressable,ScrollView,Share,Text,TextInput,View} from 'react-native';
+import * as Speech from 'expo-speech';
+import * as Print from 'expo-print';
 import DateTimePicker from '@react-native-community/datetimepicker';
 const {calendar,formatDay}=require('./calendar');
 import {WebView} from 'react-native-webview';
 const {session,request,decode}=require('./chat');
 const {catalogue}=require('./guide');
-const {dates,planScript,keepPlan}=require('./trip');
+const {travelHTML,circuits,circuitPlan,regions:regionCoords,mapSource,editPlan,dates,planScript,keepPlan}=require('./trip');
 const {themed}=require('./theme');
 const source={uri:session};
 const useTheme=themed(()=>({}));
@@ -31,6 +33,36 @@ export default function TripScreen({close,profile,lang,backRef}){
   const [budget,setBudget]=useState('Confort'),[pace,setPace]=useState('Équilibré');
   const [regions,setRegions]=useState([]),[interests,setInterests]=useState([]);
   const [result,setResult]=useState(null),[message,setMessage]=useState('');
+  const [day,selectDay]=useState(null),[map,showMap]=useState(false),[surprise,setSurprise]=useState(false);
+  const [speaking,speak]=useState(false);
+  const days=result?.plan?.days||[];
+  const uri=mapSource(days.map(d=>d.region));
+  const speech=useRef(false);
+  function silence(){
+    if(speech.current)Speech.stop().catch(()=>{});
+    speech.current=false;speak(false);
+  }
+  useEffect(()=>()=>{if(speech.current)Speech.stop().catch(()=>{});},[]);
+  function listen(){
+    if(speech.current)return silence();
+    speech.current=true;speak(true);
+    const chunks=result.text.match(/[\s\S]{1,900}(?:\s|$)|[\s\S]{1,900}/gu)||[];
+    function read(){
+      if(!speech.current)return;
+      if(!chunks.length){speech.current=false;speak(false);return;}
+      Speech.speak(chunks.shift(),{language:lang==='en'?'en-US':lang==='wo'?'wo-SN':'fr-FR',onDone:read,
+        onError:()=>{silence();setMessage('Lecture indisponible.');}});
+    }
+    read();
+  }
+  function change(key,value){
+    setResult(old=>editPlan(old,day,key,value));
+  }
+  function confirmReplace(action){
+    if(!result?.edited)return action();
+    Alert.alert('Remplacer ton itinéraire modifié ?','Partage ton itinéraire pour en garder une copie avant de le remplacer.',[
+      {text:'Conserver',style:'cancel'},{text:'Remplacer',onPress:action}]);
+  }
   const [viewing,setViewing]=useState(false);
   const [job,setJob]=useState(null),active=useRef(null),scroll=useRef(null);
   useEffect(()=>()=>{clearTimeout(active.current?.timer);active.current=null;},[]);
@@ -63,8 +95,10 @@ export default function TripScreen({close,profile,lang,backRef}){
     Keyboard.dismiss();
     if(picker){pick(null);return;}
     if(active.current){finish(active.current,{cancel:true});return;}
+    silence();showMap(false);
+    if(day!==null){selectDay(null);top();return;}
     if(viewing){setViewing(false);setMessage('');top();return;}
-    if(!result&&!start&&!end&&!regions.length&&!interests.length&&adults==='1'&&children==='0'&&budget==='Confort'&&pace==='Équilibré'){
+    if(!surprise&&!result&&!start&&!end&&!regions.length&&!interests.length&&adults==='1'&&children==='0'&&budget==='Confort'&&pace==='Équilibré'){
       close();return;
     }
     Alert.alert('Quitter le voyage ?','Tes choix et ton itinéraire seront effacés de cet écran.',[
@@ -78,7 +112,7 @@ export default function TripScreen({close,profile,lang,backRef}){
       const range=dates(start,end);
       if(+adults<1||+adults>20||+children>20)throw Error('Choisis 1 à 20 adultes et 0 à 20 enfants.');
       const {audience}=request('voyage',[],lang,profile);
-      const task={script:planScript({...range,lang,audience,adults:+adults,children:+children,budget,pace,regions,interests,surprise:false})+';true;'};
+      const task={script:planScript({...range,lang,audience,adults:+adults,children:+children,budget,pace,regions,interests,surprise})+';true;'};
       active.current=task;
       task.timer=setTimeout(()=>finish(task,null),105000);
       setMessage('');setJob(task);
@@ -108,9 +142,38 @@ export default function TripScreen({close,profile,lang,backRef}){
             onRenderProcessGone={()=>finish(job,null)} onContentProcessDidTerminate={()=>finish(job,null)}
             onMessage={({nativeEvent:e})=>finish(job,decode(e.url,e.data))}/>
         </View></>:viewing&&result?<><Text style={title}>{result.start} → {result.end}</Text>
+          {days.length>0&&<>
+            <Text style={{color:muted}}>Choisis une journée pour la modifier. Les dates et le résumé d’origine ne sont pas recalculés.</Text>
+            <ScrollView horizontal keyboardShouldPersistTaps="handled" contentContainerStyle={{gap:6}}>
+              {days.map((d,i)=>button('Jour '+(i+1),()=>{silence();showMap(false);selectDay(i);top();},day===i))}
+            </ScrollView>
+          </>}
+          {days[day]?<>
+            <Text style={title}>Jour {day+1} sur {days.length}</Text>
+            {choices('Région',Object.keys(regionCoords),days[day].region,v=>change('region',v))}
+            {Object.entries({title:'Titre',morning:'Matin',afternoon:'Après-midi',evening:'Soir',transport:'Transport'}).map(([key,label])=>
+              <View key={day+'-'+key}><Text style={text}>{label}</Text>
+                <TextInput multiline scrollEnabled={false} accessibilityLabel={label} value={days[day][key]||''}
+                  style={[text,{backgroundColor:card,borderRadius:14,minHeight:52,padding:12}]} onChangeText={v=>change(key,v)}/>
+              </View>)}
+            {day>0&&button('Monter ce jour',()=>{change('up');selectDay(day-1);top();})}
+            {day<days.length-1&&button('Descendre ce jour',()=>{change('down');selectDay(day+1);top();})}
+            {days.length<91&&button('Ajouter une journée après',()=>{change('add');selectDay(day+1);top();})}
+            {days.length>1&&button('Supprimer ce jour',()=>Alert.alert('Retirer le jour '+(day+1)+' ?',undefined,[
+              {text:'Annuler',style:'cancel'},{text:'Supprimer',style:'destructive',onPress:()=>{change('remove');back();}}]))}
+            {button('Voir les modifications',back,true)}
+          </>:<>
+          {!!uri&&button(map?'Masquer la carte':'Afficher la carte · OpenStreetMap',()=>showMap(!map))}
+          {map&&!!uri&&<View style={{height:260}}>
+            <WebView source={{uri}} originWhitelist={['*']} allowFileAccess={false} mixedContentMode="never"
+              onShouldStartLoadWithRequest={r=>r.url===uri} onOpenWindow={()=>{}}
+              onError={()=>{showMap(false);setMessage('Carte indisponible. Ton voyage reste accessible.');}}/>
+          </View>}
+          {button(speaking?'Arrêter la lecture':'Écouter le voyage',listen)}
           <Text selectable style={text}>{result.text}</Text>
+          {button('Imprimer ou enregistrer en PDF',()=>Print.printAsync({html:travelHTML(result)}).catch(()=>setMessage('Impression annulée ou indisponible.')))}
           {button('Partager mon itinéraire',()=>Share.share({message:result.start+' → '+result.end+'\n'+result.text}).catch(()=>setMessage('Partage indisponible.')),true)}
-          {button('Modifier mes choix',back)}</>:<>
+          {button('Modifier mes choix',back)}</>}</>:<>
         {!!result&&button('Revoir mon itinéraire · '+result.start+' → '+result.end,()=>{
           Keyboard.dismiss();pick(null);setMessage('');setViewing(true);top();
         })}
@@ -131,7 +194,12 @@ export default function TripScreen({close,profile,lang,backRef}){
         {choices('Rythme',['Relax','Équilibré','Intensif'],pace,setPace)}
         {choices('Envies',['Plages','Culture & histoire','Cuisine','Nature','Dakar','Îles','Faune','Musique & vie nocturne','Famille'],interests,setInterests,true)}
         {choices('Régions au choix',catalogue.Régions.map(x=>x.title),regions,setRegions,true)}
-        {button('Créer mon itinéraire',submit,true)}
+        {button(surprise?'✓ Teranga choisit pour moi':'Laisser Teranga choisir',()=>setSurprise(!surprise),surprise)}
+        {button('Créer mon itinéraire',()=>confirmReplace(submit),true)}
+        <Text style={title}>Circuits hors connexion</Text>
+        {circuits.map(c=>button(c.titre,()=>confirmReplace(()=>{
+          Keyboard.dismiss();pick(null);setResult(circuitPlan(c));setViewing(true);setMessage('');top();
+        })))}
       </>}
     </ScrollView>
   </View>;

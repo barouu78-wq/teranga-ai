@@ -530,5 +530,944 @@
         "text": "Médecin à domicile ou à l'hôtel, à Dakar."
       }
     ]
+  },
+  "/partners": {
+    "title": "Annuaire des partenaires",
+    "intro": "Filtre par secteur ou par ville. Vérifie les coordonnées auprès de chaque organisme.",
+    "sections": [
+      {
+        "title": "BNDE",
+        "text": "Dakar · Financement\nBanque dédiée notamment au financement des PME-PMI.",
+        "categories": [
+          "business",
+          "commerce",
+          "agriculture",
+          "digital"
+        ],
+        "number": "+221 33 829 20 20",
+        "dial": "+221338292020",
+        "email": "contact@bnde.sn",
+        "links": [
+          {
+            "label": "Voir le site",
+            "url": "https://www.bnde.sn/"
+          }
+        ]
+      },
+      {
+        "title": "APIX Sénégal",
+        "text": "Dakar · Investissement & accompagnement\nOrientation des investisseurs et accompagnement des projets d’investissement.",
+        "categories": [
+          "business",
+          "commerce",
+          "tourism",
+          "agriculture",
+          "digital"
+        ],
+        "number": "+221 33 849 05 55",
+        "dial": "+221338490555",
+        "email": "infos@apix.sn",
+        "links": [
+          {
+            "label": "Voir le site",
+            "url": "https://investinsenegal.sn/"
+          }
+        ]
+      },
+      {
+        "title": "ADEPME",
+        "text": "Dakar · Accompagnement PME\nConseils et orientation pour les porteurs d’idées et dirigeants de PME.",
+        "categories": [
+          "business",
+          "commerce",
+          "digital",
+          "food",
+          "craft"
+        ],
+        "number": "+221 33 869 70 70",
+        "dial": "+221338697070",
+        "email": "",
+        "links": [
+          {
+            "label": "Voir le site",
+            "url": "https://www.senegalpme.sn/"
+          }
+        ]
+      },
+      {
+        "title": "ASEPEX",
+        "text": "Dakar · Export & marchés\nAppui à la promotion et au développement des exportations sénégalaises.",
+        "categories": [
+          "commerce",
+          "agriculture",
+          "food",
+          "craft",
+          "tourism"
+        ],
+        "number": "+221 33 869 20 21",
+        "dial": "+221338692021",
+        "email": "asepex@asepex.sn",
+        "links": [
+          {
+            "label": "Voir le site",
+            "url": "https://www.senegalexport.com/"
+          }
+        ]
+      },
+      {
+        "title": "CCIAD",
+        "text": "Dakar · Réseau entreprises\nChambre de commerce, d’industrie et d’agriculture de Dakar.",
+        "categories": [
+          "business",
+          "commerce",
+          "food",
+          "craft"
+        ],
+        "number": "+221 33 823 71 89",
+        "dial": "+221338237189",
+        "email": "",
+        "links": [
+          {
+            "label": "Voir le site",
+            "url": "https://www.cciad.sn/"
+          }
+        ]
+      },
+      {
+        "title": "Orange Sénégal / Sonatel",
+        "text": "Dakar · Digital & partenariat\nActeur télécom et numérique disposant de services aux entreprises et de dispositifs de partenariat.",
+        "categories": [
+          "digital",
+          "ai",
+          "commerce",
+          "business"
+        ],
+        "number": "1441",
+        "dial": "1441",
+        "email": "serviceclient@orange-sonatel.com",
+        "links": [
+          {
+            "label": "Voir le site",
+            "url": "https://www.orange.sn/"
+          }
+        ]
+      },
+      {
+        "title": "Compagnie Sucrière Sénégalaise",
+        "text": "Richard-Toll · Agroalimentaire\nEntreprise agro-industrielle avec contact public pour les demandes de partenariat.",
+        "categories": [
+          "agriculture",
+          "food",
+          "commerce"
+        ],
+        "number": "+221 33 938 23 23",
+        "dial": "+221339382323",
+        "email": "",
+        "links": [
+          {
+            "label": "Voir le site",
+            "url": "https://www.css.sn/contact/"
+          }
+        ]
+      }
+    ]
+  },
+  "/senegal": {
+    "title": "Guide du Sénégal",
+    "intro": "Teranga AI aide à s'orienter au Sénégal : une question, une réponse courte. Horaires et tarifs se vérifient le jour J.",
+    "sections": [
+      {
+        "title": "Que demander",
+        "text": "Météo Dakar, ferry Gorée, trajet AIBD, ceebu jen, quartiers pour manger, les 14 régions."
+      },
+      {
+        "title": "Repères",
+        "text": "14 régions. Dakar pour l'arrivée. Saint-Louis, Lac Rose, Petite Côte, Touba, Casamance au sud."
+      },
+      {
+        "title": "Langues",
+        "text": "Français, anglais et wolof."
+      },
+      {
+        "title": "Teranga AI est-il gratuit ?",
+        "text": "Oui. Aucune inscription n'est obligatoire."
+      },
+      {
+        "title": "Ça marche dans quelle langue ?",
+        "text": "Français, anglais et wolof."
+      }
+    ]
+  },
+  "/meteo-dakar": {
+    "title": "Météo Dakar",
+    "intro": "Le temps à Dakar change vite. Demandez la météo à Dakar aujourd'hui pour une réponse courte.",
+    "sections": [
+      {
+        "title": "Questions utiles",
+        "text": "Météo Dakar aujourd'hui, demain à Ngor, vérifier avant le ferry Gorée."
+      },
+      {
+        "title": "Saisons",
+        "text": "Saison sèche plutôt novembre-mai, pluies souvent de juin à octobre. Ce sont des repères, pas une prévision."
+      },
+      {
+        "title": "Ensuite",
+        "text": "Ajoutez un lieu : plage, île, AIBD. Teranga peut enchaîner avec une carte."
+      },
+      {
+        "title": "La météo est-elle en direct ?",
+        "text": "L'assistant peut chercher les conditions récentes. Précisez aujourd'hui ou demain."
+      },
+      {
+        "title": "Et hors Dakar ?",
+        "text": "Oui : Saint-Louis, Saly, Ziguinchor, Cap Skirring."
+      }
+    ]
+  },
+  "/visiter-goree": {
+    "title": "Visiter l'île de Gorée",
+    "intro": "À environ 20 minutes de chaloupe de Dakar, Gorée est une petite île sans voitures, inscrite au patrimoine mondial de l'UNESCO en 1978 et lieu de mémoire de la traite atlantique. Comment y aller, ce qu'il faut prévoir et ce qu'il faut voir.",
+    "sections": [
+      {
+        "title": "Acheter son billet en ligne",
+        "text": "Depuis le 29 octobre 2026, le Port autonome de Dakar vend les billets de la chaloupe en ligne sur dakargoree.sn : on choisit le trajet (Dakar-Gorée ou Gorée-Dakar), la date et un départ disponible, on paie par carte bancaire, Wave ou Orange Money, puis on embarque avec le QR code reçu. Pratique le week-end et pendant les vacances, quand l'affluence est forte."
+      },
+      {
+        "title": "Prix à prévoir",
+        "text": "La plateforme officielle affiche 1 500 FCFA par adulte ; le tarif dépend du statut (Sénégalais, résident, non-résident), vérifiez le vôtre au moment de réserver. Ajoutez la taxe communale de Gorée (500 FCFA par personne, à régler avant d'embarquer) et la visite guidée de la Maison des Esclaves (1 000 FCFA). Montants relevés en novembre 2026, à vérifier sur place."
+      },
+      {
+        "title": "Que voir",
+        "text": "La Maison des Esclaves et sa « porte du voyage sans retour » ; le Castel, point haut de l'île, avec la vue sur Dakar ; le musée historique de l'IFAN dans le fort d'Estrées ; les ruelles sans voitures et les ateliers d'artistes. Une demi-journée suffit pour l'essentiel, une journée laisse le temps de la plage."
+      },
+      {
+        "title": "Conseils",
+        "text": "Évitez le lundi : la Maison des Esclaves et le musée historique sont fermés. Si un guide vous propose ses services à l'arrivée, fixez le prix avant la visite. La Maison des Esclaves est un lieu de mémoire : tenue correcte et silence. Ruelles pavées et escaliers : l'île est difficile en fauteuil roulant."
+      },
+      {
+        "title": "Peut-on acheter le billet de la chaloupe en ligne ?",
+        "text": "Oui, depuis le 29 octobre 2026, sur dakargoree.sn : choix du départ, paiement par carte, Wave ou Orange Money, embarquement avec un QR code."
+      },
+      {
+        "title": "Combien coûte la traversée ?",
+        "text": "La plateforme officielle affiche 1 500 FCFA par adulte ; le tarif dépend du statut. Comptez aussi 500 FCFA de taxe communale. À vérifier au moment de réserver."
+      },
+      {
+        "title": "Une demi-journée suffit-elle ?",
+        "text": "Oui pour la Maison des Esclaves, le Castel et le musée. Une journée laisse le temps de la plage et des ateliers."
+      },
+      {
+        "title": "Quel jour éviter ?",
+        "text": "Le lundi : la Maison des Esclaves et le musée historique sont fermés."
+      }
+    ]
+  },
+  "/restaurants-dakar": {
+    "title": "Où manger à Dakar",
+    "intro": "On mange à Dakar par quartier, pas par meilleur resto unique. Demandez un quartier. Teranga oriente sans inventer une enseigne fermée.",
+    "sections": [
+      {
+        "title": "Quartiers",
+        "text": "Plateau : centre. Médina : cuisine du quotidien. Almadies et Ngor : mer. Ouakam : mix résidentiel."
+      },
+      {
+        "title": "Plats",
+        "text": "Ceebu jen, yassa, mafé, dibi. Précisez Casamance ou Saint-Louis pour une spécialité régionale."
+      },
+      {
+        "title": "Marchés",
+        "text": "Demandez près de... plutôt qu'un classement."
+      },
+      {
+        "title": "Y a-t-il des notes Google ?",
+        "text": "Non. L'assistant situe le quartier et le type de plat."
+      },
+      {
+        "title": "Hors Dakar ?",
+        "text": "Saint-Louis, Saly, Ziguinchor, Cap Skirring."
+      }
+    ]
+  },
+  "/specialites-senegal": {
+    "title": "Spécialités du Sénégal",
+    "intro": "Riz, poisson, mil et arachide : la cuisine sénégalaise change selon la côte, le Saloum et la Casamance. Les plats, desserts et boissons à connaître, et où les goûter.",
+    "sections": [
+      {
+        "title": "Le plat national",
+        "text": "Le ceebu jën (thiéboudienne) : riz cuit dans un bouillon de poisson et de tomate, poisson farci au « roof » et légumes. Le riz croustillant du fond de la marmite s'appelle le xoon. Inscrit au patrimoine culturel immatériel de l'UNESCO en 2021, associé à Saint-Louis, il se mange souvent à midi dans un grand plat partagé."
+      },
+      {
+        "title": "Plats par région",
+        "text": "Saint-Louis : ceebu jën. Saloum (Kaolack, Fatick) : mbaxal, riz à l'arachide et au niébé. Casamance : caldou, poisson au citron, et yassa. Partout : mafé à la pâte d'arachide, soupou kandja au gombo, ceebu yapp à la viande."
+      },
+      {
+        "title": "Dans la rue et le soir",
+        "text": "Le dibi, mouton grillé au feu de bois, s'achète le soir dans les dibiteries. En en-cas : fataya et pastels (chaussons frits) et accara, beignets de niébé servis avec une sauce pimentée."
+      },
+      {
+        "title": "Desserts et fêtes",
+        "text": "Thiakry (mil et lait caillé sucré) et lakh se mangent frais. Le thiéré, couscous de mil, est le plat de la nuit de Tamxarit ; le ngalakh, au mil, à l'arachide et au pain de singe, est préparé par les familles chrétiennes pour le Vendredi saint."
+      },
+      {
+        "title": "Boissons",
+        "text": "L'attaya, thé vert à la menthe servi en trois tournées ; le café Touba au poivre de Guinée ; le bissap (hibiscus), le bouye (pain de singe) et le jus de gingembre, très frais."
+      },
+      {
+        "title": "Quel est le plat national du Sénégal ?",
+        "text": "Le ceebu jën (thiéboudienne), riz au poisson inscrit au patrimoine culturel immatériel de l'UNESCO en 2021."
+      },
+      {
+        "title": "Que boire au Sénégal ?",
+        "text": "L'attaya (thé à la menthe), le café Touba, le bissap, le bouye et le jus de gingembre."
+      },
+      {
+        "title": "Quel plat goûter en Casamance ?",
+        "text": "Le caldou, poisson au citron et aux oignons, et le yassa."
+      },
+      {
+        "title": "Où manger sénégalais à Dakar ?",
+        "text": "Par quartier : la Médina pour la cuisine du quotidien, le Plateau, les Almadies ou Ngor au bord de la mer. Le guide « Où manger à Dakar » détaille chaque quartier."
+      }
+    ]
+  },
+  "/france-senegal": {
+    "title": "Sénégal ↔ France",
+    "intro": "Un assistant pensé pour les personnes qui vivent au Sénégal, voyagent entre le Sénégal et la France, ou gardent un lien avec le pays.",
+    "sections": [
+      {
+        "title": "Pour le Sénégal",
+        "text": "Dakar, AIBD, transport, météo, régions, gastronomie, culture et informations pratiques."
+      },
+      {
+        "title": "Pour la France",
+        "text": "Questions de voyage, préparation du séjour, repères culturels, langues et informations utiles pour la diaspora sénégalaise."
+      },
+      {
+        "title": "Langues",
+        "text": "Français, anglais et wolof, selon la demande."
+      },
+      {
+        "title": "Teranga AI fonctionne-t-il depuis la France ?",
+        "text": "Oui. Le service est accessible sur le web depuis la France comme depuis le Sénégal."
+      },
+      {
+        "title": "Peut-on préparer un voyage au Sénégal ?",
+        "text": "Oui. Demandez les formalités, le transport, les lieux, la météo ou les repères utiles ; les informations changeantes sont à vérifier."
+      }
+    ]
+  },
+  "/a-propos": {
+    "title": "À propos de Teranga AI",
+    "intro": "Teranga AI est un assistant numérique pensé autour du Sénégal et accessible depuis le Sénégal, la France et la diaspora.",
+    "sections": [
+      {
+        "title": "Un assistant pour le Sénégal",
+        "text": "Teranga AI aide à trouver des repères sur Dakar, les régions, les transports, la météo, la culture, la gastronomie et les langues."
+      },
+      {
+        "title": "Pour plusieurs publics",
+        "text": "Voyageurs, résidents, diaspora et commerçants peuvent poser leurs questions en français, anglais ou wolof."
+      },
+      {
+        "title": "Partenariats et soutien",
+        "text": "Teranga AI peut travailler avec des entreprises, médias, acteurs du tourisme, écoles et écosystèmes tech. Un soutien peut prendre la forme d’un pilote, d’un partenariat, d’une mise en relation ou d’un financement du développement."
+      },
+      {
+        "title": "Informations à vérifier",
+        "text": "Pour les horaires, tarifs, formalités et autres informations susceptibles de changer, Teranga AI peut rechercher des sources récentes et invite à vérifier les informations officielles."
+      },
+      {
+        "title": "Teranga AI est-il accessible depuis le Sénégal ?",
+        "text": "Oui, le service est accessible sur le web depuis le Sénégal."
+      },
+      {
+        "title": "Quelles langues sont disponibles ?",
+        "text": "Français, anglais et wolof. Le pulaar est en cours d'amélioration."
+      }
+    ]
+  },
+  "/presse": {
+    "title": "Presse et médias",
+    "intro": "Cette page rassemble les informations essentielles pour présenter Teranga AI dans un article, une émission ou une publication numérique.",
+    "sections": [
+      {
+        "title": "Pour les partenaires",
+        "text": "Les médias, entreprises et organisations peuvent demander une présentation du projet, proposer un pilote ou contribuer à sa visibilité. Le kit média présente les usages et ressources disponibles."
+      },
+      {
+        "title": "Présentation courte",
+        "text": "Teranga AI est un assistant numérique consacré au Sénégal. Il répond aux questions pratiques sur les villes, régions, voyage, transport, culture, gastronomie, météo et langues."
+      },
+      {
+        "title": "Présentation longue",
+        "text": "Pensé pour les personnes au Sénégal et pour la diaspora, Teranga AI permet de poser une question en français, anglais ou wolof. Pour les informations changeantes, l'assistant peut rechercher des sources récentes."
+      },
+      {
+        "title": "Contact presse",
+        "text": "Pour une demande média, une interview ou une démonstration, écrivez-nous depuis le formulaire de contact : nous répondons par téléphone, WhatsApp ou e-mail. Ne reprenez pas une information sensible sans la vérifier."
+      },
+      {
+        "title": "Teranga AI est-il un média ?",
+        "text": "Non. Teranga AI est un service d'assistance numérique ; les informations journalistiques doivent être attribuées à leurs sources."
+      },
+      {
+        "title": "Peut-on utiliser Teranga AI pour préparer un reportage ?",
+        "text": "Oui, comme outil de recherche et de préparation, avec vérification des informations auprès des sources originales."
+      }
+    ]
+  },
+  "/media-kit": {
+    "title": "Kit média Teranga AI",
+    "intro": "Une fiche simple pour présenter Teranga AI de manière cohérente sur un site, un média, une newsletter ou les réseaux sociaux.",
+    "sections": [
+      {
+        "title": "Partenariat",
+        "text": "Le kit peut servir de base à une présentation auprès d’un média, d’un partenaire, d’un incubateur ou d’un financeur intéressé par l’IA et les usages numériques au Sénégal."
+      },
+      {
+        "title": "Nom",
+        "text": "Teranga AI"
+      },
+      {
+        "title": "Description courte",
+        "text": "Assistant numérique du Sénégal, accessible depuis le Sénégal et la diaspora, en français, anglais et wolof."
+      },
+      {
+        "title": "Usages",
+        "text": "Voyage, Dakar, AIBD, transport, météo, régions, culture, gastronomie, langues et informations pratiques."
+      },
+      {
+        "title": "Lien officiel",
+        "text": "https://teranga-ai.fr/"
+      },
+      {
+        "title": "Logo et visuels",
+        "text": "Logo (SVG) · Logo (PNG 512 px) · Visuel de partage (PNG 1200 × 630). Ne pas déformer ni recolorer le logo."
+      },
+      {
+        "title": "Peut-on reprendre la description courte ?",
+        "text": "Oui, en conservant le nom Teranga AI et en renvoyant vers le site officiel."
+      },
+      {
+        "title": "Les réponses de Teranga AI remplacent-elles les sources officielles ?",
+        "text": "Non. Les informations administratives, juridiques, tarifaires ou très récentes doivent être vérifiées auprès des sources compétentes."
+      }
+    ]
+  },
+  "/regions-senegal": {
+    "title": "Les 14 régions du Sénégal",
+    "intro": "Teranga situe une région, une ville et un trajet, avec photo ou carte si le lieu est connu.",
+    "sections": [
+      {
+        "title": "Liste",
+        "text": "Dakar, Thiès, Diourbel, Fatick, Kaolack, Kaffrine, Tambacounda, Kédougou, Kolda, Sédhiou, Ziguinchor, Saint-Louis, Louga, Matam."
+      },
+      {
+        "title": "Zones",
+        "text": "Ouest : Dakar-Thiès. Nord : Saint-Louis, Louga, Matam. Sud / Casamance : Ziguinchor, Sédhiou, Kolda."
+      },
+      {
+        "title": "À demander",
+        "text": "Présente la Casamance. Où est Saint-Louis. Comment aller à Ziguinchor."
+      },
+      {
+        "title": "Combien de régions ?",
+        "text": "14 régions administratives."
+      },
+      {
+        "title": "La Casamance est-elle une région ?",
+        "text": "C'est le Sud, sur Ziguinchor, Sédhiou et Kolda."
+      }
+    ]
+  },
+  "/dakar": {
+    "title": "Dakar",
+    "intro": "Teranga AI vous aide à préparer ou comprendre Dakar : arrivée à AIBD, déplacements, quartiers, météo, gastronomie et sorties.",
+    "sections": [
+      {
+        "title": "Arriver à Dakar",
+        "text": "Demandez un itinéraire depuis AIBD, un repère sur les transports ou les informations utiles pour votre arrivée. Les horaires et tarifs doivent être vérifiés le jour du trajet."
+      },
+      {
+        "title": "Quartiers et sorties",
+        "text": "Plateau, Médina, Almadies, Ngor, Ouakam et d'autres quartiers peuvent être abordés selon votre besoin : manger, dormir, se déplacer ou découvrir la ville."
+      },
+      {
+        "title": "Dakar et Gorée",
+        "text": "Pour une visite de Gorée, demandez les repères sur le ferry, la météo et les points d'intérêt. Les horaires de traversée sont à vérifier avant le départ."
+      },
+      {
+        "title": "Météo et vie pratique",
+        "text": "Demandez la météo du jour, une tenue adaptée, un trajet ou une information pratique. Pour les données qui changent, Teranga AI recherche des informations récentes lorsque nécessaire."
+      },
+      {
+        "title": "Comment aller de AIBD à Dakar ?",
+        "text": "Demandez votre destination ou votre quartier et Teranga AI peut rechercher les options de transport récentes."
+      },
+      {
+        "title": "Quels quartiers de Dakar peut-on explorer ?",
+        "text": "Plateau, Médina, Almadies, Ngor, Ouakam et d'autres quartiers peuvent être décrits selon votre activité."
+      },
+      {
+        "title": "Peut-on préparer une journée à Dakar ?",
+        "text": "Oui. Indiquez votre point de départ, le temps disponible et vos centres d'intérêt."
+      }
+    ]
+  },
+  "/pour-les-entreprises": {
+    "title": "Teranga AI pour les entreprises",
+    "intro": "Un assistant numérique consacré au Sénégal, pensé pour créer un point d’entrée simple entre vos clients et les informations utiles.",
+    "sections": [
+      {
+        "title": "Hôtels, restaurants et tourisme",
+        "text": "Aidez vos clients à trouver des repères sur Dakar, les transports, la météo, les quartiers, les spécialités et les lieux à visiter."
+      },
+      {
+        "title": "Commerçants et services",
+        "text": "Utilisez Teranga AI comme point de découverte pour les questions fréquentes : horaires à vérifier, itinéraires, langues, produits, services et informations pratiques."
+      },
+      {
+        "title": "Entreprises et partenaires",
+        "text": "Nous pouvons étudier un pilote, une intégration, une campagne de visibilité ou un partenariat éditorial avec des acteurs au Sénégal et en France."
+      },
+      {
+        "title": "Un bouton Teranga AI sur votre site",
+        "text": "Le widget ajoute un bouton pour poser une question à Teranga AI. Ouvre la page du site pour copier le code à intégrer."
+      },
+      {
+        "title": "Une présence qui se partage",
+        "text": "Le site, les pages thématiques, les réseaux sociaux, les médias et les annuaires peuvent relayer Teranga AI. L’objectif est de construire une présence cohérente, sans spam ni fausses affiliations."
+      },
+      {
+        "title": "Peut-on travailler avec Teranga AI ?",
+        "text": "Oui. Les entreprises, médias, acteurs du tourisme et organisations peuvent proposer un pilote ou un partenariat."
+      },
+      {
+        "title": "Le service vise-t-il uniquement Dakar ?",
+        "text": "Non. Le contenu et les pages couvrent le Sénégal, avec un axe particulier sur Dakar et les besoins de la diaspora."
+      },
+      {
+        "title": "Peut-on proposer Teranga AI à des clients ?",
+        "text": "Oui, comme outil d’information et d’orientation, en gardant une vérification des informations sensibles ou changeantes."
+      }
+    ]
+  },
+  "/partenaires": {
+    "title": "Partenaires",
+    "intro": "Teranga AI cherche des partenaires qui veulent améliorer l’accès aux informations pratiques sur le Sénégal et développer des usages numériques utiles.",
+    "sections": [
+      {
+        "title": "Médias et créateurs",
+        "text": "Articles, interviews, newsletters, émissions, vidéos et contenus pédagogiques peuvent présenter le service avec un lien vers le site officiel."
+      },
+      {
+        "title": "Tourisme et hôtellerie",
+        "text": "Hôtels, agences, guides, restaurants et acteurs du tourisme peuvent explorer des parcours d’information pour leurs visiteurs."
+      },
+      {
+        "title": "Entreprises et écosystèmes tech",
+        "text": "Incubateurs, écoles, entreprises numériques et réseaux professionnels peuvent proposer des démonstrations, pilotes ou collaborations."
+      },
+      {
+        "title": "Sénégal ↔ France",
+        "text": "Les acteurs de la diaspora et les réseaux franco-sénégalais peuvent contribuer à faire connaître un assistant accessible depuis les deux pays."
+      },
+      {
+        "title": "Comment proposer un partenariat ?",
+        "text": "Remplissez le formulaire de demande en une minute : votre organisation, votre ville, votre idée et un moyen de vous recontacter."
+      },
+      {
+        "title": "Teranga AI accepte-t-il les mises en avant payantes ?",
+        "text": "Les modalités commerciales doivent être définies au cas par cas et présentées clairement aux utilisateurs."
+      },
+      {
+        "title": "Peut-on utiliser le logo et le kit média ?",
+        "text": "Oui pour présenter Teranga AI, en conservant une description exacte et un lien vers le site officiel."
+      }
+    ]
+  },
+  "/assistant-senegal": {
+    "title": "Assistant Sénégal",
+    "intro": "Teranga AI est un assistant numérique consacré au Sénégal. Posez une question sur Dakar, un trajet, une région, la météo, la culture ou la vie pratique.",
+    "sections": [
+      {
+        "title": "Voyage et déplacements",
+        "text": "Préparez un séjour au Sénégal, demandez des repères sur AIBD, Dakar, Gorée, les transports, les quartiers et les régions."
+      },
+      {
+        "title": "Vie pratique",
+        "text": "Posez une question sur la météo, les spécialités, les langues, les services ou une situation du quotidien. Pour les informations changeantes, les sources récentes doivent être vérifiées."
+      },
+      {
+        "title": "Pour le Sénégal et la diaspora",
+        "text": "Le service est accessible depuis le Sénégal, la France et ailleurs. Vous pouvez préciser votre ville, votre région ou votre contexte pour obtenir une réponse plus ciblée."
+      },
+      {
+        "title": "Quelles langues peut-on utiliser ?",
+        "text": "Teranga AI propose le français, l'anglais et le wolof."
+      },
+      {
+        "title": "Peut-on préparer un voyage au Sénégal ?",
+        "text": "Oui. Demandez des informations sur les lieux, transports, météo, culture et repères pratiques, puis vérifiez les informations susceptibles de changer."
+      }
+    ]
+  },
+  "/ia-senegal": {
+    "title": "IA au Sénégal",
+    "intro": "Teranga AI rend l'IA plus simple à découvrir et à utiliser pour les personnes au Sénégal, en France et dans la diaspora.",
+    "sections": [
+      {
+        "title": "Pour apprendre et travailler",
+        "text": "Rédaction, résumé, traduction, recherche d'idées, analyse de documents, programmation et préparation de projets."
+      },
+      {
+        "title": "Pour les usages locaux",
+        "text": "Questions sur Dakar, les régions, les transports, le voyage, la culture, la gastronomie et la vie pratique."
+      },
+      {
+        "title": "Plusieurs modèles",
+        "text": "Teranga AI réunit plusieurs modèles d'IA dans une même expérience. Les capacités et informations disponibles peuvent évoluer."
+      },
+      {
+        "title": "Comment utiliser l'IA au Sénégal ?",
+        "text": "Vous pouvez utiliser Teranga AI en ligne pour poser des questions, rédiger, traduire, analyser et préparer des projets."
+      },
+      {
+        "title": "L'IA peut-elle aider pour des questions sur le Sénégal ?",
+        "text": "Oui. Teranga AI est conçu autour de nombreux usages liés au Sénégal ; les informations sensibles ou changeantes doivent être vérifiées."
+      }
+    ]
+  },
+  "/assistant-ia-dakar": {
+    "title": "Assistant IA Dakar",
+    "intro": "Posez une question sur Dakar et obtenez une réponse adaptée à votre situation, votre quartier, votre budget ou votre programme.",
+    "sections": [
+      {
+        "title": "Transport et arrivée",
+        "text": "Demandez comment organiser un trajet depuis AIBD, entre quartiers ou vers Gorée. Les horaires et tarifs se vérifient le jour du déplacement."
+      },
+      {
+        "title": "Sorties et tourisme",
+        "text": "Préparez une journée, un week-end ou une visite selon vos centres d'intérêt : culture, plage, gastronomie, histoire ou famille."
+      },
+      {
+        "title": "Vie quotidienne",
+        "text": "Demandez une explication, une traduction, une idée de programme ou une aide à la rédaction en lien avec votre quotidien à Dakar."
+      },
+      {
+        "title": "Que peut-on demander à l'assistant IA de Dakar ?",
+        "text": "Transport, météo, tourisme, sorties, gastronomie, traduction, rédaction et informations pratiques."
+      },
+      {
+        "title": "Peut-il préparer une journée à Dakar ?",
+        "text": "Oui. Indiquez votre point de départ, le temps disponible, votre budget et vos centres d'intérêt."
+      }
+    ]
+  },
+  "/transport-dakar": {
+    "title": "Transport à Dakar",
+    "intro": "Préparez vos déplacements à Dakar avec Teranga AI. Donnez votre point de départ, votre destination et l'heure souhaitée.",
+    "sections": [
+      {
+        "title": "Dans Dakar",
+        "text": "Selon le trajet, plusieurs solutions peuvent être pertinentes : taxi, transport collectif ou véhicule avec chauffeur. Les disponibilités et tarifs doivent être vérifiés."
+      },
+      {
+        "title": "Depuis AIBD",
+        "text": "L'aéroport Blaise Diagne se trouve à Diass, à l'extérieur de Dakar. Indiquez votre quartier ou destination pour préparer le trajet."
+      },
+      {
+        "title": "Vers Gorée",
+        "text": "Pour Gorée, le trajet implique le ferry depuis Dakar. Vérifiez les horaires et conditions de traversée avant de partir."
+      },
+      {
+        "title": "Comment préparer un trajet à Dakar ?",
+        "text": "Indiquez votre départ, votre destination, l'heure et vos contraintes de budget ou de confort."
+      },
+      {
+        "title": "Les prix sont-ils fixes ?",
+        "text": "Non. Les prix et disponibilités peuvent changer ; vérifiez les informations actuelles avant le déplacement."
+      }
+    ]
+  },
+  "/aibd-dakar": {
+    "title": "AIBD → Dakar",
+    "intro": "L'aéroport international Blaise Diagne (AIBD) est situé à Diass. Teranga AI peut vous aider à préparer la suite de votre trajet vers Dakar.",
+    "sections": [
+      {
+        "title": "Avant le départ",
+        "text": "Préparez votre destination exacte à Dakar, votre heure d'arrivée et le nombre de voyageurs. Cela permet de comparer les options pertinentes."
+      },
+      {
+        "title": "Arrivée à l'aéroport",
+        "text": "Les services et horaires peuvent évoluer. Vérifiez les informations auprès des opérateurs et sources officielles avant votre trajet."
+      },
+      {
+        "title": "Besoin d'un itinéraire",
+        "text": "Demandez à Teranga AI une proposition adaptée à votre quartier, votre budget et votre heure d'arrivée."
+      },
+      {
+        "title": "AIBD est-il à Dakar ?",
+        "text": "Non. L'aéroport Blaise Diagne est situé à Diass, dans la région de Thiès, à l'extérieur de Dakar."
+      },
+      {
+        "title": "Peut-on préparer son trajet avec Teranga AI ?",
+        "text": "Oui. Indiquez votre heure d'arrivée et votre destination finale pour obtenir des repères à vérifier avant le départ."
+      }
+    ]
+  },
+  "/joj-dakar-2026": {
+    "title": "JOJ Dakar 2026 : le guide pratique",
+    "intro": "Les Jeux Olympiques de la Jeunesse (JOJ) Dakar 2026 ont lieu du 31 octobre au 13 novembre 2026. Ce sont les premiers Jeux Olympiques de la Jeunesse organisés en Afrique, sur trois sites : Dakar, Diamniadio et Saly.",
+    "sections": [
+      {
+        "title": "Dakar",
+        "text": "La Corniche Ouest accueille les festivités et les animations pour les jeunes. La natation se dispute à la piscine olympique de la Tour de l'Œuf, l'athlétisme au stade Iba Mar Diop."
+      },
+      {
+        "title": "Diamniadio",
+        "text": "Diamniadio accueille le village olympique et la cérémonie d'ouverture, au stade Abdoulaye Wade. Les sports en salle (judo, escrime, gymnastique, tennis de table…) ont lieu au Dakar Arena et au centre des expositions. Depuis Dakar, le TER va jusqu'à Diamniadio."
+      },
+      {
+        "title": "Saly",
+        "text": "Sur la Petite Côte, la plage de Saly accueille les sports de plage et les sports nautiques, comme le beach-volley, la voile et le triathlon."
+      },
+      {
+        "title": "Programme et billets",
+        "text": "Le programme du jour, les billets et les conditions d'accès sont sur le site officiel des JOJ Dakar 2026. Teranga AI ne vend pas de billets."
+      },
+      {
+        "title": "Vos trajets avec Teranga AI",
+        "text": "Demandez à Teranga AI comment rejoindre un site depuis votre quartier ou l'aéroport AIBD, et que visiter entre deux épreuves. Prévoyez de la marge pour vos trajets."
+      },
+      {
+        "title": "Quand ont lieu les JOJ Dakar 2026 ?",
+        "text": "Du 31 octobre au 13 novembre 2026, à Dakar, Diamniadio et Saly."
+      },
+      {
+        "title": "Teranga AI est-il le site officiel des JOJ ?",
+        "text": "Non. Teranga AI n'est pas un site officiel des JOJ : il n'est lié ni au Comité international olympique ni au comité d'organisation. Le programme et les billets sont sur le site officiel."
+      }
+    ]
+  },
+  "/visiter-dakar": {
+    "title": "Visiter Dakar",
+    "intro": "Dakar se découvre par ses quartiers, son littoral, sa culture, sa gastronomie et ses lieux historiques.",
+    "sections": [
+      {
+        "title": "Culture et histoire",
+        "text": "Explorez les lieux culturels et historiques de Dakar et préparez une excursion à Gorée selon votre temps disponible."
+      },
+      {
+        "title": "Quartiers et littoral",
+        "text": "Plateau, Médina, Ngor, Almadies et Ouakam offrent des ambiances différentes. Choisissez selon votre activité et votre budget."
+      },
+      {
+        "title": "Une journée sur mesure",
+        "text": "Demandez à Teranga AI de construire un programme selon votre heure de départ, votre budget, votre moyen de transport et vos centres d'intérêt."
+      },
+      {
+        "title": "Que faire à Dakar en une journée ?",
+        "text": "Indiquez vos centres d'intérêt et votre budget ; Teranga AI peut proposer un programme à vérifier selon les horaires du jour."
+      },
+      {
+        "title": "Peut-on visiter Gorée depuis Dakar ?",
+        "text": "Oui. Gorée se visite depuis Dakar en ferry ; vérifiez les horaires de traversée avant votre départ."
+      }
+    ]
+  },
+  "/voyage-senegal": {
+    "title": "Voyage au Sénégal",
+    "intro": "Préparez votre séjour selon vos dates, votre budget, votre point d'arrivée et vos envies.",
+    "sections": [
+      {
+        "title": "Avant de partir",
+        "text": "Préparez votre arrivée, vos déplacements, votre hébergement, votre budget et les lieux à découvrir."
+      },
+      {
+        "title": "Où aller",
+        "text": "Dakar et Gorée, la Petite Côte, Saint-Louis, le Sine-Saloum, le Sénégal oriental et la Casamance offrent des expériences différentes."
+      },
+      {
+        "title": "Construire son itinéraire",
+        "text": "Indiquez la durée, les villes souhaitées, votre budget et votre moyen de transport pour obtenir un programme adapté."
+      },
+      {
+        "title": "Peut-on préparer un voyage complet ?",
+        "text": "Oui. Teranga AI peut structurer un itinéraire et distinguer les informations indicatives des données à vérifier."
+      },
+      {
+        "title": "Les prix et horaires sont-ils garantis ?",
+        "text": "Non. Les tarifs, horaires, disponibilités et conditions doivent être vérifiés avec des sources récentes."
+      }
+    ]
+  },
+  "/vie-pratique-senegal": {
+    "title": "Vie pratique au Sénégal",
+    "intro": "Posez une question sur le quotidien au Sénégal : budget, déplacements, démarches, services, logement ou organisation.",
+    "sections": [
+      {
+        "title": "Pour les résidents",
+        "text": "Organisez une démarche, comprenez une information, comparez des options ou préparez une liste de tâches."
+      },
+      {
+        "title": "Pour les visiteurs et la diaspora",
+        "text": "Préparez votre séjour, vos dépenses, vos déplacements et vos démarches en précisant votre ville et votre situation."
+      },
+      {
+        "title": "Informations à vérifier",
+        "text": "Les règles, tarifs, horaires et procédures peuvent changer. Teranga AI distingue les repères généraux des informations qui nécessitent une vérification récente."
+      },
+      {
+        "title": "Peut-on poser des questions sur toutes les régions ?",
+        "text": "Oui. Les connaissances et pages de Teranga AI couvrent les 14 régions du Sénégal."
+      },
+      {
+        "title": "Peut-on demander une traduction ?",
+        "text": "Oui, notamment entre le français, l'anglais et le wolof selon la demande."
+      }
+    ]
+  },
+  "/faire-un-cv-senegal": {
+    "title": "Faire un CV pour un emploi ou un stage au Sénégal",
+    "intro": "Un bon CV ne ment pas : il met en valeur ce que tu as vraiment fait. Voici comment l'organiser, quoi écrire quand on a peu d'expérience, et les erreurs qui font écarter un CV. Tu peux ensuite le faire gratuitement avec l'outil de Teranga, qui n'invente rien et te donne un PDF.",
+    "sections": [
+      {
+        "title": "Les rubriques d'un CV",
+        "text": "En haut : ton nom, le poste visé, ta ville, ton téléphone et ton e-mail. Puis un profil de trois ou quatre lignes : le métier que tu vises et deux ou trois forces vraies. Ensuite l'expérience, la formation, les compétences et les langues. Une page suffit le plus souvent ; deux si ton parcours est long."
+      },
+      {
+        "title": "Sans expérience professionnelle",
+        "text": "Rien ne s'invente, mais beaucoup compte : stages, apprentissage, bénévolat, associations, petits boulots, aide dans le commerce familial, projets d'études, responsabilités (délégué de classe, trésorier d'association), permis, outils que tu maîtrises (Word, Excel, réseaux sociaux). Décris ce que tu as fait avec un verbe d'action : « Accueilli les clients et tenu la caisse de la boutique familiale le week-end »."
+      },
+      {
+        "title": "CV d'étudiant ou pour un stage",
+        "text": "Mets la formation en premier si c'est ton atout principal : diplôme en cours, établissement, années, et les cours ou projets liés au stage visé. Ajoute les langues que tu parles vraiment (français, wolof, anglais…) avec ton niveau réel. Pour un stage, dis clairement la période où tu es disponible."
+      },
+      {
+        "title": "Adapter le CV à chaque offre",
+        "text": "Lis l'offre : poste, ville, exigences indispensables et souhaitées. Mets en premier l'expérience et les compétences qui y répondent, en reprenant les mots de l'offre quand ils décrivent un vrai travail que tu as fait. Une offre qui demande de l'argent (frais de dossier, formation payante obligatoire) est probablement une arnaque."
+      },
+      {
+        "title": "Les erreurs qui font écarter un CV",
+        "text": "Ajouter un diplôme, un poste ou un chiffre qu'on n'a pas : une vérification suffit à le découvrir. Des fautes d'orthographe, une adresse e-mail peu sérieuse, un numéro de téléphone faux. Pour une candidature sur un site d'emploi, un modèle simple sans colonnes ni bandeau de couleur, car certains logiciels de tri les lisent mal."
+      },
+      {
+        "title": "Faire ton CV gratuitement avec Teranga",
+        "text": "L'outil de Teranga est gratuit et sans compte. Raconte ton parcours en quelques lignes, ou envoie ton ancien CV (PDF, Word ou photo) : tu obtiens un CV clair, à corriger directement, à télécharger en PDF. Si tu colles une offre d'emploi, tu reçois aussi une lettre de motivation adaptée. Teranga n'invente rien et ne garde pas ce que tu envoies."
+      },
+      {
+        "title": "Comment faire un CV sans expérience professionnelle ?",
+        "text": "Mets en avant ta formation, tes stages, ton bénévolat, tes petits boulots, tes responsabilités et les outils que tu maîtrises, avec des phrases qui commencent par un verbe d'action. N'invente rien : une vérification suffit."
+      },
+      {
+        "title": "Faut-il une photo sur un CV au Sénégal ?",
+        "text": "Ce n'est pas une obligation. Si tu en mets une, choisis une photo sobre et nette ; si l'offre précise ce qu'elle attend, suis l'offre."
+      },
+      {
+        "title": "Un CV doit-il faire une seule page ?",
+        "text": "Une page suffit le plus souvent, surtout pour un premier emploi ou un stage. Deux pages se justifient pour un parcours long."
+      },
+      {
+        "title": "Le CV de Teranga est-il vraiment gratuit ?",
+        "text": "Oui : sans compte, sans paiement, avec un téléchargement en PDF."
+      }
+    ]
+  },
+  "/visa-senegal": {
+    "title": "Visa et conditions d'entrée au Sénégal",
+    "intro": "Avant de réserver, trois questions : faut-il un visa, quels papiers emporter, et quels sites éviter. Voici les repères vérifiés par Teranga, avec leurs sources. Les règles d'entrée changent : vérifiez toujours auprès de l'ambassade ou du consulat du Sénégal avant le départ.",
+    "sections": [
+      {
+        "title": "Faut-il un visa ?",
+        "text": "Les ressortissants de l'Union européenne (dont la France), du Royaume-Uni, des États-Unis, du Canada et de nombreux autres pays n'ont en général pas besoin de visa pour un court séjour de moins de 90 jours. Pour un séjour plus long, un travail ou des études, renseignez-vous auprès de l'ambassade ou du consulat du Sénégal de votre pays."
+      },
+      {
+        "title": "Passeport",
+        "text": "Pour un Français, un passeport valide plus de 6 mois est obligatoire (France Diplomatie, conseils aux voyageurs). Autres nationalités : la règle est en général la même, à vérifier auprès de l'ambassade du Sénégal. Vérifiez la date d'expiration avant de réserver."
+      },
+      {
+        "title": "Carnet de vaccination",
+        "text": "Le 10 mars 2026, le ministère des Affaires étrangères a annoncé que le carnet de vaccination n'était plus exigé pour entrer au Sénégal (dépêche de l'APS reprise par AllAfrica). La règle a changé plusieurs fois en 2026 : vérifiez-la juste avant le départ. Ne pas être contrôlé n'empêche pas d'être protégé : demandez conseil à un centre de vaccinations internationales, notamment pour la fièvre jaune."
+      },
+      {
+        "title": "« Senegal Digital Arrival Card » : prudence",
+        "text": "Des sites privés proposent, souvent contre paiement, une « carte d'arrivée numérique » qu'ils présentent comme obligatoire. Au 7 décembre 2026, Teranga n'a trouvé aucune source officielle sénégalaise qui l'exige, et la fiche « Entrée / séjour » de France Diplomatie (mise à jour le 25 novembre 2026) n'en parle pas. Ne payez rien à un site non officiel : demandez à l'ambassade ou au consulat du Sénégal si une formalité en ligne existe pour votre voyage."
+      },
+      {
+        "title": "Faux sites de visas",
+        "text": "En avril 2026, le ministère des Affaires étrangères a signalé un faux site vendant des « visas » du Sénégal et rappelé que les visas relèvent des missions diplomatiques et consulaires. Ne versez rien à un « facilitateur » qui promet un visa ou un voyage : voir aussi notre page sur les arnaques."
+      },
+      {
+        "title": "Sources",
+        "text": "Repères relevés en novembre 2026, revérifiés le 7 décembre 2026 : repère « entrée » de Teranga (ambassades du Sénégal, à revérifier) ; passeport valide plus de 6 mois et absence de carte d'arrivée en ligne : France Diplomatie, conseils aux voyageurs pour le Sénégal, fiche « Entrée / séjour » mise à jour le 25 novembre 2026 (lue le 7 décembre 2026) ; carnet de vaccination : dépêche de l'Agence de presse sénégalaise reprise par AllAfrica le 10 mars 2026 ; faux site de visas : communiqué du ministère de l'Intégration africaine et des Affaires étrangères du 16 avril 2026 relayé par Le Soleil, SenePlus, APA et AllAfrica. Ces repères ne remplacent pas l'avis de l'ambassade ou du consulat."
+      },
+      {
+        "title": "Un Français a-t-il besoin d'un visa pour le Sénégal ?",
+        "text": "En général non pour un court séjour de moins de 90 jours, mais un passeport valide plus de 6 mois est obligatoire (France Diplomatie). Vérifiez auprès de l'ambassade du Sénégal avant le départ : les règles peuvent changer."
+      },
+      {
+        "title": "Faut-il remplir une carte d'arrivée en ligne ?",
+        "text": "Au 7 décembre 2026, Teranga n'a trouvé aucune source officielle qui l'exige ; des sites privés la vendent. Demandez à l'ambassade ou au consulat avant de payer quoi que ce soit."
+      },
+      {
+        "title": "Le carnet de vaccination est-il obligatoire ?",
+        "text": "Le ministère des Affaires étrangères a annoncé le 10 mars 2026 qu'il n'était plus exigé à l'entrée. La règle a changé plusieurs fois : vérifiez juste avant le départ."
+      }
+    ]
+  },
+  "/arnaques-mobile-money-senegal": {
+    "title": "Arnaques Wave et Orange Money : les reconnaître, réagir",
+    "intro": "Wave, Orange Money et Free Money (devenu Yas) servent à envoyer de l'argent, payer et recharger son crédit. Les escrocs visent surtout une chose : votre code secret. Voici les arnaques signalées au Sénégal et les bons réflexes, tirés des alertes de la BCEAO, de la Police nationale et du Trésor public.",
+    "sections": [
+      {
+        "title": "La règle d'or : votre code reste secret",
+        "text": "Votre code secret est personnel. Ne le dites jamais, ni à un « agent de l'opérateur », ni à un vendeur, ni à un proche ; ne le saisissez pas devant quelqu'un et ne laissez personne « faire les manipulations » sur votre téléphone. Même règle pour le code reçu par SMS. Si un tiers connaît votre code, ou au moindre doute, prévenez l'opérateur et changez-le."
+      },
+      {
+        "title": "Le faux agent de l'opérateur",
+        "text": "Un inconnu appelle pour un « problème de compte », une « mise à jour » ou un « gain », puis demande votre code secret, le code reçu par SMS, ou de taper un code qu'il vous dicte. C'est le cas le plus souvent signalé par la police et la presse. Raccrochez et rappelez l'opérateur par un numéro officiel que vous connaissez déjà. La BCEAO a aussi recensé des arnaques « par hypnose » : un inconnu engage la conversation pour obtenir le code."
+      },
+      {
+        "title": "L'argent envoyé « par erreur »",
+        "text": "Quelqu'un affirme vous avoir envoyé de l'argent par erreur et vous demande de le renvoyer : ne renvoyez rien et ne donnez aucun code, c'est une arnaque décrite par la BCEAO. Demandez à l'opérateur de gérer le retour. Si c'est vous qui vous êtes trompé de numéro, contactez tout de suite le service client avec la référence de la transaction, le numéro saisi, le montant et l'heure, et demandez une réclamation écrite : l'annulation n'est jamais garantie."
+      },
+      {
+        "title": "Faux SMS et faux liens",
+        "text": "En juillet et août 2026, le Trésor public et la Police nationale ont alerté sur de faux SMS d'« amende » avec un lien de paiement. Le Trésor indique que les services de l'État n'envoient pas de SMS avec un lien cliquable pour payer une amende. Ne cliquez pas, ne répondez pas, ne donnez aucune donnée bancaire : vérifiez sur un site officiel que vous tapez vous-même."
+      },
+      {
+        "title": "« Voici mon nouveau numéro »",
+        "text": "Un message dit : « mon téléphone est cassé, voici mon nouveau numéro », puis demande de l'argent en urgence. Rappelez votre proche sur son ancien numéro, ou posez-lui une question que lui seul connaît, avant tout envoi. Si votre propre ligne cesse soudain de fonctionner, cela peut signaler un échange frauduleux de carte SIM : prévenez aussitôt l'opérateur."
+      },
+      {
+        "title": "Faux vendeurs et fausses locations",
+        "text": "Des faux vendeurs copient les visuels de grandes enseignes, publient des annonces à prix très bas sur Facebook, Instagram ou TikTok, font payer par Wave ou Orange Money puis bloquent l'acheteur ; la police a démantelé un tel réseau en mars 2026. Un prix anormalement bas est une alerte : payez à la livraison ou à un vendeur identifiable, et gardez captures et références de paiement. Pour un logement, ne payez rien, même un « acompte », avant une visite, et exigez un reçu écrit."
+      },
+      {
+        "title": "Faux policiers, faux visas, faux recrutements",
+        "text": "De faux gendarmes et de faux policiers ont été signalés par la presse : demandez la carte professionnelle et le nom, ne remettez ni téléphone, ni code, ni argent, proposez d'aller au commissariat ; en cas de menace, appelez le 17. Ne versez rien à un intermédiaire qui promet un visa, un emploi ou un voyage : en avril 2026, le ministère des Affaires étrangères a signalé un faux site vendant des « visas » du Sénégal ; les visas relèvent des ambassades et des consulats."
+      },
+      {
+        "title": "Victime d'une arnaque : que faire ?",
+        "text": "Prévenez tout de suite l'opérateur (Wave, Orange Money, Yas…) pour bloquer le compte ; si le téléphone est perdu ou volé, faites bloquer aussi la ligne. Gardez les preuves : captures d'écran, numéros, références de transaction. Portez plainte au commissariat, à la brigade de gendarmerie ou à la Division spéciale de cybersécurité de la Police nationale (plainte contre X possible). Le remboursement n'est pas garanti. Sans réponse satisfaisante de l'opérateur, écrivez à la BCEAO, régulateur de la monnaie électronique ; l'ARTP reçoit les réclamations sur le téléphone et internet. Numéros d'urgence : teranga-ai.fr/urgences."
+      },
+      {
+        "title": "Sources",
+        "text": "Repères relevés en octobre 2026 dans la presse et les synthèses qui relaient les communiqués officiels : rapport de surveillance de la BCEAO sur la monnaie électronique (2019) ; alertes du Trésor public (juillet 2026) et de la Police nationale (août 2026) sur les faux SMS ; communiqué du ministère de l'Intégration africaine et des Affaires étrangères du 16 avril 2026 sur les faux visas ; Police nationale, mars 2026, sur les faux vendeurs en ligne ; annonce du passage de Free Sénégal à Yas (novembre 2024). Frais, plafonds, coordonnées et délais changent : vérifiez-les auprès de l'opérateur, de la BCEAO ou de l'ARTP."
+      },
+      {
+        "title": "Un agent Wave ou Orange Money peut-il me demander mon code ?",
+        "text": "Non. Votre code secret et le code reçu par SMS ne se donnent à personne, même à quelqu'un qui se présente comme un agent de l'opérateur. Raccrochez et rappelez l'opérateur par un numéro officiel que vous connaissez déjà."
+      },
+      {
+        "title": "Quelqu'un m'a envoyé de l'argent « par erreur », je le renvoie ?",
+        "text": "Non : c'est une arnaque décrite par la BCEAO. Ne renvoyez rien et ne donnez aucun code ; demandez à l'opérateur de gérer le retour."
+      },
+      {
+        "title": "On m'a volé de l'argent sur Wave ou Orange Money : que faire ?",
+        "text": "Prévenez tout de suite l'opérateur pour bloquer le compte, gardez les preuves (captures, numéros, références) et portez plainte au commissariat, à la gendarmerie ou à la Division spéciale de cybersécurité. Le remboursement n'est pas garanti."
+      }
+    ]
   }
 }

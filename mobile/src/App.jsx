@@ -14,7 +14,7 @@ const {ReducedMotion,Theme,themed,day}=require('./theme');
 const {families,readTheme,themeValue}=require('./palette');
 const profileIcons={Voyageur:'airplane-outline',Résident:'home-outline',Diaspora:'globe-outline',Commerçant:'storefront-outline'};
 const categoryIcons=['location-outline','map-outline','restaurant-outline','chatbox-ellipses-outline'];
-const serviceIcons=['map','partly-sunny','bus','documents','globe','briefcase','document-text','school','rocket','storefront','medkit','pencil'];
+const serviceIcons=['map','partly-sunny','bus','documents','globe','briefcase','document-text','school','rocket','storefront','medkit','pencil','people','business'];
 const tabs=['Accueil','Explorer','Carnet','Services'];
 const icons=['home-outline','compass-outline','bookmark-outline','grid-outline'];
 const categories=Object.keys(catalogue);
@@ -34,7 +34,8 @@ const services=[
   ['Itinéraire','/trip-planner'],['Météo du Sénégal','/meteo-dakar'],['Transports','/transport-senegal'],
   ['Démarches','/demarches-senegal'],['Diaspora','/diaspora-senegalaise'],['Emploi','/emploi-senegal'],
   ['Créer un CV','/cv'],['Formation','/formation-senegal'],['Opportunités','/opportunities'],
-  ['Entreprendre','/entreprendre-senegal'],['Urgences','/urgences'],['Lettre de motivation','/lettre-de-motivation']
+  ['Entreprendre','/entreprendre-senegal'],['Urgences','/urgences'],['Lettre de motivation','/lettre-de-motivation'],
+  ['Annuaire des partenaires','/partners'],['Pour les entreprises','/pour-les-entreprises']
 ];
 const {updateSession,archiveKey,archive,readArchive}=require('./archive');
 const storageKey='teranga.carnet.v1';
@@ -409,7 +410,12 @@ function Teranga({family,isNight,selectTheme,toggleTheme}){
       <Appearance family={family} isNight={isNight} select={selectTheme}/>
       <Text style={s.section}>Tous les services</Text>
       <Button leading="cash-outline" label="Convertisseur EUR / FCFA" action={()=>setPage({kind:'money'})}/>
+      <Button leading="library-outline" label="Tous les guides hors connexion" action={()=>setPage({guide:'/guides'})}/>
       {services.map(([name,path],i)=><Button leading={serviceIcons[i]+'-outline'} key={path} symbol="chevron-forward" label={name} action={()=>setPage(service(path))}/>)}
+      <Text style={s.section}>Version web intégrée</Text>
+      <Text style={s.description}>Pour retrouver les options du site, ouvre une page en ligne. Les brouillons de l’application restent séparés.</Text>
+      {[['Accueil du site','/'],['Planificateur complet','/trip-planner'],['CV en ligne','/cv'],['Lettre en ligne','/lettre-de-motivation'],['Explorer en ligne','/explorer'],['Opportunités en ligne','/opportunities']].map(([label,path])=>
+        <Button key={path} leading="globe-outline" label={label} action={()=>setPage({url:'https://teranga-ai.fr'+path})}/>)}
     </ScrollView>}
     </Animated.View>
     <View style={s.nav}>{tabs.map((name,i)=>
@@ -423,8 +429,9 @@ function Teranga({family,isNight,selectTheme,toggleTheme}){
       else setPage(page.back||null);
     }}>
       <SafeAreaView style={s.page}>
-        {page.documents?<Documents backRef={documentBack} initialMode={page.documents} close={()=>setPage(page.back||null)}/>:
-          page.guide?<DirectoryScreen key={page.guide} path={page.guide} close={()=>setPage(page.back||null)}
+        {page.url?<Online url={page.url} close={()=>setPage(page.back||null)}/>:
+          page.documents?<Documents backRef={documentBack} initialMode={page.documents} close={()=>setPage(page.back||null)}/>:
+          page.guide?<DirectoryScreen key={page.guide} path={page.guide} navigate={guide=>setPage({guide,back:page})} online={path=>setPage({url:"https://teranga-ai.fr"+path,back:page})} close={()=>setPage(page.back||null)}
             documents={documents=>setPage({documents,back:page})} ask={question=>setPage({question,back:page})}/>:
           page.kind?<PracticalScreen kind={page.kind} close={()=>setPage(null)} online={()=>setPage({guide:'/transport-senegal',back:page})}/>:
           page.trip?<TripScreen backRef={tripBack} profile={profile} lang={language} close={()=>setPage(null)}/>:

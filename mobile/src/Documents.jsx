@@ -1,5 +1,6 @@
 import React,{useEffect,useImperativeHandle,useRef,useState} from 'react';
 import {ActivityIndicator,Alert,Image,Keyboard,Pressable,ScrollView,Text,TextInput,View} from 'react-native';
+import AsyncStorage from '@react-native-async-storage/async-storage';
 import MediaTools,{pickPortrait} from './MediaTools';
 import {WebView} from 'react-native-webview';
 import * as Print from 'expo-print';
@@ -7,7 +8,7 @@ import * as Sharing from 'expo-sharing';
 const {session,decode}=require('./chat');
 import {File,Paths,Directory} from 'expo-file-system';
 const {expiredExport}=require('./media');
-const {tones,fileOnly,saveDraft,applicationContext,templates,documentScript,draft,documentHTML,documentResult,documentError,validateForm}=require('./documentModel');
+const {storedDraft,tones,fileOnly,saveDraft,applicationContext,templates,documentScript,draft,documentHTML,documentResult,documentError,validateForm}=require('./documentModel');
 const {themed}=require('./theme');
 const source={uri:session};
 const useTheme=themed(()=>({}));
@@ -94,7 +95,7 @@ export default function Documents({close,initialMode='cv',backRef}){
     if(picking){pick(false);return;}
     if(editing){setEditing(false);return;}
     if(!portrait&&!drafts.cv&&!drafts.lettre&&!Object.values(form).some(v=>typeof v==='string'?v.trim():!!v&&typeof v==='object')){close();return;}
-    Alert.alert('Quitter la candidature ?','Les champs et les deux brouillons seront effacés de cet écran. Les PDF déjà enregistrés resteront disponibles.',[
+    Alert.alert('Quitter la candidature ?','Les champs et les deux brouillons seront effacés de cet écran. Les copies enregistrées et les PDF resteront disponibles.',[
       {text:'Rester',style:'cancel'},{text:'Quitter',style:'destructive',onPress:close}
     ]);
   }
@@ -161,15 +162,56 @@ export default function Documents({close,initialMode='cv',backRef}){
     }catch{setMessage('Export interrompu. Ton texte reste disponible ici.');}
     finally{exporting.current=false;setPrinting(false);}
   }
+  const storageKey='teranga.document.v1.'+mode;
+  const [saved,setSaved]=useState({});
+  useEffect(()=>{
+    let live=true;
+    AsyncStorage.multiGet(['teranga.document.v1.cv','teranga.document.v1.lettre']).then(rows=>{
+      if(live)setSaved(Object.fromEntries(rows.map(([key,value])=>[key,value])));
+    }).catch(()=>{if(live)Alert.alert('Lecture des copies impossible');});
+    return ()=>{live=false;};
+  },[]);
+  function persist(remove=false){
+    const value=remove?null:storedDraft({text:preview.text,style:template,tone});
+    if(!remove&&!value)return Alert.alert('Vérifie la longueur du texte','Entre 1 et 100 000 caractères.');
+    Alert.alert(remove?'Effacer la copie enregistrée ?':'Enregistrer sur cet appareil ?',
+      remove?'Le document ouvert restera affiché.':'Le texte, le modèle et la couleur seront conservés sans chiffrement dans l’application. Toute copie précédente de ce document sera remplacée. La photo et les pièces jointes sont exclues.',[
+      {text:'Annuler',style:'cancel'},
+      {text:remove?'Effacer':'Enregistrer',style:remove?'destructive':'default',onPress:async()=>{
+        try{
+          const raw=remove?null:JSON.stringify(value);
+          if(remove)await AsyncStorage.removeItem(storageKey);
+          else await AsyncStorage.setItem(storageKey,raw);
+          setSaved(old=>({...old,[storageKey]:raw}));
+          Alert.alert(remove?'Copie effacée':'Copie enregistrée');
+        }catch{Alert.alert('Stockage indisponible');}
+      }}
+    ]);
+  }
+  function restore(){
+    let value;
+    try{value=storedDraft(JSON.parse(saved[storageKey]));}catch{}
+    if(!value)return Alert.alert('Copie illisible');
+    replace(mode,()=>{
+      setStyles(old=>({...old,[mode]:value.style}));
+      setColors(old=>({...old,[mode]:value.tone}));
+      if(cv)setPortrait(null);
+      open(mode,{text:value.text,notes:'Copie locale · Le formulaire est indépendant. Vérifie ton identité avant le partage.'});
+    });
+  }
   function models(){
     return <View style={{gap:8}}>
       <Text style={{color:accent,fontWeight:'800'}}>Modèle du PDF</Text>
+      {!layout&&<Text style={help}>{templates[template].label} · {Object.keys(templates).length} modèles · Fais défiler pour choisir</Text>}
       <ScrollView horizontal keyboardShouldPersistTaps="handled" style={{flexGrow:0}} contentContainerStyle={{gap:8}}>
-        {Object.entries(templates).map(([key,{color:base,label,description}])=>{
+        {Object.entries(templates).sort(([a],[b])=>{
+          const order={teranga:0,compact:1,classique:2};
+          return (order[a]??3)-(order[b]??3);
+        }).map(([key,{color:base,label,description}])=>{
           const color=tones[tone]||base;
           const selected=key===template;
           return <Pressable key={key} accessibilityRole="radio" accessibilityState={{checked:selected}}
-            accessibilityLabel={label+' · '+description} disabled={printing}
+            accessibilityLabel={label} accessibilityHint={description} disabled={printing}
             onPress={()=>setStyles(old=>({...old,[mode]:key}))}
             style={{padding:7,minWidth:92,alignItems:'center',gap:5,backgroundColor:card,borderRadius:14,
               borderWidth:2,borderColor:selected?accent:line}}>
@@ -211,16 +253,21 @@ export default function Documents({close,initialMode='cv',backRef}){
       </>}
     </View>;
   }
+  const sample=layout==='example';
+  const example=sample?draft(mode,{nom:'Awa Exemple',contact:'Dakar',poste:'Conseillère de vente',
+    parcours:'Stage en boutique · Accueil des clients et gestion des retours.',formation:'BTS Commerce',
+    competences:'Vente et suivi des commandes',langues:'Français et wolof',entreprise:'Boutique Exemple',
+    corps:'Lors de mon stage en boutique, j’ai accompagné les clients du choix des produits au suivi de leurs commandes. Je souhaite mettre cette expérience au service de votre équipe.'}):'';
   if(layout)return <View style={{flex:1,backgroundColor:paper,padding:12,gap:10}}>
-    {button('Retour au texte',back)}
+    {button(sample?'Retour au formulaire':'Retour au texte',back)}
     {models()}
-    <WebView key={template} style={{flex:1}} source={{html:documentHTML(preview.text,mode,template,true,options)}}
+    <WebView key={template} style={{flex:1}} source={{html:documentHTML(sample?example:preview.text,mode,template,true,sample?{tone}:options)}}
       javaScriptEnabled={false} domStorageEnabled={false} allowFileAccess={false} incognito
       originWhitelist={['*']} onShouldStartLoadWithRequest={r=>r.url==='about:blank'||r.url.startsWith('data:text/html')}
       dataDetectorTypes="none" onOpenWindow={()=>{}}/>
     <Text style={help}>Aperçu continu. Les sauts de page apparaissent dans le PDF.</Text>
     {!!message&&<Text accessibilityRole="alert" style={{color:error}}>{message}</Text>}
-    {button(printing?'Préparation…':'Partager ou enregistrer le PDF',share,true)}
+    {sample?button('Choisir '+templates[template].label,back,true):button(printing?'Préparation…':'Partager ou enregistrer le PDF',share,true)}
   </View>;
   return <View style={{flex:1,backgroundColor:paper}}>
     <View style={{alignItems:'flex-start',paddingHorizontal:16}}>{button('Retour',back)}</View>
@@ -252,17 +299,23 @@ export default function Documents({close,initialMode='cv',backRef}){
           onChangeText={value=>setDrafts(old=>({...old,[mode]:{...old[mode],text:value}}))}
           style={[input,{minHeight:260,textAlignVertical:'top',lineHeight:24}]}/>
         {button(printing?'Préparation…':'Partager ou enregistrer le PDF',share,true)}
+        {button('Enregistrer une copie sur ce téléphone',()=>persist())}
         {!cv&&!!drafts.cv&&button('Reprendre mon CV',()=>open('cv'))}
         {cv&&!!drafts.lettre&&drafts.lettre.original!==preview.letter&&button('Reprendre ma lettre',()=>open('lettre'))}
         {button('Revenir au formulaire',back)}
-        <Text style={help}>Tes corrections restent dans cet aperçu jusqu’à la fermeture de la candidature.</Text></>:<>
+        <Text style={help}>Seule la copie enregistrée reste disponible après fermeture.</Text></>:<>
         <View style={{flexDirection:'row',flexWrap:'wrap',gap:8}}>
           {button('CV',()=>{top();setMode('cv');},cv)}
           {button('Lettre de motivation',()=>{top();setMode('lettre');},!cv)}
         </View>
+        {saved[storageKey]!=null&&<>
+          {button(cv?'Ouvrir le CV enregistré':'Ouvrir la lettre enregistrée',restore)}
+          {button('Effacer la copie enregistrée',()=>persist(true))}
+        </>}
         {!!preview&&button(cv?'Reprendre mon CV':'Reprendre ma lettre',()=>open(mode),true)}
         {!cv&&!preview&&!!drafts.cv?.letter&&button('Ouvrir la lettre jointe au CV',openLetter)}
         {models()}
+        {button('Voir un exemple fictif',()=>{top();setLayout('example');})}
         <Text style={help}>Le CV et la lettre partagent tes informations. Leurs modèles et corrections restent indépendants.</Text>
         {field('nom','Prénom et nom',80)}
         {field('contact','Coordonnées (facultatif)',250,'Ville, téléphone, e-mail')}

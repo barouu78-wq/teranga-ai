@@ -611,3 +611,40 @@ test('Le raccourci de fin de discussion attend la mesure et une distance suffisa
   assert.equal(showEnd({height:400,offset:319,content:900}),true);
   assert.equal(showEnd({height:400,offset:-50,content:570}),false);
 });
+
+test('Annuaire du site et ressources entreprise',()=>{
+  const {entries}=require('../src/directory');
+  assert.equal(entries('/partners').length,7);
+  assert.ok(entries('/partners','dakar','ai').some(x=>x.title.includes('Orange')));
+  assert.ok(entries('/pour-les-entreprises').length>=3);
+});
+test('Séjours du site, édition, ordre des jours et carte limitée aux régions',()=>{
+  const {circuits,editPlan,mapSource,keepPlan}=require('../src/trip');
+  assert.equal(circuits.length,5);
+  const a=keepPlan(null,{plan:{days:[{title:'Test',region:'Dakar'},{region:'Thiès'}]}},'01/01/2027','02/01/2027');
+  const b=editPlan(a,1,'up');
+  assert.match(b.text,/Jour 1 · Thiès/);
+  assert.match(a.text,/Jour 1 · Test/);
+  assert.match(editPlan(b,0,'morning','Plage').text,/Matin · Plage/);
+  assert.equal(mapSource(['inconnu']),null);
+  assert.match(mapSource(['Thiès']),/^https:\/\/www.openstreetmap.org\/export\/embed.html\?/);
+  assert.equal(editPlan(editPlan(b,0,'remove'),0,'remove').plan.days.length,1);
+});
+test('Les circuits du site restent lisibles hors ligne, même après modification',()=>{
+  const {circuits,circuitPlan,mapSource,editPlan,travelHTML}=require('../src/trip');
+  for(const c of circuits){
+    const original=circuitPlan(c);
+    assert.ok(original.plan.days.every(d=>d.morning&&mapSource([d.region])));
+    const added=editPlan(original,0,'add');
+    assert.equal(added.plan.days.length,c.jours.length+1);
+    const pdf=travelHTML(editPlan(added,1,'evening','<script> & École'));
+    assert.ok(pdf.includes('&lt;script&gt; &amp; École'));
+    assert.doesNotMatch(pdf,/undefined|<script>/);
+  }
+});
+test('Les guides intégrés sont accessibles par recherche et sans balisage web',()=>{
+  const {guides,pages}=require('../src/directory');
+  assert.ok(guides('goree').some(x=>x.path==='/visiter-goree'));
+  assert.ok(guides().length>=34);
+  for(const {path} of guides())assert.ok(pages[path].sections.length);
+});
