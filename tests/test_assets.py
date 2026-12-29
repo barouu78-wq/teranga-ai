@@ -1,4 +1,4 @@
-from scripts.images_site import DOSSIER, TAILLES_ICONES, build_icon_png, build_og_png
+from scripts.images_site import DOSSIER, DOSSIER_MOBILE, TAILLES_ICONES, build_icon_png, build_mobile_icon_png, build_og_png
 from services.assets import ICON_SVG, OG_SVG
 
 
@@ -57,3 +57,5 @@ def test_les_icones_enregistrees_correspondent_au_logo():
 
     for size in TAILLES_ICONES:
         assert pixels((DOSSIER / f"icon-{size}.png").read_bytes()) == pixels(build_icon_png(size)), size
+    for name, android in (("icone.png", False), ("icone-android.png", True)):
+        assert pixels((DOSSIER_MOBILE / name).read_bytes()) == pixels(build_mobile_icon_png(android)), name

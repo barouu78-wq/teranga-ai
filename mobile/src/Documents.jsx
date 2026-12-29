@@ -1,5 +1,6 @@
 import React,{useEffect,useImperativeHandle,useRef,useState} from 'react';
-import {ActivityIndicator,Alert,Image,Keyboard,Pressable,ScrollView,Text,TextInput,View} from 'react-native';
+import {ActivityIndicator,Alert,AppState,Image,Keyboard,Pressable,ScrollView,Text,TextInput,View} from 'react-native';
+import AsyncStorage from '@react-native-async-storage/async-storage';
 import MediaTools,{pickPortrait} from './MediaTools';
 import {WebView} from 'react-native-webview';
 import * as Print from 'expo-print';
@@ -8,9 +9,18 @@ const {session,decode}=require('./chat');
 import {File,Paths,Directory} from 'expo-file-system';
 const {expiredExport}=require('./media');
 const {tones,fileOnly,saveDraft,applicationContext,templates,documentScript,draft,documentHTML,documentResult,documentError,validateForm}=require('./documentModel');
+const {draftKey,packDraft,readDraft}=require('./brouillon');
 const {themed}=require('./theme');
 const source={uri:session};
 const useTheme=themed(()=>({}));
+
+// File commune à toutes les ouvertures de l’écran, une lecture suit toujours l’effacement demandé avant elle.
+let storage=Promise.resolve();
+function store(action){
+  const result=storage.then(action);
+  storage=result.catch(()=>{});
+  return result;
+}
 
 // Seuls les PDF de partage de Teranga sont placés ici.
 function cleanExports(){
@@ -56,6 +66,39 @@ export default function Documents({close,initialMode='cv',backRef}){
   const tone=colors[mode];
   const options={tone,portrait:cv?portrait:null};
   useEffect(()=>{cleanExports();},[]);
+  const [ready,setReady]=useState(false),[unsaved,setUnsaved]=useState(false);
+  const flush=useRef(()=>{});
+  useEffect(()=>{
+    let live=true;
+    store(()=>AsyncStorage.getItem(draftKey)).then(raw=>{
+      const old=readDraft(raw);
+      if(!live||!old)return;
+      setForm(form=>({...form,...old.form}));
+      setDrafts(old.drafts);setStyles(old.styles);setColors(old.colors);
+      setMessage('Brouillon retrouvé. Ajoute à nouveau la photo ou le fichier joint si besoin.');
+    }).catch(()=>{}).finally(()=>{if(live)setReady(true);});
+    const sub=AppState.addEventListener('change',state=>{if(state!=='active')flush.current();});
+    return ()=>{live=false;sub.remove();flush.current();};
+  },[]);
+  // Une écriture après une courte pause, ou aussitôt quand l’application passe en arrière-plan.
+  useEffect(()=>{
+    if(!ready)return;
+    const raw=packDraft({form,drafts,styles,colors});
+    const save=()=>{
+      clearTimeout(timer);flush.current=()=>{};
+      store(()=>raw?AsyncStorage.setItem(draftKey,raw):AsyncStorage.removeItem(draftKey))
+        .then(()=>setUnsaved(false),()=>setUnsaved(true));
+    };
+    const timer=setTimeout(save,500);
+    flush.current=save;
+    return ()=>clearTimeout(timer);
+  },[ready,form,drafts,styles,colors]);
+  function quit(){
+    flush.current=()=>{};
+    store(()=>AsyncStorage.removeItem(draftKey))
+      .catch(()=>Alert.alert('Brouillon non effacé','Rouvre la candidature puis quitte-la à nouveau pour l’effacer.'));
+    close();
+  }
   async function choosePortrait(){
     if(choosing.current||exporting.current)return;
     choosing.current=true;
@@ -93,9 +136,9 @@ export default function Documents({close,initialMode='cv',backRef}){
     if(active.current){finish(active.current,{cancel:true});return;}
     if(picking){pick(false);return;}
     if(editing){setEditing(false);return;}
-    if(!portrait&&!drafts.cv&&!drafts.lettre&&!Object.values(form).some(v=>typeof v==='string'?v.trim():!!v&&typeof v==='object')){close();return;}
-    Alert.alert('Quitter la candidature ?','Les champs et les deux brouillons seront effacés de cet écran. Les PDF déjà enregistrés resteront disponibles.',[
-      {text:'Rester',style:'cancel'},{text:'Quitter',style:'destructive',onPress:close}
+    if(!portrait&&!drafts.cv&&!drafts.lettre&&!Object.values(form).some(v=>typeof v==='string'?v.trim():!!v&&typeof v==='object')){quit();return;}
+    Alert.alert('Quitter la candidature ?','Les champs et les deux brouillons seront effacés de l’application. Les PDF déjà enregistrés resteront disponibles.',[
+      {text:'Rester',style:'cancel'},{text:'Quitter',style:'destructive',onPress:quit}
     ]);
   }
   function open(target,value){
@@ -211,6 +254,7 @@ export default function Documents({close,initialMode='cv',backRef}){
       </>}
     </View>;
   }
+  if(!ready)return <View style={{flex:1,justifyContent:'center',backgroundColor:paper}}><ActivityIndicator color={accent}/></View>;
   if(layout)return <View style={{flex:1,backgroundColor:paper,padding:12,gap:10}}>
     {button('Retour au texte',back)}
     {models()}
@@ -228,6 +272,7 @@ export default function Documents({close,initialMode='cv',backRef}){
       <Text style={{color:accent,fontWeight:'800',letterSpacing:2}}>TERANGA AI · EMPLOI</Text>
       <Text accessibilityRole="header" style={{fontWeight:'800',fontSize:28,color:ink}}>{cv?'Mon CV':'Lettre de motivation'}</Text>
       {!!message&&<Text accessibilityRole="alert" style={{color:error}}>{message}</Text>}
+      {unsaved&&<Text accessibilityRole="alert" style={{color:error}}>Ton brouillon n’a pas pu être gardé sur ce téléphone. Partage ton PDF avant de fermer l’application.</Text>}
       {picking?<MediaTools mode="file" close={()=>pick(false)} attach={fichier=>{setForm(old=>({...old,fichier}));pick(false);}}
         fileNotice="2 Mo maximum. Ton CV sera transmis à Claude uniquement si tu choisis la rédaction du CV avec IA."/>:job?<><ActivityIndicator color={accent}/><Text style={text}>Teranga prépare ton brouillon…</Text>
         {button('Annuler',()=>finish(job,{cancel:true}))}
@@ -263,7 +308,7 @@ export default function Documents({close,initialMode='cv',backRef}){
         {!!preview&&button(cv?'Reprendre mon CV':'Reprendre ma lettre',()=>open(mode),true)}
         {!cv&&!preview&&!!drafts.cv?.letter&&button('Ouvrir la lettre jointe au CV',openLetter)}
         {models()}
-        <Text style={help}>Le CV et la lettre partagent tes informations. Leurs modèles et corrections restent indépendants.</Text>
+        <Text style={help}>Le CV et la lettre partagent tes informations. Leurs modèles et corrections restent indépendants. Ton brouillon est gardé dans l’application, sans chiffrement par Teranga, jusqu’à ce que tu quittes la candidature.</Text>
         {field('nom','Prénom et nom',80)}
         {field('contact','Coordonnées (facultatif)',250,'Ville, téléphone, e-mail')}
         {field('poste','Poste visé',120,'Ex. conseiller de vente')}
