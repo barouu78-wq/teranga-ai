@@ -11,6 +11,7 @@ import math
 from pathlib import Path
 
 DOSSIER = Path(__file__).resolve().parents[1] / "static" / "images"
+DOSSIER_MOBILE = Path(__file__).resolve().parents[1] / "mobile" / "src"
 TAILLES_ICONES = (48, 192, 512)
 
 _GOLD = "#e8b04b"
@@ -101,11 +102,27 @@ def build_icon_png(size: int) -> bytes:
     return buf.getvalue()
 
 
+def build_mobile_icon_png(android: bool) -> bytes:
+    """Icône de 1024 px de l'appli mobile : opaque pour iPhone, premier plan transparent pour Android."""
+    from PIL import Image, ImageDraw
+
+    # Dessin en double taille puis réduction : bords lisses.
+    img = Image.new("RGBA" if android else "RGB", (2048, 2048), (11, 13, 16, 0) if android else _NIGHT)
+    # Android rogne l'icône : le logo tient dans le cercle central garanti (66 dp sur 108).
+    size = 2048 * (0.6 if android else 0.8)
+    _draw_logo(ImageDraw.Draw(img), (2048 - size) / 2, (2048 - size) / 2, size)
+    buf = io.BytesIO()
+    img.resize((1024, 1024), Image.Resampling.LANCZOS).save(buf, format="PNG", optimize=True)
+    return buf.getvalue()
+
+
 def main() -> None:
     DOSSIER.mkdir(exist_ok=True)
     (DOSSIER / "og.png").write_bytes(build_og_png())
     for size in TAILLES_ICONES:
         (DOSSIER / f"icon-{size}.png").write_bytes(build_icon_png(size))
+    (DOSSIER_MOBILE / "icone.png").write_bytes(build_mobile_icon_png(android=False))
+    (DOSSIER_MOBILE / "icone-android.png").write_bytes(build_mobile_icon_png(android=True))
 
 
 if __name__ == "__main__":

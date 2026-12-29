@@ -648,3 +648,24 @@ test('Les guides intégrés sont accessibles par recherche et sans balisage web'
   assert.ok(guides().length>=34);
   for(const {path} of guides())assert.ok(pages[path].sections.length);
 });
+
+test('L’application a une icône opaque de 1024 px, un premier plan Android et un écran de démarrage',()=>{
+  const fs=require('node:fs'),path=require('node:path');
+  const {expo}=require('../app.json');
+  const splash=expo.plugins.find(p=>p[0]==='expo-splash-screen')?.[1];
+  const png=file=>{
+    const bytes=fs.readFileSync(path.join(__dirname,'..',file));
+    return {size:[bytes.readUInt32BE(16),bytes.readUInt32BE(20)],alpha:bytes[25]===6};
+  };
+  assert.deepEqual(png(expo.icon),{size:[1024,1024],alpha:false});
+  assert.deepEqual(png(expo.android.adaptiveIcon.foregroundImage),{size:[1024,1024],alpha:true});
+  assert.deepEqual(png(splash.image),{size:[1024,1024],alpha:true});
+  // La copie de test doit embarquer chaque image citée par app.json.
+  const {preparePreview}=require('../essai.cjs');
+  const tmp=fs.mkdtempSync(path.join(require('node:os').tmpdir(),'teranga-icone-'));
+  try{
+    const lock={lockfileVersion:3,packages:{'':{dependencies:require('../package.json').dependencies}}};
+    const dir=preparePreview(tmp,lock);
+    for(const file of [expo.icon,expo.android.adaptiveIcon.foregroundImage,splash.image])assert.ok(fs.existsSync(path.join(dir,file)),file);
+  }finally{fs.rmSync(tmp,{recursive:true,force:true});}
+});

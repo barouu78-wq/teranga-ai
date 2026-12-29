@@ -8,9 +8,9 @@ const pkg=require('./package.json');
 const sources=[
   'App.jsx','DeviceTools.jsx','DirectoryScreen.jsx','Discussion.jsx','Documents.jsx',
   'Gallery.jsx','MediaTools.jsx','Online.jsx','PracticalScreen.jsx','Recovery.jsx','TripScreen.jsx',
-  'archive.js','calendar.js','chat.js','device.js','directory.js','documentModel.js','explorer.js',
+  'archive.js','brouillon.js','calendar.js','chat.js','device.js','directory.js','documentModel.js','explorer.js',
   'guide.js','media.js','navigation.js','palette.js','photoCache.js','practical.js','reading.js',
-  'theme.js','trip.js','services.json','catalogue.json','baie.png','baobab.png',
+  'theme.js','trip.js','services.json','catalogue.json','baie.png','baobab.png','icone.png','icone-android.png',
   'savane-mobile.webp','savane-mobile-nuit.webp'
 ];
 function verifyLock(lock){

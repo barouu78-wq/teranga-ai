@@ -68,3 +68,7 @@ name: Candidature hors ligne
 - tapOn: "CV"
 - tapOn: "Reprendre mon CV"
 - assertVisible: "Espacements réduits pour un parcours détaillé"
+# Effacer le brouillon gardé sur le téléphone, pour pouvoir relancer le scénario.
+- tapOn: "Retour"
+- tapOn: "Retour"
+- tapOn: "Quitter"

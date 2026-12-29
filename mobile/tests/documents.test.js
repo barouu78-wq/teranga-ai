@@ -259,3 +259,23 @@ test('Copie volontaire du résultat sans fichier, photo, offre ou contexte',()=>
   assert.equal(storedDraft({text:1}),null);
   assert.equal(storedDraft({text:'Test',style:'constructor'}).style,'teranga');
 });
+
+test('Le brouillon gardé exclut les fichiers et ne reprend que des valeurs connues',()=>{
+  const {packDraft,readDraft}=require('../src/brouillon');
+  const base={nom:'Awa',poste:'',guide:false,fichier:{nom:'cv.pdf',donnees:'SECRET'}};
+  const drafts={cv:{text:'Mon CV',original:'Mon CV',origin:'cv',context:'[]',letter:null},lettre:null};
+  const raw=packDraft({form:base,drafts,styles:{cv:'ocean',lettre:'teranga'},colors:{cv:'prune',lettre:''}});
+  assert.doesNotMatch(raw,/SECRET|cv\.pdf/);
+  const saved=readDraft(raw);
+  assert.equal(saved.form.nom,'Awa');
+  assert.equal(saved.drafts.cv.text,'Mon CV');
+  assert.deepEqual(saved.styles,{cv:'ocean',lettre:'teranga'});
+  assert.deepEqual(saved.colors,{cv:'prune',lettre:''});
+  assert.equal(packDraft({form:{nom:'  ',guide:true},drafts:{cv:null,lettre:null},styles:{},colors:{}}),null);
+  for(const bad of [null,'{','[]','null','{"form":3,"drafts":{"cv":"x"}}'])assert.equal(readDraft(bad),null);
+  const odd=readDraft(JSON.stringify({form:{nom:'Awa',poste:4,intrus:'x'},drafts:{cv:{text:5}},styles:{cv:'inconnu'},colors:{cv:'constructor'}}));
+  assert.deepEqual(odd.form,{nom:'Awa'});
+  assert.equal(odd.drafts.cv,null);
+  assert.deepEqual(odd.styles,{cv:'teranga',lettre:'teranga'});
+  assert.deepEqual(odd.colors,{cv:'',lettre:''});
+});

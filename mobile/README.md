@@ -32,6 +32,23 @@ Le script lance dans l’ordre les tests, le contrôle des versions, Expo Doctor
 
 Dans Services, tester le convertisseur hors connexion et les indications d’accès des 95 lieux renseignés. Les informations de transport restent indicatives. La météo appelle Open-Meteo pour la ville choisie et écarte les données de plus de deux heures. Vérifier la connexion, la coupure réseau et le changement de ville.
 
+### Une seule fois, pour recevoir le verrou npm
+
+Le dépôt contient maintenant le verrou et la configuration des icônes. Si le PC a déjà un fichier package-lock.json non suivi ou un app.json local lié à EAS, ne pas lancer de mise à jour aveugle.
+
+1. Fermer les candidatures après enregistrement des copies souhaitées et arrêter le serveur Expo de ce projet. Vérifier la branche mobile-expo et les modifications locales. Sauvegarder app.json et package-lock.json hors du dépôt, puis vérifier les copies octet pour octet.
+2. Télécharger origin/mobile-expo. Si le verrou est non suivi, le déplacer hors du dépôt. Mettre de côté la modification de app.json avec git stash push -- mobile/app.json depuis la racine. Conserver le stash.
+3. Avancer uniquement par git merge --ff-only origin/mobile-expo. Réintégrer les champs locaux dans le nouveau app.json, notamment expo.extra.eas.projectId et expo.owner si présent. Conserver les nouvelles icônes et le plugin de démarrage. Comparer avec la sauvegarde et vérifier eas.cmd project:info.
+4. Depuis mobile, exécuter npm.cmd ci puis npm.cmd test, npm.cmd run test:ecrans -- --runInBand et node installer.cjs --controle. Relancer le tunnel uniquement après succès. Si une étape échoue, arrêter et conserver les sauvegardes.
+
+## Outils de contrôle
+
+- `npm run lint` analyse le code avec ESLint et les règles d’Expo. Les erreurs bloquent, les avertissements sont à relire.
+- `npm test` vérifie la logique. `npm run test:ecrans` affiche de vrais écrans avec Jest et Testing Library, sans téléphone.
+- GitHub lance ces contrôles, l’audit npm, Expo Doctor et les deux exports à chaque envoi qui touche `mobile/` (`.github/workflows/mobile.yml`).
+- Après un changement du logo, `python scripts/images_site.py` redessine aussi `icone.png` et `icone-android.png`.
+- Un nouveau paquet s’ajoute avec `npx expo install`, et `package-lock.json` est envoyé avec `package.json`.
+
 ## Premier essai sur Windows
 
 Sur le PC équipé de Node.js LTS, npm, Git et @expo/ngrok, arrêter la démo précédente avec Ctrl+C. Dans PowerShell, exécuter chaque ligne séparément. Si une commande échoue, s’arrêter à cette ligne.
@@ -45,7 +62,7 @@ npm.cmd test
 npm.cmd run tunnel
 ```
 
-Si le dossier existe, ne pas l’écraser. Pour reprendre sur la même branche sans modification locale, ouvrir le dossier mobile puis utiliser git pull --ff-only. Relancer npm.cmd install après un changement de dépendances. Conserver et vérifier package-lock.json à la première installation réussie avant de le versionner. Utiliser ensuite npm ci pour les installations reproductibles.
+Si le dossier existe, ne pas l’écraser. Pour reprendre sur la même branche sans modification locale, ouvrir le dossier mobile puis utiliser git pull --ff-only. Relancer npm.cmd install après un changement de dépendances. Le fichier package-lock.json est versionné. Utiliser npm ci pour une installation identique.
 
 Sur iPhone, utiliser le même compte Expo que sur le PC et scanner le nouveau QR avec Appareil photo. Sur Android, ouvrir le lecteur QR dans Expo Go. Garder la fenêtre ouverte. Le tunnel utilise une URL publique temporaire. Ne pas partager le QR. Arrêter avec Ctrl+C après le test. Sur un réseau privé qui autorise la communication entre appareils, npm.cmd start évite le tunnel.
 
@@ -162,7 +179,7 @@ La commande de préparation ne transmet aucun fichier. Les exports restent locau
 ### Vérifier le CV et la lettre de motivation
 
 - Depuis l’accueil, ouvrir chaque outil. Sans connexion, préparer un CV avec une formation seule, corriger l’aperçu puis revenir au formulaire. Écrire une lettre avec son propre texte. Reprendre le CV et vérifier que les corrections sont intactes.
-- Les champs communs alimentent les prochaines préparations. Les aperçus existants restent indépendants. Quitter la candidature après confirmation efface les brouillons de l’écran. L’enregistrement volontaire conserve une copie du texte par type, son modèle et sa couleur dans AsyncStorage sans chiffrement applicatif. Les pièces jointes, le portrait et le formulaire sont exclus. Tester la reprise après redémarrage puis l’effacement de chaque copie. Les fichiers PDF partagés restent indépendants.
+- Les champs communs alimentent les prochaines préparations. Les aperçus existants restent indépendants. Les champs, les aperçus et les choix de modèle sont gardés sur le téléphone sans chiffrement par Teranga et retrouvés si l’application se ferme. La photo et le fichier joint ne sont pas gardés. Quitter la candidature après confirmation efface ces brouillons. L’enregistrement volontaire conserve une copie du texte par type, son modèle et sa couleur dans AsyncStorage sans chiffrement applicatif. Les pièces jointes, le portrait et le formulaire sont exclus. Tester la reprise après redémarrage puis l’effacement de chaque copie. Les fichiers PDF partagés restent indépendants.
 - Avec des données fictives, vérifier qu’une lettre fournie avec le CV s’ouvre sans deuxième demande. Modifier la lettre, revenir au CV puis rouvrir la lettre. Annuler une nouvelle rédaction et vérifier que les deux textes restent disponibles.
 - Sur chaque plateforme, contrôler le retour depuis le sélecteur, le clavier et la dernière ligne d’un PDF de plusieurs pages. Vérifier que les remarques de relecture restent hors du PDF. Un fichier joint au CV est réservé à sa rédaction avec IA.
 - Comparer les 17 modèles sur un exemple fictif puis sur un aperçu corrigé dans « Voir la mise en page ». Le rendu continu ne prédit pas la pagination. Vérifier le PDF partagé après un changement de modèle, puis contrôler que chaque document garde son propre style.
