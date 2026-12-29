@@ -215,3 +215,28 @@ test('Cinq styles distincts pour le CV et la lettre, sans modification du conten
     assert.equal(new Set(styles.map(html=>html.split('<body>')[1])).size,1);
   }
 });
+
+test('Portrait local réservé au CV et choix de couleur borné',()=>{
+  const text='Test\n\nVente';
+  const options={portrait:'/9j/AAAA',tone:'prune'};
+  for(const screen of [false,true]){
+    const html=documentHTML(text,'cv','atlas',screen,options);
+    assert.match(html,/data:image\/jpeg;base64,\/9j\/AAAA/);
+    assert.match(html,/#64365c/);
+    assert.doesNotMatch(documentHTML(text,'lettre','atlas',screen,options),/<img/);
+    assert.equal(documentHTML(text,'cv','atlas',screen,{portrait:'" onerror="x',tone:'</style>'}),documentHTML(text,'cv','atlas',screen));
+  }
+  assert.doesNotMatch(documentScript('cv',{...form,...options}),/9j\/AAAA/);
+  assert.notEqual(documentHTML(text,'cv','atlas'),documentHTML(text));
+});
+test('Les copies temporaires sont ciblées sans toucher aux originaux ni aux PDF récents',()=>{
+  const {pickerCopy,expiredExport}=require('../src/media');
+  const root='file:///cache/';
+  assert.ok(pickerCopy(root,root+'DocumentPicker/ab12-34.pdf'));
+  for(const path of ['../test.pdf','DocumentPicker/../test.pdf','DocumentPicker/a%2fb.pdf','Documents/ab12-34.pdf'])
+    assert.equal(pickerCopy(root,root+path),false);
+  const now=1800000000000;
+  assert.ok(expiredExport('CV-1799900000000.pdf',now));
+  for(const name of ['CV-1800000000000.pdf','Lettre-1799999999999.pdf','autre.pdf','../CV-1799900000000.pdf'])
+    assert.equal(expiredExport(name,now),false);
+});

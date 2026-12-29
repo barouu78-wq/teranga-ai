@@ -14,4 +14,13 @@ function photoURL(item){
 function dictation(audio,language){
   return transport({audio,language},true);
 }
-module.exports={piece,docx,limit,photoURL,dictation};
+function pickerCopy(root,uri){
+  if(!root?.startsWith('file:///')||typeof uri!=='string')return false;
+  const prefix=root.replace(/\/+$/,'')+'/DocumentPicker/';
+  return uri.startsWith(prefix)&&/^[a-f0-9-]+\.(pdf|docx)$/i.test(uri.slice(prefix.length));
+}
+function expiredExport(name,now=Date.now()){
+  const match=/^(?:CV|Lettre)-(\d{13})\.pdf$/.exec(name);
+  return !!match&&now-Number(match[1])>=86400000;
+}
+module.exports={pickerCopy,expiredExport,piece,docx,limit,photoURL,dictation};

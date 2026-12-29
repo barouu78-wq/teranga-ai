@@ -144,7 +144,13 @@ function documentResult(mode,form,data){
   };
 }
 
+const tones={prune:'#64365c',sapin:'#115347',indigo:'#283e78',brique:'#903e29',encre:'#20242a'};
 const templates={
+  atlas:{color:'#283e78',label:'Atlas',description:'En-tête encadré et titres espacés',css:`
+    header{border:1.5pt solid #283e78;padding:12pt;border-radius:6pt}
+    header::first-line,h2,.poste,.objet{color:#283e78}
+    h2{border:0;letter-spacing:1pt;padding:0}
+    .poste,.objet{border-left:3pt solid currentColor;padding-left:9pt}`},
   teranga:{color:'#0c3836',label:'Teranga',description:'Titres verts et filet doré',css:''},
   classique:{color:'#222222',label:'Classique',description:'Noir et blanc, en-tête centré',css:`
     body{font-family:Georgia,"Times New Roman",serif;font-size:12pt;color:#111}
@@ -169,7 +175,10 @@ const templates={
     p{margin-bottom:6pt}.objet{margin:12pt 0}`}
 };
 
-function documentHTML(text,mode='cv',template='teranga',screen=false){
+function documentHTML(text,mode='cv',template='teranga',screen=false,{tone,portrait}={}){
+  const color=Object.hasOwn(tones,tone)?tones[tone]:null;
+  const hasPhoto=mode==='cv'&&typeof portrait==='string'&&portrait.length<=500000&&/^\/9j\/[A-Za-z0-9+/]+={0,2}$/.test(portrait);
+  const photo=hasPhoto?'<img alt="" width="90" height="90" src="data:image/jpeg;base64,'+portrait+'">':'';
   const style=Object.hasOwn(templates,template)?templates[template]:templates.teranga;
   const escaped=text.replace(/&/g,'&amp;').replace(/</g,'&lt;').replace(/>/g,'&gt;').replace(/\r\n?/g,'\n');
   const blocks=escaped.split(/(\n{2,})/);
@@ -188,7 +197,7 @@ function documentHTML(text,mode='cv',template='teranga',screen=false){
     return '<p>'+block+'</p>';
   }).join('');
   return `<!doctype html><html lang="fr"><head><meta charset="utf-8">
-    <meta http-equiv="Content-Security-Policy" content="default-src 'none'; style-src 'unsafe-inline'">
+    <meta http-equiv="Content-Security-Policy" content="default-src 'none'; img-src data:; style-src 'unsafe-inline'">
     ${screen?'<meta name="viewport" content="width=794">':''}
     <style>@page{size:A4;margin:18mm}
     *{box-sizing:border-box}
@@ -201,7 +210,9 @@ function documentHTML(text,mode='cv',template='teranga',screen=false){
     .signature{break-before:avoid;font-weight:bold}
     p{margin:0 0 10pt;orphans:3;widows:3}
     ${style.css}
+    ${color?'header,header::first-line,h2,.poste,.objet{color:'+color+';border-color:'+color+'}':''}
+    ${hasPhoto?'img{float:right;object-fit:cover;border-radius:50%;margin:0 0 6pt 12pt}header{min-height:76pt;break-inside:avoid}':''}
     ${screen?'html{background:#e2e4e6}body{background:white;margin:10px;padding:55px;min-height:1100px}':''}
-    </style></head><body>${body}</body></html>`;
+    </style></head><body>${photo}${body}</body></html>`;
 }
-module.exports={fileOnly,saveDraft,applicationContext,templates,documentScript,draft,documentHTML,documentResult,documentError,validateForm};
+module.exports={tones,fileOnly,saveDraft,applicationContext,templates,documentScript,draft,documentHTML,documentResult,documentError,validateForm};

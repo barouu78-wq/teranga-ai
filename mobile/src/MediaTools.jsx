@@ -4,11 +4,26 @@ import {useAudioRecorder,RecordingPresets,requestRecordingPermissionsAsync,setAu
 import * as Documents from 'expo-document-picker';
 import * as Picker from 'expo-image-picker';
 import {ImageManipulator,SaveFormat} from 'expo-image-manipulator';
-import {File} from 'expo-file-system';
+import {File,Paths} from 'expo-file-system';
 import * as Speech from 'expo-speech';
-const {piece,docx,limit}=require('./media');
+const {pickerCopy,piece,docx,limit}=require('./media');
 const {themed}=require('./theme');
 const useTheme=themed(()=>({}));
+
+export async function pickPortrait(){
+  const result=await Picker.launchImageLibraryAsync({mediaTypes:['images'],allowsEditing:true,aspect:[1,1]});
+  if(result.canceled)return;
+  const {uri,width,height}=result.assets[0];
+  const size=Math.min(width,height);
+  const image=await ImageManipulator.manipulate(uri)
+    .crop({originX:Math.floor((width-size)/2),originY:Math.floor((height-size)/2),width:size,height:size})
+    .resize({width:320,height:320}).renderAsync();
+  const copy=await image.saveAsync({format:SaveFormat.JPEG,compress:0.82,base64:true});
+  try{
+    if(!copy.base64||copy.base64.length>500000)throw Error('photo');
+    return copy.base64;
+  }finally{if(copy.uri!==uri)removeCache(copy.uri);}
+}
 
 async function pick(photo){
   if(photo){
@@ -26,8 +41,10 @@ async function pick(photo){
   if(result.canceled)return;
   const {uri,name,mimeType}=result.assets[0];
   const file=new File(uri);
-  if(!file.size||file.size>limit)throw Error('size');
-  return piece(name,mimeType||(/\.pdf$/i.test(name)?'application/pdf':/\.docx$/i.test(name)?docx:''),await file.base64());
+  try{
+    if(!file.size||file.size>limit)throw Error('size');
+    return piece(name,mimeType||(/\.pdf$/i.test(name)?'application/pdf':/\.docx$/i.test(name)?docx:''),await file.base64());
+  }finally{if(pickerCopy(Paths.cache.uri,file.uri))removeCache(file.uri);}
 }
 function removeCache(uri){
   try{if(uri)new File(uri).delete();}catch{}

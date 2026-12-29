@@ -1,15 +1,37 @@
 import React,{useEffect,useImperativeHandle,useRef,useState} from 'react';
-import {ActivityIndicator,Alert,Keyboard,Pressable,ScrollView,Text,TextInput,View} from 'react-native';
-import MediaTools from './MediaTools';
+import {ActivityIndicator,Alert,Image,Keyboard,Pressable,ScrollView,Text,TextInput,View} from 'react-native';
+import MediaTools,{pickPortrait} from './MediaTools';
 import {WebView} from 'react-native-webview';
 import * as Print from 'expo-print';
 import * as Sharing from 'expo-sharing';
 const {session,decode}=require('./chat');
-const {fileOnly,saveDraft,applicationContext,templates,documentScript,draft,documentHTML,documentResult,documentError,validateForm}=require('./documentModel');
+import {File,Paths,Directory} from 'expo-file-system';
+const {expiredExport}=require('./media');
+const {tones,fileOnly,saveDraft,applicationContext,templates,documentScript,draft,documentHTML,documentResult,documentError,validateForm}=require('./documentModel');
 const {themed}=require('./theme');
 const source={uri:session};
 const useTheme=themed(()=>({}));
 
+// Seuls les PDF de partage de Teranga sont placés ici.
+function cleanExports(){
+  try{
+    const dir=new Directory(Paths.cache,'TerangaPartage');
+    if(dir.exists)for(const entry of dir.list()){
+      if(entry instanceof File&&expiredExport(entry.name)){
+        try{entry.delete();}catch{}
+      }
+    }
+  }catch{}
+}
+async function sharingURI(uri,cv){
+  const dir=new Directory(Paths.cache,'TerangaPartage');
+  const target=new File(dir,(cv?'CV-':'Lettre-')+Date.now()+'.pdf');
+  try{
+    dir.create({idempotent:true,intermediates:true});
+    await new File(uri).move(target);
+    return target.uri;
+  }catch{return uri;}
+}
 export default function Documents({close,initialMode='cv',backRef}){
   const {ink,paper,accent,muted,card,primary,onPrimary,line,error}=useTheme();
   const [mode,setMode]=useState(initialMode);
@@ -28,6 +50,22 @@ export default function Documents({close,initialMode='cv',backRef}){
   const [styles,setStyles]=useState({cv:'teranga',lettre:'teranga'});
   const [layout,setLayout]=useState(false);
   const template=styles[mode];
+  const [colors,setColors]=useState({cv:'',lettre:''});
+  const [portrait,setPortrait]=useState(null);
+  const choosing=useRef(false);
+  const tone=colors[mode];
+  const options={tone,portrait:cv?portrait:null};
+  useEffect(()=>{cleanExports();},[]);
+  async function choosePortrait(){
+    if(choosing.current||exporting.current)return;
+    choosing.current=true;
+    Keyboard.dismiss();
+    try{
+      const data=await pickPortrait();
+      if(data)setPortrait(data);
+    }catch{Alert.alert('Photo indisponible','Choisis une autre image ou continue sans photo.');}
+    finally{choosing.current=false;}
+  }
   useEffect(()=>()=>{clearTimeout(active.current?.timer);active.current=null;},[]);
   useImperativeHandle(backRef,()=>back);
   const text={color:ink,fontSize:16,lineHeight:24};
@@ -55,7 +93,7 @@ export default function Documents({close,initialMode='cv',backRef}){
     if(active.current){finish(active.current,{cancel:true});return;}
     if(picking){pick(false);return;}
     if(editing){setEditing(false);return;}
-    if(!drafts.cv&&!drafts.lettre&&!Object.values(form).some(v=>typeof v==='string'?v.trim():!!v&&typeof v==='object')){close();return;}
+    if(!portrait&&!drafts.cv&&!drafts.lettre&&!Object.values(form).some(v=>typeof v==='string'?v.trim():!!v&&typeof v==='object')){close();return;}
     Alert.alert('Quitter la candidature ?','Les champs et les deux brouillons seront effacés de cet écran. Les PDF déjà enregistrés resteront disponibles.',[
       {text:'Rester',style:'cancel'},{text:'Quitter',style:'destructive',onPress:close}
     ]);
@@ -116,10 +154,10 @@ export default function Documents({close,initialMode='cv',backRef}){
     if(!preview.text.trim()){setMessage('Ton document est vide.');return;}
     exporting.current=true;setPrinting(true);
     try{
-      const html=documentHTML(preview.text,mode,template);
+      const html=documentHTML(preview.text,mode,template,false,options);
       if(!await Sharing.isAvailableAsync()){await Print.printAsync({html});return;}
       const {uri}=await Print.printToFileAsync({html,width:595,height:842});
-      await Sharing.shareAsync(uri,{mimeType:'application/pdf',UTI:'com.adobe.pdf'});
+      await Sharing.shareAsync(await sharingURI(uri,cv),{mimeType:'application/pdf',UTI:'com.adobe.pdf'});
     }catch{setMessage('Export interrompu. Ton texte reste disponible ici.');}
     finally{exporting.current=false;setPrinting(false);}
   }
@@ -127,7 +165,8 @@ export default function Documents({close,initialMode='cv',backRef}){
     return <View style={{gap:8}}>
       <Text style={{color:accent,fontWeight:'800'}}>Modèle du PDF</Text>
       <ScrollView horizontal keyboardShouldPersistTaps="handled" style={{flexGrow:0}} contentContainerStyle={{gap:8}}>
-        {Object.entries(templates).map(([key,{color,label,description}])=>{
+        {Object.entries(templates).map(([key,{color:base,label,description}])=>{
+          const color=tones[tone]||base;
           const selected=key===template;
           return <Pressable key={key} accessibilityRole="radio" accessibilityState={{checked:selected}}
             accessibilityLabel={label+' · '+description} disabled={printing}
@@ -137,7 +176,7 @@ export default function Documents({close,initialMode='cv',backRef}){
             {!layout&&<View accessible={false} style={{width:50,height:62,backgroundColor:'white',padding:6,gap:3,borderRadius:3}}>
               {key==='ocean'&&<View style={{height:3,backgroundColor:color}}/>}
               <View style={{width:24,height:5,backgroundColor:color,alignSelf:key==='classique'?'center':'flex-start'}}/>
-              <View style={{height:1,backgroundColor:key==='teranga'?'#ba8429':color}}/>
+              <View style={{height:1,backgroundColor:key==='teranga'&&!tone?'#ba8429':color}}/>
               {[0,1].map(n=><View key={n} style={{gap:key==='compact'?1:2,borderLeftWidth:key==='argile'?2:0,borderColor:color,paddingLeft:key==='argile'?3:0}}>
                 <View style={{width:17,height:3,backgroundColor:color}}/>
                 <View style={{height:2,backgroundColor:'#92999d'}}/>
@@ -149,13 +188,33 @@ export default function Documents({close,initialMode='cv',backRef}){
           </Pressable>;
         })}
       </ScrollView>
-      <Text style={help}>{templates[template].description}</Text>
+      {!layout&&<>
+        <Text style={help}>{tone?'Couleur des titres · '+tone:templates[template].description}</Text>
+        <ScrollView horizontal keyboardShouldPersistTaps="handled" contentContainerStyle={{gap:6}}>
+          {['',...Object.keys(tones)].map(id=><Pressable key={id||'auto'} disabled={printing}
+            accessibilityRole="radio" accessibilityLabel={id?'Titres · '+id:'Couleur du modèle'}
+            accessibilityState={{checked:tone===id}} onPress={()=>setColors(old=>({...old,[mode]:id}))}
+            style={{minWidth:46,minHeight:46,alignItems:'center',justifyContent:'center',paddingHorizontal:6,
+              borderWidth:2,borderRadius:24,borderColor:tone===id?accent:line,backgroundColor:card}}>
+            {id?<View style={{width:28,height:28,borderRadius:14,backgroundColor:tones[id],alignItems:'center',justifyContent:'center'}}>
+              <Text style={{color:'white'}}>{id===tone?'✓':''}</Text></View>:<Text style={help}>Auto</Text>}
+          </Pressable>)}
+        </ScrollView>
+        {cv&&<>
+          <View style={{flexDirection:'row',flexWrap:'wrap',alignItems:'center',gap:6}}>
+            {!!portrait&&<Image accessibilityLabel="Portrait du CV" source={{uri:'data:image/jpeg;base64,'+portrait}} style={{width:50,height:50,borderRadius:25}}/>}
+            {button(portrait?'Changer la photo':'Ajouter une photo au CV',choosePortrait)}
+            {!!portrait&&button('Retirer la photo',()=>setPortrait(null))}
+          </View>
+          <Text style={help}>Photo facultative, réservée au CV. Elle ne sera pas envoyée à l’IA.</Text>
+        </>}
+      </>}
     </View>;
   }
   if(layout)return <View style={{flex:1,backgroundColor:paper,padding:12,gap:10}}>
     {button('Retour au texte',back)}
     {models()}
-    <WebView key={template} style={{flex:1}} source={{html:documentHTML(preview.text,mode,template,true)}}
+    <WebView key={template} style={{flex:1}} source={{html:documentHTML(preview.text,mode,template,true,options)}}
       javaScriptEnabled={false} domStorageEnabled={false} allowFileAccess={false} incognito
       originWhitelist={['*']} onShouldStartLoadWithRequest={r=>r.url==='about:blank'||r.url.startsWith('data:text/html')}
       dataDetectorTypes="none" onOpenWindow={()=>{}}/>
@@ -208,7 +267,7 @@ export default function Documents({close,initialMode='cv',backRef}){
         {field('nom','Prénom et nom',80)}
         {field('contact','Coordonnées (facultatif)',250,'Ville, téléphone, e-mail')}
         {field('poste','Poste visé',120,'Ex. conseiller de vente')}
-        {!cv&&field('entreprise','Entreprise (facultatif)',120)}
+        {!cv&&field('entreprise','Entreprise ou destinataire (facultatif)',120,'Ex. Service recrutement, Société Exemple')}
         {field('offre','Offre d’emploi (facultatif)',6000,cv?'Avec une annonce, l’IA peut aussi préparer ta lettre.':'Laisse vide pour une candidature spontanée.',true)}
         {cv?<>
           {form.fichier?<View style={{gap:8,padding:12,borderRadius:14,backgroundColor:card}}>
