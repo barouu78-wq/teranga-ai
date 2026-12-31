@@ -7,7 +7,7 @@ import time
 
 logger = logging.getLogger(__name__)
 
-from .images import should_fetch_images
+from .images import PHOTO_WORDS as _PHOTO_WORDS, should_fetch_images
 from .intelligence import detect_location
 from .language_quality import language_instruction
 from .model_params import openai_model
@@ -243,7 +243,7 @@ def _format_memory(memory) -> str:
 _REGION_NAMES = {name.casefold(): name for name in ("Dakar","Diourbel","Fatick","Kaffrine","Kaolack","Kédougou","Kolda","Louga","Matam","Saint-Louis","Sédhiou","Tambacounda","Thiès","Ziguinchor")}
 
 
-_PHOTO_WORDS = re.compile(r"\b(?:photos?|images?|nataal)\b", re.I)
+
 _SHORT_YES = re.compile(
     r"^(?:oui|ouais|yes|yep|ok|okay|d'?accord|waaw|waw|encore|volontiers|vas[- ]y|go|"
     r"bien s[uû]r|avec plaisir|please|sure|plus)(?:[\s,]+(?:oui|merci|stp|s'il te pla[iî]t|please|encore|vas[- ]y))*[\s!.]*$",
@@ -255,7 +255,7 @@ _SHORT_YES = re.compile(
 _MORE_PHOTOS = re.compile(r"\b(?:plus\s+d(?:e|['’])|autres?|encore|more|other|another)\b", re.I)
 # Mots d'une suite qui ne nomme aucun sujet (« Montre-moi d'autres photos, stp »).
 _MORE_PHOTOS_FILLER = re.compile(
-    r"\b(?:photos?|images?|nataal|plus|de|des|d|autres?|encore|une?|quelques|more|other|another|some|montre|moi|"
+    r"\b(?:plus|de|des|d|autres?|encore|une?|quelques|more|other|another|some|montre|moi|"
     r"envoie|donne|fais|voir|je|veux|voudrais|show|send|give|me|please|stp|svp|merci|s|il|te|pla[iî]t)\b",
     re.I,
 )
@@ -309,7 +309,7 @@ def _gallery_follow_up(text: str, turns: list[dict]) -> tuple[str, int] | None:
     if index is None:
         return None
     previous = str(turns[index].get("content", "")).strip()
-    own_subject = bool(re.sub(r"[\W_\d]+", "", _MORE_PHOTOS_FILLER.sub(" ", text)))
+    own_subject = bool(re.sub(r"[\W_\d]+", "", _MORE_PHOTOS_FILLER.sub(" ", _PHOTO_WORDS.sub(" ", text))))
     earlier = _photo_gallery(previous, turns[: index + 1])
     if earlier is None:
         # Après une réponse du modèle : la suite porte sur sa question. Une galerie n'y a été montrée que si la
@@ -337,7 +337,7 @@ def _same_photo_subject(text: str, query: str) -> bool:
 
 def _photo_subject_words(text: str) -> set[str]:
     """« Encore des photos de la plage » → {"plage"} : mots du sujet, sans accents ni pluriel."""
-    words = _MORE_PHOTOS_FILLER.sub(" ", fold_text(text)).split()
+    words = _MORE_PHOTOS_FILLER.sub(" ", _PHOTO_WORDS.sub(" ", fold_text(text))).split()
     return {word.rstrip("s") for word in words if len(word) > 2 and word.isalpha()}
 
 
