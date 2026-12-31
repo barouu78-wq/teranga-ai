@@ -124,3 +124,11 @@ def test_yes_after_offer_in_a_normal_answer_shows_the_place(photo_client):
     ]
     text, images = ask("oui", history=history)
     assert images and text == "Voici quelques photos pour « Saly »."
+
+
+@pytest.mark.parametrize("place", ["Dakar", "Saly"])
+def test_montre_moi_sans_mot_photo(photo_client, place):
+    state, ask = photo_client
+    text, images = ask(f"Montre-moi {place}")
+    assert images and place in text
+    assert all(place in query for query in state["queries"])
