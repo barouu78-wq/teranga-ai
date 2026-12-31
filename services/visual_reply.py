@@ -56,7 +56,7 @@ class VisualReply:
     def feed(self, delta):
         if not self.active:
             return delta
-        if not delta:
+        if not delta or (not self.pending and not delta.strip()):
             return delta
         self.pending += delta
         part = self.pending.lstrip()
