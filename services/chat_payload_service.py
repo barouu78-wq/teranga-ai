@@ -7,6 +7,7 @@ import time
 
 logger = logging.getLogger(__name__)
 
+from .visual_reply import direct_place
 from .images import PHOTO_WORDS as _PHOTO_WORDS, should_fetch_images
 from .intelligence import detect_location
 from .language_quality import language_instruction
@@ -295,6 +296,9 @@ def _photo_gallery(message: str, history) -> tuple[str, int] | None:
     if _PHOTO_WORDS.search(text):
         follow_up = _gallery_follow_up(text, turns) if _MORE_PHOTOS.search(text) else None
         return follow_up or (text, 0)
+    place = direct_place(text)
+    if place:
+        return place, 0
     subject = _yes_to_photo_offer(text, turns)
     return (subject, 0) if subject else None
 
