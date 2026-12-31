@@ -1332,11 +1332,20 @@ body[data-theme="dark"] [data-escale]{--paysage:var(--nuit)}
     #tabbar button.on::after{top:auto;bottom:0;background:#e69c56}
   }
   /* Conversation reprend le panorama de la maquette. Les escales suivent la saisie. */
-  body:not([data-fete]) .savane{display:block;order:-1;position:relative;margin:0 calc(0px - var(--bord));
+  body:not([data-fete="joj"]) .savane{display:block;order:-1;position:relative;margin:0 calc(0px - var(--bord));
     height:clamp(154px,20vw,206px);background:center bottom/cover no-repeat var(--illustration);
     --illustration:url(/static/savane.webp);border-radius:18px 18px 0 0}
   body[data-theme="dark"] .savane{--illustration:url(/static/savane-nuit.webp)}
   .savane::after{content:"";position:absolute;inset:auto 0 0;height:3px;background:linear-gradient(to right,#15814f 33.333%,#ffca4f 33.333% 66.667%,#db5142 66.667%)}
+  /* Les fêtes gardent la savane. Les JOJ ont déjà leur propre scène. */
+  body[data-fete]:not([data-fete="joj"]) #hero{padding-top:0}
+  body[data-fete]:not([data-fete="joj"]) .hero-scene{display:none}
+  body[data-fete]:not([data-fete="joj"]) .savane{margin:0}
+  body[data-fete]:not([data-fete="joj"]) .hero-signature{
+    position:absolute;inset:0 0 auto;margin:0;padding:0 10px;height:20px;min-height:0;
+    border-radius:inherit;pointer-events:none}
+  body[data-fete]:not([data-fete="joj"]) .fete-banner{
+    position:absolute;top:30px;left:10px;max-width:calc(100% - 20px);margin:0}
   body:not([data-fete]) #bonjour{display:block;order:1;text-align:center;padding:6px 0 3px}
   body:not([data-fete]) #heroGreet{margin:0;color:var(--ink);font:700 clamp(32px,5.1vw,48px)/1.1 var(--font-display);letter-spacing:-.05em}
   body:not([data-fete]) #heroGreet::after{content:"\a0!";color:var(--link)}
@@ -1360,7 +1369,7 @@ body[data-theme="dark"] [data-escale]{--paysage:var(--nuit)}
   #idees button:hover,.hero .plus-idees:hover{border-color:var(--link);color:var(--link)}
   #idees button:focus-visible,.plus-idees:focus-visible{outline:2px solid var(--link);outline-offset:2px}
   @media(max-width:720px){
-    body:not([data-fete]) .savane{--illustration:url(/static/savane-mobile.webp);height:clamp(130px,42vw,195px);border-radius:0}
+    body:not([data-fete="joj"]) .savane{--illustration:url(/static/savane-mobile.webp);height:clamp(130px,42vw,195px);border-radius:0}
     body[data-theme="dark"] .savane{--illustration:url(/static/savane-mobile-nuit.webp)}
     body:not([data-fete]) #idees{display:grid;grid-template-columns:1fr;gap:0}
     #idees button{background:transparent;border:none;border-radius:0;padding:0 8px;gap:12px}
