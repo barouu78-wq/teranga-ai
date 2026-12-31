@@ -137,7 +137,7 @@ def fetch_commons_images(title, limit=4, image_validator=None, display_url_build
             return re.sub(r"<[^>]+>", "", value.get("value", "")).strip() if isinstance(value, dict) else ""
 
         description = meta_text("ImageDescription")
-        page_title = page.get("title", query)
+        page_title = page.get("title") or ""
         if not _photo_matches_query(query, page_title, description) or not relevant_image_evidence(query, page_title, description):
             continue
 
@@ -486,13 +486,17 @@ def safe_image_fetch(src: object, max_bytes: int, timeout: float = 5.0, opener=N
         return content_type, data
 
 
+PHOTO_WORDS = re.compile(r"\b(?:photos?|images?|pictures?|photographs?|pics|nataal|nataalu|nataali)\b", re.I)
+
+
 def should_fetch_images(message: object) -> bool:
     lowered = _normalize(message)
+    if PHOTO_WORDS.search(lowered):
+        return True
     explicit = (
-        "photo", "photos", "image", "images", "visuel", "visuels",
+        "visuel", "visuels",
         "montre moi", "montre-moi", "affiche", "fais voir",
         "a quoi ressemble", "a quoi ca ressemble", "voir le lieu",
         "voir la ville", "montre la ville", "show me", "show",
-        "picture", "pictures", "nataal",
     )
     return any(_contains_text_term(lowered, term) for term in explicit)
