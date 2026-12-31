@@ -35,6 +35,7 @@ def test_sujet_libre_et_flux_decoupe():
 
 def test_texte_ordinaire_transmis_sans_attendre():
     visual = _visual("Comment aller à Saly ?")
+    assert not visual.feed("\n").strip()
     assert visual.feed("Prends") == "Prends"
     assert visual.feed(" le bus") == " le bus"
     visual = _visual("Lien")
