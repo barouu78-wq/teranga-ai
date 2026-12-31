@@ -469,7 +469,8 @@ function applyTheme(){
 }
 function applyFete(){
   const name=window.terangaTheme?window.terangaTheme.fete():'';
-  const text=name&&((FETE_TEXT[lang]||FETE_TEXT.fr)[name]);
+  // Au Nouvel An, conserver l’accueil habituel (savane, saisie et raccourcis).
+  const text=name&&name!=='nouvel-an'&&((FETE_TEXT[lang]||FETE_TEXT.fr)[name]);
   const banner=$('feteBanner');
   // Carte JOJ introuvable (page ancienne en cache) : aucune fête plutôt qu'une carte vide.
   if(text&&(name!=='joj'||renderJojCard())){
