@@ -135,3 +135,8 @@ d'origine, sans aucune donnée personnelle. Ces chiffres servent à négocier av
 
 Sans `STATS_TOKEN`, la page n'existe pas (erreur 404). Avec Redis, les chiffres sont gardés
 environ un an ; sans Redis, ils repartent à zéro à chaque redéploiement.
+
+Le Redis gratuit ne garde rien après un arrêt. Pour ne perdre aucune demande ni aucun avis, règle dans Render
+`SMTP_HOST`, `SMTP_USER` (l'adresse qui envoie) et `SMTP_PASSWORD` : une copie arrive alors à `CONTACT_EMAIL`.
+Pour une adresse OVH, le serveur est indiqué dans l'espace client (e-mails → serveur sortant, port 465). Supprime ces
+e-mails au bout d'un an, comme l'annonce la page de confidentialité.

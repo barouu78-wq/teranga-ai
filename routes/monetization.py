@@ -13,7 +13,7 @@ from flask import Response, abort, jsonify, redirect, request
 
 from services.click_stats import ClickStats
 from services.coverage_log import looks_like_bot
-from services.partner_requests import KINDS, PartnerRequests
+from services.partner_requests import KINDS, PartnerRequests, not_saved_message
 
 from services.monetization import affiliate_config, affiliate_target, clean_query
 from services.site_layout import HEAD_ASSETS, asset_url, site_footer, site_header, social_meta
@@ -381,7 +381,8 @@ def register_monetization_routes(app, redis_client=None, rate_guard=None, known_
         if not entry["name"] or not entry["city"] or len(re.sub(r"\D", "", entry["contact"])) < 8 and "@" not in entry["contact"]:
             return jsonify({"error": "Indiquez le nom, la ville et un téléphone ou un e-mail valide."}), 400
         entry["kind_label"] = KINDS[entry["kind"]]
-        partner_requests.add(entry)
+        if not partner_requests.add(entry):
+            return jsonify({"error": not_saved_message()}), 503
         # Pas de coordonnées dans les journaux : seulement de quoi savoir qu'une demande est arrivée.
         app.logger.warning("partner-request kind=%s city=%r", entry["kind"], entry["city"])
         return jsonify({"ok": True})
