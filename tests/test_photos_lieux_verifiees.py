@@ -119,6 +119,26 @@ def test_the_chat_uses_the_same_choices():
     assert [i["page_url"].rsplit(":", 1)[1] for i in images] == ["Dakar_cathedrale.jpg"]
 
 
+def test_a_precise_subject_keeps_the_search_but_not_the_wrong_files_or_unverified_places():
+    images, calls = chat("photos des pirogues de Soumbédioune", ["Pirogues de Soumbédioune.jpg"])
+    assert calls and "pirogue" in calls[0] and [i["url"] for i in images] == [photo("Pirogues de Soumbédioune.jpg")["url"]]
+    place_id, wrong = next((key, names[0]) for key, names in DATA["exclues"].items() if key not in DATA["choisies"])
+    assert chat(f"photos de la plage de {PLACES[place_id]['name']}", [wrong])[0] is None
+    neutral = PLACES[DATA["illustration"][0]]["name"]
+    assert chat(f"photos de la plage de {neutral}", ["Autre lieu.jpg"]) == (None, [])
+
+
+def test_the_google_images_pilot_is_not_asked_for_a_place_already_decided(monkeypatch):
+    asked = []
+    monkeypatch.setattr(image_topics.serper_images, "enabled", lambda: True)
+    monkeypatch.setattr(image_topics.serper_images, "search", lambda title: asked.append(title) or [])
+    for place_id in (next(iter(DATA["choisies"])), DATA["illustration"][0]):
+        chat(f"photos de {PLACES[place_id]['name']}", ["Autre lieu.jpg"])
+    assert asked == []
+    chat("photos de Bakel", ["Fort de Bakel.jpg"])
+    assert len(asked) == 1
+
+
 def test_the_place_page_credits_each_photo_and_keeps_the_illustration_out_of_the_header():
     from services.places import render_place_page
 

@@ -19,6 +19,7 @@ from services.shared_answers import sign_answer
 from services.trip_planner import HEARTBEAT, events_with_heartbeat
 from services.truncation import cut_notice, is_cut_by_length, mark_incomplete, with_cut_notice
 from services.web_policy import research_query
+from services.visual_reply import VISUAL_RULE, VisualReply
 
 # Silence maximal du flux du chat avant un signe de vie (le navigateur abandonne à 40 s : static/home.js).
 CHAT_HEARTBEAT_SECONDS = 10.0
@@ -279,6 +280,11 @@ def register_chat_route(app, deps):
         trace.web = bool(payload.get("use_web"))  # outil de recherche web du fournisseur (inclus dans fournisseur_ms)
 
 
+        if not cached and not has_file and not payload.get("external_sources") and not payload.get("planner"):
+            payload["visual_enabled"] = True
+            payload["instructions"] = (payload.get("instructions") or "") + "\n\n" + VISUAL_RULE
+        visual = VisualReply(payload, logger)
+
         def merged_sources(sources):
             """Ajoute les sources externes sans dupliquer les URL."""
             merged = list(sources or [])
@@ -336,9 +342,10 @@ def register_chat_route(app, deps):
                     with trace.stage("fournisseur"):
                         reply, sources, image, maps = complete_reply(payload)
                     trace.model = payload.get(PAYLOAD_KEY)
+                    reply, image = visual.resolve(reply, image)
                     sources = merged_sources(sources)
                     # Une réponse coupée (limite de longueur) ne doit pas être resservie à tout le monde.
-                    if reply and answer_cache is not None and not payload.get("reply_incomplete"):
+                    if reply and answer_cache is not None and not payload.get("visual_requested") and not payload.get("reply_incomplete"):
                         answer_cache.set(key, reply=reply, sources=sources, image=image, maps=maps)
                     if reply and payload.get("reply_cut"):
                         # Arrêtée par la limite de longueur : le dire (après la mise en cache, qui l'a écartée).
@@ -426,7 +433,11 @@ def register_chat_route(app, deps):
                             sources = extract_sources(resp, event) or sources
                             # Une réponse peut arriver tout entière à la fin, même à la limite de longueur.
                             if not yielded:
-                                delta = clean_answer(getattr(resp, "output_text", "") or "")
+                                full = clean_answer(getattr(resp, "output_text", "") or "")
+                                if full:
+                                    visual.pending = ""
+                                delta = full
+                    delta = visual.feed(delta)
                     # Les espaces entre deux mots comptent, un flux de blancs ne constitue pas une réponse.
                     if delta and (yielded or delta.strip()):
                         if not first_output_logged:
@@ -437,7 +448,11 @@ def register_chat_route(app, deps):
                         first_word()
                         yield json.dumps({"d": delta}, ensure_ascii=False) + "\n"
                 if not yielded:
-                    if filtered or payload.get("chat_openai_relay") or (payload.get("fichier") or {}).get("bloc"):
+                    if visual.pending.strip() and not filtered:
+                        if enrichments is not None:
+                            enrichments.cancel()
+                        reply, sources, image, maps = visual.pending, [], None, None
+                    elif filtered or payload.get("chat_openai_relay") or (payload.get("fichier") or {}).get("bloc"):
                         # Ne pas relancer un refus, refaire le relais ou renvoyer la même pièce.
                         if enrichments is not None:
                             enrichments.cancel()
@@ -451,6 +466,7 @@ def register_chat_route(app, deps):
                         mark_incomplete(payload, response)
                     else:
                         reply, sources, image, maps = complete_reply(payload)
+                    reply, image = visual.resolve(reply, image)
                     completed = bool(reply) and not payload.get("reply_incomplete")
                     cut = bool(reply) and bool(payload.get("reply_cut"))
                     # Jamais de bulle vide : la base de connaissances, sinon un message clair.
@@ -479,7 +495,7 @@ def register_chat_route(app, deps):
                 for extra_event in finishing_events(final_reply, sources, image, maps):
                     yield json.dumps(extra_event, ensure_ascii=False) + "\n"
                 # Une réponse coupée (limite de longueur) ou de secours ne doit pas être resservie 12 h à tout le monde.
-                if answer_cache is not None and key and completed:
+                if answer_cache is not None and key and completed and not payload.get("visual_requested"):
                     answer_cache.set(key, reply=final_reply, sources=sources, image=image, maps=maps)
                 trace.ok()
                 yield json.dumps({"done": True}) + "\n"

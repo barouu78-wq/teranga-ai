@@ -7,7 +7,8 @@ import time
 import unicodedata
 from collections.abc import Callable, Mapping, Sequence
 
-from .photo_search import term_position
+from . import serper_images
+from .photo_search import photo_subjects, term_position
 from .place_photos import curated_images, without_excluded
 
 
@@ -199,10 +200,22 @@ def _build_primary_query(
         "photo du", "photos du", "photo d", "photos d",
     )
     filler = filler + (
+        "une photo de", "une image de", "une photo du", "une image du", "des images du",
         "des photos", "des images de", "des images", "les photos de", "les photos",
         "photos", "photo", "images", "image", "stp", "s'il te plait", "svp",
     )
-    query = raw
+    # Pour les sujets hors catalogue, conserver les mots utiles et les accents.
+    query = re.sub(
+        r"^(?:(?:please\s+)?(?:show|send|give)\s+me\s+)?(?:some\s+|a\s+|more\s+)?"
+        r"(?:pictures?|photographs?|photos?|images?|pics)\s+of\s+"
+        r"|^(?:won ma\s+)?(?:nataal(?:u|i)?)(?:\s+(?:yu|bu))?\s+"
+        r"|^(?:peux[- ]tu\s+)?(?:m['’]envoyer|envoyez[- ]moi|envoie[- ]moi|je voudrais|je veux)\s+"
+        r"(?=(?:des |les |une? )?(?:photos?|images?)\b)",
+        "", raw, flags=re.I,
+    ).strip(" ?!.")
+    query = re.sub(
+        r"^(?:(?:une|des|les)\s+)?(?:photos?|images?)\s+d['’](?=\w)", "", query, flags=re.I,
+    )
     # « montre moi des photos de plage » : on retire toutes les formules,
     # pas seulement la première (sinon « des photos de plage » partait à Google).
     changed = True
@@ -350,13 +363,28 @@ def fetch_topic_images(
 
     # Mêmes choix que les fiches (services/place_photos.py) : photos vérifiées d'un lieu, ou aucune si rien n'est vérifié.
     place_ids: dict[str, str] = {}
-    for place in knowledge.get("places", []) or []:
+    for place in (knowledge.get("places", []) or []) if specific_titles else []:
         if isinstance(place, Mapping):
             for name in [place.get("name", ""), *(place.get("image_queries") or [])]:
                 place_ids.setdefault(normalize(name), str(place.get("id") or ""))
 
+    # Une galerie générale de la ville peut masquer le sujet précis demandé.
+    subjects = photo_subjects(focus)
+    if subjects and (specific_titles or discovered_titles):
+        precise = [" ".join([title, *(s for s in subjects if s not in photo_subjects(title))]) for title in titles]
+        for title, full in zip(titles, precise):
+            if normalize(title) in place_ids:
+                place_ids.setdefault(normalize(full), place_ids[normalize(title)])
+        titles = precise
+        primary_title = titles[0]
+
     def place_id(title):
-        return place_ids.get(normalize(title)) if specific_titles else None
+        return place_ids.get(normalize(title))
+
+    def decided_images(title):
+        """Photos déjà choisies. Un sujet précis (« les pirogues de… ») garde la recherche, sauf lieu sans photo vérifiée."""
+        images = curated_images(place_id(title))
+        return None if images and subjects and not images[0].get("illustration") else images
 
     photos: list[dict] = []
     seen_urls: set[str] = set(shown)
@@ -392,7 +420,7 @@ def fetch_topic_images(
             return [dict(photo) for photo in photos]
         return None
 
-    decided = {title: curated_images(place_id(title)) for title in titles}
+    decided = {title: decided_images(title) for title in titles}
     for title in titles:
         add(decided[title], title)
     titles = [title for title in titles if decided[title] is None]
@@ -406,11 +434,16 @@ def fetch_topic_images(
     # photos trouvées trop tard seraient perdues pour la réponse.
     deadline = time.monotonic() + PHOTO_TOTAL_BUDGET_SECONDS
     article_titles = [str(t or "").strip() for t in titles[:2]] if specific_titles or discovered_titles else []
-    article_titles = [t for t in dict.fromkeys(article_titles) if t] if fetch_article_images else []
+    article_titles = [t for t in dict.fromkeys(article_titles) if t] if fetch_article_images and not subjects else []
     jobs = []
     for title in article_titles:
         jobs.append(("article", title, lambda title=title: fetch_article_images(title, limit=pool)))
+    # Même délai que la recherche existante. Aucune page supplémentaire facturée.
+    if (page == 0 and not subjects and (specific_titles or discovered_titles) and decided.get(primary_title) is None
+            and serper_images.enabled()):
+        jobs.append(("serper", primary_title, lambda: serper_images.search(primary_title)))
     results = _run_parallel(jobs, logger)
+    add(results.get(("serper", primary_title)), primary_title)
     for title in article_titles:
         add(results.get(("article", title)), title)
     if len(photos) >= 4:
@@ -427,7 +460,7 @@ def fetch_topic_images(
     for title in commons_titles:
         add(results.get(("commons", title)), title)
     for title in commons_titles:
-        if photos or time.monotonic() >= deadline:
+        if subjects or photos or time.monotonic() >= deadline:
             break
         try:
             fallback = fetch_city_image(title)

@@ -74,6 +74,7 @@ from services.model_params import build_model_kwargs
 from services.openai_response import create_response as _create_openai_response
 from services.ai_budget import AiBudget
 from services.long_requests import LongRequestSlots, default_limit as _long_request_limit, install_long_request_limit
+from services import serper_images
 from services.images import (
     image_proxy_url,
     usable_wiki_image,
@@ -539,6 +540,7 @@ def allowed_request(ip, log, limit, window, bucket="chat"):
 # Plafond global de requêtes vers l'IA par jour (chat, planificateur, voix) : borne la facture même quand
 # beaucoup d'adresses appellent en même temps (services/ai_budget.py, AI_PLAFOND_JOUR).
 AI_BUDGET = AiBudget(redis_client, logger=app.logger)
+serper_images.configure(redis_client, SENEGAL_KNOWLEDGE)
 # Le planificateur appelle rate_guard après validation. Les infos pratiques, le CV et la lettre
 # limitent d'abord le débit, puis prennent le budget séparément une fois la demande validée.
 AI_BUDGET_BUCKETS = frozenset({"trip_planner"})

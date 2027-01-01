@@ -291,19 +291,15 @@ def test_after_the_games_the_card_is_not_even_in_the_page(browser, base_url, tim
     context.close()
 
 
-@pytest.mark.parametrize("fete,symbol,hour", [("korite", "☪", 11), ("tabaski", "🐑", 21), ("magal", "🕌", 11)])
-def test_religious_festivals_have_their_own_decor_day_and_night(page, base_url, fete, symbol, hour):
+@pytest.mark.parametrize("fete,symbol,hour", [("korite", "🌙", 11), ("tabaski", "🐑", 21), ("magal", "🕌", 11)])
+def test_religious_festivals_keep_their_greeting_on_the_savanna(page, base_url, fete, symbol, hour):
     import datetime
 
     page.clock.install(time=datetime.datetime(2026, 10, 5, hour, 0))
     page.goto(base_url + f"/?fete={fete}")
-    decor = page.evaluate("""() => {
-      const el = document.querySelector('.hero-signature');
-      return {bg: getComputedStyle(el).backgroundImage, height: el.getBoundingClientRect().height,
-              symbol: getComputedStyle(el, '::after').content};
-    }""")
-    assert "gradient" in decor["bg"] and decor["height"] >= 40
-    assert symbol in decor["symbol"]
+    assert page.is_visible(".savane")
+    assert not page.is_visible(".hero-signature")
+    assert symbol in page.text_content("#feteBanner")
     assert page.is_visible("#feteBanner")
     assert page.errors == []
 

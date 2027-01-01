@@ -107,9 +107,34 @@ def normalize_place_query(query: str) -> str:
     return value + " Sénégal" if "senegal" not in low else value
 
 
+# Un lieu seul ne suffit pas quand la demande précise ce qu'on doit y voir.
+_SUBJECTS = (
+    ("pirogue", "pirogues"),
+    ("baobab", "baobabs", "adansonia"),
+    ("plage", "plages", "beach", "beaches"),
+    ("mosquee", "mosquees", "mosque", "mosques"),
+    ("phare", "phares", "lighthouse", "lighthouses"),
+)
+
+
+def photo_subjects(text: str) -> list[str]:
+    low = _normalize(text)
+    return [terms[0] for terms in _SUBJECTS if any(_has_term(low, term) for term in terms)]
+
+
 def relevant_image_evidence(query: str, title: str, description: str = "") -> bool:
     low = _normalize(query)
     evidence = _normalize(f"{title} {description}").replace("_", " ")
+    subjects = photo_subjects(low)
+    if subjects:
+        if not set(subjects).issubset(photo_subjects(evidence)):
+            return False
+        place = _match_place(low)
+        if place and not any(
+            _has_term(evidence, _normalize(alias))
+            for alias in (place[0], *place[1]) if _normalize(alias) != "senegal"
+        ):
+            return False
     # Une photo de la ville ou un document sur Pinet-Laprade à Dakar ne montre pas le fort.
     if _has_term(low, "fort") and _has_term(low, "sedhiou"):
         return _has_term(evidence, "fort") and _has_term(evidence, "sedhiou")
