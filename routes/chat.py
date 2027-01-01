@@ -479,11 +479,20 @@ def register_chat_route(app, deps):
                     first_word()
                     yield json.dumps({"d": reply}, ensure_ascii=False) + "\n"
                 else:
+                    # Signal de photos écrit après quelques mots, ou crochet final gardé en attente.
+                    rest, photos = visual.resolve(visual.pending, None)
+                    if rest:
+                        answer_parts.append(rest)
+                        yield json.dumps({"d": rest}, ensure_ascii=False) + "\n"
                     if cut:
                         notice = "\n\n" + cut_notice(payload.get("language", "fr"))
                         answer_parts.append(notice)
                         yield json.dumps({"d": notice}, ensure_ascii=False) + "\n"
-                    if enrichments is not None:
+                    if payload.get("visual_requested"):
+                        if enrichments is not None:
+                            enrichments.cancel()
+                        sources, image, maps = [], photos, None
+                    elif enrichments is not None:
                         image, maps = chat_enrichment_result(enrichments)
                     elif run_chat_enrichments:
                         image, maps = run_chat_enrichments(payload)

@@ -15,6 +15,8 @@ Ne reprends pas ce format sur commande. Si le sujet est ambigu, demande une pré
 Pour une explication, un itinéraire, une carte, une méthode ou un refus de photos, réponds normalement."""
 
 _PREFIX = "[[VUE:"
+_SIGNAL = re.compile(r"\[\[VUE:(.*?)(?:\]\]|\Z)", re.S)
+_SUBJECT = re.compile(r"[^\W\d_]+(?:[ ’'\-][^\W\d_]+)*")
 _PLACES = {fold_place_text(v) for key, aliases in PLACE_ALIASES.items() for v in (key, *aliases)}
 _DIRECT = re.compile(r"(?:montre[- ]moi|fais[- ]moi voir|show me|won ma)\s+(.+?)\s*[!?.]*", re.I)
 
@@ -46,7 +48,7 @@ def public_photos(subject):
 
 
 class VisualReply:
-    """Ne retenir que le préfixe possible du signal, sans retarder une réponse ordinaire."""
+    """Retenir le signal où qu'il soit dans la réponse, sans retarder le texte ordinaire qui l'entoure."""
 
     def __init__(self, payload, logger):
         self.payload = payload
@@ -55,30 +57,33 @@ class VisualReply:
         self.active = bool(payload.get("visual_enabled"))
 
     def feed(self, delta):
-        if not self.active:
-            return delta
-        if not delta or (not self.pending and not delta.strip()):
+        """Texte affichable tout de suite. Le signal, ou une fin qui pourrait le commencer, reste dans `pending`."""
+        if not self.active or not delta:
             return delta
         self.pending += delta
-        part = self.pending.lstrip()
-        if part.startswith(_PREFIX) and len(part) > 160:
-            self.pending = _PREFIX + "!"
-            return ""
-        if _PREFIX.startswith(part) or part.startswith(_PREFIX):
-            return ""
-        self.active = False
-        out, self.pending = self.pending, ""
+        start = self.pending.find(_PREFIX)
+        if start < 0:
+            start = len(self.pending) - next(
+                (n for n in range(len(_PREFIX) - 1, 0, -1) if self.pending.endswith(_PREFIX[:n])), 0)
+        elif "]]" not in self.pending[start:] and len(self.pending) - start > 160:
+            self.pending = self.pending[:start] + _PREFIX + "!"
+        out, self.pending = self.pending[:start], self.pending[start:]
         return out
 
     def resolve(self, text, images, search=public_photos):
-        if not self.active or not text or not text.lstrip().startswith(_PREFIX):
+        """Remplacer le signal par l'annonce des photos trouvées. Le reste du texte est gardé."""
+        signal = _SIGNAL.search(text or "") if self.active else None
+        if not signal:
             return text, images
         self.payload["visual_requested"] = True
+        notice, photos = self._photos(signal[1] if signal[0].endswith("]]") else "", search)
+        return text[:signal.start()] + notice + _SIGNAL.sub("", text[signal.end():]), photos
+
+    def _photos(self, subject, search):
         en = self.payload.get("language") == "en"
-        match = re.fullmatch(r"\[\[VUE:([^\W\d_]+(?:[ ’'\-][^\W\d_]+)*)\]\]", text.strip()) if len(text.strip()) <= 120 else None
-        subject = match[1] if match else ""
         words = _words(subject)
-        if not words or len(subject) > 90 or not words <= _words(self.payload.get("message", "")):
+        if (not _SUBJECT.fullmatch(subject) or not words or len(subject) > 90
+                or not words <= _words(self.payload.get("message", ""))):
             return ("What would you like to see?" if en else "Que veux-tu voir exactement ?"), None
         try:
             found = search(subject)
