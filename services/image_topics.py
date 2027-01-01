@@ -7,7 +7,7 @@ import time
 import unicodedata
 from collections.abc import Callable, Mapping, Sequence
 
-from .photo_search import term_position
+from .photo_search import photo_subjects, term_position
 
 
 # Clé : requête principale, titres cherchés, nombre de photos, page, fournisseurs.
@@ -198,10 +198,22 @@ def _build_primary_query(
         "photo du", "photos du", "photo d", "photos d",
     )
     filler = filler + (
+        "une photo de", "une image de", "une photo du", "une image du", "des images du",
         "des photos", "des images de", "des images", "les photos de", "les photos",
         "photos", "photo", "images", "image", "stp", "s'il te plait", "svp",
     )
-    query = raw
+    # Pour les sujets hors catalogue, conserver les mots utiles et les accents.
+    query = re.sub(
+        r"^(?:(?:please\s+)?(?:show|send|give)\s+me\s+)?(?:some\s+|a\s+|more\s+)?"
+        r"(?:pictures?|photographs?|photos?|images?|pics)\s+of\s+"
+        r"|^(?:won ma\s+)?(?:nataal(?:u|i)?)(?:\s+(?:yu|bu))?\s+"
+        r"|^(?:peux[- ]tu\s+)?(?:m['’]envoyer|envoyez[- ]moi|envoie[- ]moi|je voudrais|je veux)\s+"
+        r"(?=(?:des |les |une? )?(?:photos?|images?)\b)",
+        "", raw, flags=re.I,
+    ).strip(" ?!.")
+    query = re.sub(
+        r"^(?:(?:une|des|les)\s+)?(?:photos?|images?)\s+d['’](?=\w)", "", query, flags=re.I,
+    )
     # « montre moi des photos de plage » : on retire toutes les formules,
     # pas seulement la première (sinon « des photos de plage » partait à Google).
     changed = True
@@ -347,6 +359,12 @@ def fetch_topic_images(
     primary_title = _build_primary_query(message, specific_titles, discovered_titles, normalize)
     titles = list(specific_titles or discovered_titles or [primary_title])
 
+    # Une galerie générale de la ville peut masquer le sujet précis demandé.
+    subjects = photo_subjects(focus)
+    if subjects and (specific_titles or discovered_titles):
+        titles = [" ".join([title, *(s for s in subjects if s not in photo_subjects(title))]) for title in titles]
+        primary_title = titles[0]
+
     photos: list[dict] = []
     seen_urls: set[str] = set(shown)
 
@@ -388,7 +406,7 @@ def fetch_topic_images(
     # photos trouvées trop tard seraient perdues pour la réponse.
     deadline = time.monotonic() + PHOTO_TOTAL_BUDGET_SECONDS
     article_titles = [str(t or "").strip() for t in list(specific_titles or discovered_titles)[:2]]
-    article_titles = [t for t in dict.fromkeys(article_titles) if t] if fetch_article_images else []
+    article_titles = [t for t in dict.fromkeys(article_titles) if t] if fetch_article_images and not subjects else []
     jobs = []
     for title in article_titles:
         jobs.append(("article", title, lambda title=title: fetch_article_images(title, limit=pool)))
@@ -409,7 +427,7 @@ def fetch_topic_images(
     for title in commons_titles:
         add(results.get(("commons", title)), title)
     for title in commons_titles:
-        if photos or time.monotonic() >= deadline:
+        if subjects or photos or time.monotonic() >= deadline:
             break
         try:
             fallback = fetch_city_image(title)
