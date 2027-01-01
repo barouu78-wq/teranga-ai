@@ -29,18 +29,21 @@ def test_un_lieu_sans_photo_verifiee_montre_la_savane_sans_la_mettre_en_tete(pag
     assert page.locator("#placeHero").is_hidden()
     image = page.locator("#gallery img")
     image.scroll_into_view_if_needed()
-    page.wait_for_function("document.querySelector('#gallery img').naturalWidth > 0")
+    assert image.evaluate("img => img.decode().then(() => img.naturalWidth)") > 0
     assert image.get_attribute("alt") == "Illustration de savane avec des baobabs"
 
 
 def test_l_explorer_credite_la_photo_affichee(page, base_url):
+    from playwright.sync_api import expect  # absent du contrôle pytest, qui tourne sans navigateur
+
     page.set_viewport_size({"width": 390, "height": 844})
     images = [_photo("https://commons.wikimedia.org/wiki/File:A.jpg", "Manu25"),
               _photo("https://commons.wikimedia.org/wiki/File:B.jpg", "Remi")]
     page.route("**/explorer-image**", lambda r: r.fulfill(json={"images": images}))
     page.goto(base_url + "/explorer")
+    # Attente par locator : la CSP de la page interdit, à raison, l'attente par une chaîne de JavaScript.
     credit = page.locator(".gallery-credit").first
-    page.wait_for_function("document.querySelector('.gallery-credit').textContent.includes('Manu25')")
+    expect(credit).to_contain_text("Manu25")
     page.locator(".gallery-track").first.evaluate("t => { t.scrollLeft = t.clientWidth }")
-    page.wait_for_function("document.querySelector('.gallery-credit').textContent.includes('Remi')")
-    assert "CC BY-SA 4.0" in credit.inner_text()
+    expect(credit).to_contain_text("Remi")
+    expect(credit).to_contain_text("CC BY-SA 4.0")
