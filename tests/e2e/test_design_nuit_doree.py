@@ -18,7 +18,7 @@ import pytest
 # Zones visibles réelles : grand iPhone, iPhone avec les barres de Safari, Android courant, iPhone SE, petit Android.
 SCREENS = [(390, 844), (390, 664), (360, 640), (375, 548), (360, 560)]
 MEASURE = """() => {
-  // Bannière : la savane hors fête (accueil Conversation, #789), la scène du baobab les jours de fête.
+  // Bannière : la savane reste visible pendant les fêtes.
   const stage = document.getElementById('stage');
   const scene = [...document.querySelectorAll('.hero-scene, .savane')].some((e) => e.getBoundingClientRect().height > 0);
   return {stage: stage.getBoundingClientRect().bottom, input: document.getElementById('heroInput').getBoundingClientRect().bottom,
@@ -44,34 +44,35 @@ def drawn(page, selector):
     return page.locator(selector).first.bounding_box()
 
 
-@pytest.mark.parametrize("theme,sky", [("light", "rgb(247, 231, 191)"), ("dark", "rgb(7, 9, 12)")])
-def test_banner_logo_and_baobab_are_drawn_in_both_themes(page, base_url, theme, sky):
-    # Hors fête, la savane remplace la scène (#789) ; elle suit le thème.
-    open_home(page, base_url, theme)
+@pytest.mark.parametrize("theme", ["light", "dark"])
+@pytest.mark.parametrize("fete", ["", "nouvel-an", "korite", "tabaski", "magal", "independance"])
+def test_savane_et_logo_toute_annee(page, base_url, theme, fete):
+    open_home(page, base_url, theme, query=f"?fete={fete}")
+    assert page.evaluate("document.body.dataset.theme") == theme
     image = "savane-mobile-nuit.webp" if theme == "dark" else "savane-mobile.webp"
     assert image in page.evaluate("getComputedStyle(document.querySelector('.savane')).backgroundImage")
-    assert page.locator(".savane").bounding_box()["height"] > 100
-    # Jour de fête : la scène du baobab revient.
-    open_home(page, base_url, theme, query="?fete=korite")
-    assert page.evaluate("document.body.dataset.theme") == theme
-    assert sky in page.evaluate("getComputedStyle(document.querySelector('.scene-sky')).backgroundImage")
-    for selector in (".scene-tree:not(.scene-far) use", ".scene-logo use", ".brand .mark use"):
-        box = drawn(page, selector)
-        assert box and box["width"] > 20 and box["height"] > 20, selector
-    assert page.evaluate("document.querySelector('.hero-scene').getAttribute('aria-hidden')") == "true"
+    scene = page.locator(".savane").bounding_box()
+    assert scene["height"] > 100
+    assert not page.is_visible(".hero-scene")
+    assert not page.is_visible(".hero-signature")
+    assert page.is_visible("#questionSenegal") and page.is_visible("#idees")
+    assert page.is_visible("#feteBanner") == bool(fete)
+    if fete:
+        badge = page.locator("#feteBanner").bounding_box()
+        assert scene["y"] <= badge["y"] < badge["y"] + badge["height"] <= scene["y"] + scene["height"]
+    logo = drawn(page, ".brand .mark use")
+    assert logo and logo["width"] > 20 and logo["height"] > 20
     assert page.errors == []
 
 
-@pytest.mark.parametrize("fete", ["", "korite", "joj"])
+@pytest.mark.parametrize("fete", ["", "korite", "nouvel-an", "joj"])
 @pytest.mark.parametrize("size", SCREENS)
 def test_question_box_stays_in_the_first_screen(page, base_url, size, fete):
     open_home(page, base_url, "light", size, f"?fete={fete}" if fete else "")
     m = page.evaluate(MEASURE)
     assert m["input"] <= m["stage"], m  # visible sans faire défiler, au-dessus de la barre d'onglets
     assert m["scrollWidth"] <= m["clientWidth"], m  # pas de défilement horizontal
-    # Jour de fête sur un écran bas : la bande de la fête remplace la bannière. Pendant les JOJ, la carte JOJ la
-    # remplace sur tous les téléphones (retour du propriétaire du 1er novembre 2026 : « sombre et vide »).
-    assert m["scene"] == (not fete or (size[1] > 700 and fete != "joj")), m
+    assert m["scene"] == (fete != "joj"), m
     assert page.errors == []
 
 
