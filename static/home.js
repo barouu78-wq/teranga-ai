@@ -2309,7 +2309,7 @@ if(urlQuestion&&/^[a-z0-9-]{2,40}$/.test(urlHote)){input.value='';const hi=$('he
 // Accueil Découverte. Le même champ et ses gestionnaires restent disponibles pendant le chat.
 (function accueilDecouverte(){
   const cadre = $('escales');
-  if (!cadre || document.body.dataset.fete) return;
+  if (!cadre || document.body.dataset.fete === 'joj') return;
   const couverture = cadre.querySelector('.escale-cover');
   const autres = $('autresEscales');
   const cartes = autres.querySelectorAll('button');
