@@ -10,8 +10,8 @@ const {scrollToTop,tabMotion}=require('./navigation');
 
 const {catalogue,items,findItems,toggle,restore,mapUrl} = require('./guide');
 
-const {ReducedMotion,Theme,themed,day}=require('./theme');
-const {families,readTheme,themeValue}=require('./palette');
+const {ReducedMotion,Theme,themed,day,night}=require('./theme');
+const {readTheme}=require('./palette');
 const profileIcons={Voyageur:'airplane-outline',Résident:'home-outline',Diaspora:'globe-outline',Commerçant:'storefront-outline'};
 const categoryIcons=['location-outline','map-outline','restaurant-outline','chatbox-ellipses-outline'];
 const serviceIcons=['map','partly-sunny','bus','documents','globe','briefcase','document-text','school','rocket','storefront','medkit','pencil','people','business'];
@@ -117,7 +117,7 @@ function Detail({profile,item,close,saved,save,show,lang,trail}){
           <View style={s.grow}><Button label="Carte" symbol="map-outline" action={()=>open(mapUrl(item))}/></View>
         </View>}
         {gallery&&<>
-          <Gallery item={item}/>
+          <Gallery item={item} lang={lang}/>
           <Button label="Galerie du site" symbol="images-outline" action={()=>setPage('https://teranga-ai.fr/lieux/'+item.key+'#gallery')}/>
         </>}
         {!!item.access&&<View><Text style={s.name}>Comment y aller ?</Text><Text selectable style={s.body}>{item.access}</Text></View>}
@@ -288,12 +288,15 @@ function Teranga({isNight,toggleTheme}){
         <Text style={s.logo}>Teranga <Text style={{color:accent}}>AI</Text></Text>
       </View>
       <View style={s.controls}>
+        <View style={{alignItems:'center',gap:2}}>
+        <Text style={s.hint}>Langue des réponses</Text>
         <View style={s.languages}>{['FR','EN','WO'].map(code=>
           <Pressable key={code} accessibilityRole="button" accessibilityState={{selected:lang===code}}
-            accessibilityLabel={{FR:'Français',EN:'Anglais',WO:'Wolof'}[code]}
+            accessibilityLabel={{FR:'Réponses en français',EN:'Réponses en anglais',WO:'Réponses en wolof'}[code]}
             onPress={()=>choose({lang:code})} style={[s.lang,lang===code&&{backgroundColor:gold}]}>
             <Text style={[s.small,lang===code&&{color:onGold}]}>{code}</Text>
           </Pressable>)}</View>
+        </View>
         <Pressable accessibilityRole="button" accessibilityLabel={isNight?'Mode clair':'Mode nuit'}
           style={s.mode} onPress={toggleTheme}>{icon(isNight?'sunny-outline':'moon-outline',accent,21)}</Pressable>
       </View>
@@ -396,6 +399,8 @@ function Teranga({isNight,toggleTheme}){
       {services.map(([name,path],i)=><Button leading={serviceIcons[i]+'-outline'} key={path} symbol="chevron-forward" label={name} action={()=>setPage(service(path))}/>)}
       <Text style={s.section}>Confidentialité</Text>
       <Button leading="trash-outline" label="Effacer mes données personnelles" action={erasePersonal}/>
+      {[['Politique de confidentialité','shield-checkmark','/confidentialite'],['Mentions légales','information-circle','/mentions-legales']].map(([label,symbol,path])=>
+        <Button key={path} leading={symbol+'-outline'} symbol="chevron-forward" label={label} action={()=>setPage({url:'https://teranga-ai.fr'+path})}/>)}
       <Text style={s.section}>Version web intégrée</Text>
       <Text style={s.description}>Pour retrouver les options du site, ouvre une page en ligne. Les brouillons de l’application restent séparés.</Text>
       {[['Accueil du site','/'],['Planificateur complet','/trip-planner'],['CV en ligne','/cv'],['Lettre en ligne','/lettre-de-motivation'],['Explorer en ligne','/explorer'],['Opportunités en ligne','/opportunities']].map(([label,path])=>
@@ -431,7 +436,7 @@ function Teranga({isNight,toggleTheme}){
 }
 const themeKey='teranga.theme.v1';
 export default function App(){
-  const [{family,isNight},setTheme]=useState(()=>readTheme(null));
+  const [isNight,setNight]=useState(false);
   const pendingTheme=useRef(Promise.resolve());
   const [reduced,setReduced]=useState(true);
   useEffect(()=>{
@@ -444,18 +449,19 @@ export default function App(){
   useEffect(()=>{
     let live=true;
     AsyncStorage.getItem(themeKey).then(value=>{
-      if(live&&!changed.current)setTheme(readTheme(value));
+      if(live&&!changed.current)setNight(readTheme(value));
     }).catch(()=>{});
     return ()=>{live=false;};
   },[]);
-  function selectTheme(nextFamily,nextNight=isNight){
+  function toggleTheme(){
+    const next=!isNight;
     changed.current=true;
-    setTheme({family:nextFamily,isNight:nextNight});
-    pendingTheme.current=pendingTheme.current.then(()=>AsyncStorage.setItem(themeKey,themeValue(nextFamily,nextNight)))
+    setNight(next);
+    pendingTheme.current=pendingTheme.current.then(()=>AsyncStorage.setItem(themeKey,next?'night':'day'))
       .catch(()=>Alert.alert('Thème non sauvegardé'));
   }
-  return <SafeAreaProvider><ReducedMotion.Provider value={reduced}><Theme.Provider value={families[family][isNight?'night':'day']}>
-    <Recovery><Teranga isNight={isNight} toggleTheme={()=>selectTheme(family,!isNight)}/></Recovery>
+  return <SafeAreaProvider><ReducedMotion.Provider value={reduced}><Theme.Provider value={isNight?night:day}>
+    <Recovery><Teranga isNight={isNight} toggleTheme={toggleTheme}/></Recovery>
   </Theme.Provider></ReducedMotion.Provider></SafeAreaProvider>;
 }
 const useTheme=themed(({ink,accent,muted,card,soft,paper,primary,onPrimary,line,gold})=>StyleSheet.create({
@@ -465,6 +471,7 @@ const useTheme=themed(({ink,accent,muted,card,soft,paper,primary,onPrimary,line,
   brand:{paddingHorizontal:12,paddingVertical:8,flexDirection:'row',flexWrap:'wrap',alignItems:'center',justifyContent:'space-between',gap:4},
   identity:{flexDirection:'row',alignItems:'center',gap:4},controls:{flexDirection:'row',alignItems:'center',gap:6},
   languages:{borderRadius:28,borderWidth:1,borderColor:line,flexDirection:'row',padding:2,backgroundColor:card},
+  hint:{fontSize:11,color:muted},
   lang:{minWidth:44,minHeight:44,alignItems:'center',justifyContent:'center',borderRadius:24},
   mode:{width:44,height:44,borderRadius:15,alignItems:'center',justifyContent:'center',backgroundColor:card,borderWidth:1,borderColor:line},
   logo:{fontSize:18,fontWeight:'900',letterSpacing:-0.6,color:ink},flag:{flexDirection:'row'},

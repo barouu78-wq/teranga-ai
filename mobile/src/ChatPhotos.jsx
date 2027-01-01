@@ -1,13 +1,12 @@
 import React,{useEffect,useRef,useState} from 'react';
 import {ActivityIndicator,Image,Pressable,ScrollView,Text,View} from 'react-native';
-import {WebView} from 'react-native-webview';
+import Session from './Session';
 import PhotoViewer from './PhotoViewer';
-const {session,nextPhotos,transport,decode,request,photos}=require('./chat');
+const {nextPhotos,transport,request,photos}=require('./chat');
 const {snapshot,restorePhotos,illustrated,chosen}=require('./photoCache');
 const {catalogue,normal}=require('./guide');
 const {themed}=require('./theme');
 const useTheme=themed(()=>({}));
-const source={uri:session};
 // Une page supplémentaire reste liée au lieu de sa bulle, même si le fil a changé.
 export function chatPictures(raw,subject,first=false){
   if(!subject)return photos(raw);
@@ -80,15 +79,12 @@ export default function ChatPhotos({item,lang,profile}){
     task.timer=setTimeout(()=>finish(task,true),30000);
     setJob(task);
   }
-  function receive({nativeEvent:e}){
-    if(!job||active.current!==job)return;
-    const event=decode(e.url,e.data);
-    if(!event)return;
+  function receive(event){
+    if(!event||!job||active.current!==job)return;
     if(event.error)return finish(job,true);
     if(event.img)job.images=job.images.concat(event.img).slice(0,40);
     if(event.done)finish(job,false);
   }
-  const fail=()=>finish(job,true);
   return <View style={{gap:6}}>
     {!!images.length&&<ScrollView horizontal ref={strip} contentContainerStyle={{gap:10}}
       onContentSizeChange={()=>{
@@ -99,12 +95,7 @@ export default function ChatPhotos({item,lang,profile}){
     {slide!==null&&<PhotoViewer images={images} index={slide} lang={lang} onClose={()=>select(null)}/>}
     {job?<View>
       <ActivityIndicator color={accent} accessibilityLabel={words[5]}/>
-      <View style={{position:'absolute',height:2,width:2,opacity:0}} pointerEvents="none" accessibilityElementsHidden importantForAccessibility="no-hide-descendants">
-        <WebView source={source} injectedJavaScript={job.script} injectedJavaScriptForMainFrameOnly
-          originWhitelist={['*']} allowFileAccess={false} mixedContentMode="never" onOpenWindow={()=>{}}
-          onShouldStartLoadWithRequest={r=>r.url===session} onMessage={receive} onError={fail} onHttpError={fail}
-          onContentProcessDidTerminate={fail} onRenderProcessGone={fail}/>
-      </View>
+      <Session script={job.script} receive={receive} fail={()=>finish(job,true)}/>
     </View>:<>
       {!!status&&<Text accessibilityLiveRegion="polite" style={{color:muted}}>{words[status==='error'?3:2]}</Text>}
       {item.photoRequest&&status!=='end'&&page<5&&<Pressable accessibilityRole="button" onPress={load}

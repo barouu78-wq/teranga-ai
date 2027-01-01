@@ -14,6 +14,8 @@ jest.mock('react-native-safe-area-context',()=>{
   return {SafeAreaProvider:View,SafeAreaView:View};
 });
 jest.mock('react-native-webview',()=>({WebView:()=>null}));
+jest.mock('expo-file-system',()=>({File:class{},Paths:{cache:{uri:'file:///cache/'}}}));
+jest.mock('expo-sharing',()=>({}));
 jest.mock('@react-native-async-storage/async-storage',()=>({
   getItem:async()=>null,setItem:async()=>{},removeItem:async()=>{}
 }));
@@ -83,6 +85,7 @@ test('La galerie affiche auteur et licence, et mène à la fiche d’origine apr
   await render(<Gallery item={{key:'goree',title:'Île de Gorée',photo:'Gorée'}}/>);
   expect(await screen.findByText('Wikimédia Commons · Manu25 · CC BY-SA 4.0')).toBeTruthy();
   await fireEvent.press(screen.getByLabelText('Agrandir · Village'));
+  expect(screen.getByText('Partager la photo')).toBeTruthy();
   await fireEvent.press(screen.getByText('Source et licence'));
   expect(alert.mock.calls[0][1]).toBe(page);
 });

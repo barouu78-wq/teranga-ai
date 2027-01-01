@@ -1,15 +1,17 @@
 import React,{useEffect,useImperativeHandle,useRef,useState} from 'react';
-import {ActivityIndicator,Alert,Keyboard,Platform,Pressable,ScrollView,Share,Text,TextInput,View} from 'react-native';
+import {ActivityIndicator,Alert,AppState,Keyboard,Platform,Pressable,ScrollView,Share,Text,TextInput,View} from 'react-native';
 import * as Speech from 'expo-speech';
 import * as Print from 'expo-print';
 import DateTimePicker from '@react-native-community/datetimepicker';
 const {calendar,formatDay}=require('./calendar');
 import {WebView} from 'react-native-webview';
-const {session,request,decode}=require('./chat');
+import Session from './Session';
+import * as Coffre from './coffre';
+const {request}=require('./chat');
 const {catalogue}=require('./guide');
-const {travelHTML,circuits,circuitPlan,regions:regionCoords,mapSource,editPlan,dates,retainReturn,planScript,keepPlan}=require('./trip');
+const {travelHTML,circuits,circuitPlan,regions:regionCoords,mapSource,editPlan,dates,retainReturn,planScript,keepPlan,readPlan}=require('./trip');
 const {themed}=require('./theme');
-const source={uri:session};
+const planKey='teranga.voyage.v1';
 const useTheme=themed(()=>({}));
 export default function TripScreen({close,profile,lang,backRef}){
   const {ink,paper,accent,muted,card,primary,onPrimary,line,error,dark}=useTheme();
@@ -37,6 +39,38 @@ export default function TripScreen({close,profile,lang,backRef}){
   const [day,selectDay]=useState(null),[map,showMap]=useState(false),[surprise,setSurprise]=useState(false);
   const [speaking,speak]=useState(false);
   const days=result?.plan?.days||[];
+  // L’itinéraire est chiffré sur le téléphone : après une courte pause, ou aussitôt que l’écran se ferme.
+  const stored=useRef(null),latest=useRef(null),flush=useRef(()=>{});
+  latest.current=result;
+  flush.current=()=>{
+    const plan=latest.current;
+    if(!plan||plan===stored.current)return;
+    stored.current=plan;
+    Coffre.setItem(planKey,JSON.stringify(plan)).catch(()=>{
+      stored.current=null;setMessage('Itinéraire non enregistré sur ce téléphone. Partage-le pour en garder une copie.');
+    });
+  };
+  useEffect(()=>{
+    const timer=setTimeout(()=>flush.current(),600);
+    return ()=>clearTimeout(timer);
+  },[result]);
+  useEffect(()=>{
+    let live=true;
+    Coffre.getItem(planKey).then(raw=>{
+      const plan=readPlan(raw);
+      if(live&&plan&&!latest.current){stored.current=plan;setResult(plan);}
+    }).catch(()=>{if(live)setMessage('Lecture de l’itinéraire enregistré impossible.');});
+    const sub=AppState.addEventListener('change',state=>{if(state!=='active')flush.current();});
+    return ()=>{live=false;sub.remove();flush.current();};
+  },[]);
+  function forget(){
+    Alert.alert('Supprimer cet itinéraire ?','Il sera effacé de ce téléphone.',[
+      {text:'Annuler',style:'cancel'},
+      {text:'Supprimer',style:'destructive',onPress:async()=>{
+        try{await Coffre.removeItem(planKey);stored.current=null;setResult(null);}
+        catch{Alert.alert('Suppression impossible.');}
+      }}]);
+  }
   const uri=mapSource(days.map(d=>d.region));
   const speech=useRef(false);
   function silence(){
@@ -101,10 +135,10 @@ export default function TripScreen({close,profile,lang,backRef}){
     silence();showMap(false);
     if(day!==null){selectDay(null);top();return;}
     if(viewing){setViewing(false);setMessage('');top();return;}
-    if(!surprise&&!result&&!start&&!end&&!regions.length&&!interests.length&&adults==='1'&&children==='0'&&budget==='Confort'&&pace==='Équilibré'){
+    if(!surprise&&!start&&!end&&!regions.length&&!interests.length&&adults==='1'&&children==='0'&&budget==='Confort'&&pace==='Équilibré'){
       close();return;
     }
-    Alert.alert('Quitter le voyage ?','Tes choix et ton itinéraire seront effacés de cet écran.',[
+    Alert.alert('Quitter le voyage ?',result?'Tes choix seront effacés. Ton itinéraire reste enregistré sur ce téléphone.':'Tes choix seront effacés.',[
       {text:'Rester',style:'cancel'},{text:'Quitter',style:'destructive',onPress:close}
     ]);
   }
@@ -138,13 +172,7 @@ export default function TripScreen({close,profile,lang,backRef}){
       {!!message&&<Text accessibilityRole="alert" style={{color:error}}>{message}</Text>}
       {job?<><ActivityIndicator color={accent}/><Text style={text}>Teranga prépare ton itinéraire…</Text>
         {button('Annuler',()=>finish(job,{cancel:true}))}
-        <View pointerEvents="none" accessibilityElementsHidden importantForAccessibility="no-hide-descendants" style={{width:2,height:2,opacity:0}}>
-          <WebView source={source} injectedJavaScript={job.script} injectedJavaScriptForMainFrameOnly
-            originWhitelist={['*']} allowFileAccess={false} mixedContentMode="never" onOpenWindow={()=>{}}
-            onShouldStartLoadWithRequest={r=>r.url===session} onError={()=>finish(job,null)} onHttpError={({nativeEvent:e})=>finish(job,{error:e.statusCode})}
-            onRenderProcessGone={()=>finish(job,null)} onContentProcessDidTerminate={()=>finish(job,null)}
-            onMessage={({nativeEvent:e})=>finish(job,decode(e.url,e.data))}/>
-        </View></>:viewing&&result?<><Text style={title}>{result.start} → {result.end}</Text>
+        <Session script={job.script} receive={data=>finish(job,data)} fail={code=>finish(job,{error:code})}/></>:viewing&&result?<><Text style={title}>{result.start} → {result.end}</Text>
           {days.length>0&&<>
             <Text style={{color:muted}}>{result.start==='Circuit'
               ?'Ce circuit hors connexion n’a pas de dates de séjour.'
@@ -182,6 +210,7 @@ export default function TripScreen({close,profile,lang,backRef}){
         {!!result&&button('Revoir mon itinéraire · '+result.start+' → '+result.end,()=>{
           Keyboard.dismiss();pick(null);setMessage('');setViewing(true);top();
         })}
+        {!!result&&button('Supprimer cet itinéraire',forget)}
         <View style={{flexDirection:'row',gap:10}}>{field('Départ',start,setStart,true)}{field('Retour prévu',end,setEnd,true)}</View>
         {picker&&<View>
           <DateTimePicker key={String(picker.returning)} mode="date" value={picker.value}

@@ -3,15 +3,14 @@ import {ActivityIndicator,Alert,AppState,Image,Keyboard,Platform,Pressable,Scrol
 import * as Coffre from './coffre';
 import MediaTools,{pickPortrait} from './MediaTools';
 import {WebView} from 'react-native-webview';
+import Session from './Session';
 import * as Print from 'expo-print';
 import * as Sharing from 'expo-sharing';
-const {session,decode}=require('./chat');
 import {File,Paths,Directory} from 'expo-file-system';
 const {expiredExport,cacheFile}=require('./media');
 const {storedDraft,tones,fileOnly,saveDraft,applicationContext,templates,documentScript,draft,documentHTML,documentResult,documentError,validateForm}=require('./documentModel');
 const {draftKey,packDraft,readDraft}=require('./brouillon');
 const {themed}=require('./theme');
-const source={uri:session};
 const useTheme=themed(()=>({}));
 
 // Seuls les PDF de partage de Teranga sont placés ici.
@@ -361,14 +360,7 @@ export default function Documents({close,initialMode='cv',backRef}){
       {picking?<MediaTools mode="file" close={()=>pick(false)} attach={fichier=>{setForm(old=>({...old,fichier}));pick(false);}}
         fileNotice="2 Mo maximum. Ton CV sera transmis à Claude uniquement si tu choisis la rédaction du CV avec IA."/>:job?<><ActivityIndicator color={accent}/><Text style={text}>Teranga prépare ton brouillon…</Text>
         {button('Annuler',()=>finish(job,{cancel:true}))}
-        <View pointerEvents="none" accessibilityElementsHidden importantForAccessibility="no-hide-descendants" style={{width:2,height:2,opacity:0}}>
-          <WebView source={source} injectedJavaScript={job.script} injectedJavaScriptForMainFrameOnly
-            originWhitelist={['*']} allowFileAccess={false} mixedContentMode="never" onOpenWindow={()=>{}}
-            onShouldStartLoadWithRequest={r=>r.url===session} onError={()=>finish(job,{error:'network'})}
-            onHttpError={({nativeEvent:e})=>finish(job,{error:e.statusCode})}
-            onRenderProcessGone={()=>finish(job,null)} onContentProcessDidTerminate={()=>finish(job,null)}
-            onMessage={({nativeEvent:e})=>finish(job,decode(e.url,e.data))}/>
-        </View></>:editing&&preview?<><Text style={text}>Aperçu modifiable · Relis ton document avant de le partager.</Text>
+        <Session script={job.script} receive={data=>finish(job,data)} fail={code=>finish(job,{error:code})}/></>:editing&&preview?<><Text style={text}>Aperçu modifiable · Relis ton document avant de le partager.</Text>
         {!!changed&&<Text accessibilityRole="alert" style={{color:accent}}>{mismatch}</Text>}
         {!!preview.notes&&<Text style={{color:accent}}>À vérifier avant l’envoi (hors PDF){'\n'}{preview.notes}</Text>}
         {cv&&!!preview.letter&&button('Ouvrir la lettre jointe au CV',openLetter)}

@@ -5,7 +5,7 @@ import {AESEncryptionKey,AESKeySize,AESSealedData,aesEncryptAsync,aesDecryptAsyn
 
 const secret='teranga.coffre.v1';
 const prefix='teranga:gcm:1:';
-const names=['teranga.candidature.v1','teranga.document.v1.cv','teranga.document.v1.lettre','teranga.carnet.v1'];
+const names=['teranga.candidature.v1','teranga.document.v1.cv','teranga.document.v1.lettre','teranga.carnet.v1','teranga.voyage.v1'];
 const personal=name=>names.includes(name)||name.startsWith('teranga.archive.v1.');
 const keys=async()=>(await Storage.getAllKeys()).filter(personal);
 const bytes=text=>new TextEncoder().encode(text);
@@ -74,7 +74,7 @@ const erase=()=>run(async()=>{
 
 export function confirmErase(done){
   Alert.alert('Effacer mes données personnelles ?',
-    'Sur ce téléphone, les brouillons, CV, lettres, discussions de tous les profils, favoris et PDF temporaires seront supprimés. Les fichiers déjà exportés et les réglages resteront intacts.',[
+    'Sur ce téléphone, les brouillons, CV, lettres, discussions de tous les profils, favoris, itinéraire et PDF temporaires seront supprimés. Les fichiers déjà exportés et les réglages resteront intacts.',[
       {text:'Annuler',style:'cancel'},
       {text:'Effacer',style:'destructive',onPress:async()=>{
         try{

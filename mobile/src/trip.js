@@ -1,4 +1,4 @@
-const {session}=require('./chat');
+const {postScript}=require('./chat');
 function service(path){
   if(path==='/meteo-dakar')return {kind:'weather'};
   if(path==='/transport-senegal')return {kind:'transport'};
@@ -38,26 +38,7 @@ function planDayDate(start,end,index){
   const iso=new Date(day).toISOString();
   return iso.slice(8,10)+'/'+iso.slice(5,7)+'/'+iso.slice(0,4);
 }
-function planScript(body){
-  return `(async function(){
-    if(location.href!==${JSON.stringify(session)}||window.planStarted)return;
-    window.planStarted=true;
-    const emit=x=>window.ReactNativeWebView.postMessage(JSON.stringify(x));
-    try{
-      const opt={credentials:'same-origin',cache:'no-store',redirect:'error'};
-      const csrf=await fetch('/csrf',opt);
-      if(!csrf.ok)return emit({error:csrf.status});
-      const {token}=await csrf.json();
-      if(!token)return emit({error:403});
-      const res=await fetch('/api/trip-planner',{...opt,method:'POST',
-        headers:{'Content-Type':'application/json','X-CSRF-Token':token},
-        body:${JSON.stringify(JSON.stringify(body))}});
-      if(!res.ok)return emit({error:res.status});
-      const data=await res.json();
-      emit({plan:data.plan,itinerary:data.itinerary});
-    }catch{emit({error:500});}
-  })()`;
-}
+const planScript=body=>postScript('/api/trip-planner',body,['plan','itinerary']);
 function planText(data,start,end){
   const plan=data?.plan;
   const clean=x=>typeof x==='string'?x.trim():'';
@@ -87,6 +68,15 @@ function keepPlan(previous,data,start,end){
   const plan={days,summary:typeof source.summary==='string'?source.summary:'',
     practical_notes:Array.isArray(source.practical_notes)?source.practical_notes.filter(x=>typeof x==='string'):[]};
   return {text,start,end,plan};
+}
+// Itinéraire gardé sur le téléphone, chiffré par coffre.js. Une copie abîmée est ignorée.
+function readPlan(raw){
+  try{
+    const old=JSON.parse(raw);
+    if(![old.text,old.start,old.end].every(x=>typeof x==='string')||!old.text.trim())return null;
+    const plan=keepPlan(null,{plan:old.plan,itinerary:old.text},old.start,old.end);
+    return plan&&old.edited===true?{...plan,edited:true}:plan;
+  }catch{return null;}
 }
 function editPlan(result,index,key,value){
   const days=result.plan.days.slice();
@@ -122,4 +112,4 @@ function travelHTML(result){
   const text=[result.start+' → '+result.end,result.text].join('\n\n').replace(/&/g,'&amp;').replace(/</g,'&lt;').replace(/>/g,'&gt;');
   return '<!doctype html><html lang="fr"><head><meta charset="utf-8"><style>@page{size:A4;margin:18mm}body{font:12pt/1.5 sans-serif;white-space:pre-wrap;overflow-wrap:anywhere}h1{color:#145944}</style></head><body><h1>Teranga AI · Voyage</h1>'+text+'</body></html>';
 }
-module.exports={travelHTML,regions,circuits,circuitPlan,editPlan,mapSource,keepPlan,service,dates,retainReturn,planScript,planText};
+module.exports={travelHTML,regions,circuits,circuitPlan,editPlan,mapSource,keepPlan,readPlan,service,dates,retainReturn,planScript,planText};

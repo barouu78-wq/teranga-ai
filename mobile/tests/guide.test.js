@@ -46,18 +46,14 @@ test('La langue et les questions prédéfinies restent isolées dans le lien',()
   }
   assert.equal(assistant('xx'),'https://teranga-ai.fr/?lang=fr');
 });
-test('La baie est embarquée sans analyseur SVG et Expo reste en version 58',()=>{
+test('Aucun analyseur SVG et Expo reste en version 58',()=>{
   const pkg=require('../package.json');
   assert.match(pkg.dependencies.expo,/^58\./);
   assert.equal(pkg.dependencies['react-native-svg'],undefined);
-  const bytes=require('node:fs').readFileSync(require.resolve('../src/baie.png'));
-  assert.equal(bytes.subarray(0,8).toString('hex'),'89504e470d0a1a0a');
-  assert.equal(bytes.readUInt32BE(16),1080);
-  assert.equal(bytes.readUInt32BE(20),438);
 });
 test('Le correctif minimatch est limité au module fingerprint',()=>{
   const pkg=require('../package.json');
-  assert.equal(pkg.overrides?.['@expo/fingerprint']?.minimatch,'11.0.10');
+  assert.equal(pkg.overrides?.['@expo/fingerprint']?.minimatch,'11.0.30');
   assert.equal(pkg.overrides.minimatch,undefined);
 });
 const {inRegion,around,internalPage,km,preferences}=require('../src/explorer');
@@ -168,13 +164,13 @@ test('Fin prématurée, jeton absent et réponse JSON complète',async()=>{
 });
 
 test('Contraste des textes de chaque thème de jour et de nuit',()=>{
-  const {families}=require('../src/palette');
+  const palette=require('../src/palette');
   function luminance(hex){
     const rgb=hex.slice(1).match(/../g).map(x=>parseInt(x,16)/255)
       .map(x=>x<=0.04045?x/12.92:((x+0.055)/1.055)**2.4);
     return rgb[0]*0.2126+rgb[1]*0.7152+rgb[2]*0.0722;
   }
-  for(const {day,night} of Object.values(families))for(const p of [day,night]){
+  for(const p of [palette.day,palette.night]){
     for(const [text,base] of [['ink','paper'],['ink','card'],['ink','soft'],['accent','card'],
       ['accent','paper'],['muted','paper'],['muted','card'],['onPrimary','primary'],['onGold','gold'],['error','paper'],['accent','soft'],['muted','soft'],['#ffffff','bubble']]){
       const [a,b]=[p[text]||text,p[base]].map(luminance).sort((x,y)=>x-y);
@@ -267,6 +263,44 @@ test('Demandes visuelles naturelles et plages du dernier lieu en français, angl
   assert.equal(visualQuery('Et ses plages ?',[
     {role:'user',content:'Je veux découvrir Dakar et Saly'},{role:'assistant',content:'Voici',places:[{title:'Saly'},{title:'Dakar'}]}
   ]),'');
+});
+test('Une ville donnée en réponse reste une réponse, sauf après une demande de photos',()=>{
+  const {visualQuery}=require('../src/chat');
+  const talk=[{role:'user',content:'Trouve-moi un hôtel'},{role:'assistant',content:'Dans quelle ville ?'}];
+  for(const q of ['Dakar','Saint-Louis','thiès','Dakar stp','Plages','Les plages'])assert.equal(visualQuery(q,talk),'',q);
+  assert.equal(visualQuery('Dakar',[]),'');
+  for(const q of ['Photos de Dakar','Des images de Dakar stp','Montre-moi Dakar'])assert.equal(visualQuery(q,talk),'Dakar',q);
+  const shown=[{role:'user',content:'Montre-moi Dakar'},{role:'assistant',content:'Dakar'}];
+  assert.equal(visualQuery('Saint-Louis',shown),'Saint-Louis');
+  assert.equal(visualQuery('Les plages',shown),'plages de Dakar');
+  assert.equal(visualQuery('Saly',shown.concat({role:'user',content:'Saint-Louis'},{role:'assistant',content:'Saint-Louis'})),'Saly');
+  const pictures=[{role:'user',content:'Un coin calme à voir'},{role:'assistant',content:'Voici',pictures:[{uri:'a'}]}];
+  assert.equal(visualQuery('Saly',pictures),'Saly');
+});
+
+test('Un itinéraire enregistré est relu à l’identique, une copie abîmée est ignorée',()=>{
+  const {keepPlan,editPlan,readPlan,circuitPlan,circuits}=require('../src/trip');
+  const plan=keepPlan(null,{plan:{summary:'Séjour',days:[{title:'Dakar'}],practical_notes:['Eau']}},'31/12/2027','02/01/2028');
+  for(const value of [plan,editPlan(plan,0,'title','Gorée'),circuitPlan(circuits[0]),{text:'Texte seul',start:'a',end:'b'}])
+    assert.deepEqual(readPlan(JSON.stringify(value)),value);
+  for(const raw of [null,'','{','null','[]','{"text":1}','{"text":"a","start":"b"}'])assert.equal(readPlan(raw),null,String(raw));
+});
+
+test('Le signalement envoie la question et la réponse avec le jeton, et rend seulement ok',async()=>{
+  const {postScript}=require('../src/chat');
+  const results=[];
+  const run=new Function('location','window','fetch','return '+postScript('/api/report',{question:'Où ?',reply:'Là\u2028'},['ok']));
+  const view=()=>({ReactNativeWebView:{postMessage:v=>results.push(JSON.parse(v))}});
+  await run({href:session},view(),async(path,opt)=>{
+    if(path==='/csrf')return Response.json({token:'abc'});
+    assert.equal(path,'/api/report');
+    assert.equal(opt.headers['X-CSRF-Token'],'abc');
+    assert.deepEqual(JSON.parse(opt.body),{question:'Où ?',reply:'Là\u2028'});
+    return Response.json({ok:true,prive:'x'});
+  });
+  await run({href:session},view(),async()=>new Response('',{status:429}));
+  await run({href:'https://example.org/'},view(),async()=>assert.fail('autre page'));
+  assert.deepEqual(results,[{ok:true},{error:429}]);
 });
 
 test('Les dates du séjour suivent les jours affichés et restent identiques dans le PDF',()=>{
@@ -493,7 +527,7 @@ test('Le dossier de test contient le guide et les images sans les fichiers du se
   const lock={lockfileVersion:3,packages:{'':{dependencies:pkg.dependencies}}};
   const dir=preparePreview(tmp,lock);
   const files=fs.readdirSync(dir,{recursive:true});
-  for(const name of ['ChatPhotos.jsx','PhotoViewer.jsx','photosLieux.json'])
+  for(const name of ['ChatPhotos.jsx','PhotoViewer.jsx','Session.jsx','photosLieux.json'])
     assert.ok(fs.statSync(path.join(dir,'src',name)).isFile(),name);
   for(const name of ['src/catalogue.json','src/savane-mobile.webp','src/savane-mobile-nuit.webp','src/services.json','app.config.js','package-lock.json']){
     assert.ok(fs.statSync(path.join(dir,name)).isFile(),name);
@@ -631,16 +665,12 @@ test('Une copie trop grande est rejetée aussi à la lecture',()=>{
   assert.deepEqual(readArchive(JSON.stringify({profile:'Voyageur',lang:'fr',messages}),'Voyageur','fr'),[]);
 });
 
-test('Le choix du thème conserve les réglages existants et revient au thème du site si inconnu',()=>{
-  const {families,readTheme,themeValue}=require('../src/palette');
-  assert.deepEqual(Object.keys(families),['savane','ocean','laterite']);
-  assert.deepEqual(readTheme('night'),{family:'savane',isNight:true});
-  assert.deepEqual(readTheme(null),{family:'savane',isNight:false});
-  assert.deepEqual(readTheme('constructor:night'),{family:'savane',isNight:false});
-  for(const family of Object.keys(families))for(const isNight of [true,false]){
-    assert.deepEqual(readTheme(themeValue(family,isNight)),{family,isNight});
-    assert.equal(families[family][isNight?'night':'day'].dark,isNight);
-  }
+test('Seuls le jour et la nuit de la savane restent, même si une ancienne palette était enregistrée',()=>{
+  const {readTheme,day,night}=require('../src/palette');
+  for(const value of ['night','ocean:night','laterite:night'])assert.equal(readTheme(value),true,value);
+  for(const value of ['day',null,'ocean:day','laterite:day','inconnu'])assert.equal(readTheme(value),false,String(value));
+  assert.equal(day.dark,false);
+  assert.equal(night.dark,true);
 });
 
 test('Les transitions et le retour en haut respectent la réduction des animations',()=>{

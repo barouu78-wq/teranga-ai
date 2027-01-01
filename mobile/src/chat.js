@@ -1,27 +1,38 @@
 const session='https://teranga-ai.fr/csrf';
 const fold=text=>text.normalize('NFD').replace(/\p{M}/gu,'').toLowerCase().replace(/[^\p{L}\d]+/gu,' ').trim();
 let destinations;
-function visualQuery(message,history){
+// Lieu demandé, et vrai si la phrase réclame des images (« montre-moi », « photos de »…).
+function visualSubject(message){
   if(!destinations){
     const catalogue=require('./guide').catalogue;
     destinations=new Map([...catalogue.Régions,...catalogue.Lieux].map(x=>[fold(x.title),x.title]));
     for(const alias of ['ndakaaru','ndakaru'])destinations.set(alias,'Dakar');
   }
   const text=fold(message);
-  const subject=text.replace(/^(?:(?:s il te plait |please |peux tu |tu peux |can you |could you )?(?:me montrer|montre moi|montrez moi|fais moi voir|je veux voir|je voudrais voir|j aimerais voir|je reve de voir|a quoi ressemble|show me|can i see|i want to see|what does|won ma|wane ma|dama begg gis) )/,'')
-    .replace(/^(?:(?:des |les |some )?(?:photos?|images?|pictures?|nataal[ui]?)(?: de| du| of| yu)? )/,'')
-    .replace(/ (?:please|stp|svp|look like)$/,'');
-  if(destinations.has(subject))return destinations.get(subject);
-  const beach=/^(?:(?:et|and|what about|how about|te|nak) )?(?:(?:ses|les|its|the|ay|i) )?(?:plages?|beaches|beach|tefes(?:am|i)?)(?: yi)?(?: nak)?$/;
-  if(!beach.test(subject))return '';
+  const wanted=text.replace(/^(?:(?:s il te plait |please |peux tu |tu peux |can you |could you )?(?:me montrer|montre moi|montrez moi|fais moi voir|je veux voir|je voudrais voir|j aimerais voir|je reve de voir|a quoi ressemble|show me|can i see|i want to see|what does|won ma|wane ma|dama begg gis) )/,'')
+    .replace(/^(?:(?:des |les |some )?(?:photos?|images?|pictures?|nataal[ui]?)(?: de| du| of| yu)? )/,'');
+  const subject=wanted.replace(/ (?:please|stp|svp|look like)$/,'');
+  return {asked:wanted!==text,subject,place:destinations.get(subject)||''};
+}
+// « Dakar » seul répond souvent à une question de l’IA : des photos seulement si l’échange précédent en montrait.
+function afterPhotos(history){
+  for(let i=history.length-1;i>=0;i--)if(history[i].role==='user')
+    return !!history[i+1]?.pictures?.length||!!visualQuery(history[i].content,history.slice(0,i));
+  return false;
+}
+function visualQuery(message,history){
+  const {asked,subject,place}=visualSubject(message);
+  if(place)return asked||afterPhotos(history)?place:'';
+  const beach=/^((?:et|and|what about|how about|te|nak) )?(?:(?:ses|les|its|the|ay|i) )?(?:plages?|beaches|beach|tefes(?:am|i)?)(?: yi)?(?: nak)?$/;
+  const follow=beach.exec(subject);
+  if(!follow||!(asked||follow[1]||afterPhotos(history)))return '';
   for(let i=history.length-1;i>=0;i--){
     const turn=history[i];
     if(turn.role!=='user')continue;
-    const previous=fold(turn.content);
-    if(beach.test(previous))continue;
+    if(beach.test(fold(turn.content)))continue;
     const places=history[i+1]?.places;
-    const place=visualQuery(turn.content,[])||(places?.length===1?places[0].title:'');
-    return place?'plages de '+place:'';
+    const known=visualSubject(turn.content).place||(places?.length===1?places[0].title:'');
+    return known?'plages de '+known:'';
   }
   return '';
 }
@@ -86,10 +97,34 @@ function decode(url,data){
   }catch{return null;}
 }
 
-// Une vue éphémère par envoi. Le navigateur gère les cookies et l’origine.
 // Le corps est une chaîne JSON sérialisée, jamais interprétée comme code.
+const literal=body=>JSON.stringify(JSON.stringify(body)).replace(/[^ -~]/g,c=>'\\u'+c.charCodeAt(0).toString(16).padStart(4,'0'));
+// Un envoi simple (itinéraire, candidature, signalement). keep : seules clés de la réponse rendues à l’application.
+function postScript(path,body,keep){
+  return `(async function(){
+    if(location.href!==${JSON.stringify(session)}||window.terangaStarted)return;
+    window.terangaStarted=true;
+    const emit=x=>window.ReactNativeWebView.postMessage(JSON.stringify(x));
+    try{
+      const opt={credentials:'same-origin',cache:'no-store',redirect:'error'};
+      const csrf=await fetch('/csrf',opt);
+      if(!csrf.ok)return emit({error:csrf.status});
+      const {token}=await csrf.json();
+      if(!token)return emit({error:403});
+      const res=await fetch(${JSON.stringify(path)},{...opt,method:'POST',
+        headers:{'Content-Type':'application/json','X-CSRF-Token':token},body:${literal(body)}});
+      if(!res.ok)return emit({error:res.status});
+      try{
+        const data=await res.json(),keep=${JSON.stringify(keep||null)};
+        emit(keep?Object.fromEntries(keep.map(k=>[k,data[k]])):data);
+      }catch{emit({error:'invalid'});}
+    }catch{emit({error:'network'});}
+  })()`;
+}
+
+// Une vue éphémère par envoi (Session.jsx). Le navigateur gère les cookies et l’origine.
 function transport(body,voice=false){
-  const payload=JSON.stringify(JSON.stringify(body)).replace(/[^ -~]/g,c=>'\\u'+c.charCodeAt(0).toString(16).padStart(4,'0'));
+  const payload=literal(body);
   return `(async function(){
     if(location.href!==${JSON.stringify(session)}||window.terangaStarted)return;
     window.terangaStarted=true;
@@ -154,4 +189,4 @@ function transport(body,voice=false){
     }catch(e){emit({error:e instanceof TypeError?'network':'response'});}
   })()`;
 }
-module.exports={visualQuery,nextPhotos,uniqueImages,creditLine,commonsPage,session,request,photos,decode,transport};
+module.exports={visualQuery,nextPhotos,uniqueImages,creditLine,commonsPage,session,request,photos,decode,transport,postScript};

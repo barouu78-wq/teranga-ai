@@ -1,5 +1,5 @@
 import React from 'react';
-import {AppState} from 'react-native';
+import {Alert,AppState} from 'react-native';
 import {act,fireEvent,render,screen,waitFor} from '@testing-library/react-native';
 import MediaTools from '../../src/MediaTools';
 import Discussion from '../../src/Discussion';
@@ -158,4 +158,53 @@ test('La question validée à l’accueil reste active en mode Strict après le 
 
   expect(await screen.findByText('Réponse de test')).toBeTruthy();
   expect(warnings).toEqual([]);
+});
+
+const csrf='https://teranga-ai.fr/csrf';
+const view=()=>require('react-native-webview').WebView.mock.calls.at(-1)[0];
+const answer=event=>act(async()=>view().onMessage({nativeEvent:{url:csrf,data:JSON.stringify(event)}}));
+
+test('Une coupure garde à l’écran le texte déjà reçu, jusqu’au prochain envoi',async()=>{
+  const remember=jest.fn();
+  await render(<Discussion initial="Parle-moi du TER" submit remember={remember} profile="Voyageur" lang="fr" close={()=>{}}/>);
+  await waitFor(()=>expect(view().injectedJavaScript).toContain('TER'));
+  await answer({d:'Le TER relie Dakar'});
+  await act(async()=>view().onError({nativeEvent:{url:csrf}}));
+  expect(screen.getByText('Le TER relie Dakar')).toBeTruthy();
+  expect(screen.getByText('Réponse incomplète')).toBeTruthy();
+  expect(screen.getByText(/Connexion interrompue/)).toBeTruthy();
+  expect(screen.getByLabelText('Ta question').props.value).toBe('Parle-moi du TER');
+  expect(remember).not.toHaveBeenCalled();
+  await fireEvent.press(screen.getByLabelText('Envoyer'));
+  expect(screen.queryByText('Le TER relie Dakar')).toBeNull();
+  expect(view().injectedJavaScript).not.toContain('Le TER relie Dakar');
+  await answer({d:'Le TER relie Dakar à Diamniadio.',done:true});
+  expect(screen.queryByText('Réponse incomplète')).toBeNull();
+});
+
+test('Une réponse se signale après confirmation, une seule fois',async()=>{
+  const alert=jest.spyOn(Alert,'alert').mockImplementation(()=>{});
+  const saved=[{role:'user',content:'Où est Gorée ?'},{role:'assistant',content:'À Paris.'}];
+  await render(<Discussion initial="" saved={saved} profile="Voyageur" lang="fr" close={()=>{}}/>);
+  await fireEvent.press(screen.getByText('Signaler cette réponse'));
+  expect(screen.queryByTestId('chat-webview')).toBeNull();
+  expect(alert.mock.calls[0][1]).toMatch(/question et cette réponse/);
+  await act(async()=>alert.mock.calls[0][2].find(b=>b.text==='Elle est fausse').onPress());
+  expect(view().injectedJavaScript).toContain('/api/report');
+  expect(view().injectedJavaScript).toContain('wrong');
+  await act(async()=>view().onHttpError({nativeEvent:{url:csrf,statusCode:503}}));
+  expect(alert.mock.calls[1][0]).toBe('Signalement non envoyé');
+  await fireEvent.press(screen.getByText('Signaler cette réponse'));
+  await act(async()=>alert.mock.calls[2][2].find(b=>b.text==='Elle est choquante').onPress());
+  await answer({ok:true});
+  expect(alert.mock.calls[3][0]).toBe('Signalement envoyé');
+  expect(screen.queryByText('Signaler cette réponse')).toBeNull();
+  expect(screen.getByText('Réponse signalée')).toBeTruthy();
+});
+
+test('Répondre « Dakar » à une question de l’IA envoie « Dakar », pas une demande de photos',async()=>{
+  const saved=[{role:'user',content:'Trouve-moi un hôtel'},{role:'assistant',content:'Dans quelle ville ?'}];
+  await render(<Discussion initial="Dakar" submit saved={saved} profile="Voyageur" lang="fr" close={()=>{}}/>);
+  await waitFor(()=>expect(view().injectedJavaScript).toContain('Dans quelle ville ?'));
+  expect(view().injectedJavaScript).not.toContain('photos de');
 });

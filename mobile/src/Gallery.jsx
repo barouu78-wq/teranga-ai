@@ -1,12 +1,11 @@
 import React,{useEffect,useRef,useState} from 'react';
-import {AccessibilityInfo,ActivityIndicator,Animated,Modal,Pressable,ScrollView,Text,View} from 'react-native';
-import {SafeAreaProvider,SafeAreaView} from 'react-native-safe-area-context';
+import {AccessibilityInfo,ActivityIndicator,Animated,Pressable,ScrollView,Text,View} from 'react-native';
 import {Image} from 'expo-image';
 import {useNetworkState} from 'expo-network';
 import AsyncStorage from '@react-native-async-storage/async-storage';
 const {chosen,illustrated,snapshot,restorePhotos,offline}=require('./photoCache');
 const {photoURL}=require('./media');
-import {external} from './Online';
+import PhotoViewer from './PhotoViewer';
 const {themed}=require('./theme');
 const useTheme=themed(()=>({}));
 
@@ -40,7 +39,7 @@ function Illustration(){
   </View>;
 }
 
-export default function Gallery({item}){
+export default function Gallery({item,lang}){
   const {accent,muted}=useTheme();
   const neutral=illustrated(item.key);
   const [slide,select]=useState(null);
@@ -94,24 +93,8 @@ export default function Gallery({item}){
   },[item,attempt,disconnected,neutral]);
   if(neutral)return <Illustration/>;
   if(result?.id!==item.key||!result.images)return <ActivityIndicator color={accent}/>;
-  const photo=result.images[slide];
-  function control(label,onPress){
-    return <Pressable accessibilityRole="button" onPress={onPress} style={{padding:14}}>
-      <Text style={{color:'#fff',fontWeight:'700'}}>{label}</Text></Pressable>;
-  }
   return <View style={{gap:8}}>
-    {!!photo&&<Modal visible onRequestClose={()=>select(null)}>
-      <SafeAreaProvider><SafeAreaView style={{flex:1,backgroundColor:'#101010',padding:12}}>
-        {control('Fermer',()=>select(null))}
-        <Image source={{uri:photo.uri}} accessibilityLabel={photo.label} accessible contentFit="contain" cachePolicy="memory-disk" style={{flex:1}}/>
-        <Text style={{color:'white',textAlign:'center'}}>{slide+1} / {result.images.length} · {photo.credit||photo.label}</Text>
-        <View style={{flexDirection:'row',flexWrap:'wrap',justifyContent:'space-between'}}>
-          {slide>0&&control('Précédente',()=>select(slide-1))}
-          {!!photo.page&&control('Source et licence',()=>external(photo.page))}
-          {slide+1<result.images.length&&control('Suivante',()=>select(slide+1))}
-        </View>
-      </SafeAreaView></SafeAreaProvider>
-    </Modal>}
+    {slide!==null&&<PhotoViewer images={result.images} index={slide} lang={lang} onClose={()=>select(null)}/>}
     {result.none&&<Illustration/>}
     {!!result.note&&<Text style={{color:muted}}>{result.note}</Text>}
     {!!result.images.length&&<ScrollView horizontal contentContainerStyle={{gap:10}}>

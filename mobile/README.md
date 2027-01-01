@@ -76,10 +76,10 @@ npm.cmd run tunnel
 
 ## Fonctionnement
 
-- Services affiche directement les outils, sans sélecteur de couleurs. La palette déjà enregistrée sur le téléphone est conservée. Le logo baobab est une copie PNG du symbole sn-logo du site. Les illustrations de static sont copiées au démarrage. La lune et le soleil alternent entre thèmes clair et nuit. Ce choix reste sur le téléphone. Les PDF et les pages web gardent leurs propres couleurs. Toucher le profil pour ouvrir les quatre choix. Les raccourcis du guide réinitialisent la recherche et la région.
+- Services affiche directement les outils, sans sélecteur de couleurs. Seules les couleurs de la savane restent, de jour et de nuit ; un téléphone réglé sur une ancienne palette y revient en gardant son mode. Le logo baobab est une copie PNG du symbole sn-logo du site. Les illustrations de static sont copiées au démarrage. La lune et le soleil alternent entre thèmes clair et nuit. Ce choix reste sur le téléphone. Les PDF et les pages web gardent leurs propres couleurs. Toucher le profil pour ouvrir les quatre choix. Les raccourcis du guide réinitialisent la recherche et la région.
 - L’accueil adapte deux questions à chaque profil. Le choix FR, EN ou WO concerne la langue de réponse dans la discussion. Le profil et la langue de réponse sont enregistrés localement. Le profil personnalise les suggestions mobiles.
 - La discussion utilise une interface React Native. Depuis l’accueil ou une fiche, la question est modifiable. La flèche d’accueil envoie le texte saisi directement. Les suggestions attendent une validation. Chaque combinaison de profil et de langue conserve en mémoire son brouillon d’accueil et jusqu’à 20 échanges. Reprendre la discussion restaure les textes et les fiches du guide, sans fichiers joints. Nouveau efface la discussion active en mémoire. Les profils ne sont pas des comptes privés. La fermeture de l’application termine la session. Les discussions ouvertes depuis les fiches sont indépendantes. Ces actions ne suppriment aucune donnée du serveur.
-- À chaque envoi, une WebView invisible ouvre /csrf sur teranga-ai.fr puis récupère le jeton et transmet à /chat le texte, le profil, la langue et au plus 12 messages précédents. Le flux est affiché progressivement. Aucun secret fournisseur embarqué. En cas de coupure, le brouillon est restauré sans nouvel envoi automatique. Arrêter interrompt la lecture côté téléphone, sans garantie d’annuler le traitement distant.
+- À chaque envoi, une WebView invisible ouvre /csrf sur teranga-ai.fr puis récupère le jeton et transmet à /chat le texte, le profil, la langue et au plus 12 messages précédents. Le flux est affiché progressivement. Aucun secret fournisseur embarqué. En cas de coupure, le brouillon est restauré sans nouvel envoi automatique et le texte déjà reçu reste affiché, marqué « Réponse incomplète ». Une ville donnée en réponse à l’IA (« Dakar ») ne demande des photos que si l’échange précédent en montrait. Tous les envois passent par src/Session.jsx. Arrêter interrompt la lecture côté téléphone, sans garantie d’annuler le traitement distant.
 - Photos charge à la demande les images du lieu dans la fiche. Galerie du site garde la page complète accessible. Les réponses peuvent afficher des sources HTTPS et jusqu’à quatre images via le relais du site.
 - Le guide embarque les fiches du fichier data/senegal_knowledge.json. Le script preparer.js produit src/catalogue.json avant démarrage. Toute modification du contenu se fait dans la source commune, avec vérification des sources. Les photos et les cartes nécessitent une connexion.
 - Les identifiants des favoris sont gardés sur cet appareil dans AsyncStorage. Le partage utilise la feuille système. Pour effacer une fiche, ouvrir le carnet, la sélectionner et la retirer.
@@ -144,13 +144,17 @@ Après la mise à jour, lancer node installer.cjs depuis mobile pour installer a
 
 ## Confidentialité mobile
 
-Services → Confidentialité → Effacer mes données personnelles demande confirmation. Cette action vise les candidatures, les copies de discussions de tous les profils et langues, les favoris et les PDF temporaires de partage. Les réglages, les originaux et les documents déjà transmis ou exportés restent indépendants.
+La politique de confidentialité et les mentions légales s’ouvrent depuis Services → Confidentialité. Sous chaque réponse de la discussion, « Signaler cette réponse » envoie la question et la réponse à /api/report après confirmation.
+
+Services → Confidentialité → Effacer mes données personnelles demande confirmation. Cette action vise les candidatures, les copies de discussions de tous les profils et langues, les favoris, l’itinéraire de voyage et les PDF temporaires de partage. Les réglages, les originaux et les documents déjà transmis ou exportés restent indépendants.
 
 Au démarrage, les anciens enregistrements JSON sont chiffrés sur place (AES-256-GCM, clé dans Expo SecureStore). Une panne peut laisser des anciens enregistrements en clair. Relancer pour reprendre la migration. Ne pas désinstaller ni effacer les données pour tenter une réparation : sans la clé de cet appareil, les copies chiffrées ne sont pas récupérables. Le chiffrement ne bloque pas la consultation dans l’application ouverte.
 
 Android : sauvegarde automatique désactivée dans la configuration native. Vérifier sur une nouvelle installation de test les refus de permissions et le partage avec des données fictives. Expo Go ne valide pas les permissions du binaire final.
 
 ## Calendrier et copie locale
+
+L’itinéraire (créé, modifié ou circuit) est chiffré sur le téléphone et retrouvé à l’ouverture suivante du planificateur. « Supprimer cet itinéraire » l’efface. Les dates, envies et régions choisies ne sont pas gardées.
 
 Dans le planificateur, essayer le calendrier et la saisie manuelle. Vérifier le retour entre 1 et 90 jours après le départ et le changement de mois.
 
@@ -212,7 +216,7 @@ Essayer sur Android et iOS avec des informations fictives. Les vérifications lo
 
 | Écran | Manipulation | Résultat attendu |
 |---|---|---|
-| Services et thème | Ouvrir Services, passer en mode nuit puis relancer | Les outils apparaissent directement ; le mode et la palette précédemment enregistrée sont conservés |
+| Services et thème | Ouvrir Services, passer en mode nuit puis relancer | Les outils apparaissent directement ; le mode jour ou nuit est conservé, aux couleurs de la savane |
 | Accueil | Écrire un brouillon en Voyageur FR, passer à Diaspora puis WO et revenir | Chaque combinaison retrouve son propre texte |
 | Discussion | Couper la connexion pendant une réponse puis revenir | La question reste disponible, sans renvoi automatique |
 | Carnet | Copier un échange, changer de profil, revenir puis supprimer la copie et relancer | La copie reste limitée au profil et à la langue, puis disparaît après suppression |

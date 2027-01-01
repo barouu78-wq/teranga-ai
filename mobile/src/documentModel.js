@@ -1,4 +1,4 @@
-const {session}=require('./chat');
+const {postScript}=require('./chat');
 const clean=value=>typeof value==='string'?value.trim():'';
 const list=value=>Array.isArray(value)?value:[];
 const join=(parts,sep='\n\n')=>parts.map(clean).filter(Boolean).join(sep);
@@ -68,24 +68,7 @@ function documentScript(mode,form){
     ...(!letter&&form.fichier?{fichier:form.fichier}:{}),
     ...(letter?{entreprise:clean(form.entreprise),type:offre?'offre':'spontanee'}:{})
   };
-  return `(async function(){
-    if(location.href!==${JSON.stringify(session)}||window.documentStarted)return;
-    window.documentStarted=true;
-    const emit=x=>window.ReactNativeWebView.postMessage(JSON.stringify(x));
-    try{
-      const opt={credentials:'same-origin',cache:'no-store',redirect:'error'};
-      const csrf=await fetch('/csrf',opt);
-      if(!csrf.ok)return emit({error:csrf.status});
-      const {token}=await csrf.json();
-      if(!token)return emit({error:403});
-      const res=await fetch('/api/${letter?'lettre':'cv'}',{...opt,method:'POST',
-        headers:{'Content-Type':'application/json','X-CSRF-Token':token},
-        body:${JSON.stringify(JSON.stringify(body))}});
-      if(!res.ok)return emit({error:res.status});
-      try{emit(await res.json());}
-      catch{emit({error:'invalid'});}
-    }catch{emit({error:'network'});}
-  })()`;
+  return postScript(letter?'/api/lettre':'/api/cv',body);
 }
 
 const empty='Réponse incomplète. Réessaie ou rédige ton document sans IA.';
