@@ -172,6 +172,13 @@ def knowledge_image_titles(
     return titles
 
 
+# « photos : Parle-moi de la lutte », « Explique le sabar avec des images » → « lutte », « sabar ».
+_WITH_PHOTOS = re.compile(r"[ ,](?:avec|with|et|and) (?:des |les |une |some |a )?(?:photos?|images?|pictures?)[ ?!.]*$", re.I)
+_QUESTION_TURN = re.compile(
+    r"^(?:photos ?: ?)?(?:parle[- ]moi|raconte(?:[- ]moi)?|explique(?:[- ]moi)?|d[ée]cris(?:[- ]moi)?|c['’]est quoi|qu['’]est[- ]ce que? ?(?:c['’]est)?|"
+    r"qui est|tell me about|what is|what are|who is|explain|describe)\b[ ]?(?:(?:du|des|de|le|la|les|un|une|the|a) |d['’]|l['’])*", re.I)
+
+
 def _build_primary_query(
     message: object,
     specific_titles: Sequence[str],
@@ -187,7 +194,7 @@ def _build_primary_query(
     if discovered:
         return discovered
 
-    raw = str(message or "").strip()
+    raw = _QUESTION_TURN.sub("", _WITH_PHOTOS.sub("", " ".join(str(message or "").split())))
     normalized = normalize(raw)
     if not normalized:
         return "Sénégal"

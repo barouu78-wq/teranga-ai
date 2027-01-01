@@ -586,9 +586,10 @@ def test_international_travel_seo_pages_cover_all_localized_routes():
     assert "/fr/senegal-trip-planner" in sitemap
 
 
-def test_visual_requests_trigger_web_search_first():
-    assert should_use_web("Montre-moi des photos de Gorée") is True
-    assert should_use_web("À quoi ressemble ce lieu ?") is True
+def test_visual_requests_use_the_gallery_not_the_web_search():
+    """La règle du 27 septembre 2026 (chercher sur le web avant de demander une photo) datait d'avant la galerie."""
+    assert should_use_web("Montre-moi des photos de Gorée") is False
+    assert should_use_web("À quoi ressemble ce lieu ?") is False
 
 
 def test_system_prompt_donne_l_essentiel_puis_les_details_sur_demande():
@@ -616,10 +617,10 @@ def test_system_prompt_conversation_naturelle():
     assert "Ne prétends jamais avoir vérifié une source" in prompt
 
 
-def test_visual_system_rule_requires_web_before_requesting_user_photo():
+def test_visual_system_rule_leaves_photos_to_the_gallery():
     import app as app_module
-    assert "tente d'abord une recherche web" in app_module.SYSTEM_PROMPT
-    assert "Ne demande une photo à l'utilisateur qu'après cette recherche" in app_module.SYSTEM_PROMPT
+    assert "l'interface cherche et affiche elle-même la galerie" in app_module.SYSTEM_PROMPT
+    assert "ne lance pas de recherche web pour en trouver" in app_module.SYSTEM_PROMPT
 
 
 def test_responses_include_response_time_header():

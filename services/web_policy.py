@@ -50,9 +50,9 @@ def search_context_size(domain: str, planner: bool = False) -> str:
 
 
 # Uniquement les sujets vraiment changeants — évite la recherche web sur chaque question.
+# « photo », « image », « montre-moi » n'y sont pas : la galerie du site cherche les photos, et la recherche web de l'IA
+# n'en rapporte aucune (jusqu'à 14 s d'attente pour rien, journaux du 27 décembre 2026).
 WEB_HINTS = (
-    "photo", "photos", "image", "images", "visuel", "visuels", "montre moi", "montre-moi",
-    "a quoi ressemble", "à quoi ressemble", "a quoi ça ressemble", "à quoi ça ressemble",
     "aujourd'hui", "aujourd’hui", "maintenant", "actuel", "actuelle",
     "actuels", "actuelles", "récent", "récente", "récentes",
     "horaire", "horaires", "ouvert", "ouverte",

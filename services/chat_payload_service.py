@@ -14,7 +14,7 @@ from .language_quality import language_instruction
 from .model_params import openai_model
 from .orchestrator import build_action_request, build_agent_plan as build_orchestrator_plan
 from .action_executor import prepare_action
-from .intelligence import is_acknowledgement, starts_new_subject
+from .intelligence import is_acknowledgement, refers_to_thread, starts_new_subject
 from .practical_facts import matching_topics
 from .text import fold_text
 from .senegal_knowledge import names_own_subject
@@ -254,11 +254,31 @@ _SHORT_YES = re.compile(
 
 # « Plus de photos », « D'autres photos », « Encore des photos de Gorée », « More photos » : la suite d'une galerie.
 _MORE_PHOTOS = re.compile(r"\b(?:plus\s+d(?:e|['’])|autres?|encore|more|other|another)\b", re.I)
-# Mots d'une suite qui ne nomme aucun sujet (« Montre-moi d'autres photos, stp »).
+# Mots d'une demande qui ne nomme aucun sujet (« Montre-moi d'autres photos, stp », « Oui avec des photos »).
 _MORE_PHOTOS_FILLER = re.compile(
-    r"\b(?:plus|de|des|d|autres?|encore|une?|quelques|more|other|another|some|montre|moi|"
-    r"envoie|donne|fais|voir|je|veux|voudrais|show|send|give|me|please|stp|svp|merci|s|il|te|pla[iî]t)\b",
+    r"\b(?:plus|de|des|d|autres?|encore|une?|quelques|more|other|another|some|montrer?|montrez|moi|"
+    r"envoie|envoyer|envoyez|donner?|donnez|fais|voir|regarder|je|veux|voudrais|aimerais|show|send|give|me|please|stp|svp|merci|"
+    r"s|il|te|vous|pla[iî]t|oui|ouais|yes|ok|okay|accord|avec|with|et|and|les?|la|the|en|aussi|also|tu|as|a|y|avez|do|you|have|any|"
+    r"can|could|i|want|to|see|peux|peut|pouvez|belles?|beaux|jolies?|nice|beautiful|vraies?|real|ces|cette|this|that|yi|ay)\b",
     re.I,
+)
+# La photo est le sujet de la question (la prendre, l'imprimer, la photo d'identité…) : il faut une réponse, pas une galerie.
+_ABOUT_PHOTOGRAPHY = re.compile(
+    r"\b(?:prendre|prends|developper|imprimer|imprime|retoucher|publier|poster|vendre|legende|take|taking|print|edit|caption)(?: \w+){0,6} {w}\b"
+    r"|\bfaire (?:de |des |une |d )?(?:\w+ )?{w}\b|\b{w} (?:d )?identite\b|\b(?:passport|id|profile) {w}\b"
+    r"|\b{w} de profil\b|\b(?:appareils?|studios?|seances?|shooting|droit a l) {w}\b|\bphotographes?\b".replace(
+        "{w}", r"(?:photos?|images?|pictures?|photographs?|pics)")
+)
+# La question demande un texte ; les photos l'accompagnent (« un itinéraire de 3 jours avec des photos »).
+_ASKS_FOR_TEXT = re.compile(
+    r"\b(?:itineraires?|programme|planning|explique|expliquez|raconte|racontez|parle|parlez|decris|compare|conseille|recommande|"
+    r"resume|ecris|redige|recette|prix|tarifs?|horaires?|budget|itinerary|schedule|explain|describe|tell|write|recipe|"
+    r"recommend|prices?)\b|\b\d+ (?:jours?|semaines?|days?|weeks?)\b|^(?:comment|pourquoi|combien|quand|how|why|when)\b"
+)
+# « la plage », « du marché » : un endroit du lieu dont on parle, pas un sujet à lui seul.
+_PART_OF_PLACE = re.compile(
+    r"\b(?:la|le|les|du|ses|son|sa|the|its) (?:plages?|marches?|port|mosquees?|cathedrale|eglises?|rues?|centre|ponts?|dunes?|ile|"
+    r"quartiers?|maisons?|ville|village|corniche|beach(?:es)?|market|mosque|church|streets?|bridge|harbour|town|city|island)\b"
 )
 
 
@@ -294,13 +314,47 @@ def _photo_gallery(message: str, history) -> tuple[str, int] | None:
     text = str(message or "").strip()
     turns = _previous_turns(text, history)
     if _PHOTO_WORDS.search(text):
-        follow_up = _gallery_follow_up(text, turns) if _MORE_PHOTOS.search(text) else None
-        return follow_up or (text, 0)
+        if wants_text(text):
+            return None
+        subject = _photo_subject_words(text)
+        follow_up = _gallery_follow_up(text, turns) if not subject or _MORE_PHOTOS.search(text) else None
+        if follow_up:
+            return follow_up
+        if not subject:
+            return "photos du Sénégal", 0
+        # « la plage » seule ; « le marché Kermel » nomme déjà son endroit.
+        in_thread = len(subject - {"ville"}) <= 1 and _PART_OF_PLACE.search(_words_only(text)) and not detect_location(text)
+        place = detect_location(_thread_question(turns)) if in_thread else ""
+        return (f"{text} {place}" if place else text), 0
     place = direct_place(text)
     if place:
         return place, 0
     subject = _yes_to_photo_offer(text, turns)
     return (subject, 0) if subject else None
+
+
+def _words_only(text: str) -> str:
+    """Mots sans accents ni ponctuation, séparés par une espace (« photo d'identité » → « photo d identite »)."""
+    return " ".join(re.findall(r"[a-z0-9]+", fold_text(text)))
+
+
+def about_photography(message: str) -> bool:
+    """La photo elle-même est le sujet : la prendre, l'imprimer, la photo d'identité, un photographe."""
+    return bool(_ABOUT_PHOTOGRAPHY.search(_words_only(message)))
+
+
+def wants_text(message: str) -> bool:
+    """Le message cite des photos mais attend une réponse écrite, avec ou sans galerie en plus."""
+    return about_photography(message) or bool(_ASKS_FOR_TEXT.search(_words_only(message)))
+
+
+def _thread_question(turns: list[dict]) -> str:
+    """Dernière question qui nomme son sujet : « Merci » et « Comment y aller ? » renvoient à celle d'avant."""
+    questions = [str(t.get("content", "")).strip() for t in turns if t.get("role") == "user"]
+    questions = [q for q in questions if q and not is_acknowledgement(q)]
+    while len(questions) > 1 and refers_to_thread(questions[-1]) and not detect_location(questions[-1]):
+        questions.pop()
+    return questions[-1] if questions else ""
 
 
 def _gallery_follow_up(text: str, turns: list[dict]) -> tuple[str, int] | None:
@@ -313,14 +367,15 @@ def _gallery_follow_up(text: str, turns: list[dict]) -> tuple[str, int] | None:
     if index is None:
         return None
     previous = str(turns[index].get("content", "")).strip()
-    own_subject = bool(re.sub(r"[\W_\d]+", "", _MORE_PHOTOS_FILLER.sub(" ", _PHOTO_WORDS.sub(" ", text))))
+    own_subject = bool(_photo_subject_words(text))
     earlier = _photo_gallery(previous, turns[: index + 1])
     if earlier is None:
         # Après une réponse du modèle : la suite porte sur sa question. Une galerie n'y a été montrée que si la
         # question demandait à voir (« … et montre la ville ») : la première page reste alors à montrer sinon.
         if own_subject or not previous:
             return None
-        return f"photos : {previous}", int(should_fetch_images(previous))
+        question = _thread_question(turns)
+        return (f"photos : {question}", int(should_fetch_images(question))) if question else None
     query, page = earlier
     if own_subject and not _same_photo_subject(text, query):
         return None
@@ -341,7 +396,7 @@ def _same_photo_subject(text: str, query: str) -> bool:
 
 def _photo_subject_words(text: str) -> set[str]:
     """« Encore des photos de la plage » → {"plage"} : mots du sujet, sans accents ni pluriel."""
-    words = _MORE_PHOTOS_FILLER.sub(" ", _PHOTO_WORDS.sub(" ", fold_text(text))).split()
+    words = _MORE_PHOTOS_FILLER.sub(" ", _PHOTO_WORDS.sub(" ", _words_only(text))).split()
     return {word.rstrip("s") for word in words if len(word) > 2 and word.isalpha()}
 
 
@@ -457,6 +512,14 @@ def build_chat_payload(data, *, sanitize, normalize_chat_input, max_message_leng
     intent_line = "Intentions détectées : " + (", ".join(intents_shown) or "générale") + "."
     constraint_line = "Contraintes détectées : " + (", ".join(context.get("constraints", [])) or "aucune") + "."
     structured_memory = intent_context.get("memory") or {}
+    # Fichier joint : « Qu'est-ce qu'on voit sur cette photo ? » parle du fichier, pas d'une galerie à chercher
+    # (sinon la photo était vérifiée puis ignorée, et Claude jamais appelé : audit du 27 novembre 2026).
+    has_file = isinstance(data, dict) and bool(data.get("fichier"))
+    photo_only, photo_query = (False, "") if has_file else photo_request(message, history)
+    if not photo_only and not has_file and _PHOTO_WORDS.search(message):
+        # Réponse écrite : la galerie l'accompagne, même pour un itinéraire, sauf si la question porte sur la photo elle-même.
+        wanted = not about_photography(message)
+        intent_context = {**intent_context, "needs_images": wanted, "photos_asked": wanted}
     agent_plan = build_orchestrator_plan({**context, "action_confirmed": action_confirmed, "use_web": bool(intent_context.get("needs_web_search")), "message": message, "intent_context": intent_context}, model=openai_model())
     memory_line = (
         "MÉMOIRE STRUCTURÉE COURTE : "
@@ -513,10 +576,6 @@ def build_chat_payload(data, *, sanitize, normalize_chat_input, max_message_leng
             "POLITIQUE DE SOURCES : privilégie les sources institutionnelles ou spécialisées fiables "
             "et vérifie les faits actuels avant de les présenter comme actuels."
         )
-    # Fichier joint : « Qu'est-ce qu'on voit sur cette photo ? » parle du fichier, pas d'une galerie à chercher
-    # (sinon la photo était vérifiée puis ignorée, et Claude jamais appelé : audit du 27 novembre 2026).
-    has_file = isinstance(data, dict) and bool(data.get("fichier"))
-    photo_only, photo_query = (False, "") if has_file else photo_request(message, history)
     use_web = False if photo_only else bool(intent_context.get("needs_web_search"))
     context_instruction = " ".join(
         part for part in (
