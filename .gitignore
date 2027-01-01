@@ -18,3 +18,8 @@ coverage.xml
 
 # Carte du code (graphify, voir .claude/skills/carte-du-code) : jamais commitée
 graphify-out/
+
+# Prospects et messages personnalisés : le dépôt est public, ils restent sur l'ordinateur du propriétaire
+/prive/
+docs/prospects-*.csv
+docs/messages-prospects-*.md

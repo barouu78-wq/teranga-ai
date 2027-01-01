@@ -23,8 +23,8 @@ C'est la solution recommandée pour démarrer : une inscription au lieu de six.
 
 ## Partenaires locaux (rapport direct, sans intermédiaire)
 
-- **Adresses partenaires** : hôtels, campements, guides, transferts (liste et messages prêts dans
-  `docs/prospects-octobre-2026.csv` et `docs/messages-prospects-prets.md`). Abonnement mensuel que tu fixes.
+- **Adresses partenaires** : hôtels, campements, guides, transferts (liste et messages
+  personnalisés gardés hors du dépôt public ; modèles dans `docs/VENTES-MESSAGES.md`). Abonnement mensuel que tu fixes.
 - **Applications de taxi** (Yango, Heetch, KAI) : demander un lien de parrainage pour le bouton taxi
   (`TAXI_PARTNER_URL`).
 
