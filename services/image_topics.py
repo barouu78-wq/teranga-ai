@@ -7,6 +7,7 @@ import time
 import unicodedata
 from collections.abc import Callable, Mapping, Sequence
 
+from . import serper_images
 from .photo_search import photo_subjects, term_position
 
 
@@ -410,7 +411,11 @@ def fetch_topic_images(
     jobs = []
     for title in article_titles:
         jobs.append(("article", title, lambda title=title: fetch_article_images(title, limit=pool)))
+    # Même délai que la recherche existante. Aucune page supplémentaire facturée.
+    if page == 0 and not subjects and (specific_titles or discovered_titles) and serper_images.enabled():
+        jobs.append(("serper", primary_title, lambda: serper_images.search(primary_title)))
     results = _run_parallel(jobs, logger)
+    add(results.get(("serper", primary_title)), primary_title)
     for title in article_titles:
         add(results.get(("article", title)), title)
     if len(photos) >= 4:
