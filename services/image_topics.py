@@ -8,6 +8,7 @@ import unicodedata
 from collections.abc import Callable, Mapping, Sequence
 
 from .photo_search import term_position
+from .place_photos import curated_images, without_excluded
 
 
 # Clé : requête principale, titres cherchés, nombre de photos, page, fournisseurs.
@@ -347,6 +348,16 @@ def fetch_topic_images(
     primary_title = _build_primary_query(message, specific_titles, discovered_titles, normalize)
     titles = list(specific_titles or discovered_titles or [primary_title])
 
+    # Mêmes choix que les fiches (services/place_photos.py) : photos vérifiées d'un lieu, ou aucune si rien n'est vérifié.
+    place_ids: dict[str, str] = {}
+    for place in knowledge.get("places", []) or []:
+        if isinstance(place, Mapping):
+            for name in [place.get("name", ""), *(place.get("image_queries") or [])]:
+                place_ids.setdefault(normalize(name), str(place.get("id") or ""))
+
+    def place_id(title):
+        return place_ids.get(normalize(title)) if specific_titles else None
+
     photos: list[dict] = []
     seen_urls: set[str] = set(shown)
 
@@ -366,7 +377,7 @@ def fetch_topic_images(
         return cached
 
     def add(candidates, query):
-        for photo in candidates or []:
+        for photo in without_excluded(place_id(query), candidates or []):
             src = (photo or {}).get("url", "")
             if not src or src in seen_urls or len(photos) >= max_photos:
                 continue
@@ -381,13 +392,20 @@ def fetch_topic_images(
             return [dict(photo) for photo in photos]
         return None
 
+    decided = {title: curated_images(place_id(title)) for title in titles}
+    for title in titles:
+        add(decided[title], title)
+    titles = [title for title in titles if decided[title] is None]
+    if not titles:
+        return finish()
+
     # Étape 1, en parallèle pour les photos des articles Wikipédia des
     # lieux reconnus (choisies par des rédacteurs ; jamais pour une requête
     # libre comme « plage », dont l'article montrerait le monde entier).
     # Budget total (étapes 1 et 2) sous le délai d'attente du chat (12 s) : des
     # photos trouvées trop tard seraient perdues pour la réponse.
     deadline = time.monotonic() + PHOTO_TOTAL_BUDGET_SECONDS
-    article_titles = [str(t or "").strip() for t in list(specific_titles or discovered_titles)[:2]]
+    article_titles = [str(t or "").strip() for t in titles[:2]] if specific_titles or discovered_titles else []
     article_titles = [t for t in dict.fromkeys(article_titles) if t] if fetch_article_images else []
     jobs = []
     for title in article_titles:

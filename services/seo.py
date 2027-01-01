@@ -841,13 +841,14 @@ JOJ_PAST_DESCRIPTION = ("Les JOJ Dakar 2026 ont eu lieu du 31 octobre au 13 nove
                         "Dakar, Diamniadio et Saly, premiers Jeux de la Jeunesse en Afrique.")
 # Textes des sites au passé (audit du 27 novembre 2026 : « accueille », « se dispute », « ont lieu » restaient au présent).
 JOJ_PAST_SECTIONS = {
-    "Dakar": "La Corniche Ouest a accueilli les festivités et les animations pour les jeunes. La natation s'est disputée "
-             "à la piscine olympique de la Tour de l'Œuf, l'athlétisme au stade Iba Mar Diop.",
-    "Diamniadio": "Diamniadio a accueilli le village olympique et la cérémonie d'ouverture, au stade Abdoulaye Wade. Les "
-                  "sports en salle (judo, escrime, gymnastique, tennis de table…) ont eu lieu au Dakar Arena et au centre "
-                  "des expositions.",
-    "Saly": "Sur la Petite Côte, la plage de Saly a accueilli les sports de plage et les sports nautiques, comme le "
-            "beach-volley, la voile et le triathlon.",
+    "Dakar": "La natation s'est disputée au complexe de la Tour de l'Œuf et l'athlétisme au stade Iba Mar Diop. La "
+             "Corniche Ouest a accueilli les festivités, le cyclisme sur route et des animations sportives et culturelles.",
+    "Diamniadio": "La cérémonie d'ouverture a eu lieu le 31 octobre au stade Abdoulaye Wade. Le judo, l'escrime, la "
+                  "gymnastique artistique et le tennis de table se sont disputés au centre des expositions, le badminton "
+                  "et des matchs de futsal au Dakar Arena. La cérémonie de clôture s'est tenue le 13 novembre au village "
+                  "olympique de la jeunesse.",
+    "Saly": "Sur la Petite Côte, la plage de Saly a accueilli notamment le beach-volley, la voile, l'aviron de mer et le "
+            "triathlon.",
 }
 JOJ_PAST_OFFICIAL_ANSWER = ("Non. Teranga AI n'est pas un site officiel des JOJ : il n'est lié ni au Comité international "
                             "olympique ni au comité d'organisation. Les résultats sont sur le site officiel.")
@@ -880,8 +881,12 @@ def render_seo_page(slug, site_url, places=None, dishes=None):
     page = SEO_PAGES.get(slug)
     if not page:
         return None
+    joj_checked = "31 octobre 2026"
     if slug == "joj-dakar-2026":
+        during = page
         page = _joj_page_after_closing(page)
+        if page is not during:
+            joj_checked = "31 décembre 2026"
     sections = "".join(
         "<section><h2>%s</h2><p>%s</p></section>" % (heading, text)
         for heading, text in list(page["sections"]) + SEO_PAGE_GUIDES.get(slug, [])
@@ -904,7 +909,7 @@ def render_seo_page(slug, site_url, places=None, dishes=None):
     elif slug == "joj-dakar-2026":
         source_link = (
             '<p class="source">Source : <a href="https://www.olympics.com/en/dakar-2026" target="_blank" '
-            'rel="noopener noreferrer">site officiel des JOJ Dakar 2026</a>, relevé le 31 octobre 2026. '
+            f'rel="noopener noreferrer">site officiel des JOJ Dakar 2026</a>, relevé le {joj_checked}. '
             "Teranga AI n'est pas un site officiel des JOJ.</p>"
         )
     elif slug in {"senegal", "regions-senegal"}:

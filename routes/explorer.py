@@ -12,6 +12,7 @@ from flask import Response, jsonify, request
 
 from services.explorer import render_explorer_page
 from services.images import THUMB_STEPS, _normalize, smaller_thumb
+from services.place_photos import curated_images, without_excluded
 
 IMAGE_CACHE_TTL = 6 * 60 * 60
 EMPTY_CACHE_TTL = 15 * 60
@@ -19,8 +20,8 @@ ERROR_CACHE_TTL = 60
 # Dernières photos trouvées d'un lieu de la base, resservies seulement quand Wikimedia est en panne ou saturé.
 RESERVE_TTL = 30 * 24 * 60 * 60
 IMAGE_CACHE_MAX = 512
-# Ne pas resservir les anciennes photos Google après la transition.
-_REDIS_PREFIX = "teranga:explorer-img:v3:"
+# v4 : ne pas resservir les photos écartées le 31 décembre 2026 (réserve gardée 30 jours).
+_REDIS_PREFIX = "teranga:explorer-img:v4:"
 
 
 def article_titles(title, region_names=()):
@@ -147,17 +148,18 @@ def register_explorer_routes(app, knowledge, fetch_commons_images, image_proxy_u
 
     def find_images(query, title):
         failed = False
+        place = places_by_name.get(str(title or "").casefold())
+        place_id = place.get("id") if place else None
 
         def _try(source, fn, term):
             nonlocal failed
             try:
-                return fn(term, limit=4) or []
+                return without_excluded(place_id, fn(term, limit=4) or [])
             except Exception as exc:
                 failed = True
                 app.logger.warning("explorer-image %s: %s %s", source, type(exc).__name__, getattr(exc, "code", ""))
                 return []
 
-        place = places_by_name.get(str(title or "").casefold())
         # 1. Photos de l'article Wikipédia du lieu (nom complet, nom court, puis article cité dans ses sources).
         if title and fetch_article_images:
             articles = article_titles(title, region_names) + (source_article_titles(place, region_names) if place else [])
@@ -208,6 +210,12 @@ def register_explorer_routes(app, knowledge, fetch_commons_images, image_proxy_u
         title = request.args.get("title", "").strip()[:120]
         if not query:
             return jsonify({"images": []})
+        # Photos décidées pour ce lieu : ni recherche, ni cache, ni limite de débit à consommer.
+        curated = curated_images(places_by_name.get(title.casefold(), {}).get("id"))
+        if curated is not None:
+            for item in curated:
+                item["display_url"] = item.get("display_url") or image_proxy_url(item["url"])
+            return jsonify({"images": sized(curated)})
         cache_name = f"{query}|{title}"
         images = cached_images(cache_name)
         if images is not None:

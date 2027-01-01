@@ -1,0 +1,128 @@
+{
+  "note": "Photos contrôlées le 31 décembre 2026 sur Wikimedia Commons (titre, description, coordonnées, licence). « choisies » remplace la recherche ; « illustration » : aucune photo vérifiée du lieu, on montre la savane ; « exclues » : fichiers renvoyés à tort par la recherche.",
+  "choisies": {
+    "lac-de-guiers": [
+      {
+        "url": "https://thumb.wikimedia.org/wikipedia/commons/thumb/5/51/Lac_de_Guiers_2017_04.jpg/1280px-Lac_de_Guiers_2017_04.jpg",
+        "alt": "Le lac de Guiers à Diokhor",
+        "credit": "Wikimédia Commons",
+        "artist": "chelsealwood",
+        "license": "CC BY-SA 2.0",
+        "page_url": "https://commons.wikimedia.org/wiki/File:Lac_de_Guiers_2017_04.jpg"
+      },
+      {
+        "url": "https://thumb.wikimedia.org/wikipedia/commons/thumb/b/bf/Peaceful_Sunset_%28188912897%29.jpeg/1280px-Peaceful_Sunset_%28188912897%29.jpeg",
+        "alt": "Coucher de soleil sur le lac de Guiers",
+        "credit": "Wikimédia Commons",
+        "artist": "Mohamed Hayibor",
+        "license": "CC0",
+        "page_url": "https://commons.wikimedia.org/wiki/File:Peaceful_Sunset_%28188912897%29.jpeg"
+      },
+      {
+        "url": "https://thumb.wikimedia.org/wikipedia/commons/thumb/f/f3/Lac_de_Guiers_2017_01.jpg/1280px-Lac_de_Guiers_2017_01.jpg",
+        "alt": "Rive du lac de Guiers à Diokhor",
+        "credit": "Wikimédia Commons",
+        "artist": "chelsealwood",
+        "license": "CC BY-SA 2.0",
+        "page_url": "https://commons.wikimedia.org/wiki/File:Lac_de_Guiers_2017_01.jpg"
+      },
+      {
+        "url": "https://thumb.wikimedia.org/wikipedia/commons/thumb/a/ae/Lac_de_Guiers_du_S%C3%A9n%C3%A9gal_03.jpg/1280px-Lac_de_Guiers_du_S%C3%A9n%C3%A9gal_03.jpg",
+        "alt": "Le lac de Guiers",
+        "credit": "Wikimédia Commons",
+        "artist": "Yvonneberthe",
+        "license": "CC0",
+        "page_url": "https://commons.wikimedia.org/wiki/File:Lac_de_Guiers_du_S%C3%A9n%C3%A9gal_03.jpg"
+      }
+    ],
+    "village-des-arts": [
+      {
+        "url": "https://thumb.wikimedia.org/wikipedia/commons/thumb/a/a5/Art_abstrait_du_S%C3%A9n%C3%A9gal_01.jpg/1280px-Art_abstrait_du_S%C3%A9n%C3%A9gal_01.jpg",
+        "alt": "Artiste peintre au Village des Arts de Dakar",
+        "credit": "Wikimédia Commons",
+        "artist": "Kabkia",
+        "license": "CC BY-SA 4.0",
+        "page_url": "https://commons.wikimedia.org/wiki/File:Art_abstrait_du_S%C3%A9n%C3%A9gal_01.jpg"
+      },
+      {
+        "url": "https://thumb.wikimedia.org/wikipedia/commons/thumb/6/66/Artiste_S%C3%A9n%C3%A9galais_d%C3%A9corateur_01.jpg/1280px-Artiste_S%C3%A9n%C3%A9galais_d%C3%A9corateur_01.jpg",
+        "alt": "Artiste au travail au Village des Arts de Dakar",
+        "credit": "Wikimédia Commons",
+        "artist": "Kabkia",
+        "license": "CC BY-SA 4.0",
+        "page_url": "https://commons.wikimedia.org/wiki/File:Artiste_S%C3%A9n%C3%A9galais_d%C3%A9corateur_01.jpg"
+      },
+      {
+        "url": "https://thumb.wikimedia.org/wikipedia/commons/thumb/4/46/Artisan_au_S%C3%A9n%C3%A9gal_02.jpg/1280px-Artisan_au_S%C3%A9n%C3%A9gal_02.jpg",
+        "alt": "Artisan fabriquant des plateaux au Village des Arts de Dakar",
+        "credit": "Wikimédia Commons",
+        "artist": "Kabkia",
+        "license": "CC BY-SA 4.0",
+        "page_url": "https://commons.wikimedia.org/wiki/File:Artisan_au_S%C3%A9n%C3%A9gal_02.jpg"
+      }
+    ],
+    "soumbedioune": [
+      {
+        "url": "https://thumb.wikimedia.org/wikipedia/commons/thumb/7/7e/Soumb%C3%A9dioune%2C_Senegal_1.jpg/1280px-Soumb%C3%A9dioune%2C_Senegal_1.jpg",
+        "alt": "Pirogues à Soumbédioune",
+        "credit": "Wikimédia Commons",
+        "artist": "Ibou SENE",
+        "license": "CC BY-SA 4.0",
+        "page_url": "https://commons.wikimedia.org/wiki/File:Soumb%C3%A9dioune%2C_Senegal_1.jpg"
+      },
+      {
+        "url": "https://thumb.wikimedia.org/wikipedia/commons/thumb/8/8e/Soumb%C3%A9dioune%2C_Senegal_2.jpg/1280px-Soumb%C3%A9dioune%2C_Senegal_2.jpg",
+        "alt": "La baie de Soumbédioune au crépuscule",
+        "credit": "Wikimédia Commons",
+        "artist": "Ibou SENE",
+        "license": "CC BY-SA 4.0",
+        "page_url": "https://commons.wikimedia.org/wiki/File:Soumb%C3%A9dioune%2C_Senegal_2.jpg"
+      },
+      {
+        "url": "https://thumb.wikimedia.org/wikipedia/commons/thumb/2/23/Entr%C3%A9e_village_artisanal_de_Soumb%C3%A9dioune_01.jpg/1280px-Entr%C3%A9e_village_artisanal_de_Soumb%C3%A9dioune_01.jpg",
+        "alt": "Entrée du village artisanal de Soumbédioune",
+        "credit": "Wikimédia Commons",
+        "artist": "Ourytima",
+        "license": "CC BY-SA 4.0",
+        "page_url": "https://commons.wikimedia.org/wiki/File:Entr%C3%A9e_village_artisanal_de_Soumb%C3%A9dioune_01.jpg"
+      },
+      {
+        "url": "https://thumb.wikimedia.org/wikipedia/commons/thumb/8/8f/Panier_%C3%A0_linge_des_artisans_de_Soumb%C3%A9dioune_01.jpg/1280px-Panier_%C3%A0_linge_des_artisans_de_Soumb%C3%A9dioune_01.jpg",
+        "alt": "Paniers des artisans de Soumbédioune",
+        "credit": "Wikimédia Commons",
+        "artist": "Ourytima",
+        "license": "CC BY-SA 4.0",
+        "page_url": "https://commons.wikimedia.org/wiki/File:Panier_%C3%A0_linge_des_artisans_de_Soumb%C3%A9dioune_01.jpg"
+      }
+    ]
+  },
+  "illustration": [
+    "arbre-moussa-molo-kolda",
+    "cas-cas",
+    "grande-mosquee-de-diourbel",
+    "koungheul",
+    "ourossogui",
+    "salemata",
+    "sine-ngayene",
+    "wanar"
+  ],
+  "exclues": {
+    "cathedrale-dakar": [
+      "Notre-Dame de Paris.jpg"
+    ],
+    "keur-moussa": [
+      "Ghent Altarpiece D - Adoration of the Lamb 2.jpg"
+    ],
+    "linguere": [
+      "ISS007-E-13909 - View of Senegal.jpg",
+      "ISS007-E-13910 - View of Senegal.jpg",
+      "LE BAR ET SA LINGUERE.jpg"
+    ],
+    "marche-kermel": [
+      "Sortie WLA au marché Kermel à Sandignéri et à la dibiterie haoussa Bantt ya de Sandaga.jpg"
+    ],
+    "matam-fleuve": [
+      "Femmes de Polel pour le reboisement.jpg"
+    ]
+  }
+}
