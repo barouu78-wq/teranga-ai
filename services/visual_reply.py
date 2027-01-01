@@ -2,6 +2,7 @@
 import re
 from urllib.parse import unquote
 
+from . import serper_images
 from .images import fetch_commons_images, image_proxy_url, usable_wiki_image
 from .photo_search import PLACE_ALIASES, fold_place_text
 
@@ -33,7 +34,7 @@ def _words(text):
 
 def public_photos(subject):
     """Garder la demande entière, sans la réduire à une ville du catalogue."""
-    results = fetch_commons_images(subject, limit=8, image_validator=usable_wiki_image,
+    results = serper_images.search(subject) or fetch_commons_images(subject, limit=8, image_validator=usable_wiki_image,
                                    display_url_builder=image_proxy_url)
     needed = _words(subject) - {"senegal"}
     photos = []
