@@ -256,8 +256,10 @@ redis_client = None
 if REDIS_URL:
     try:
         import redis as redis_lib
-        # Délais courts : un Redis injoignable ne doit jamais bloquer les requêtes.
-        redis_client = redis_lib.from_url(REDIS_URL, decode_responses=True, socket_connect_timeout=2, socket_timeout=2)
+        from services import redis_pause
+        # Délais courts, puis pause après un échec : un Redis injoignable ne doit jamais bloquer les requêtes.
+        redis_client = redis_lib.from_url(REDIS_URL, decode_responses=True, socket_connect_timeout=2, socket_timeout=2,
+                                          connection_class=redis_pause.connection_class(REDIS_URL))
     except Exception as exc:
         # Adresse illisible (caractère spécial non encodé dans le mot de passe…) :
         # on le signale sans jamais journaliser l'URL, qui contient le secret.
