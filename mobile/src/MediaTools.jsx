@@ -8,6 +8,7 @@ import {File,Paths} from 'expo-file-system';
 import * as Speech from 'expo-speech';
 const {pickerCopy,cacheFile,piece,docx,limit}=require('./media');
 const {themed}=require('./theme');
+const {tr}=require('./langue');
 const useTheme=themed(()=>({}));
 
 export async function pickPortrait(){
@@ -86,7 +87,7 @@ export default function MediaTools({mode,close,attach,transcribe,fileNotice}){
     try{
       const data=await pick(photo);
       if(live.current&&data)attach(data);
-    }catch{if(live.current)setError('Lecture impossible. Essaie une photo, un PDF ou un DOCX de 2 Mo maximum.');}
+    }catch{if(live.current)setError(tr('Lecture impossible. Essaie une photo, un PDF ou un DOCX de 2 Mo maximum.'));}
     finally{busy.current=false;if(live.current)setPhase('ready');}
   }
   async function start(){
@@ -96,7 +97,7 @@ export default function MediaTools({mode,close,attach,transcribe,fileNotice}){
       await Speech.stop();
       const p=await requestRecordingPermissionsAsync();
       if(!live.current)return;
-      if(!p.granted){setError('Accès au micro refusé. Tu peux écrire ta question.');return;}
+      if(!p.granted){setError(tr('Accès au micro refusé. Tu peux écrire ta question.'));return;}
       await setAudioModeAsync({allowsRecording:true,playsInSilentMode:true});
       if(!live.current)return;
       await recorder.prepareToRecordAsync();
@@ -104,7 +105,7 @@ export default function MediaTools({mode,close,attach,transcribe,fileNotice}){
       recorder.record({forDuration:32});
       recording.current=true;setPhase('record');
       timer.current=setTimeout(()=>stop(false),30000);
-    }catch{if(live.current)setError('Le micro est indisponible. Réessaie.');}
+    }catch{if(live.current)setError(tr('Le micro est indisponible. Réessaie.'));}
     finally{
       busy.current=false;
       if(!recording.current){await resetMode();if(live.current)setPhase('ready');}
@@ -120,7 +121,7 @@ export default function MediaTools({mode,close,attach,transcribe,fileNotice}){
       if(!live.current)return;
       if(!send){setPhase('review');clip.current=uri;uri=null;return;}
       await read(uri);
-    }catch{if(live.current){setError('Enregistrement impossible. Réessaie.');setPhase('ready');}}
+    }catch{if(live.current){setError(tr('Enregistrement impossible. Réessaie.'));setPhase('ready');}}
     finally{removeCache(uri);await resetMode();}
   }
   stopRef.current=stop;
@@ -133,7 +134,7 @@ export default function MediaTools({mode,close,attach,transcribe,fileNotice}){
       if(!file.size||file.size>limit)throw Error('size');
       const audio=await file.base64();
       if(live.current)transcribe(audio);
-    }catch{if(live.current){setError('Audio illisible. Recommence la dictée.');setPhase('ready');}}
+    }catch{if(live.current){setError(tr('Audio illisible. Recommence la dictée.'));setPhase('ready');}}
     finally{removeCache(uri);clip.current=null;}
   }
   function button(label,action){
@@ -141,15 +142,15 @@ export default function MediaTools({mode,close,attach,transcribe,fileNotice}){
       <Text style={{color:accent,fontWeight:'700',fontSize:16}}>{label}</Text></Pressable>;
   }
   return <View style={{backgroundColor:card,borderRadius:18,margin:12,padding:14}}>
-    <Text style={{color:ink,fontWeight:'800',fontSize:18}}>{mode==='mic'?'Dicter ma question':'Joindre un fichier'}</Text>
+    <Text style={{color:ink,fontWeight:'800',fontSize:18}}>{mode==='mic'?tr('Dicter ma question'):tr('Joindre un fichier')}</Text>
     <Text style={{color:muted,lineHeight:20,marginVertical:6}}>{mode==='mic'?
-      '30 secondes maximum. Transcrire envoie l’audio à Teranga. Tu pourras relire le texte avant de poser ta question.':
-      fileNotice||'2 Mo maximum. Le fichier sera transmis avec ta question. Évite les données sensibles.'}</Text>
+      tr('30 secondes maximum. Transcrire envoie l’audio à Teranga. Tu pourras relire le texte avant de poser ta question.'):
+      fileNotice||tr('2 Mo maximum. Le fichier sera transmis avec ta question. Évite les données sensibles.')}</Text>
     {!!error&&<Text accessibilityRole="alert" style={{color:ink}}>{error}</Text>}
-    {phase==='busy'?<Text style={{color:ink}}>Préparation…</Text>:mode==='mic'?
-      phase==='record'?button('● Arrêter et transcrire',()=>stop(true)):
-      phase==='review'?button('Transcrire',()=>read(clip.current)):button('Démarrer le micro',start):
-      <>{button('Choisir une photo',()=>choose(true))}{button('PDF ou Word (.docx)',()=>choose(false))}</>}
-    {button('Annuler',close)}
+    {phase==='busy'?<Text style={{color:ink}}>{tr('Préparation…')}</Text>:mode==='mic'?
+      phase==='record'?button(tr('● Arrêter et transcrire'),()=>stop(true)):
+      phase==='review'?button(tr('Transcrire'),()=>read(clip.current)):button(tr('Démarrer le micro'),start):
+      <>{button(tr('Choisir une photo'),()=>choose(true))}{button(tr('PDF ou Word (.docx)'),()=>choose(false))}</>}
+    {button(tr('Annuler'),close)}
   </View>;
 }

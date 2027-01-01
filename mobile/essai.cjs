@@ -9,7 +9,7 @@ const sources=[
   'App.jsx','DeviceTools.jsx','DirectoryScreen.jsx','Discussion.jsx','Documents.jsx',
   'Gallery.jsx','ChatPhotos.jsx','PhotoViewer.jsx','MediaTools.jsx','Online.jsx','PracticalScreen.jsx','Recovery.jsx','Session.jsx','TripScreen.jsx',
   'archive.js','brouillon.js','coffre.js','calendar.js','chat.js','device.js','directory.js','documentModel.js','explorer.js',
-  'guide.js','media.js','navigation.js','palette.js','photoCache.js','photosLieux.json','practical.js','reading.js',
+  'guide.js','langue.js','english.js','media.js','navigation.js','palette.js','photoCache.js','photosLieux.json','practical.js','reading.js',
   'theme.js','trip.js','services.json','catalogue.json','baobab.png','icone.png','icone-android.png',
   'savane-mobile.webp','savane-mobile-nuit.webp'
 ];

@@ -2,6 +2,7 @@ import Storage from '@react-native-async-storage/async-storage';
 import {Alert} from 'react-native';
 import * as Secure from 'expo-secure-store';
 import {AESEncryptionKey,AESKeySize,AESSealedData,aesEncryptAsync,aesDecryptAsync} from 'expo-crypto';
+const {tr}=require('./langue');
 
 const secret='teranga.coffre.v1';
 const prefix='teranga:gcm:1:';
@@ -68,20 +69,20 @@ export const migrate=()=>run(async()=>{
 const erase=()=>run(async()=>{
   const selected=await keys();
   if(selected.length)await Storage.multiRemove(selected);
-  if((await keys()).length)throw Error('Effacement incomplet');
+  if((await keys()).length)throw Error(tr('Effacement incomplet'));
   await Secure.deleteItemAsync(secret);
 });
 
 export function confirmErase(done){
-  Alert.alert('Effacer mes données personnelles ?',
-    'Sur ce téléphone, les brouillons, CV, lettres, discussions de tous les profils, favoris, itinéraire et PDF temporaires seront supprimés. Les fichiers déjà exportés et les réglages resteront intacts.',[
-      {text:'Annuler',style:'cancel'},
-      {text:'Effacer',style:'destructive',onPress:async()=>{
+  Alert.alert(tr('Effacer mes données personnelles ?'),
+    tr('Sur ce téléphone, les brouillons, CV, lettres, discussions de tous les profils, favoris, itinéraire et PDF temporaires seront supprimés. Les fichiers déjà exportés et les réglages resteront intacts.'),[
+      {text:tr('Annuler'),style:'cancel'},
+      {text:tr('Effacer'),style:'destructive',onPress:async()=>{
         try{
           await erase();
           done();
-          Alert.alert('Données personnelles effacées');
-        }catch{Alert.alert('Effacement incomplet','Réessaie pour supprimer les données restantes.');}
+          Alert.alert(tr('Données personnelles effacées'));
+        }catch{Alert.alert(tr('Effacement incomplet'),tr('Réessaie pour supprimer les données restantes.'));}
       }}
     ]);
 }

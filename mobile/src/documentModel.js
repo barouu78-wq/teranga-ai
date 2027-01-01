@@ -1,4 +1,5 @@
 const {postScript}=require('./chat');
+const {tr}=require('./langue');
 const clean=value=>typeof value==='string'?value.trim():'';
 const list=value=>Array.isArray(value)?value:[];
 const join=(parts,sep='\n\n')=>parts.map(clean).filter(Boolean).join(sep);
@@ -15,22 +16,22 @@ function career(mode,form,ai){
   const parcours=join([parts[0],...fields.map(([key,label])=>section(label,form[key]))],'\n');
   if(ai){
     if(!(mode==='cv'&&form.fichier)&&Array.from(mode==='cv'?parts.join(''):parts[0]).length<20)
-      throw Error('Décris ton parcours en au moins 20 caractères.');
+      throw Error(tr('Décris ton parcours en au moins 20 caractères.'));
     if(Array.from(parcours).length>6000)
-      throw Error('Raccourcis ton parcours et ses rubriques pour rester sous 6 000 caractères, titres compris.');
+      throw Error(tr('Raccourcis ton parcours et ses rubriques pour rester sous 6 000 caractères, titres compris.'));
   }else if(!parcours){
-    throw Error(form.fichier?'Sans IA, le fichier ne sera pas lu. Ajoute une formation ou une expérience.':'Ajoute ton parcours, une formation, une compétence ou une langue.');
+    throw Error(form.fichier?tr('Sans IA, le fichier ne sera pas lu. Ajoute une formation ou une expérience.'):tr('Ajoute ton parcours, une formation, une compétence ou une langue.'));
   }
   return parcours;
 }
 
 function manualLetter(form){
   if(!form.guide){
-    if(!clean(form.corps))throw Error('Écris le texte de ta lettre pour la prévisualiser sans IA.');
+    if(!clean(form.corps))throw Error(tr('Écris le texte de ta lettre pour la prévisualiser sans IA.'));
     return clean(form.corps);
   }
-  if(!clean(form.motivation))throw Error('Explique pourquoi ce poste t’intéresse.');
-  if(!clean(form.exemple))throw Error('Ajoute un exemple concret de ton parcours.');
+  if(!clean(form.motivation))throw Error(tr('Explique pourquoi ce poste t’intéresse.'));
+  if(!clean(form.exemple))throw Error(tr('Ajoute un exemple concret de ton parcours.'));
   const sentence=value=>{
     const text=clean(value);
     return !text||/[.!?…»]$/.test(text)?text:text+'.';
@@ -54,8 +55,8 @@ function saveDraft(previous,target,value){
 }
 
 function validateForm(mode,form,ai){
-  if(!clean(form.nom))throw Error('Indique ton prénom et ton nom.');
-  if(!clean(form.poste))throw Error('Indique le poste visé.');
+  if(!clean(form.nom))throw Error(tr('Indique ton prénom et ton nom.'));
+  if(!clean(form.poste))throw Error(tr('Indique le poste visé.'));
   if(!ai&&mode==='lettre')manualLetter(form);
   else career(mode,form,ai);
 }
@@ -77,7 +78,7 @@ function draft(mode,form,result){
   const poste=clean(form.poste);
   if(mode==='lettre'){
     const body=clean(result===undefined?manualLetter(form):result?.corps);
-    if(!body)throw Error(result===undefined?'Écris le texte de ta lettre.':empty);
+    if(!body)throw Error(result===undefined?tr('Écris le texte de ta lettre.'):tr(empty));
     const date=new Date().toLocaleDateString('fr-FR',{year:'numeric',month:'long',day:'numeric'});
     const type=clean(form.offre)?'Candidature':'Candidature spontanée';
     return join([header,clean(form.entreprise)||result?.employeur,date,'Objet : '+type+' au poste de '+poste,
@@ -98,28 +99,28 @@ function draft(mode,form,result){
     section('Compétences',join(list(result?.competences),', ')),
     section('Langues',join(list(result?.langues),', '))
   ]);
-  if(!content)throw Error(empty);
+  if(!content)throw Error(tr(empty));
   return join([header,clean(result.titre)||poste,content]);
 }
 
 function documentError(status){
   switch(status){
-    case 'network':return 'Connexion interrompue. Vérifie le réseau ou prépare ton document sans IA.';
-    case 'invalid':return 'Réponse illisible. Ton brouillon précédent reste disponible si tu en avais un.';
-    case 400:return 'Vérifie ton parcours, ton annonce et le format du fichier joint.';
-    case 401:case 403:return 'Session expirée. Relance la rédaction pour ouvrir une nouvelle session.';
-    case 413:return 'Le fichier est trop volumineux. Choisis un fichier de 2 Mo maximum.';
-    case 429:return 'Trop de demandes. Réessaie plus tard.';
-    case 'timeout':return 'Délai dépassé. Vérifie ta connexion avant de réessayer.';
-    case 503:return 'L’IA est momentanément indisponible. Tu peux continuer sans IA.';
-    default:return 'Rédaction indisponible. Réessaie ou continue sans IA.';
+    case 'network':return tr('Connexion interrompue. Vérifie le réseau ou prépare ton document sans IA.');
+    case 'invalid':return tr('Réponse illisible. Ton brouillon précédent reste disponible si tu en avais un.');
+    case 400:return tr('Vérifie ton parcours, ton annonce et le format du fichier joint.');
+    case 401:case 403:return tr('Session expirée. Relance la rédaction pour ouvrir une nouvelle session.');
+    case 413:return tr('Le fichier est trop volumineux. Choisis un fichier de 2 Mo maximum.');
+    case 429:return tr('Trop de demandes. Réessaie plus tard.');
+    case 'timeout':return tr('Délai dépassé. Vérifie ta connexion avant de réessayer.');
+    case 503:return tr('L’IA est momentanément indisponible. Tu peux continuer sans IA.');
+    default:return tr('Rédaction indisponible. Réessaie ou continue sans IA.');
   }
 }
 
 function documentResult(mode,form,data){
   if(!data||data.error)throw Error(documentError(data?.error));
   const result=data[mode];
-  if(!result)throw Error(empty);
+  if(!result)throw Error(tr(empty));
   return {
     text:draft(mode,form,result),
     notes:join([result.alerte,...list(result.a_verifier),...list(result.manque)],'\n'),

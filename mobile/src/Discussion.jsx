@@ -15,14 +15,15 @@ import Ionicons from '@expo/vector-icons/Ionicons';
 const {request,visualQuery,photos,transport,postScript}=require('./chat');
 const {showEnd,sections,anchor,resources,resumeMessages}=require('./reading');
 const {catalogue}=require('./guide');
+const {tr}=require('./langue');
 
 function failure(code){
-  if(code===429)return 'Trop de demandes. Réessaie dans quelques minutes.';
-  if(code===401||code===403||code==='session')return 'Session Teranga indisponible. Réessaie dans un instant.';
-  if(code==='network')return 'Connexion interrompue. Vérifie ton réseau puis renvoie ta question.';
-  if(code==='process')return 'La session a été interrompue par le téléphone. Réessaie.';
-  if(Number.isInteger(code)&&code>=400&&code<=599)return 'Service Teranga indisponible (HTTP '+code+'). Réessaie plus tard.';
-  return 'Réponse indisponible. Réessaie dans un instant.';
+  if(code===429)return tr('Trop de demandes. Réessaie dans quelques minutes.');
+  if(code===401||code===403||code==='session')return tr('Session Teranga indisponible. Réessaie dans un instant.');
+  if(code==='network')return tr('Connexion interrompue. Vérifie ton réseau puis renvoie ta question.');
+  if(code==='process')return tr('La session a été interrompue par le téléphone. Réessaie.');
+  if(Number.isInteger(code)&&code>=400&&code<=599)return tr('Service Teranga indisponible (HTTP ')+code+tr('). Réessaie plus tard.');
+  return tr('Réponse indisponible. Réessaie dans un instant.');
 }
 
 
@@ -31,7 +32,7 @@ function PlaceSheet({place,close,lang}){
   const [pictures,setPictures]=useState(false);
   return <>
     <Pressable onPress={close} accessibilityRole="button" style={s.back}>
-      <Text style={s.link}>Retour à la discussion</Text>
+      <Text style={s.link}>{tr('Retour à la discussion')}</Text>
     </Pressable>
     <ScrollView contentContainerStyle={s.thread}>
       <Text style={s.note}>{place.label}</Text>
@@ -39,15 +40,15 @@ function PlaceSheet({place,close,lang}){
       <Text selectable style={s.body}>{place.text}</Text>
       <Pressable style={s.place} accessibilityRole="button" accessibilityState={{expanded:pictures}}
         onPress={()=>setPictures(v=>!v)}>
-        <Text style={s.link}>{pictures?'Masquer les photos':'Voir les photos'}</Text>
+        <Text style={s.link}>{pictures?tr('Masquer les photos'):tr('Voir les photos')}</Text>
       </Pressable>
       {pictures&&<Gallery item={place} lang={lang}/>}
       {!!place.access&&<>
-        <Text style={s.brand}>Comment y aller ?</Text>
+        <Text style={s.brand}>{tr('Comment y aller ?')}</Text>
         <Text selectable style={s.body}>{place.access}</Text>
       </>}
       {!!place.history&&<Text selectable style={s.body}>{place.history}</Text>}
-      {!!place.see&&<><Text style={s.brand}>À découvrir</Text><Text selectable style={s.body}>{place.see.replace(/;\s*/g,' · ')}</Text></>}
+      {!!place.see&&<><Text style={s.brand}>{tr('À découvrir')}</Text><Text selectable style={s.body}>{place.see.replace(/;\s*/g,' · ')}</Text></>}
     </ScrollView>
   </>;
 }
@@ -64,18 +65,18 @@ function Bubble({item,onLayout,openSource,lang,profile,report,reported}){
     {!!item.filename&&<Text style={{color:'white'}}>📎 {item.filename}</Text>}
     {!!item.pictures&&<ChatPhotos key={item.photoId} item={item} lang={lang} profile={profile}/>}
     {item.places?.map(place=><Pressable key={place.key} style={s.place} accessibilityRole="button"
-      accessibilityLabel={'Fiche de '+place.title} onPress={()=>openSource({place})}>
+      accessibilityLabel={tr('Fiche de ')+place.title} onPress={()=>openSource({place})}>
       <Ionicons name="location-outline" color={s.link.color} size={21}/>
       <View style={{flex:1}}><Text style={s.link}>{place.title}</Text><Text style={s.note}>{place.label}</Text></View>
       <Ionicons name="chevron-forward" color={s.link.color} size={18}/>
     </Pressable>)}
     {item.links?.map(link=><Pressable key={link.url} style={s.action} accessibilityRole="link"
-      accessibilityLabel={link.documents?(link.documents==='cv'?'Créer mon CV':'Écrire ma lettre de motivation'):link.url} onPress={()=>openSource(link)}>
-      <Text style={s.note}>{link.internal?(/\/go\//.test(link.url)?'Lien partenaire':'Sur Teranga'):'Source externe'}</Text>
-      <Text style={s.link} numberOfLines={2}>{link.documents?(link.documents==='cv'?'Créer mon CV':'Écrire ma lettre de motivation'):link.url}</Text>
+      accessibilityLabel={link.documents?(link.documents==='cv'?tr('Créer mon CV'):tr('Écrire ma lettre de motivation')):link.url} onPress={()=>openSource(link)}>
+      <Text style={s.note}>{link.internal?(/\/go\//.test(link.url)?tr('Lien partenaire'):tr('Sur Teranga')):tr('Source externe')}</Text>
+      <Text style={s.link} numberOfLines={2}>{link.documents?(link.documents==='cv'?tr('Créer mon CV'):tr('Écrire ma lettre de motivation')):link.url}</Text>
     </Pressable>)}
-    {reported?<Text style={s.note}>Réponse signalée</Text>:!!report&&<Pressable accessibilityRole="button" style={s.report} onPress={report}>
-      <Ionicons name="flag-outline" color={s.note.color} size={15}/><Text style={s.note}>Signaler cette réponse</Text>
+    {reported?<Text style={s.note}>{tr('Réponse signalée')}</Text>:!!report&&<Pressable accessibilityRole="button" style={s.report} onPress={report}>
+      <Ionicons name="flag-outline" color={s.note.color} size={15}/><Text style={s.note}>{tr('Signaler cette réponse')}</Text>
     </Pressable>}
   </View>;
 }
@@ -108,7 +109,7 @@ export default function Discussion({onHomeDraft,saved=[],saveCopy,remember,initi
       const voices=await Speech.getAvailableVoicesAsync();
       if(id!==speechID.current)return;
       const voice=voices.find(v=>v.language.toLowerCase().split(/[-_]/)[0]===lang);
-      if(!voice){done();Alert.alert('Aucune voix disponible pour cette langue sur cet appareil.');return;}
+      if(!voice){done();Alert.alert(tr('Aucune voix disponible pour cette langue sur cet appareil.'));return;}
       const text=history[history.length-1].content;
       const parts=text.match(/[\s\S]{1,1500}(?:\s|$)|[\s\S]{1,1500}/g)||[];
       function next(){
@@ -117,7 +118,7 @@ export default function Discussion({onHomeDraft,saved=[],saveCopy,remember,initi
         Speech.speak(parts.shift(),{language,voice:voice.identifier,onDone:next,onStopped:done,onError:done});
       }
       next();
-    }catch{done();Alert.alert('Lecture indisponible.');}
+    }catch{done();Alert.alert(tr('Lecture indisponible.'));}
   }
   const documentBack=useRef(null);
   const [sheet,setSheet]=useState(null);
@@ -147,10 +148,10 @@ export default function Discussion({onHomeDraft,saved=[],saveCopy,remember,initi
       waiting.current={reply,script:postScript('/api/report',{question,reply,reason},['ok'])+';true;'};
       setFlag(waiting.current);
     };
-    Alert.alert('Signaler cette réponse ?','Ta question et cette réponse seront envoyées à l’équipe de Teranga.',[
-      {text:'Annuler',style:'cancel'},
-      {text:'Elle est fausse',onPress:()=>start('wrong')},
-      {text:'Elle est choquante',onPress:()=>start('offensive')}
+    Alert.alert(tr('Signaler cette réponse ?'),tr('Ta question et cette réponse seront envoyées à l’équipe de Teranga.'),[
+      {text:tr('Annuler'),style:'cancel'},
+      {text:tr('Elle est fausse'),onPress:()=>start('wrong')},
+      {text:tr('Elle est choquante'),onPress:()=>start('offensive')}
     ]);
   }
   const reportDone=useRef(()=>{});
@@ -159,7 +160,7 @@ export default function Discussion({onHomeDraft,saved=[],saveCopy,remember,initi
     if(!sent)return;
     waiting.current=null;setFlag(null);
     if(ok)setFlagged(list=>[...list,sent.reply]);
-    Alert.alert(ok?'Signalement envoyé':'Signalement non envoyé',ok?'Merci, l’équipe va relire cette réponse.':'Vérifie ta connexion et réessaie dans un instant.');
+    Alert.alert(ok?tr('Signalement envoyé'):tr('Signalement non envoyé'),ok?tr('Merci, l’équipe va relire cette réponse.'):tr('Vérifie ta connexion et réessaie dans un instant.'));
   };
   useEffect(()=>{
     if(!flag)return;
@@ -204,7 +205,7 @@ export default function Discussion({onHomeDraft,saved=[],saveCopy,remember,initi
   }
   function arm(task){
     clearTimeout(task.timer);
-    task.timer=setTimeout(()=>finish(task,'Délai dépassé. Vérifie ta connexion et réessaie.'),45000);
+    task.timer=setTimeout(()=>finish(task,tr('Délai dépassé. Vérifie ta connexion et réessaie.')),45000);
   }
   function transcribe(audio){
     if(active.current)return;
@@ -249,9 +250,9 @@ export default function Discussion({onHomeDraft,saved=[],saveCopy,remember,initi
     if(event.error)return finish(job,failure(event.error),true);
     if(job.voice){
       const text=typeof event.text==='string'?event.text.trim():'';
-      if(!text)return finish(job,'Voix non reconnue. Réessaie.');
+      if(!text)return finish(job,tr('Voix non reconnue. Réessaie.'));
       const combined=[draft.trim(),text].filter(Boolean).join(' ');
-      if(combined.length>1500)return finish(job,'Texte trop long. Raccourcis ta question.');
+      if(combined.length>1500)return finish(job,tr('Texte trop long. Raccourcis ta question.'));
       setDraft(combined);finish(job);return;
     }
     arm(job);
@@ -264,8 +265,8 @@ export default function Discussion({onHomeDraft,saved=[],saveCopy,remember,initi
     if(Array.isArray(event.s))job.sources=event.s;
     if(Array.isArray(event.places))job.mentions=event.places;
     if(event.done){
-      if(!answer.content.trim()&&photos(job.images).length)answer.content=job.subject||(lang==='wo'?'Nataal yi':'Photos');
-      finish(job,answer.content.trim()?null:'Réponse vide. Réessaie.');
+      if(!answer.content.trim()&&photos(job.images).length)answer.content=job.subject||(lang==='wo'?'Nataal yi':tr('Photos'));
+      finish(job,answer.content.trim()?null:tr('Réponse vide. Réessaie.'));
     }
   }
   function clear(){
@@ -273,18 +274,18 @@ export default function Discussion({onHomeDraft,saved=[],saveCopy,remember,initi
       finish(active.current,'Annulé');
       silence();setMode(null);setAttachment(null);setDraft('');setHistory([]);remember?.(null);setError('');setCut(null);
     };
-    Alert.alert('Nouvelle discussion ?','Les messages et le brouillon seront effacés de cet écran. Une copie enregistrée dans le carnet y restera.',[
-      {text:'Annuler',style:'cancel'},{text:'Effacer',style:'destructive',onPress:reset}
+    Alert.alert(tr('Nouvelle discussion ?'),tr('Les messages et le brouillon seront effacés de cet écran. Une copie enregistrée dans le carnet y restera.'),[
+      {text:tr('Annuler'),style:'cancel'},{text:tr('Effacer'),style:'destructive',onPress:reset}
     ]);
   }
   const disabled=!job&&!draft.trim();
   return <KeyboardAvoidingView style={s.root} behavior={Platform.OS==='ios'?'padding':undefined}>
     <View style={s.row}>
-      <Pressable onPress={close} accessibilityRole="button" style={s.action}><Text style={s.link}>Retour</Text></Pressable>
+      <Pressable onPress={close} accessibilityRole="button" style={s.action}><Text style={s.link}>{tr('Retour')}</Text></Pressable>
       <Text style={s.brand} accessibilityRole="header">Teranga AI</Text>
-      <Pressable onPress={clear} disabled={!!mode} accessibilityRole="button" style={s.action}><Text style={s.link}>Nouveau</Text></Pressable>
+      <Pressable onPress={clear} disabled={!!mode} accessibilityRole="button" style={s.action}><Text style={s.link}>{tr('Nouveau')}</Text></Pressable>
     </View>
-    <Text style={s.meta}>{profile}  ·  Réponses en {{fr:'français',en:'anglais',wo:'wolof'}[lang]}</Text>
+    <Text style={s.meta}>{tr(profile)}  {tr('·  Réponses en')} {{fr:tr('français'),en:tr('anglais'),wo:tr('wolof')}[lang]}</Text>
     <ScrollView ref={list} style={{flex:1}} contentContainerStyle={s.thread} keyboardShouldPersistTaps="handled"
       scrollEventThrottle={64} onScroll={e=>measure({offset:e.nativeEvent.contentOffset.y})}
       onLayout={e=>measure({height:e.nativeEvent.layout.height})}
@@ -295,53 +296,53 @@ export default function Discussion({onHomeDraft,saved=[],saveCopy,remember,initi
       {!history.length&&!job&&!mode&&<View style={s.welcome}>
         <Ionicons name="chatbubbles-outline" color="#FFCA79" size={30}/>
         <Text style={s.heading}>Salaam aleekum !</Text>
-        <Text style={[s.body,{color:'#fff7ea'}]}>{initial&&draft?'Tu peux modifier ta question avant de l’envoyer.':'Que veux-tu savoir sur le Sénégal ?'}</Text>
+        <Text style={[s.body,{color:'#fff7ea'}]}>{initial&&draft?tr('Tu peux modifier ta question avant de l’envoyer.'):tr('Que veux-tu savoir sur le Sénégal ?')}</Text>
       </View>}
       {history.map((item,i)=><Bubble key={i} item={item} openSource={openSource} lang={lang} profile={profile}
         report={item.role==='assistant'&&!job?()=>report(i):undefined} reported={item.role==='assistant'&&flagged.includes(item.content)}/>)}
       {cut&&!job&&<>
         <Bubble item={{role:'user',content:cut.question,filename:cut.filename}}/>
         <Bubble item={{role:'assistant',content:cut.content}}/>
-        <Text style={s.note}>Réponse incomplète</Text>
+        <Text style={s.note}>{tr('Réponse incomplète')}</Text>
       </>}
       {job&&!job.voice&&<Bubble key={'question-'+job.id} onLayout={e=>{
         const y=anchor(pending,job.id,e.nativeEvent.layout.y);
         if(y!==undefined)list.current?.scrollTo({y,animated:false});
       }} item={{role:'user',content:job.question,filename:job.filename}}/>}
       {job&&(partial?<Bubble item={{role:'assistant',content:partial}}/>:
-        <View style={s.wait}><ActivityIndicator color={accent}/><Text style={s.note}>{job?.voice?'Transcription…':'Teranga prépare ta réponse…'}</Text></View>)}
+        <View style={s.wait}><ActivityIndicator color={accent}/><Text style={s.note}>{job?.voice?tr('Transcription…'):tr('Teranga prépare ta réponse…')}</Text></View>)}
       {!!error&&<Text onLayout={()=>list.current?.scrollToEnd({animated:false})} accessibilityRole="alert" style={[s.body,{color:warning}]}>{error}</Text>}
       {!!error&&localPlace&&<Pressable accessibilityRole="button" style={s.action} onPress={()=>setSheet({place:localPlace})}>
-        <Text style={s.link}>Consulter la fiche de {localPlace.title}</Text>
+        <Text style={s.link}>{tr('Consulter la fiche de')} {localPlace.title}</Text>
       </Pressable>}
       {!!history.length&&!job&&!mode&&<Pressable accessibilityRole="button" onPress={listen} style={s.action}>
-        <Text style={s.link}>{speaking?'Arrêter la lecture':'Écouter la dernière réponse'}</Text>
+        <Text style={s.link}>{speaking?tr('Arrêter la lecture'):tr('Écouter la dernière réponse')}</Text>
       </Pressable>}
       {!!history.length&&!job&&!mode&&<Pressable accessibilityRole="button" style={s.action}
-        onPress={()=>Share.share({message:history[history.length-1].content}).catch(()=>Alert.alert('Partage indisponible.'))}>
-        <Text style={s.link}>Partager la dernière réponse</Text>
+        onPress={()=>Share.share({message:history[history.length-1].content}).catch(()=>Alert.alert(tr('Partage indisponible.')))}>
+        <Text style={s.link}>{tr('Partager la dernière réponse')}</Text>
       </Pressable>}
       {!!saveCopy&&!!history.length&&!job&&!mode&&<Pressable accessibilityRole="button" onPress={()=>saveCopy(history)} style={s.action}>
-        <Text style={s.link}>Enregistrer une copie dans le carnet</Text>
+        <Text style={s.link}>{tr('Enregistrer une copie dans le carnet')}</Text>
       </Pressable>}
     </ScrollView>
     {mode?<MediaTools mode={mode} close={()=>setMode(null)} attach={data=>{setAttachment(data);setMode(null);setError('');}} transcribe={transcribe}/>:<>
     {attachment&&!job&&<Pressable accessibilityRole="button" onPress={()=>setAttachment(null)} style={s.action}>
-      <Text style={s.link} numberOfLines={1}>Retirer · {attachment.nom}</Text>
+      <Text style={s.link} numberOfLines={1}>{tr('Retirer ·')} {attachment.nom}</Text>
     </Pressable>}
     {far&&<Pressable style={s.jump} accessibilityRole="button" onPress={()=>list.current?.scrollToEnd({animated:!reduced})}>
-      <Ionicons name="arrow-down" size={18} color={accent}/><Text style={s.link}>Aller en bas</Text>
+      <Ionicons name="arrow-down" size={18} color={accent}/><Text style={s.link}>{tr('Aller en bas')}</Text>
     </Pressable>}
-    <Text style={s.meta}>{remember?'Session temporaire · Sauvegarde manuelle':'Historique sur cet écran jusqu’au retour.'}</Text>
+    <Text style={s.meta}>{remember?tr('Session temporaire · Sauvegarde manuelle'):tr('Historique sur cet écran jusqu’au retour.')}</Text>
     <View style={s.compose}>
       {!job&&['file','mic'].map(t=><Pressable key={t} style={s.tool} accessibilityRole="button"
-        accessibilityLabel={t==='mic'?'Dicter':'Joindre'} onPress={()=>{silence();Keyboard.dismiss();setMode(t);}}>
+        accessibilityLabel={t==='mic'?tr('Dicter'):tr('Joindre')} onPress={()=>{silence();Keyboard.dismiss();setMode(t);}}>
         <Ionicons name={t==='mic'?'mic-outline':'attach-outline'} color={accent} size={23}/>
       </Pressable>)}
       <TextInput value={draft} onChangeText={setDraft} multiline maxLength={1500} editable={!job}
-        accessibilityLabel="Ta question" placeholder={job?'Réponse en cours…':'Écris ta question…'} placeholderTextColor={muted} style={s.input}/>
-      <Pressable accessibilityRole="button" accessibilityLabel={job?'Arrêter':'Envoyer'} disabled={disabled}
-        onPress={job?()=>finish(job,'Réponse interrompue.'):send} style={[s.send,disabled&&{opacity:0.4}]}>
+        accessibilityLabel={tr('Ta question')} placeholder={job?tr('Réponse en cours…'):tr('Écris ta question…')} placeholderTextColor={muted} style={s.input}/>
+      <Pressable accessibilityRole="button" accessibilityLabel={job?tr('Arrêter'):tr('Envoyer')} disabled={disabled}
+        onPress={job?()=>finish(job,tr('Réponse interrompue.')):send} style={[s.send,disabled&&{opacity:0.4}]}>
         <Ionicons name={job?'stop':'arrow-up'} color={onGold} size={25}/>
       </Pressable>
     </View>

@@ -7,6 +7,7 @@ const {chosen,illustrated,snapshot,restorePhotos,offline}=require('./photoCache'
 const {photoURL}=require('./media');
 import PhotoViewer from './PhotoViewer';
 const {themed}=require('./theme');
+const {tr}=require('./langue');
 const useTheme=themed(()=>({}));
 
 function Picture({photo,open}){
@@ -19,8 +20,8 @@ function Picture({photo,open}){
     else Animated.timing(opacity,{toValue:1,duration:260,useNativeDriver:true}).start();
   }
   return <View style={{width:260,gap:6}}>
-    {failed?<Text style={{color:muted}}>Photo indisponible</Text>:
-      <Pressable accessibilityRole="button" accessibilityLabel={"Agrandir · "+photo.label} onPress={open}><Animated.View style={{opacity}}>
+    {failed?<Text style={{color:muted}}>{tr('Photo indisponible')}</Text>:
+      <Pressable accessibilityRole="button" accessibilityLabel={tr('Agrandir · ')+photo.label} onPress={open}><Animated.View style={{opacity}}>
         <Image source={{uri:photo.uri}} accessible accessibilityLabel={photo.label} cachePolicy="memory-disk"
           contentFit="cover" style={{width:260,height:175,borderRadius:18}}
         onLoad={reveal} onError={()=>setFailed(true)}/></Animated.View></Pressable>}
@@ -33,9 +34,9 @@ function Illustration(){
   const {muted,dark}=useTheme();
   return <View style={{gap:6}}>
     <Image source={dark?require('./savane-mobile-nuit.webp'):require('./savane-mobile.webp')} accessible
-      accessibilityLabel="Illustration de savane avec des baobabs" contentFit="cover"
+      accessibilityLabel={tr('Illustration de savane avec des baobabs')} contentFit="cover"
       style={{width:'100%',aspectRatio:828/330,borderRadius:18}}/>
-    <Text style={{color:muted}}>Illustration · Pas encore de photo vérifiée de ce lieu.</Text>
+    <Text style={{color:muted}}>{tr('Illustration · Pas encore de photo vérifiée de ce lieu.')}</Text>
   </View>;
 }
 
@@ -61,7 +62,7 @@ export default function Gallery({item,lang}){
       if(!live)return;
       if(disconnected){
         clearTimeout(timer);
-        show(cached,cached.length?'Hors connexion · Photos en mémoire uniquement':'Hors connexion · Réessaie une fois connecté.');
+        show(cached,cached.length?tr('Hors connexion · Photos en mémoire uniquement'):tr('Hors connexion · Réessaie une fois connecté.'));
         return;
       }
       if(cached.length&&!attempt){
@@ -82,10 +83,10 @@ export default function Gallery({item,lang}){
         if(!live)return;
         const saved=snapshot(item.key,found);
         const images=restorePhotos(saved,item.key);
-        if(!images.length){show(cached,cached.length?'Aucune nouvelle photo disponible.':'',!cached.length);return;}
+        if(!images.length){show(cached,cached.length?tr('Aucune nouvelle photo disponible.'):'',!cached.length);return;}
         show(images,'');
         AsyncStorage.setItem(key,saved).catch(()=>{});
-      }catch{show(cached,'Chargement impossible. Vérifie ta connexion.');}
+      }catch{show(cached,tr('Chargement impossible. Vérifie ta connexion.'));}
       finally{clearTimeout(timer);}
     }
     load();
@@ -101,7 +102,7 @@ export default function Gallery({item,lang}){
       {result.images.map((photo,i)=><Picture photo={photo} open={()=>select(i)} key={attempt+'-'+i+'-'+photo.uri}/>)}
     </ScrollView>}
     {!disconnected&&<Pressable accessibilityRole="button" onPress={()=>retry(n=>n+1)} style={{minHeight:44,justifyContent:'center'}}>
-      <Text style={{color:accent,fontWeight:'700'}}>{result.images.length?'Actualiser les photos':'Réessayer'}</Text>
+      <Text style={{color:accent,fontWeight:'700'}}>{result.images.length?tr('Actualiser les photos'):tr('Réessayer')}</Text>
     </Pressable>}
   </View>;
 }

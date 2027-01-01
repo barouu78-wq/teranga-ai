@@ -4,15 +4,16 @@ import {ActivityIndicator,Alert,Linking,Pressable,StyleSheet,Text,View} from 're
 import {WebView} from 'react-native-webview';
 const {themed}=require("./theme");
 const {internalPage}=require('./explorer');
+const {tr}=require('./langue');
 
 function visit(url){
   if(typeof url!=='string'||!/^https:\/\//i.test(url))return;
-  Linking.openURL(url).catch(()=>Alert.alert('Impossible d’ouvrir ce lien.'));
+  Linking.openURL(url).catch(()=>Alert.alert(tr('Impossible d’ouvrir ce lien.')));
 }
 export function external(url){
   if(!/^https:\/\//i.test(url))return;
-  Alert.alert('Ouvrir dans le navigateur ?',url.slice(0,160),[
-    {text:'Annuler',style:'cancel'},{text:'Ouvrir',onPress:()=>visit(url)}
+  Alert.alert(tr('Ouvrir dans le navigateur ?'),url.slice(0,160),[
+    {text:tr('Annuler'),style:'cancel'},{text:tr('Ouvrir'),onPress:()=>visit(url)}
   ]);
 }
 export default function Online({url,close}){
@@ -23,13 +24,13 @@ export default function Online({url,close}){
   const [busy,setBusy]=useState(true);
   return <View style={s.root}>
     <View style={s.bar}>
-      <Pressable accessibilityRole="button" onPress={close} style={s.touch}><Text style={s.link}>Retour</Text></Pressable>
+      <Pressable accessibilityRole="button" onPress={close} style={s.touch}><Text style={s.link}>{tr('Retour')}</Text></Pressable>
       {busy&&!failed?<ActivityIndicator color={accent}/>:<Text style={s.host}>teranga-ai.fr</Text>}
-      <Pressable accessibilityRole="button" onPress={()=>external(current)} style={s.touch}><Text style={s.link}>Navigateur</Text></Pressable>
+      <Pressable accessibilityRole="button" onPress={()=>external(current)} style={s.touch}><Text style={s.link}>{tr('Navigateur')}</Text></Pressable>
     </View>
     {failed||!internalPage(current)?<View style={s.error}>
-      <Text style={s.message}>La page n’a pas pu se charger. Le guide et le carnet restent disponibles.</Text>
-      <Pressable accessibilityRole="button" onPress={()=>{setBusy(true);setFailed(false);}} style={s.touch}><Text style={s.link}>Réessayer</Text></Pressable>
+      <Text style={s.message}>{tr('La page n’a pas pu se charger. Le guide et le carnet restent disponibles.')}</Text>
+      <Pressable accessibilityRole="button" onPress={()=>{setBusy(true);setFailed(false);}} style={s.touch}><Text style={s.link}>{tr('Réessayer')}</Text></Pressable>
     </View>:<WebView source={{uri:current}} style={s.root}
       originWhitelist={['*']} allowFileAccess={false} mixedContentMode="never"
       onShouldStartLoadWithRequest={request=>{

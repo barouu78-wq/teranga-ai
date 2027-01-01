@@ -11,6 +11,7 @@ const {expiredExport,cacheFile}=require('./media');
 const {storedDraft,tones,fileOnly,saveDraft,applicationContext,templates,documentScript,draft,documentHTML,documentResult,documentError,validateForm}=require('./documentModel');
 const {draftKey,packDraft,readDraft}=require('./brouillon');
 const {themed}=require('./theme');
+const {tr}=require('./langue');
 const useTheme=themed(()=>({}));
 
 // Seuls les PDF de partage de Teranga sont placés ici.
@@ -58,7 +59,7 @@ export default function Documents({close,initialMode='cv',backRef}){
   const onlyFile=cv&&fileOnly(form);
   const preview=drafts[mode];
   const changed=preview&&preview.context!==applicationContext(preview.origin,form);
-  const mismatch='Le formulaire a changé depuis cet aperçu. Vérifie les coordonnées, le poste et le destinataire avant de partager.';
+  const mismatch=tr('Le formulaire a changé depuis cet aperçu. Vérifie les coordonnées, le poste et le destinataire avant de partager.');
   const [styles,setStyles]=useState({cv:'teranga',lettre:'teranga'});
   const [layout,setLayout]=useState(false);
   const template=styles[mode];
@@ -82,7 +83,7 @@ export default function Documents({close,initialMode='cv',backRef}){
       if(old){
         setForm(form=>({...form,...old.form}));
         setDrafts(old.drafts);setStyles(old.styles);setColors(old.colors);
-        setMessage('Brouillon retrouvé. Ajoute à nouveau la photo ou le fichier joint si besoin.');
+        setMessage(tr('Brouillon retrouvé. Ajoute à nouveau la photo ou le fichier joint si besoin.'));
       }
       setReady(true);
     }).catch(()=>{if(live)setReadError(true);});
@@ -118,7 +119,7 @@ export default function Documents({close,initialMode='cv',backRef}){
       .then(()=>{flush.current=()=>{};close();})
       .catch(()=>{
         leaving.current=false;
-        Alert.alert('Brouillon non effacé','La candidature reste ouverte. Réessaie de la quitter pour l’effacer.');
+        Alert.alert(tr('Brouillon non effacé'),tr('La candidature reste ouverte. Réessaie de la quitter pour l’effacer.'));
       });
   }
   async function choosePortrait(){
@@ -128,7 +129,7 @@ export default function Documents({close,initialMode='cv',backRef}){
     try{
       const data=await pickPortrait();
       if(data)setPortrait(data);
-    }catch{Alert.alert('Photo indisponible','Choisis une autre image ou continue sans photo.');}
+    }catch{Alert.alert(tr('Photo indisponible'),tr('Choisis une autre image ou continue sans photo.'));}
     finally{choosing.current=false;}
   }
   useEffect(()=>()=>{clearTimeout(active.current?.timer);active.current=null;},[]);
@@ -160,8 +161,8 @@ export default function Documents({close,initialMode='cv',backRef}){
     if(picking){pick(false);return;}
     if(editing){setEditing(false);return;}
     if(!portrait&&!drafts.cv&&!drafts.lettre&&!Object.values(form).some(v=>typeof v==='string'?v.trim():!!v&&typeof v==='object')){quit();return;}
-    Alert.alert('Quitter la candidature ?','Les champs et les deux brouillons seront effacés de cet écran. Les copies enregistrées et les PDF resteront disponibles.',[
-      {text:'Rester',style:'cancel'},{text:'Quitter',style:'destructive',onPress:quit}
+    Alert.alert(tr('Quitter la candidature ?'),tr('Les champs et les deux brouillons seront effacés de cet écran. Les copies enregistrées et les PDF resteront disponibles.'),[
+      {text:tr('Rester'),style:'cancel'},{text:tr('Quitter'),style:'destructive',onPress:quit}
     ]);
   }
   function open(target,value){
@@ -175,10 +176,10 @@ export default function Documents({close,initialMode='cv',backRef}){
     const previous=drafts[target];
     if(!previous)return action();
     const extra=target==='cv'&&previous.letter&&drafts.lettre&&drafts.lettre.original!==previous.letter
-      ?' La lettre jointe à ce CV sera aussi remplacée. Ta lettre déjà ouverte restera disponible.':'';
-    Alert.alert(target==='cv'?'Remplacer ton CV ?':'Remplacer ta lettre ?',
-      'Le nouvel aperçu remplacera ton brouillon et ses corrections uniquement si la préparation réussit.'+extra,[
-        {text:'Conserver',style:'cancel'},{text:'Remplacer',onPress:action}
+      ?tr(' La lettre jointe à ce CV sera aussi remplacée. Ta lettre déjà ouverte restera disponible.'):'';
+    Alert.alert(target==='cv'?tr('Remplacer ton CV ?'):tr('Remplacer ta lettre ?'),
+      tr('Le nouvel aperçu remplacera ton brouillon et ses corrections uniquement si la préparation réussit.')+extra,[
+        {text:tr('Conserver'),style:'cancel'},{text:tr('Remplacer'),onPress:action}
       ]);
   }
   function openLetter(){
@@ -209,22 +210,22 @@ export default function Documents({close,initialMode='cv',backRef}){
   }
   function share(){
     if(changed){
-      Alert.alert('Vérifier la candidature',mismatch,[
-        {text:'Relire',style:'cancel'},{text:'Partager cet aperçu',onPress:exportPDF}
+      Alert.alert(tr('Vérifier la candidature'),mismatch,[
+        {text:tr('Relire'),style:'cancel'},{text:tr('Partager cet aperçu'),onPress:exportPDF}
       ]);
     }else return exportPDF();
   }
   async function exportPDF(){
     if(exporting.current||!ready)return;
     top();
-    if(!preview.text.trim()){setMessage('Ton document est vide.');return;}
+    if(!preview.text.trim()){setMessage(tr('Ton document est vide.'));return;}
     exporting.current=true;setPrinting(true);
     try{
       const html=documentHTML(preview.text,mode,template,false,options);
       if(!await Sharing.isAvailableAsync()){await Print.printAsync({html});return;}
       const {uri}=await Print.printToFileAsync({html,width:595,height:842});
       await shareExport(uri,cv);
-    }catch{setMessage('Export interrompu. Ton texte reste disponible ici.');}
+    }catch{setMessage(tr('Export interrompu. Ton texte reste disponible ici.'));}
     finally{exporting.current=false;setPrinting(false);}
   }
   const storageKey='teranga.document.v1.'+mode;
@@ -233,41 +234,41 @@ export default function Documents({close,initialMode='cv',backRef}){
     let live=true;
     Coffre.multiGet(['teranga.document.v1.cv','teranga.document.v1.lettre']).then(rows=>{
       if(live)setSaved(Object.fromEntries(rows.map(([key,value])=>[key,value])));
-    }).catch(()=>{if(live)Alert.alert('Lecture des copies impossible');});
+    }).catch(()=>{if(live)Alert.alert(tr('Lecture des copies impossible'));});
     return ()=>{live=false;};
   },[]);
   function persist(remove=false){
     const value=remove?null:storedDraft({text:preview.text,style:template,tone});
-    if(!remove&&!value)return Alert.alert('Vérifie la longueur du texte','Entre 1 et 100 000 caractères.');
-    Alert.alert(remove?'Effacer la copie enregistrée ?':'Enregistrer sur cet appareil ?',
-      remove?'Le document ouvert restera affiché.':'Le texte, le modèle et la couleur seront chiffrés dans l’application. Toute copie précédente de ce document sera remplacée. La photo et les pièces jointes sont exclues.',[
-      {text:'Annuler',style:'cancel'},
-      {text:remove?'Effacer':'Enregistrer',style:remove?'destructive':'default',onPress:async()=>{
+    if(!remove&&!value)return Alert.alert(tr('Vérifie la longueur du texte'),tr('Entre 1 et 100 000 caractères.'));
+    Alert.alert(remove?tr('Effacer la copie enregistrée ?'):tr('Enregistrer sur cet appareil ?'),
+      remove?tr('Le document ouvert restera affiché.'):tr('Le texte, le modèle et la couleur seront chiffrés dans l’application. Toute copie précédente de ce document sera remplacée. La photo et les pièces jointes sont exclues.'),[
+      {text:tr('Annuler'),style:'cancel'},
+      {text:remove?tr('Effacer'):tr('Enregistrer'),style:remove?'destructive':'default',onPress:async()=>{
         try{
           const raw=remove?null:JSON.stringify(value);
           if(remove)await Coffre.removeItem(storageKey);
           else await Coffre.setItem(storageKey,raw);
           setSaved(old=>({...old,[storageKey]:raw}));
-          Alert.alert(remove?'Copie effacée':'Copie enregistrée');
-        }catch{Alert.alert('Stockage indisponible');}
+          Alert.alert(remove?tr('Copie effacée'):tr('Copie enregistrée'));
+        }catch{Alert.alert(tr('Stockage indisponible'));}
       }}
     ]);
   }
   function restore(){
     let value;
     try{value=storedDraft(JSON.parse(saved[storageKey]));}catch{}
-    if(!value)return Alert.alert('Copie illisible');
+    if(!value)return Alert.alert(tr('Copie illisible'));
     replace(mode,()=>{
       setStyles(old=>({...old,[mode]:value.style}));
       setColors(old=>({...old,[mode]:value.tone}));
       if(cv)setPortrait(null);
-      open(mode,{text:value.text,notes:'Copie locale · Le formulaire est indépendant. Vérifie ton identité avant le partage.'});
+      open(mode,{text:value.text,notes:tr('Copie locale · Le formulaire est indépendant. Vérifie ton identité avant le partage.')});
     });
   }
   function models(){
     return <View style={{gap:8}}>
-      <Text style={{color:accent,fontWeight:'800'}}>Modèle du PDF</Text>
-      {!layout&&<Text style={help}>{templates[template].label} · {Object.keys(templates).length} modèles · Fais défiler pour choisir</Text>}
+      <Text style={{color:accent,fontWeight:'800'}}>{tr('Modèle du PDF')}</Text>
+      {!layout&&<Text style={help}>{templates[template].label} · {Object.keys(templates).length} {tr('modèles · Fais défiler pour choisir')}</Text>}
       <ScrollView horizontal keyboardShouldPersistTaps="handled" style={{flexGrow:0}} contentContainerStyle={{gap:8}}>
         {Object.entries(templates).sort(([a],[b])=>{
           const order={teranga:0,compact:1,classique:2};
@@ -276,7 +277,7 @@ export default function Documents({close,initialMode='cv',backRef}){
           const color=tones[tone]||base;
           const selected=key===template;
           return <Pressable key={key} accessibilityRole="radio" accessibilityState={{checked:selected}}
-            accessibilityLabel={label} accessibilityHint={description} disabled={printing}
+            accessibilityLabel={label} accessibilityHint={tr(description)} disabled={printing}
             onPress={()=>setStyles(old=>({...old,[mode]:key}))}
             style={{padding:7,minWidth:92,alignItems:'center',gap:5,backgroundColor:card,borderRadius:14,
               borderWidth:2,borderColor:selected?accent:line}}>
@@ -296,42 +297,42 @@ export default function Documents({close,initialMode='cv',backRef}){
         })}
       </ScrollView>
       {!layout&&<>
-        <Text style={help}>{tone?'Couleur des titres · '+tone:templates[template].description}</Text>
+        <Text style={help}>{tone?tr('Couleur des titres · ')+tr(tone):tr(templates[template].description)}</Text>
         <ScrollView horizontal keyboardShouldPersistTaps="handled" contentContainerStyle={{gap:6}}>
           {['',...Object.keys(tones)].map(id=><Pressable key={id||'auto'} disabled={printing}
-            accessibilityRole="radio" accessibilityLabel={id?'Titres · '+id:'Couleur du modèle'}
+            accessibilityRole="radio" accessibilityLabel={id?tr('Titres · ')+tr(id):tr('Couleur du modèle')}
             accessibilityState={{checked:tone===id}} onPress={()=>setColors(old=>({...old,[mode]:id}))}
             style={{minWidth:46,minHeight:46,alignItems:'center',justifyContent:'center',paddingHorizontal:6,
               borderWidth:2,borderRadius:24,borderColor:tone===id?accent:line,backgroundColor:card}}>
             {id?<View style={{width:28,height:28,borderRadius:14,backgroundColor:tones[id],alignItems:'center',justifyContent:'center'}}>
-              <Text style={{color:'white'}}>{id===tone?'✓':''}</Text></View>:<Text style={help}>Auto</Text>}
+              <Text style={{color:'white'}}>{id===tone?'✓':''}</Text></View>:<Text style={help}>{tr('Auto')}</Text>}
           </Pressable>)}
         </ScrollView>
         {cv&&<>
           <View style={{flexDirection:'row',flexWrap:'wrap',alignItems:'center',gap:6}}>
-            {!!portrait&&<Image accessibilityLabel="Portrait du CV" source={{uri:'data:image/jpeg;base64,'+portrait}} style={{width:50,height:50,borderRadius:25}}/>}
-            {button(portrait?'Changer la photo':'Ajouter une photo au CV',choosePortrait)}
-            {!!portrait&&button('Retirer la photo',()=>setPortrait(null))}
+            {!!portrait&&<Image accessibilityLabel={tr('Portrait du CV')} source={{uri:'data:image/jpeg;base64,'+portrait}} style={{width:50,height:50,borderRadius:25}}/>}
+            {button(portrait?tr('Changer la photo'):tr('Ajouter une photo au CV'),choosePortrait)}
+            {!!portrait&&button(tr('Retirer la photo'),()=>setPortrait(null))}
           </View>
-          <Text style={help}>Photo facultative, réservée au CV. Elle ne sera pas envoyée à l’IA.</Text>
+          <Text style={help}>{tr('Photo facultative, réservée au CV. Elle ne sera pas envoyée à l’IA.')}</Text>
         </>}
       </>}
     </View>;
   }
   if(!ready)return <View style={{flex:1,justifyContent:'center',padding:16,gap:12,backgroundColor:paper}}>
     {readError?<>
-      <Text accessibilityRole="alert" style={{color:error}}>Lecture du brouillon impossible. Il reste sur ce téléphone sans être remplacé.</Text>
-      {button('Réessayer la lecture',()=>{setReadError(false);setReadAttempt(n=>n+1);})}
-      {readError==='illisible'&&button('Effacer le brouillon illisible',()=>Alert.alert(
-        'Effacer le brouillon illisible ?','Les champs, le CV et la lettre en cours seront perdus. Les copies enregistrées et les PDF resteront disponibles.',[
-          {text:'Annuler',style:'cancel'},
-          {text:'Effacer',style:'destructive',onPress:async()=>{
+      <Text accessibilityRole="alert" style={{color:error}}>{tr('Lecture du brouillon impossible. Il reste sur ce téléphone sans être remplacé.')}</Text>
+      {button(tr('Réessayer la lecture'),()=>{setReadError(false);setReadAttempt(n=>n+1);})}
+      {readError==='illisible'&&button(tr('Effacer le brouillon illisible'),()=>Alert.alert(
+        tr('Effacer le brouillon illisible ?'),tr('Les champs, le CV et la lettre en cours seront perdus. Les copies enregistrées et les PDF resteront disponibles.'),[
+          {text:tr('Annuler'),style:'cancel'},
+          {text:tr('Effacer'),style:'destructive',onPress:async()=>{
             setReadError(false);
             try{await Coffre.removeItem(draftKey);setReady(true);}
-            catch{setReadError('illisible');Alert.alert('Brouillon non effacé');}
+            catch{setReadError('illisible');Alert.alert(tr('Brouillon non effacé'));}
           }}
         ]))}
-      {button('Retour',close)}
+      {button(tr('Retour'),close)}
     </>:<ActivityIndicator color={accent}/>}
   </View>;
   const sample=layout==='example';
@@ -340,99 +341,99 @@ export default function Documents({close,initialMode='cv',backRef}){
     competences:'Vente et suivi des commandes',langues:'Français et wolof',entreprise:'Boutique Exemple',
     corps:'Lors de mon stage en boutique, j’ai accompagné les clients du choix des produits au suivi de leurs commandes. Je souhaite mettre cette expérience au service de votre équipe.'}):'';
   if(layout)return <View style={{flex:1,backgroundColor:paper,padding:12,gap:10}}>
-    {button(sample?'Retour au formulaire':'Retour au texte',back)}
+    {button(sample?tr('Retour au formulaire'):tr('Retour au texte'),back)}
     {models()}
     <WebView key={template} style={{flex:1}} source={{html:documentHTML(sample?example:preview.text,mode,template,true,sample?{tone}:options)}}
       javaScriptEnabled={false} domStorageEnabled={false} allowFileAccess={false} incognito
       originWhitelist={['*']} onShouldStartLoadWithRequest={r=>r.url==='about:blank'||r.url.startsWith('data:text/html')}
       dataDetectorTypes="none" onOpenWindow={()=>{}}/>
-    <Text style={help}>Aperçu continu. Les sauts de page apparaissent dans le PDF.</Text>
+    <Text style={help}>{tr('Aperçu continu. Les sauts de page apparaissent dans le PDF.')}</Text>
     {!!message&&<Text accessibilityRole="alert" style={{color:error}}>{message}</Text>}
-    {sample?button('Choisir '+templates[template].label,back,true):button(printing?'Préparation…':'Partager ou enregistrer le PDF',share,true)}
+    {sample?button(tr('Choisir ')+templates[template].label,back,true):button(printing?tr('Préparation…'):tr('Partager ou enregistrer le PDF'),share,true)}
   </View>;
   return <View style={{flex:1,backgroundColor:paper}}>
-    <View style={{alignItems:'flex-start',paddingHorizontal:16}}>{button('Retour',back)}</View>
+    <View style={{alignItems:'flex-start',paddingHorizontal:16}}>{button(tr('Retour'),back)}</View>
     <ScrollView ref={scroll} automaticallyAdjustKeyboardInsets keyboardDismissMode="on-drag" keyboardShouldPersistTaps="handled" contentContainerStyle={{padding:16,gap:14}}>
-      <Text style={{color:accent,fontWeight:'800',letterSpacing:2}}>TERANGA AI · EMPLOI</Text>
-      <Text accessibilityRole="header" style={{fontWeight:'800',fontSize:28,color:ink}}>{cv?'Mon CV':'Lettre de motivation'}</Text>
+      <Text style={{color:accent,fontWeight:'800',letterSpacing:2}}>{tr('TERANGA AI · EMPLOI')}</Text>
+      <Text accessibilityRole="header" style={{fontWeight:'800',fontSize:28,color:ink}}>{cv?tr('Mon CV'):tr('Lettre de motivation')}</Text>
       {!!message&&<Text accessibilityRole="alert" style={{color:error}}>{message}</Text>}
-      {unsaved&&<Text accessibilityRole="alert" style={{color:error}}>Ton brouillon n’a pas pu être gardé sur ce téléphone. Partage ton PDF avant de fermer l’application.</Text>}
+      {unsaved&&<Text accessibilityRole="alert" style={{color:error}}>{tr('Ton brouillon n’a pas pu être gardé sur ce téléphone. Partage ton PDF avant de fermer l’application.')}</Text>}
       {picking?<MediaTools mode="file" close={()=>pick(false)} attach={fichier=>{setForm(old=>({...old,fichier}));pick(false);}}
-        fileNotice="2 Mo maximum. Ton CV sera transmis à Claude uniquement si tu choisis la rédaction du CV avec IA."/>:job?<><ActivityIndicator color={accent}/><Text style={text}>Teranga prépare ton brouillon…</Text>
-        {button('Annuler',()=>finish(job,{cancel:true}))}
-        <Session script={job.script} receive={data=>finish(job,data)} fail={code=>finish(job,{error:code})}/></>:editing&&preview?<><Text style={text}>Aperçu modifiable · Relis ton document avant de le partager.</Text>
+        fileNotice={tr('2 Mo maximum. Ton CV sera transmis à Claude uniquement si tu choisis la rédaction du CV avec IA.')}/>:job?<><ActivityIndicator color={accent}/><Text style={text}>{tr('Teranga prépare ton brouillon…')}</Text>
+        {button(tr('Annuler'),()=>finish(job,{cancel:true}))}
+        <Session script={job.script} receive={data=>finish(job,data)} fail={code=>finish(job,{error:code})}/></>:editing&&preview?<><Text style={text}>{tr('Aperçu modifiable · Relis ton document avant de le partager.')}</Text>
         {!!changed&&<Text accessibilityRole="alert" style={{color:accent}}>{mismatch}</Text>}
-        {!!preview.notes&&<Text style={{color:accent}}>À vérifier avant l’envoi (hors PDF){'\n'}{preview.notes}</Text>}
-        {cv&&!!preview.letter&&button('Ouvrir la lettre jointe au CV',openLetter)}
+        {!!preview.notes&&<Text style={{color:accent}}>{tr('À vérifier avant l’envoi (hors PDF)')}{'\n'}{preview.notes}</Text>}
+        {cv&&!!preview.letter&&button(tr('Ouvrir la lettre jointe au CV'),openLetter)}
         {models()}
-        {button('Voir la mise en page',()=>{
+        {button(tr('Voir la mise en page'),()=>{
           top();
           if(preview.text.trim())setLayout(true);
-          else setMessage('Ton document est vide.');
+          else setMessage(tr('Ton document est vide.'));
         })}
-        <TextInput key={mode} testID="candidature-apercu" accessibilityLabel="Texte du document" multiline scrollEnabled={false} editable={!printing} value={preview.text}
+        <TextInput key={mode} testID="candidature-apercu" accessibilityLabel={tr('Texte du document')} multiline scrollEnabled={false} editable={!printing} value={preview.text}
           onChangeText={value=>setDrafts(old=>({...old,[mode]:{...old[mode],text:value}}))}
           style={[input,{minHeight:260,textAlignVertical:'top',lineHeight:24}]}/>
-        {button(printing?'Préparation…':'Partager ou enregistrer le PDF',share,true)}
-        {button('Enregistrer une copie sur ce téléphone',()=>persist())}
-        {!cv&&!!drafts.cv&&button('Reprendre mon CV',()=>open('cv'))}
-        {cv&&!!drafts.lettre&&drafts.lettre.original!==preview.letter&&button('Reprendre ma lettre',()=>open('lettre'))}
-        {button('Revenir au formulaire',back)}
-        <Text style={help}>En quittant la candidature, seule la copie enregistrée volontairement est conservée.</Text></>:<>
+        {button(printing?tr('Préparation…'):tr('Partager ou enregistrer le PDF'),share,true)}
+        {button(tr('Enregistrer une copie sur ce téléphone'),()=>persist())}
+        {!cv&&!!drafts.cv&&button(tr('Reprendre mon CV'),()=>open('cv'))}
+        {cv&&!!drafts.lettre&&drafts.lettre.original!==preview.letter&&button(tr('Reprendre ma lettre'),()=>open('lettre'))}
+        {button(tr('Revenir au formulaire'),back)}
+        <Text style={help}>{tr('En quittant la candidature, seule la copie enregistrée volontairement est conservée.')}</Text></>:<>
         <View style={{flexDirection:'row',flexWrap:'wrap',gap:8}}>
-          {button('CV',()=>{top();setMode('cv');},cv)}
-          {button('Lettre de motivation',()=>{top();setMode('lettre');},!cv)}
+          {button(tr('CV'),()=>{top();setMode('cv');},cv)}
+          {button(tr('Lettre de motivation'),()=>{top();setMode('lettre');},!cv)}
         </View>
         {saved[storageKey]!=null&&<>
-          {button(cv?'Ouvrir le CV enregistré':'Ouvrir la lettre enregistrée',restore)}
-          {button('Effacer la copie enregistrée',()=>persist(true))}
+          {button(cv?tr('Ouvrir le CV enregistré'):tr('Ouvrir la lettre enregistrée'),restore)}
+          {button(tr('Effacer la copie enregistrée'),()=>persist(true))}
         </>}
-        {!!preview&&button(cv?'Reprendre mon CV':'Reprendre ma lettre',()=>open(mode),true)}
-        {!cv&&!preview&&!!drafts.cv?.letter&&button('Ouvrir la lettre jointe au CV',openLetter)}
+        {!!preview&&button(cv?tr('Reprendre mon CV'):tr('Reprendre ma lettre'),()=>open(mode),true)}
+        {!cv&&!preview&&!!drafts.cv?.letter&&button(tr('Ouvrir la lettre jointe au CV'),openLetter)}
         {models()}
-        {button('Voir un exemple fictif',()=>{top();setLayout('example');})}
-        <Text style={help}>Le CV et la lettre partagent tes informations. Leurs modèles et corrections restent indépendants. Le brouillon est enregistré automatiquement et chiffré sur cet appareil, sans photo ni fichier joint. Quitter la candidature efface ce brouillon.</Text>
-        {field('nom','Prénom et nom',80)}
-        {field('contact','Coordonnées (facultatif)',250,'Ville, téléphone, e-mail')}
-        {field('poste','Poste visé',120,'Ex. conseiller de vente')}
-        {!cv&&field('entreprise','Entreprise ou destinataire (facultatif)',120,'Ex. Service recrutement, Société Exemple')}
-        {field('offre','Offre d’emploi (facultatif)',6000,cv?'Avec une annonce, l’IA peut aussi préparer ta lettre.':'Laisse vide pour une candidature spontanée.',true)}
+        {button(tr('Voir un exemple fictif'),()=>{top();setLayout('example');})}
+        <Text style={help}>{tr('Le CV et la lettre partagent tes informations. Leurs modèles et corrections restent indépendants. Le brouillon est enregistré automatiquement et chiffré sur cet appareil, sans photo ni fichier joint. Quitter la candidature efface ce brouillon.')}</Text>
+        {field('nom',tr('Prénom et nom'),80)}
+        {field('contact',tr('Coordonnées (facultatif)'),250,tr('Ville, téléphone, e-mail'))}
+        {field('poste',tr('Poste visé'),120,tr('Ex. conseiller de vente'))}
+        {!cv&&field('entreprise',tr('Entreprise ou destinataire (facultatif)'),120,tr('Ex. Service recrutement, Société Exemple'))}
+        {field('offre',tr('Offre d’emploi (facultatif)'),6000,cv?tr('Avec une annonce, l’IA peut aussi préparer ta lettre.'):tr('Laisse vide pour une candidature spontanée.'),true)}
         {cv?<>
           {form.fichier?<View style={{gap:8,padding:12,borderRadius:14,backgroundColor:card}}>
-            <Text style={text}>CV joint · {form.fichier.nom}</Text>
-            <Text style={help}>Seule la rédaction du CV avec IA lit ce fichier. Il reste sur ton téléphone jusqu’à cet envoi.</Text>
-            {button('Retirer le fichier',()=>{setMessage('');setForm(old=>({...old,fichier:null}));})}
-          </View>:button('Joindre un CV pour l’IA · PDF, DOCX ou photo',()=>{top();pick(true);})}
-          {onlyFile&&<Text style={help}>Pour utiliser ton fichier, choisis « Rédiger avec mon CV joint » plus bas. Pour rester hors ligne, saisis une expérience ou complète une rubrique.</Text>}
-          {field('parcours','Ton parcours',6000,'Expériences, stages, missions et dates',true)}
-          {button(expanded?'Masquer les rubriques':'Formation, compétences et langues',()=>setExpanded(!expanded))}
+            <Text style={text}>{tr('CV joint ·')} {form.fichier.nom}</Text>
+            <Text style={help}>{tr('Seule la rédaction du CV avec IA lit ce fichier. Il reste sur ton téléphone jusqu’à cet envoi.')}</Text>
+            {button(tr('Retirer le fichier'),()=>{setMessage('');setForm(old=>({...old,fichier:null}));})}
+          </View>:button(tr('Joindre un CV pour l’IA · PDF, DOCX ou photo'),()=>{top();pick(true);})}
+          {onlyFile&&<Text style={help}>{tr('Pour utiliser ton fichier, choisis « Rédiger avec mon CV joint » plus bas. Pour rester hors ligne, saisis une expérience ou complète une rubrique.')}</Text>}
+          {field('parcours',tr('Ton parcours'),6000,tr('Expériences, stages, missions et dates'),true)}
+          {button(expanded?tr('Masquer les rubriques'):tr('Formation, compétences et langues'),()=>setExpanded(!expanded))}
           {expanded&&<>
-            {field('formation','Formation',2000,'Diplômes, écoles et dates',true)}
-            {field('competences','Compétences',1500,'Outils et savoir-faire',true)}
-            {field('langues','Langues',500,'Langues et niveaux')}
+            {field('formation',tr('Formation'),2000,tr('Diplômes, écoles et dates'),true)}
+            {field('competences',tr('Compétences'),1500,tr('Outils et savoir-faire'),true)}
+            {field('langues',tr('Langues'),500,tr('Langues et niveaux'))}
           </>}
 
         </>:<>
-          <Text style={{color:accent,fontWeight:'800'}}>Écrire sans IA</Text>
+          <Text style={{color:accent,fontWeight:'800'}}>{tr('Écrire sans IA')}</Text>
           <View style={{flexDirection:'row',flexWrap:'wrap',gap:8}}>
-            {button('Texte libre',()=>{setMessage('');setForm(old=>({...old,guide:false}));},!form.guide)}
-            {button('Lettre guidée',()=>{setMessage('');setForm(old=>({...old,guide:true}));},form.guide)}
+            {button(tr('Texte libre'),()=>{setMessage('');setForm(old=>({...old,guide:false}));},!form.guide)}
+            {button(tr('Lettre guidée'),()=>{setMessage('');setForm(old=>({...old,guide:true}));},form.guide)}
           </View>
-          {form.guide?<><Text style={help}>Écris tes réponses en phrases complètes. Teranga ajoute la date, l’objet, les salutations, la demande d’entretien et la signature.</Text>
-            {field('motivation','Pourquoi ce poste ?',1600,'Ce qui m’attire dans votre entreprise, c’est…',true)}
-            {field('exemple','Un exemple concret',2000,'Pendant mon stage, j’ai…',true)}
-            {field('disponibilite','Disponibilité (facultatif)',400,'Je peux commencer dès le…')}
-          </>:field('corps','Texte de ta lettre sans IA',6000,'Explique ta motivation et tes compétences. La date, les salutations et la signature sont ajoutées.',true)}
-          <Text style={help}>Le texte libre et les réponses guidées restent sur ton téléphone. La rédaction avec IA utilise le parcours ci-dessous.</Text>
+          {form.guide?<><Text style={help}>{tr('Écris tes réponses en phrases complètes. Teranga ajoute la date, l’objet, les salutations, la demande d’entretien et la signature.')}</Text>
+            {field('motivation',tr('Pourquoi ce poste ?'),1600,tr('Ce qui m’attire dans votre entreprise, c’est…'),true)}
+            {field('exemple',tr('Un exemple concret'),2000,tr('Pendant mon stage, j’ai…'),true)}
+            {field('disponibilite',tr('Disponibilité (facultatif)'),400,tr('Je peux commencer dès le…'))}
+          </>:field('corps',tr('Texte de ta lettre sans IA'),6000,tr('Explique ta motivation et tes compétences. La date, les salutations et la signature sont ajoutées.'),true)}
+          <Text style={help}>{tr('Le texte libre et les réponses guidées restent sur ton téléphone. La rédaction avec IA utilise le parcours ci-dessous.')}</Text>
         </>}
-        {!onlyFile&&button(cv&&form.fichier?'Prévisualiser ma saisie sans le fichier (sans IA)':'Prévisualiser sans IA',()=>start(false),true)}
-        <Text style={{color:accent,fontWeight:'800'}}>Rédaction avec l’IA</Text>
+        {!onlyFile&&button(cv&&form.fichier?tr('Prévisualiser ma saisie sans le fichier (sans IA)'):tr('Prévisualiser sans IA'),()=>start(false),true)}
+        <Text style={{color:accent,fontWeight:'800'}}>{tr('Rédaction avec l’IA')}</Text>
         {!cv&&<>
-            {field('parcours','Ton parcours pour l’IA',6000,'Décris tes expériences et tes compétences.',true)}
-            {field('precision','Points à mettre en avant (facultatif)',1000,'Pourquoi cette entreprise ? Quel résultat concret veux-tu souligner ?',true)}
+            {field('parcours',tr('Ton parcours pour l’IA'),6000,tr('Décris tes expériences et tes compétences.'),true)}
+            {field('precision',tr('Points à mettre en avant (facultatif)'),1000,tr('Pourquoi cette entreprise ? Quel résultat concret veux-tu souligner ?'),true)}
           </>}
-        <Text style={help}>Teranga transmet à Claude le poste, l’offre et ton parcours{cv?' avec les rubriques du CV'+(form.fichier?' et le fichier joint, y compris les coordonnées qu’il contient':''):', tes points à mettre en avant et l’entreprise, sans la pièce jointe du CV'}. Les champs nom et coordonnées restent sur ton téléphone. Évite les informations sensibles.</Text>
-        {button(cv&&form.fichier?'Rédiger avec mon CV joint':'Rédiger avec l’IA',()=>start(true),onlyFile)}
+        <Text style={help}>{tr('Teranga transmet à Claude le poste, l’offre et ton parcours')}{cv?tr(' avec les rubriques du CV')+(form.fichier?tr(' et le fichier joint, y compris les coordonnées qu’il contient'):''):tr(', tes points à mettre en avant et l’entreprise, sans la pièce jointe du CV')}{tr('. Les champs nom et coordonnées restent sur ton téléphone. Évite les informations sensibles.')}</Text>
+        {button(cv&&form.fichier?tr('Rédiger avec mon CV joint'):tr('Rédiger avec l’IA'),()=>start(true),onlyFile)}
       </>}
     </ScrollView>
   </View>;

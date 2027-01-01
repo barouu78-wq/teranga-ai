@@ -1,4 +1,5 @@
 const {postScript}=require('./chat');
+const {tr}=require('./langue');
 function service(path){
   if(path==='/meteo-dakar')return {kind:'weather'};
   if(path==='/transport-senegal')return {kind:'transport'};
@@ -10,14 +11,14 @@ function service(path){
 function dates(start,end){
   const arrival=iso(start),departure=iso(end);
   const duration=(Date.parse(departure)-Date.parse(arrival))/86400000;
-  if(duration<=0||duration>90)throw Error('Choisis un retour entre 1 et 90 jours après le départ.');
+  if(duration<=0||duration>90)throw Error(tr('Choisis un retour entre 1 et 90 jours après le départ.'));
   return {arrival,departure};
 }
 function iso(raw){
   const value=typeof raw==='string'?raw.replace(/^(\d\d)\/(\d\d)\/(\d{4})$/,'$3-$2-$1'):'';
   const date=new Date(value+'T00:00:00Z');
   if(!/^\d{4}-\d\d-\d\d$/.test(value)||!Number.isFinite(date.getTime())||date.toISOString().slice(0,10)!==value)
-    throw Error('Vérifie les dates au format JJ/MM/AAAA.');
+    throw Error(tr('Vérifie les dates au format JJ/MM/AAAA.'));
   return value;
 }
 function retainReturn(start,end){
@@ -34,7 +35,7 @@ function planDayDate(start,end,index){
   try{range=dates(start,end);}catch{return null;}
   const first=Date.parse(range.arrival+'T00:00:00Z'),last=Date.parse(range.departure+'T00:00:00Z');
   const day=first+index*86400000;
-  if(day>=last)return 'date à définir';
+  if(day>=last)return tr('date à définir');
   const iso=new Date(day).toISOString();
   return iso.slice(8,10)+'/'+iso.slice(5,7)+'/'+iso.slice(0,4);
 }
@@ -45,10 +46,10 @@ function planText(data,start,end){
   const lines=[clean(plan?.summary)];
   if(Array.isArray(plan?.days))plan.days.slice(0,91).forEach((d,i)=>{
     const date=planDayDate(start,end,i);
-    const heading=['Jour '+(i+1),date].filter(Boolean).join(' · ');
+    const heading=[tr('Jour ')+(i+1),date].filter(Boolean).join(' · ');
     const entries=[clean(d?.title),clean(d?.region)].filter(Boolean);
     const detail=[];
-    for(const [key,label] of [['morning','Matin'],['afternoon','Après-midi'],['evening','Soir'],['transport','Transport']])
+    for(const [key,label] of [['morning',tr('Matin')],['afternoon',tr('Après-midi')],['evening',tr('Soir')],['transport',tr('Transport')]])
       if(clean(d?.[key]))detail.push(label+' · '+clean(d[key]));
     if(entries.length||detail.length)lines.push([heading,...entries].join(' · ')+'\n'+detail.join('\n'));
   });
@@ -82,7 +83,7 @@ function editPlan(result,index,key,value){
   const days=result.plan.days.slice();
   if(!Number.isInteger(index)||!days[index])return result;
   if(key==='remove'&&days.length>1)days.splice(index,1);
-  else if(key==='add'&&days.length<91)days.splice(index+1,0,{title:'Nouvelle journée'});
+  else if(key==='add'&&days.length<91)days.splice(index+1,0,{title:tr('Nouvelle journée')});
   else if(key==='up'||key==='down'){
     const next=index+(key==='up'?-1:1);
     if(!days[next])return result;
@@ -99,7 +100,7 @@ function circuitPlan(circuit){
     return {title,region:stops[0]?.label,morning:stops[0]?.title,afternoon:stops.slice(1).map(x=>x.title).join(' · '),
       transport:stops.map(x=>x.access?x.title+' — '+x.access:'').filter(Boolean).join('\n')};
   });
-  return keepPlan(null,{plan:{days}},'Circuit',circuit.titre);
+  return keepPlan(null,{plan:{days}},'Circuit',tr(circuit.titre));
 }
 function mapSource(names){
   const points=names.filter(x=>typeof x==='string'&&Object.hasOwn(regions,x)).map(x=>regions[x]);

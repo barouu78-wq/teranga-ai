@@ -278,6 +278,46 @@ test('Une ville donnée en réponse reste une réponse, sauf après une demande 
   assert.equal(visualQuery('Saly',pictures),'Saly');
 });
 
+test('Chaque texte affiché a sa traduction anglaise, et aucun ne passe à côté',()=>{
+  const fs=require('node:fs'),path=require('node:path');
+  const english=require('../src/english');
+  const dir=path.join(__dirname,'../src');
+  const missing=new Set();
+  const need=text=>{if(!english[text])missing.add(text);};
+  const names=['Teranga','AI','Teranga AI','Salaam aleekum','Salaam aleekum !'];
+  for(const file of fs.readdirSync(dir).filter(x=>/\.jsx?$/.test(x)&&!['english.js','ChatPhotos.jsx','PhotoViewer.jsx'].includes(x))){
+    const source=fs.readFileSync(path.join(dir,file),'utf8');
+    for(const [,key] of source.matchAll(/\btr\('((?:[^'\\]|\\.)*)'\)/g))need(key.replace(/\\n/g,'\n').replace(/\\'/g,"'"));
+    if(!file.endsWith('.jsx'))continue;
+    for(const [,text] of source.matchAll(/<(?:Text|Button)\b[^<>]*>\s*([A-ZÀ-Ý][^<{}]*?)\s*</g))if(!names.includes(text))missing.add(file+' · '+text);
+    for(const [all] of source.matchAll(/(?:accessibilityLabel|placeholder|label)="[^"]+"|Alert\.alert\('[^']+'|(?<![\w.])button\('[^']+'|setMessage\('[^']+'|setNote\('[^']+'/g))missing.add(file+' · '+all);
+  }
+  const {profiles}=require('../src/explorer'),{sectors}=require('../src/directory'),{circuits}=require('../src/trip');
+  const {templates,tones}=require('../src/documentModel');
+  for(const text of [...Object.entries(profiles).flat(2),...Object.values(sectors),...circuits.map(x=>x.titre),
+    ...Object.values(templates).map(x=>x.description),...Object.keys(tones),...Object.keys(catalogue)])need(text);
+  const app=fs.readFileSync(path.join(dir,'App.jsx'),'utf8');
+  const services=[...app.match(/const services=\[[\s\S]*?\];/)[0].matchAll(/\['([^']+)','\//g)].map(x=>x[1]);
+  const tabs=app.match(/const tabs=\[(.*?)\];/)[1].split(',').map(x=>x.slice(1,-1));
+  assert.equal(services.length,14);
+  assert.equal(tabs.length,4);
+  [...services,...tabs].forEach(need);
+  assert.deepEqual([...missing],[]);
+});
+test('L’anglais traduit l’interface, le wolof et le français gardent le texte d’origine',()=>{
+  const {tr,setLanguage}=require('../src/langue');
+  const {documentError}=require('../src/documentModel'),{circuitPlan,circuits}=require('../src/trip');
+  try{
+    setLanguage('en');
+    assert.equal(tr('Retour'),'Back');
+    assert.equal(tr('Île de Gorée'),'Île de Gorée');
+    assert.equal(tr('constructor'),'constructor');
+    assert.match(documentError(429),/Too many/);
+    assert.match(circuitPlan(circuits[0]).text,/^Day 1 · /);
+    for(const code of ['wo','fr']){setLanguage(code);assert.equal(tr('Retour'),'Retour');}
+  }finally{setLanguage('fr');}
+});
+
 test('Un itinéraire enregistré est relu à l’identique, une copie abîmée est ignorée',()=>{
   const {keepPlan,editPlan,readPlan,circuitPlan,circuits}=require('../src/trip');
   const plan=keepPlan(null,{plan:{summary:'Séjour',days:[{title:'Dakar'}],practical_notes:['Eau']}},'31/12/2027','02/01/2028');

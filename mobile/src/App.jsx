@@ -39,15 +39,16 @@ const services=[
   ['Annuaire des partenaires','/partners'],['Pour les entreprises','/pour-les-entreprises']
 ];
 const {updateSession,archiveKey,archive,readArchive}=require('./archive');
+const {tr,setLanguage}=require('./langue');
 const storageKey='teranga.carnet.v1';
-const open=url=>Linking.openURL(url).catch(()=>Alert.alert('Lien indisponible','Vérifie ta connexion et réessaie.'));
+const open=url=>Linking.openURL(url).catch(()=>Alert.alert(tr('Lien indisponible'),tr('Vérifie ta connexion et réessaie.')));
 const icon=(name,color=day.accent,size=22)=><Ionicons name={name} size={size} color={color} accessible={false}/>;
 
 function Button({label,action,symbol='arrow-forward',dark=false,leading}){
   const {s,accent,onPrimary}=useTheme();
   return <Pressable accessibilityRole="button" onPress={action} style={({pressed})=>[s.button,dark&&s.dark,pressed&&s.pressed]}>
     {leading&&<View style={s.tile}>{icon(leading,accent,20)}</View>}
-    <Text style={[s.action,dark&&s.selected]}>{label}</Text>{icon(symbol,dark?onPrimary:accent,20)}
+    <Text style={[s.action,dark&&s.selected]}>{tr(label)}</Text>{icon(symbol,dark?onPrimary:accent,20)}
   </Pressable>;
 }
 function Choices({options,value,select,grid=false}){
@@ -56,7 +57,7 @@ function Choices({options,value,select,grid=false}){
     <Pressable key={option} accessibilityRole="button" accessibilityState={{selected:option===value}}
       onPress={()=>select(option)} style={[s.chip,grid&&s.grid,value===option&&s.dark]}>
       {grid&&icon(profileIcons[option],value===option?onPrimary:accent,17)}
-      <Text style={[s.small,value===option&&s.selected]}>{option}</Text>
+      <Text style={[s.small,value===option&&s.selected]}>{tr(option)}</Text>
     </Pressable>)}</View>;
 }
 function Card({item,show,saved,save,refresh}){
@@ -72,21 +73,21 @@ function Card({item,show,saved,save,refresh}){
     return ()=>{live=false;};
   },[place,item.key,refresh]);
   return <View style={s.card}>
-    <Pressable accessibilityRole="button" accessibilityLabel={item.title+', '+item.label}
+    <Pressable accessibilityRole="button" accessibilityLabel={item.title+', '+tr(item.label)}
       onPress={()=>show(item)} style={({pressed})=>[s.cardMain,pressed&&s.pressed]}>
       {place&&<View style={[s.thumb,{backgroundColor:soft}]}>
         {photo?<ExpoImage source={{uri:photo.uri}} style={{width:68,height:82}} contentFit="cover"
           recyclingKey={item.key} onError={()=>setPhoto(null)}/>:icon('location-outline',accent,28)}
       </View>}
       <View style={s.grow}>
-        <Text style={s.tag}>{item.label.toUpperCase()}</Text>
+        <Text style={s.tag}>{tr(item.label).toUpperCase()}</Text>
         <Text style={s.name}>{item.title}</Text>
         <Text style={s.description} numberOfLines={3}>{item.text}</Text>
         {!!photo?.credit&&<Text style={s.credit}>{photo.credit}</Text>}
       </View>
     </Pressable>
     <Pressable accessibilityRole="button" accessibilityState={{selected:saved}}
-      accessibilityLabel={(saved?'Retirer du carnet · ':'Ajouter au carnet · ')+item.title}
+      accessibilityLabel={(saved?tr('Retirer du carnet · '):tr('Ajouter au carnet · '))+item.title}
       onPress={()=>save(item.key)} style={({pressed})=>[s.bookmark,saved&&{backgroundColor:soft},pressed&&s.pressed]}>
       {icon(saved?'bookmark':'bookmark-outline',accent,21)}
     </Pressable>
@@ -104,30 +105,30 @@ function Detail({profile,item,close,saved,save,show,lang,trail}){
     <SafeAreaView style={s.page}>
       {page&&(page.question?<Discussion initial={page.question} submit={page.submit} tool={page.tool} profile={profile} lang={lang} close={closePage}/>:<Online url={page} close={closePage}/>)}
       <ScrollView style={page?{display:'none'}:undefined} contentContainerStyle={s.space}>
-        <Button label="Retour" action={close} symbol="arrow-back"/>
+        <Button label={tr('Retour')} action={close} symbol="arrow-back"/>
         <View style={s.detailHead}>
-        <Text style={s.tag}>{item.label.toUpperCase()}</Text>
+        <Text style={s.tag}>{tr(item.label).toUpperCase()}</Text>
         <Text accessibilityRole="header" style={s.title}>{item.title}</Text>
         <Text selectable style={s.body}>{item.text}</Text>
         </View>
-        <Button dark label={saved?'Retirer du carnet':'Garder dans mon carnet'} symbol={saved?'bookmark':'bookmark-outline'} action={save}/>
-        <Button label="Demander à Teranga" symbol="chatbubble-outline" action={()=>setPage({question:'Parle-moi de '+item.title})}/>
+        <Button dark label={saved?tr('Retirer du carnet'):tr('Garder dans mon carnet')} symbol={saved?'bookmark':'bookmark-outline'} action={save}/>
+        <Button label={tr('Demander à Teranga')} symbol="chatbubble-outline" action={()=>setPage({question:tr('Parle-moi de ')+item.title})}/>
         {item.latitude!=null && <View style={s.split}>
-          <View style={s.grow}><Button label={gallery?'Masquer':'Photos'} symbol="images-outline" action={()=>setGallery(!gallery)}/></View>
-          <View style={s.grow}><Button label="Carte" symbol="map-outline" action={()=>open(mapUrl(item))}/></View>
+          <View style={s.grow}><Button label={gallery?tr('Masquer'):tr('Photos')} symbol="images-outline" action={()=>setGallery(!gallery)}/></View>
+          <View style={s.grow}><Button label={tr('Carte')} symbol="map-outline" action={()=>open(mapUrl(item))}/></View>
         </View>}
         {gallery&&<>
           <Gallery item={item} lang={lang}/>
-          <Button label="Galerie du site" symbol="images-outline" action={()=>setPage('https://teranga-ai.fr/lieux/'+item.key+'#gallery')}/>
+          <Button label={tr('Galerie du site')} symbol="images-outline" action={()=>setPage('https://teranga-ai.fr/lieux/'+item.key+'#gallery')}/>
         </>}
-        {!!item.access&&<View><Text style={s.name}>Comment y aller ?</Text><Text selectable style={s.body}>{item.access}</Text></View>}
+        {!!item.access&&<View><Text style={s.name}>{tr('Comment y aller ?')}</Text><Text selectable style={s.body}>{item.access}</Text></View>}
         {item.history && <Text selectable style={s.body}>{item.history}</Text>}
         {item.en && <Text style={s.body}>{item.en}</Text>}
-        {[[item.see,'À découvrir'],[item.foods,'À goûter'],[item.where,'Où le trouver']].map(([value,label])=>
+        {[[item.see,tr('À découvrir')],[item.foods,tr('À goûter')],[item.where,tr('Où le trouver')]].map(([value,label])=>
           value ? <View key={label}><Text style={s.name}>{label}</Text><Text style={s.body}>{value.replace(/;\s*/g,' · ')}</Text></View>:null)}
         {local.length>0&&<>
-          <Text style={s.section}>Dans les environs</Text>
-          <Text style={s.description}>Distances approximatives à vol d’oiseau depuis {item.title}.</Text>
+          <Text style={s.section}>{tr('Dans les environs')}</Text>
+          <Text style={s.description}>{tr('Distances approximatives à vol d’oiseau depuis')} {item.title}.</Text>
           {local.map(({item:place,distance})=><Button key={place.key}
             label={place.title+' · '+(distance<1?'< 1':Math.round(distance))+' km'} action={()=>show(place)}/>)}
         </>}
@@ -173,7 +174,7 @@ function Teranga({isNight,toggleTheme}){
     setProfile(value.profile);
     setLang(value.lang);
     queue.current=queue.current.then(()=>AsyncStorage.setItem(selectionKey,JSON.stringify(value)))
-      .catch(()=>Alert.alert('Préférences non sauvegardées','Tes choix restent actifs pour cette session.'));
+      .catch(()=>Alert.alert(tr('Préférences non sauvegardées'),tr('Tes choix restent actifs pour cette session.')));
   }
   const [category,setCategory]=useState('Lieux');
   const [search,setSearch]=useState('');
@@ -187,6 +188,7 @@ function Teranga({isNight,toggleTheme}){
   const current=stack[stack.length-1];
   const saved=ids.map(id=>items.find(x=>x.key===id)).filter(Boolean);
   const language=lang.toLowerCase();
+  setLanguage(language);
   const slot=archiveKey(profile,language);
   const {draft='',last=null}=sessions[slot]||{};
   function setDraft(draft){setSessions(old=>updateSession(old,slot,{draft}));}
@@ -196,7 +198,7 @@ function Teranga({isNight,toggleTheme}){
   const [initialized,setInitialized]=useState(false);
   useEffect(()=>{
     cleanExports();
-    Coffre.migrate().catch(()=>Alert.alert('Protection des données incomplète','Certaines anciennes données n’ont pas pu être chiffrées. Relance l’application pour réessayer.'));
+    Coffre.migrate().catch(()=>Alert.alert(tr('Protection des données incomplète'),tr('Certaines anciennes données n’ont pas pu être chiffrées. Relance l’application pour réessayer.')));
   },[]);
   function erasePersonal(){
     Coffre.confirmErase(()=>{
@@ -213,33 +215,33 @@ function Teranga({isNight,toggleTheme}){
       if(!live)return;
       const messages=readArchive(raw,profile,language);
       setCopy(messages.length?{slot,messages}:null);
-    }).catch(()=>{if(live)Alert.alert('Lecture de la discussion impossible.');});
+    }).catch(()=>{if(live)Alert.alert(tr('Lecture de la discussion impossible.'));});
     return ()=>{live=false;};
   },[slot,profile,language,revision]);
   function saveCopy(history){
-    Alert.alert('Garder une copie dans le carnet ?',
-      'Les 20 derniers échanges remplaceront la copie de ce profil dans cette langue. Le texte sera chiffré sur cet appareil, sans pièces jointes. Les profils ne sont pas protégés par mot de passe.',[
-        {text:'Annuler',style:'cancel'},
-        {text:'Enregistrer',onPress:async()=>{
+    Alert.alert(tr('Garder une copie dans le carnet ?'),
+      tr('Les 20 derniers échanges remplaceront la copie de ce profil dans cette langue. Le texte sera chiffré sur cet appareil, sans pièces jointes. Les profils ne sont pas protégés par mot de passe.'),[
+        {text:tr('Annuler'),style:'cancel'},
+        {text:tr('Enregistrer'),onPress:async()=>{
           try{
             const raw=archive(history,profile,language);
             await Coffre.setItem(slot,raw);
             reloadCopy(n=>n+1);
-            Alert.alert('Copie enregistrée dans le carnet.');
-          }catch{Alert.alert('Enregistrement impossible. Vérifie la taille de la discussion et l’espace disponible.');}
+            Alert.alert(tr('Copie enregistrée dans le carnet.'));
+          }catch{Alert.alert(tr('Enregistrement impossible. Vérifie la taille de la discussion et l’espace disponible.'));}
         }}
       ]);
   }
   function removeCopy(){
-    Alert.alert('Supprimer la copie du carnet ?', 'La discussion en cours reste ouverte pour cette session.',[
-      {text:'Annuler',style:'cancel'},
-      {text:'Supprimer',style:'destructive',onPress:async()=>{
+    Alert.alert(tr('Supprimer la copie du carnet ?'), tr('La discussion en cours reste ouverte pour cette session.'),[
+      {text:tr('Annuler'),style:'cancel'},
+      {text:tr('Supprimer'),style:'destructive',onPress:async()=>{
         try{
           await Coffre.removeItem(slot);
           setCopy(old=>old?.slot===slot?null:old);
           reloadCopy(n=>n+1);
         }
-        catch{Alert.alert('Suppression impossible.');}
+        catch{Alert.alert(tr('Suppression impossible.'));}
       }}
     ]);
   }
@@ -256,18 +258,18 @@ function Teranga({isNight,toggleTheme}){
     }).catch(()=>{}).finally(()=>{if(active)setInitialized(true);});
     Coffre.getItem(storageKey).then(value=>{
       if(active){latestIds.current=restore(value);setIds(latestIds.current);setReady(true);}
-    }).catch(()=>{if(active)setWarning('Lecture du carnet impossible. Relance l’application.');});
+    }).catch(()=>{if(active)setWarning(tr('Lecture du carnet impossible. Relance l’application.'));});
     return ()=>{active=false;};
   },[]);
   function save(key){
-    if(!ready){Alert.alert('Carnet indisponible',warning||'Chargement en cours');return;}
+    if(!ready){Alert.alert(tr('Carnet indisponible'),warning||tr('Chargement en cours'));return;}
     const next=toggle(latestIds.current,key);
     latestIds.current=next;
     setIds(next);
     Coffre.setItem(storageKey,JSON.stringify(next))
       .then(()=>setWarning('')).catch(()=>{
-        setWarning('Les dernières modifications restent en mémoire uniquement.');
-        Alert.alert('Sauvegarde impossible','Le carnet a changé pour cette session seulement.');
+        setWarning(tr('Les dernières modifications restent en mémoire uniquement.'));
+        Alert.alert(tr('Sauvegarde impossible'),tr('Le carnet a changé pour cette session seulement.'));
       });
   }
   function show(item){setStack(old=>[...old,item]);}
@@ -279,7 +281,7 @@ function Teranga({isNight,toggleTheme}){
   const pool=category==='Lieux'?inRegion(catalogue.Lieux,region):catalogue[category];
   const visible=tab===1?findItems(pool,search):tab===2?saved:[];
   const row=item=><Card key={item.key} item={item} saved={ids.includes(item.key)} show={show} save={save} refresh={refreshed[item.key]}/>;
-  if(!initialized)return <SafeAreaView style={s.page}><Text style={s.intro}>Ouverture de Teranga…</Text></SafeAreaView>;
+  if(!initialized)return <SafeAreaView style={s.page}><Text style={s.intro}>{tr('Ouverture de Teranga…')}</Text></SafeAreaView>;
   return <SafeAreaView style={s.page}>
     <StatusBar barStyle={isNight?'light-content':'dark-content'}/>
     <View style={s.brand}>
@@ -289,15 +291,15 @@ function Teranga({isNight,toggleTheme}){
       </View>
       <View style={s.controls}>
         <View style={{alignItems:'center',gap:2}}>
-        <Text style={s.hint}>Langue des réponses</Text>
+        <Text style={s.hint}>{lang==='WO'?tr('Langue des réponses'):tr('Langue')}</Text>
         <View style={s.languages}>{['FR','EN','WO'].map(code=>
           <Pressable key={code} accessibilityRole="button" accessibilityState={{selected:lang===code}}
-            accessibilityLabel={{FR:'Réponses en français',EN:'Réponses en anglais',WO:'Réponses en wolof'}[code]}
+            accessibilityLabel={{FR:tr('Réponses en français'),EN:tr('Réponses en anglais'),WO:tr('Réponses en wolof')}[code]}
             onPress={()=>choose({lang:code})} style={[s.lang,lang===code&&{backgroundColor:gold}]}>
             <Text style={[s.small,lang===code&&{color:onGold}]}>{code}</Text>
           </Pressable>)}</View>
         </View>
-        <Pressable accessibilityRole="button" accessibilityLabel={isNight?'Mode clair':'Mode nuit'}
+        <Pressable accessibilityRole="button" accessibilityLabel={isNight?tr('Mode clair'):tr('Mode nuit')}
           style={s.mode} onPress={toggleTheme}>{icon(isNight?'sunny-outline':'moon-outline',accent,21)}</Pressable>
       </View>
     </View>
@@ -311,106 +313,106 @@ function Teranga({isNight,toggleTheme}){
       </View>
       <View style={s.hello}>
         <Text accessibilityRole="header" style={s.greeting}>Salaam aleekum<Text style={{color:accent}}> !</Text></Text>
-        <Text style={s.intro}>Que veux-tu savoir sur le Sénégal ?</Text>
+        <Text style={s.intro}>{tr('Que veux-tu savoir sur le Sénégal ?')}</Text>
       </View>
       <View style={s.ask}>
-        <TextInput accessibilityLabel="Question d’accueil" placeholder="Pose ta question…" placeholderTextColor={muted}
+        <TextInput accessibilityLabel={tr('Question d’accueil')} placeholder={tr('Pose ta question…')} placeholderTextColor={muted}
           style={s.draft} multiline maxLength={1500} value={draft} onChangeText={setDraft}/>
         <View style={s.tools}>
           <Pressable accessibilityRole="button" onPress={()=>setChoosing(!choosing)} accessibilityState={{expanded:choosing}}
-            accessibilityLabel={'Profil '+profile} style={s.profile}>
-            {icon(profileIcons[profile],accent,18)}<Text style={s.small}>{profile}</Text>
+            accessibilityLabel={tr('Profil ')+tr(profile)} style={s.profile}>
+            {icon(profileIcons[profile],accent,18)}<Text style={s.small}>{tr(profile)}</Text>
             {icon(choosing?'chevron-up':'chevron-down',accent,15)}
           </Pressable>
           {['file','mic'].map(tool=><Pressable key={tool} accessibilityRole="button" style={s.mode}
-            accessibilityLabel={tool==='mic'?'Dicter une question':'Joindre un fichier'}
+            accessibilityLabel={tool==='mic'?tr('Dicter une question'):tr('Joindre un fichier')}
             onPress={()=>{Keyboard.dismiss();setPage({question:draft,tool,home:true});}}>
             {icon(tool==='mic'?'mic-outline':'attach-outline',accent,23)}
           </Pressable>)}
-          <Pressable accessibilityRole="button" accessibilityLabel={draft.trim()?'Envoyer ma question':'Poser une question'}
+          <Pressable accessibilityRole="button" accessibilityLabel={draft.trim()?tr('Envoyer ma question'):tr('Poser une question')}
             style={s.send} onPress={draft.trim()?ask:()=>setPage({question:'',home:true})}>
             {icon('arrow-up',onGold,24)}
           </Pressable>
         </View>
       </View>
-      {recent.length>0&&<Button label="Reprendre la discussion" symbol="chatbubbles-outline" action={()=>setPage({question:'',resume:true})}/>}
+      {recent.length>0&&<Button label={tr('Reprendre la discussion')} symbol="chatbubbles-outline" action={()=>setPage({question:'',resume:true})}/>}
       {choosing&&<Choices options={Object.keys(profiles)} value={profile} grid select={profile=>{choose({profile});setChoosing(false);}}/>}
       <View style={s.group}>
-        {[['Créer mon CV','document-text-outline','/cv'],['Écrire ma lettre de motivation','pencil-outline','/lettre-de-motivation'],['Planifier mon voyage','calendar-outline','/trip-planner'],['Aller à Gorée','boat-outline',null]].map(([label,symbol,path])=>
+        {[[tr('Créer mon CV'),'document-text-outline','/cv'],[tr('Écrire ma lettre de motivation'),'pencil-outline','/lettre-de-motivation'],[tr('Planifier mon voyage'),'calendar-outline','/trip-planner'],[tr('Aller à Gorée'),'boat-outline',null]].map(([label,symbol,path])=>
           <Pressable key={label} accessibilityRole="button" style={({pressed})=>[s.prompt,s.divider,pressed&&s.pressed]}
             onPress={()=>path?setPage(service(path)):show(catalogue.Lieux.find(x=>x.key==='goree'))}>
             {icon(symbol,accent,20)}<Text style={s.action}>{label}</Text>{icon('chevron-forward',muted,18)}
           </Pressable>)}
       </View>
-      <Text style={s.tag}>POUR TOI</Text>
+      <Text style={s.tag}>{tr('POUR TOI')}</Text>
       <View style={s.group}>
         {profiles[profile].map((q,i)=><Pressable key={q} accessibilityRole="button"
-          style={({pressed})=>[s.prompt,i>0&&s.divider,pressed&&s.pressed]} onPress={()=>setPage({question:q})}>
-          <Text style={s.action}>{q}</Text>{icon('arrow-forward',accent,18)}
+          style={({pressed})=>[s.prompt,i>0&&s.divider,pressed&&s.pressed]} onPress={()=>setPage({question:tr(q)})}>
+          <Text style={s.action}>{tr(q)}</Text>{icon('arrow-forward',accent,18)}
         </Pressable>)}
       </View>
-      <Text style={s.section}>Explorer le Sénégal</Text>
+      <Text style={s.section}>{tr('Explorer le Sénégal')}</Text>
       <View style={s.shortcuts}>{categories.map((name,i)=>
         <Pressable key={name} accessibilityRole="button" style={({pressed})=>[s.shortcut,pressed&&s.pressed]}
           onPress={()=>{setCategory(name);setSearch('');setRegion('Toutes');setFilters(false);navigate(1);}}>
-          <View style={s.tile}>{icon(categoryIcons[i],accent,22)}</View><Text style={s.caption}>{name}</Text>
+          <View style={s.tile}>{icon(categoryIcons[i],accent,22)}</View><Text style={s.caption}>{tr(name)}</Text>
         </Pressable>)}</View>
-      <Text style={s.section}>Escales à découvrir</Text>
+      <Text style={s.section}>{tr('Escales à découvrir')}</Text>
       {['goree','saint-louis','saloum'].map(id=>row(catalogue.Lieux.find(x=>x.key===id)))}
-      <Button label="Explorer les 14 régions" action={()=>{setCategory('Régions');setSearch('');navigate(1);}}/>
+      <Button label={tr('Explorer les 14 régions')} action={()=>{setCategory('Régions');setSearch('');navigate(1);}}/>
     </ScrollView>}
     {(tab===1||tab===2) && <FlatList key={tab} ref={list} data={visible} keyExtractor={item=>item.key}
       renderItem={({item})=>row(item)} contentContainerStyle={s.space} keyboardShouldPersistTaps="handled"
       keyboardDismissMode="on-drag" ListHeaderComponent={<View style={s.spaceHeader}>
-        <Text accessibilityRole="header" style={s.title}>{tab===1?'Explorer':'Mon carnet'}</Text>
+        <Text accessibilityRole="header" style={s.title}>{tab===1?tr('Explorer'):tr('Mon carnet')}</Text>
         {tab===2&&copy?.slot===slot&&<>
-          <Text style={s.description}>Discussion enregistrée · {profile} · {lang}</Text>
-          <Button label="Relire et continuer" symbol="chatbubbles-outline" action={()=>setPage({question:'',copy:copy.messages})}/>
-          <Button label="Supprimer la copie" symbol="trash-outline" action={removeCopy}/>
+          <Text style={s.description}>{tr('Discussion enregistrée ·')} {tr(profile)} · {lang}</Text>
+          <Button label={tr('Relire et continuer')} symbol="chatbubbles-outline" action={()=>setPage({question:'',copy:copy.messages})}/>
+          <Button label={tr('Supprimer la copie')} symbol="trash-outline" action={removeCopy}/>
         </>}
         {tab===1?<>
-          <Text style={s.description}>Le guide reste disponible hors connexion.</Text>
+          <Text style={s.description}>{tr('Le guide reste disponible hors connexion.')}</Text>
           <Choices options={categories} value={category} select={v=>{setCategory(v);setFilters(false);setSearch('');}}/>
           {category==='Lieux'&&<>
-            <Button label={region==='Toutes'?'Toutes les régions':'Région · '+region} symbol={filters?'chevron-up':'chevron-down'} action={()=>setFilters(!filters)}/>
+            <Button label={region==='Toutes'?tr('Toutes les régions'):tr('Région · ')+region} symbol={filters?'chevron-up':'chevron-down'} action={()=>setFilters(!filters)}/>
             {filters&&<Choices options={['Toutes',...catalogue.Régions.map(x=>x.title)]} value={region}
               select={v=>{setRegion(v);setFilters(false);setSearch('');}}/>}
           </>}
-          <TextInput autoCorrect={false} accessibilityLabel="Rechercher dans la catégorie" placeholder="Rechercher dans cette catégorie"
+          <TextInput autoCorrect={false} accessibilityLabel={tr('Rechercher dans la catégorie')} placeholder={tr('Rechercher dans cette catégorie')}
             placeholderTextColor={muted} value={search} style={s.input} onChangeText={setSearch} clearButtonMode="while-editing"/>
           {category==='Lieux'&&<DeviceTools key="near" show={show}/>}
-          <Text style={s.tag}>{visible.length} / {pool.length} FICHES</Text>
+          <Text style={s.tag}>{visible.length} / {pool.length} {tr('FICHES')}</Text>
         </>:<>
-          <Text style={s.description}>{warning||'Tes favoris sont enregistrés sur cet appareil.'}</Text>
+          <Text style={s.description}>{warning||tr('Tes favoris sont enregistrés sur cet appareil.')}</Text>
           <DeviceTools key="reminder"/>
-          {saved.length>0&&<Button label="Partager ma sélection" symbol="share-outline" action={()=>
+          {saved.length>0&&<Button label={tr('Partager ma sélection')} symbol="share-outline" action={()=>
             Share.share({message:saved.map(x=>x.title+(x.latitude!=null?' — https://teranga-ai.fr/lieux/'+x.key:'')).join('\n')})
-              .catch(()=>Alert.alert('Partage indisponible'))}/>}
+              .catch(()=>Alert.alert(tr('Partage indisponible')))}/>}
         </>}
       </View>}
-      ListEmptyComponent={tab===1?<Button label="Aucun résultat · Effacer la recherche" action={()=>setSearch('')}/>:
-        <Button label="Explorer le guide pour ajouter une fiche" action={()=>navigate(1)}/>}/>}
+      ListEmptyComponent={tab===1?<Button label={tr('Aucun résultat · Effacer la recherche')} action={()=>setSearch('')}/>:
+        <Button label={tr('Explorer le guide pour ajouter une fiche')} action={()=>navigate(1)}/>}/>}
     {tab===3 && <ScrollView ref={list} contentContainerStyle={s.space}>
-      <Text accessibilityRole="header" style={s.title}>Services</Text>
-      <Text style={s.description}>Ces outils restent dans Teranga. Une connexion est nécessaire pour les services en ligne.</Text>
-      <Text style={s.section}>Tous les services</Text>
-      <Button leading="cash-outline" label="Convertisseur EUR / FCFA" action={()=>setPage({kind:'money'})}/>
-      <Button leading="library-outline" label="Tous les guides hors connexion" action={()=>setPage({guide:'/guides'})}/>
+      <Text accessibilityRole="header" style={s.title}>{tr('Services')}</Text>
+      <Text style={s.description}>{tr('Ces outils restent dans Teranga. Une connexion est nécessaire pour les services en ligne.')}</Text>
+      <Text style={s.section}>{tr('Tous les services')}</Text>
+      <Button leading="cash-outline" label={tr('Convertisseur EUR / FCFA')} action={()=>setPage({kind:'money'})}/>
+      <Button leading="library-outline" label={tr('Tous les guides hors connexion')} action={()=>setPage({guide:'/guides'})}/>
       {services.map(([name,path],i)=><Button leading={serviceIcons[i]+'-outline'} key={path} symbol="chevron-forward" label={name} action={()=>setPage(service(path))}/>)}
-      <Text style={s.section}>Confidentialité</Text>
-      <Button leading="trash-outline" label="Effacer mes données personnelles" action={erasePersonal}/>
-      {[['Politique de confidentialité','shield-checkmark','/confidentialite'],['Mentions légales','information-circle','/mentions-legales']].map(([label,symbol,path])=>
+      <Text style={s.section}>{tr('Confidentialité')}</Text>
+      <Button leading="trash-outline" label={tr('Effacer mes données personnelles')} action={erasePersonal}/>
+      {[[tr('Politique de confidentialité'),'shield-checkmark','/confidentialite'],[tr('Mentions légales'),'information-circle','/mentions-legales']].map(([label,symbol,path])=>
         <Button key={path} leading={symbol+'-outline'} symbol="chevron-forward" label={label} action={()=>setPage({url:'https://teranga-ai.fr'+path})}/>)}
-      <Text style={s.section}>Version web intégrée</Text>
-      <Text style={s.description}>Pour retrouver les options du site, ouvre une page en ligne. Les brouillons de l’application restent séparés.</Text>
-      {[['Accueil du site','/'],['Planificateur complet','/trip-planner'],['CV en ligne','/cv'],['Lettre en ligne','/lettre-de-motivation'],['Explorer en ligne','/explorer'],['Opportunités en ligne','/opportunities']].map(([label,path])=>
+      <Text style={s.section}>{tr('Version web intégrée')}</Text>
+      <Text style={s.description}>{tr('Pour retrouver les options du site, ouvre une page en ligne. Les brouillons de l’application restent séparés.')}</Text>
+      {[[tr('Accueil du site'),'/'],[tr('Planificateur complet'),'/trip-planner'],[tr('CV en ligne'),'/cv'],[tr('Lettre en ligne'),'/lettre-de-motivation'],[tr('Explorer en ligne'),'/explorer'],[tr('Opportunités en ligne'),'/opportunities']].map(([label,path])=>
         <Button key={path} leading="globe-outline" label={label} action={()=>setPage({url:'https://teranga-ai.fr'+path})}/>)}
     </ScrollView>}
     </Animated.View>
     <View style={s.nav}>{tabs.map((name,i)=>
       <Pressable key={name} accessibilityRole="tab" accessibilityState={{selected:i===tab}} onPress={()=>navigate(i)} style={[s.navItem,i===tab&&s.activeTab]}>
         {icon(i===tab?icons[i].replace('-outline',''):icons[i],i===tab?accent:muted,22)}
-        <Text style={[s.navText,i===tab&&{color:accent,fontWeight:'800'}]}>{name}</Text>
+        <Text style={[s.navText,i===tab&&{color:accent,fontWeight:'800'}]}>{tr(name)}</Text>
       </Pressable>)}</View>
     {page&&<Modal visible animationType={reduced?'none':'slide'} onRequestClose={()=>{
       if(page.documents&&documentBack.current)documentBack.current();
@@ -458,7 +460,7 @@ export default function App(){
     changed.current=true;
     setNight(next);
     pendingTheme.current=pendingTheme.current.then(()=>AsyncStorage.setItem(themeKey,next?'night':'day'))
-      .catch(()=>Alert.alert('Thème non sauvegardé'));
+      .catch(()=>Alert.alert(tr('Thème non sauvegardé')));
   }
   return <SafeAreaProvider><ReducedMotion.Provider value={reduced}><Theme.Provider value={isNight?night:day}>
     <Recovery><Teranga isNight={isNight} toggleTheme={toggleTheme}/></Recovery>
