@@ -30,7 +30,10 @@ DEFAULT_MODEL = "claude-opus-5-5"
 FALLBACK_BETA = "server-side-fallback-2026-07-01"
 # Une seule recherche web : chacune ajoute plusieurs secondes, et 3 au plus menaient à ~8,5 s par réponse
 # (journaux de latence de Render, 3 au 8 décembre 2026).
-WEB_SEARCH_TOOL = {"type": "web_search_20260209", "name": "web_search", "max_uses": 1}
+# « direct » : Claude lit les résultats lui-même. Par défaut, cette version lui fait d'abord écrire et lancer un programme
+# qui les trie, et rien ne s'affichait pendant 9 à 14 s (journaux du 27 au 31 décembre 2026). En échange, les résultats
+# entiers comptent dans le texte lu par l'IA : coût et vitesse à comparer sur le site (docs/MESURE-LATENCE.md).
+WEB_SEARCH_TOOL = {"type": "web_search_20260209", "name": "web_search", "max_uses": 1, "allowed_callers": ["direct"]}
 MAX_CONTINUATIONS = 2
 
 _client_lock = threading.Lock()

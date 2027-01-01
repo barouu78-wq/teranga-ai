@@ -212,3 +212,13 @@ def test_claude_web_search_limited_to_one_search_for_speed():
     fake = FakeClient(FakeStream(["ok"]))
     list(claude_events("Météo Dakar", web=True, client=fake))
     assert fake.calls[0]["tools"][0]["max_uses"] == 1
+
+
+def test_claude_searches_directly_without_writing_a_filter_program_first():
+    """Journaux du 27 au 31 décembre 2026 : 9 à 14 s sans un mot quand Claude cherche, puis toute la réponse d'un bloc.
+
+    Sans ce réglage, `web_search_20260209` passe par l'exécution de code : Claude écrit et lance un programme qui trie
+    les résultats avant de répondre (documentation d'Anthropic, « Dynamic filtering »)."""
+    from services.backup_ai import WEB_SEARCH_TOOL
+
+    assert WEB_SEARCH_TOOL["allowed_callers"] == ["direct"]
