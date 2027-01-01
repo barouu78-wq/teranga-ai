@@ -19,7 +19,7 @@ from services.monetization import affiliate_config, affiliate_target, clean_quer
 from services.site_layout import HEAD_ASSETS, asset_url, site_footer, site_header, social_meta
 
 # Décision du propriétaire du 18 octobre 2026 (plan « de A à Z », décision 1) : un seul prix, en FCFA, après le
-# mois offert. Les messages prêts à envoyer (docs/VENTES-MESSAGES.md, docs/messages-prospects-prets.md) reprennent
+# mois offert. Les messages prêts à envoyer (docs/VENTES-MESSAGES.md) reprennent
 # ce montant ; tests/test_prix_partenaire.py vérifie qu'ils restent d'accord.
 PARTNER_MONTHLY_PRICE = "15 000 FCFA"
 

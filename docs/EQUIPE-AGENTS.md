@@ -100,7 +100,7 @@ Deux agents ne modifient pas le même fichier en même temps : les fusions devie
 | pages, modèles, `scripts/audit_seo.py` | `seo-visibilite` |
 | `docs/produit/` | `chef-produit` |
 | `docs/communication/` | `communication` |
-| `docs/prospects-*.csv`, `docs/COMMERCIAL_PLAN.md`, `docs/VENTES-MESSAGES.md`, `data/partners.json` | `partenariats` |
+| `prive/` (hors du dépôt), `docs/COMMERCIAL_PLAN.md`, `docs/VENTES-MESSAGES.md`, `data/partners.json` | `partenariats` |
 
 ## Rythme conseillé
 

@@ -33,7 +33,14 @@ def test_la_page_des_offres_affiche_le_prix_et_le_mois_offert():
 
 
 def test_les_messages_prets_donnent_le_meme_prix_sans_trou_a_remplir():
-    for name in ("VENTES-MESSAGES.md", "messages-prospects-prets.md"):
+    for name in ("VENTES-MESSAGES.md",):
         text = (DOCS / name).read_text(encoding="utf-8")
         assert "[prix]" not in text and "[ton prix" not in text, name
         assert "15 000 FCFA par mois" in text.replace(" ", " "), name
+
+
+def test_la_liste_des_prospects_reste_hors_du_depot_public():
+    """Dépôt public : ni prospects, ni messages personnalisés avec leurs numéros (audit du 1er janvier 2027)."""
+    assert not [*DOCS.glob("prospects-*.csv"), *DOCS.glob("messages-prospects-*.md")]
+    modele = (DOCS / "prospection_modele.csv").read_text(encoding="utf-8").strip().splitlines()
+    assert modele[0].startswith("canal,type,pays,ville")

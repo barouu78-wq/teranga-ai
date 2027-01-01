@@ -105,11 +105,11 @@ Le partenaire disparaît automatiquement après la date `until`.
 4. **Restaurants de la Corniche et des Almadies** à Dakar.
 5. **Agences de location de voiture** à Dakar et à l'aéroport AIBD.
 
-Une première liste de 13 établissements avec leurs coordonnées publiques est prête dans
-`docs/prospects-octobre-2026.csv` (Saint-Louis, Lompoul, Saloum, Casamance, transferts AIBD, applis VTC).
+La première liste de 13 établissements (Saint-Louis, Lompoul, Saloum, Casamance, transferts AIBD, applis VTC) et ses
+messages prêts ne sont plus dans ce dépôt, qui est public : garde-les sur ton ordinateur, dans un dossier privé.
 Vérifie chaque numéro au premier appel : ils viennent d'annuaires en ligne.
 
-Note chaque contact dans `docs/prospection_modele.csv` (date, statut, prochaine action). Les messages WhatsApp prêts à envoyer, les relances et les réponses aux objections sont dans `docs/VENTES-MESSAGES.md`.
+Note chaque contact dans une copie privée de `docs/prospection_modele.csv` (date, statut, prochaine action), jamais dans le dépôt. Les messages WhatsApp prêts à envoyer, les relances et les réponses aux objections sont dans `docs/VENTES-MESSAGES.md`.
 
 ## Suivre les résultats
 - **Clics sur les liens de réservation** : Render → **Logs** → recherche `affiliate-click`. Chaque ligne indique le type (hôtels ou activités) et le lieu d'où vient le clic.
