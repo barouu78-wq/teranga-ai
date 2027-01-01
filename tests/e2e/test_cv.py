@@ -33,6 +33,38 @@ def ouvrir(page, base_url, envois):
     page.goto(base_url + "/cv")
 
 
+def test_corriger_nom_coordonnees_et_dates_sans_recreer_le_cv(page, base_url):
+    envois = []
+    ouvrir(page, base_url, envois)
+    cv = dict(CV, telephone="77 000 00 00", email="awa@example.org")
+    page.evaluate("cv => localStorage.setItem('teranga-cv', JSON.stringify({cv, modele:'signature'}))", cv)
+    page.reload()
+    feuille = page.locator("#cvFeuille")
+    feuille.locator(".cv-nom").fill("Mariama Fall")
+    assert feuille.locator(".cv-mono").inner_text() == "MF"
+    assert feuille.locator(".cv-nom").evaluate("el => el === document.activeElement")
+    corrections = {
+        "telephone": "77 000 00 01", "ville": "Thiès", "email": "mf@example.org",
+        "experiences.0.dates": "2022 – 2025", "experiences.0.lieu": "Mbour", "formations.0.dates": "2021",
+    }
+    for champ, texte in corrections.items():
+        feuille.locator(f'[data-champ="{champ}"]').fill(texte, timeout=3000)
+    page.get_by_role("button", name="Moderne", exact=True).click()
+    page.reload()
+    assert feuille.locator(".cv-mono").inner_text() == "MF"
+    for champ, texte in corrections.items():
+        assert feuille.locator(f'[data-champ="{champ}"]').text_content() == texte
+    assert feuille.locator(".cv-contact svg").count() == 3
+    assert page.evaluate("document.documentElement.scrollWidth <= innerWidth")
+    # Effacer une information ne doit laisser ni icône ni séparateur isolé dans le PDF.
+    feuille.locator('[data-champ="telephone"]').fill("")
+    feuille.locator('[data-champ="experiences.0.lieu"]').fill("")
+    page.locator("#cvPdf").click()
+    assert feuille.locator(".cv-contact svg").count() == 2
+    assert feuille.locator(".cv-quand").first.text_content() == "2022 – 2025"
+    assert not envois and not page.errors
+
+
 def test_comparer_les_modeles_puis_garder_ses_corrections(page, base_url):
     envois = []
     ouvrir(page, base_url, envois)
