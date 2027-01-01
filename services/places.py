@@ -305,11 +305,16 @@ def render_place_page(place: dict, places, site_url: str, nonce: str = "", extra
         # Wikimedia, comme sur l'Explorer et l'accueil ; si ça échoue aussi, elle disparaît au lieu de rester cassée.
         "const pose=(img,x,echec)=>{img.decoding='async';img.onerror=()=>{if(!img.dataset.direct&&x.url){img.dataset.direct='1';img.src=x.url}"
         "else{img.remove();echec()}};img.src=x.display_url||('/image-proxy?url='+encodeURIComponent(x.url))};"
-        "const hero=document.getElementById('placeHero');if(hero){const h=document.createElement('img');h.alt=list[0].alt||box.dataset.title||'';"
+        "const hero=document.getElementById('placeHero');if(hero&&!list[0].illustration){const h=document.createElement('img');h.alt=list[0].alt||box.dataset.title||'';"
         "pose(h,list[0],()=>{hero.hidden=true});hero.appendChild(h);hero.hidden=false}"
         "list.forEach(x=>{const img=document.createElement('img');img.loading='lazy';img.alt=x.alt||'';"
         "pose(img,x,()=>{if(!box.querySelector('img'))box.closest('section').remove()});box.appendChild(img)});"
-        "document.getElementById('gallery-credit').textContent='Photos : '+(list[0].credit||'Wikimedia Commons')}"
+        # Auteur et licence de chaque photo (exigés par les licences CC BY et CC BY-SA), avec sa fiche d'origine.
+        "const credit=document.getElementById('gallery-credit');list.forEach((x,i)=>{"
+        "const nom=[...new Set([x.credit||'Wikimedia Commons',x.artist,x.license].filter(Boolean))].join(' · ');"
+        "const page=/^https:\\/\\/commons\\.wikimedia\\.org\\/wiki\\/File:/.test(x.page_url||'');"
+        "const ligne=document.createElement(page?'a':'span');ligne.textContent=x.illustration?nom:'Photo '+(i+1)+' : '+nom;"
+        "if(page){ligne.href=x.page_url;ligne.target='_blank';ligne.rel='noopener noreferrer'}credit.appendChild(ligne)})}"
         "catch(_){box.closest('section').remove()}})();</script>"
     )
     return (

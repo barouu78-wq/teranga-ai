@@ -8,7 +8,7 @@ import unicodedata
 import time
 
 from .photo_search import normalize_place_query, relevant_image_evidence, term_position
-from urllib.parse import quote, urlencode
+from urllib.parse import quote, unquote, urlencode
 from urllib.request import HTTPRedirectHandler, Request, build_opener, urlopen
 
 
@@ -409,12 +409,18 @@ ALLOWED_IMAGE_HOSTS = {"upload.wikimedia.org", "thumb.wikimedia.org"}
 # embarquer du script actif.
 ALLOWED_IMAGE_TYPES = frozenset({"image/jpeg", "image/png", "image/gif", "image/webp", "image/avif"})
 
+# Bakel, 1891 : cadavres et têtes de prisonniers photographiés par Joannès Barbier. Jamais sur une fiche ni dans le chat.
+_SHOCKING_IMAGE = re.compile(r"joannes[ _]barbier")
+
+
 def usable_wiki_image(src: object) -> str:
     src = str(src or "").split("?", 1)[0][:2000]
     if not src.startswith(("https://upload.wikimedia.org/", "https://thumb.wikimedia.org/")):
         return ""
     lowered = src.lower()
     if "flag_of" in lowered or "coat_of_arms" in lowered or lowered.endswith(".svg.png"):
+        return ""
+    if _SHOCKING_IMAGE.search(_normalize(unquote(src))):
         return ""
     return src
 

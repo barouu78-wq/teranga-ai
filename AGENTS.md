@@ -51,6 +51,7 @@ un contrôle qui n'a pas tourné.
 | `static/site.css` | Feuille des pages secondaires (mêmes jetons de couleur que l'accueil) |
 | `static/sw.js` | Service worker (hors connexion) : changer `VERSION` quand les fichiers préchargés changent |
 | `data/senegal_knowledge.json` | Base de connaissances : 98 lieux, 19 plats, 14 régions |
+| `data/photos_lieux.json` + `services/place_photos.py` | Photos de lieux vérifiées à la main (choisies, illustration neutre, fichiers à écarter), pour les fiches et le chat |
 | `data/partners.json` | Adresses partenaires (toujours affichées « Partenaire ») |
 | `docs/` | Guides pour le propriétaire (monétisation, partenaires, Google Play, IA de secours, hébergement : `INFRASTRUCTURE.md`) |
 
