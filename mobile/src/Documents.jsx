@@ -8,11 +8,14 @@ import * as Print from 'expo-print';
 import * as Sharing from 'expo-sharing';
 import {File,Paths,Directory} from 'expo-file-system';
 const {expiredExport,cacheFile}=require('./media');
-const {storedDraft,tones,fileOnly,saveDraft,applicationContext,templates,documentScript,draft,documentHTML,documentResult,documentError,validateForm}=require('./documentModel');
+const {sample:sampleText,storedDraft,tones,fileOnly,saveDraft,applicationContext,templates,documentScript,draft,documentHTML,documentResult,documentError,validateForm}=require('./documentModel');
 const {draftKey,packDraft,readDraft}=require('./brouillon');
 const {themed}=require('./theme');
 const {tr}=require('./langue');
 const useTheme=themed(()=>({}));
+// Vraies pages en miniature, tirées du même rendu que le PDF.
+const covers={corniche:require('./cv-corniche.png'),kedougou:require('./cv-kedougou.png'),saloum:require('./cv-saloum.png'),
+  manjak:require('./cv-manjak.png'),goree:require('./cv-goree.png'),plateau:require('./cv-plateau.png')};
 
 // Seuls les PDF de partage de Teranga sont placés ici.
 export function cleanExports(all=false){
@@ -26,6 +29,9 @@ export function cleanExports(all=false){
     }
   }catch{failed=true;}
   if(all&&failed)throw Error('Nettoyage incomplet');
+}
+function discard(uri){
+  try{if(cacheFile(Paths.cache.uri,uri))new File(uri).delete();}catch{}
 }
 async function shareExport(uri,cv){
   if(!cacheFile(Paths.cache.uri,uri))throw Error('PDF hors du cache');
@@ -60,7 +66,7 @@ export default function Documents({close,initialMode='cv',backRef}){
   const preview=drafts[mode];
   const changed=preview&&preview.context!==applicationContext(preview.origin,form);
   const mismatch=tr('Le formulaire a changé depuis cet aperçu. Vérifie les coordonnées, le poste et le destinataire avant de partager.');
-  const [styles,setStyles]=useState({cv:'teranga',lettre:'teranga'});
+  const [styles,setStyles]=useState({cv:'corniche',lettre:'corniche'});
   const [layout,setLayout]=useState(false);
   const template=styles[mode];
   const [colors,setColors]=useState({cv:'',lettre:''});
@@ -221,10 +227,16 @@ export default function Documents({close,initialMode='cv',backRef}){
     if(!preview.text.trim()){setMessage(tr('Ton document est vide.'));return;}
     exporting.current=true;setPrinting(true);
     try{
-      const html=documentHTML(preview.text,mode,template,false,options);
-      if(!await Sharing.isAvailableAsync()){await Print.printAsync({html});return;}
-      const {uri}=await Print.printToFileAsync({html,width:595,height:842});
-      await shareExport(uri,cv);
+      const ios=Platform.OS==='ios';
+      const html=pages=>documentHTML(preview.text,mode,template,false,{...options,ios,pages});
+      if(!await Sharing.isAvailableAsync()){await Print.printAsync({html:html()});return;}
+      let pdf=await Print.printToFileAsync({html:html(),width:595,height:842});
+      // L’iPhone ignore les marges CSS : un document de plusieurs pages est refait avec des marges en haut et en bas.
+      if(ios&&pdf.numberOfPages>1){
+        discard(pdf.uri);
+        pdf=await Print.printToFileAsync({html:html('plusieurs'),width:595,height:842,margins:{top:40,bottom:40,left:0,right:0}});
+      }
+      await shareExport(pdf.uri,cv);
     }catch{setMessage(tr('Export interrompu. Ton texte reste disponible ici.'));}
     finally{exporting.current=false;setPrinting(false);}
   }
@@ -270,37 +282,23 @@ export default function Documents({close,initialMode='cv',backRef}){
       <Text style={{color:accent,fontWeight:'800'}}>{tr('Modèle du PDF')}</Text>
       {!layout&&<Text style={help}>{templates[template].label} · {Object.keys(templates).length} {tr('modèles · Fais défiler pour choisir')}</Text>}
       <ScrollView horizontal keyboardShouldPersistTaps="handled" style={{flexGrow:0}} contentContainerStyle={{gap:8}}>
-        {Object.entries(templates).sort(([a],[b])=>{
-          const order={teranga:0,compact:1,classique:2};
-          return (order[a]??3)-(order[b]??3);
-        }).map(([key,{color:base,label,description}])=>{
-          const color=tones[tone]||base;
+        {Object.entries(templates).map(([key,{label,description}])=>{
           const selected=key===template;
           return <Pressable key={key} accessibilityRole="radio" accessibilityState={{checked:selected}}
             accessibilityLabel={label} accessibilityHint={tr(description)} disabled={printing}
             onPress={()=>setStyles(old=>({...old,[mode]:key}))}
-            style={{padding:7,minWidth:92,alignItems:'center',gap:5,backgroundColor:card,borderRadius:14,
+            style={{padding:6,minWidth:92,minHeight:46,justifyContent:'center',alignItems:'center',gap:6,backgroundColor:card,borderRadius:14,
               borderWidth:2,borderColor:selected?accent:line}}>
-            {!layout&&<View accessible={false} style={{width:50,height:62,backgroundColor:'white',padding:6,gap:3,borderRadius:3}}>
-              {key==='ocean'&&<View style={{height:3,backgroundColor:color}}/>}
-              <View style={{width:24,height:5,backgroundColor:color,alignSelf:key==='classique'?'center':'flex-start'}}/>
-              <View style={{height:1,backgroundColor:key==='teranga'&&!tone?'#ba8429':color}}/>
-              {[0,1].map(n=><View key={n} style={{gap:key==='compact'?1:2,borderLeftWidth:key==='argile'?2:0,borderColor:color,paddingLeft:key==='argile'?3:0}}>
-                <View style={{width:17,height:3,backgroundColor:color}}/>
-                <View style={{height:2,backgroundColor:'#92999d'}}/>
-                <View style={{height:2,width:27,backgroundColor:'#92999d'}}/>
-                {key==='compact'&&<View style={{height:2,backgroundColor:'#92999d'}}/>}
-              </View>)}
-            </View>}
-            <Text style={{color:selected?accent:ink,fontWeight:'700',minHeight:layout?30:18}}>{selected?'✓ ':''}{label}</Text>
+            {!layout&&<Image source={covers[key]} accessible={false} style={{width:112,height:158,borderRadius:4}}/>}
+            <Text style={{color:selected?accent:ink,fontWeight:'700'}}>{selected?'✓ ':''}{label}</Text>
           </Pressable>;
         })}
       </ScrollView>
       {!layout&&<>
-        <Text style={help}>{tone?tr('Couleur des titres · ')+tr(tone):tr(templates[template].description)}</Text>
+        <Text style={help}>{tone?tr('Couleur · ')+tr(tone):tr(templates[template].description)}</Text>
         <ScrollView horizontal keyboardShouldPersistTaps="handled" contentContainerStyle={{gap:6}}>
           {['',...Object.keys(tones)].map(id=><Pressable key={id||'auto'} disabled={printing}
-            accessibilityRole="radio" accessibilityLabel={id?tr('Titres · ')+tr(id):tr('Couleur du modèle')}
+            accessibilityRole="radio" accessibilityLabel={id?tr('Couleur · ')+tr(id):tr('Couleur du modèle')}
             accessibilityState={{checked:tone===id}} onPress={()=>setColors(old=>({...old,[mode]:id}))}
             style={{minWidth:46,minHeight:46,alignItems:'center',justifyContent:'center',paddingHorizontal:6,
               borderWidth:2,borderRadius:24,borderColor:tone===id?accent:line,backgroundColor:card}}>
@@ -336,10 +334,7 @@ export default function Documents({close,initialMode='cv',backRef}){
     </>:<ActivityIndicator color={accent}/>}
   </View>;
   const sample=layout==='example';
-  const example=sample?draft(mode,{nom:'Awa Exemple',contact:'Dakar',poste:'Conseillère de vente',
-    parcours:'Stage en boutique · Accueil des clients et gestion des retours.',formation:'BTS Commerce',
-    competences:'Vente et suivi des commandes',langues:'Français et wolof',entreprise:'Boutique Exemple',
-    corps:'Lors de mon stage en boutique, j’ai accompagné les clients du choix des produits au suivi de leurs commandes. Je souhaite mettre cette expérience au service de votre équipe.'}):'';
+  const example=sample?sampleText(mode):'';
   if(layout)return <View style={{flex:1,backgroundColor:paper,padding:12,gap:10}}>
     {button(sample?tr('Retour au formulaire'):tr('Retour au texte'),back)}
     {models()}

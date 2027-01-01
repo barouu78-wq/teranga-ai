@@ -18,7 +18,7 @@ jest.mock('../../src/MediaTools',()=>({__esModule:true,default:()=>null,pickPort
 
 const french=/[éèêàùçôîœ]|\b(?:Retour|Lecture|Choisi|Ton|Tes|avec|pour|les|des|une)\b/;
 // Données et exemples laissés en français : noms de lieux, modèles de document, amorces de lettre.
-const allowed=/^(?:Thiès|Kédougou|Sédhiou|Saint-Louis|The Petite-Côte.*|.*Élégant|.*Créatif|.*Océan|E\.g\. .*)$/;
+const allowed=/^(?:Thiès|Kédougou|Sédhiou|Saint-Louis|The Petite-Côte.*|(?:✓ )?(?:Kédougou|Gorée)|E\.g\. .*)$/;
 function texts(node,out=[]){
   if(typeof node==='string')out.push(node);
   else if(Array.isArray(node))node.forEach(x=>texts(x,out));

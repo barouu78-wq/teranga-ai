@@ -9,8 +9,8 @@ import {File,Directory} from 'expo-file-system';
 import * as Coffre from '../../src/coffre';
 // Seuls les modules natifs du téléphone sont simulés.
 jest.mock('react-native-webview',()=>({WebView:()=>null}));
-jest.mock('expo-print',()=>({}));
-jest.mock('expo-sharing',()=>({}));
+jest.mock('expo-print',()=>({printToFileAsync:jest.fn()}));
+jest.mock('expo-sharing',()=>({isAvailableAsync:jest.fn(),shareAsync:jest.fn()}));
 jest.mock('expo-file-system',()=>({
   File:class{constructor(name){this.name=name;}delete=jest.fn();},
   Paths:{cache:{uri:'file:///cache/'}},
@@ -143,10 +143,10 @@ test('Une lecture en panne ne supprime pas les deux brouillons et permet de les 
   expect((await name()).props.value).toBe('Awa');
   await fireEvent.press(screen.getByText('Reprendre mon CV'));
   expect(screen.getByTestId('candidature-apercu').props.value).toBe('CV corrigé');
-  expect(screen.getByLabelText('Campus').props.accessibilityState.checked).toBe(true);
+  expect(screen.getByLabelText('Saloum').props.accessibilityState.checked).toBe(true);
   await fireEvent.press(screen.getByText('Reprendre ma lettre'));
   expect(screen.getByTestId('candidature-apercu').props.value).toBe('Lettre corrigée');
-  expect(screen.getByLabelText('Océan').props.accessibilityState.checked).toBe(true);
+  expect(screen.getByLabelText('Corniche').props.accessibilityState.checked).toBe(true);
 });
 
 test('Un brouillon illisible ne peut être effacé qu’après confirmation',async()=>{
@@ -185,7 +185,7 @@ test('Quitter efface la reprise automatique et conserve le CV enregistré avec s
   await type('candidature-nom','Awa Exemple');
   await type('candidature-poste','Vente');
   await type('candidature-parcours','Stage');
-  await fireEvent.press(screen.getByLabelText('Campus'));
+  await fireEvent.press(screen.getByLabelText('Saloum'));
   await fireEvent.press(screen.getByText('Prévisualiser sans IA'));
   await type('candidature-apercu','CV corrigé');
   await fireEvent.press(screen.getByText('Enregistrer une copie sur ce téléphone'));
@@ -196,8 +196,32 @@ test('Quitter efface la reprise automatique et conserve le CV enregistré avec s
   expect((await name()).props.value).toBe('');
   await fireEvent.press(await screen.findByText('Ouvrir le CV enregistré'));
   expect(screen.getByTestId('candidature-apercu').props.value).toBe('CV corrigé');
-  expect(screen.getByLabelText('Campus').props.accessibilityState.checked).toBe(true);
+  expect(screen.getByLabelText('Saloum').props.accessibilityState.checked).toBe(true);
   await fireEvent.press(screen.getByText('Retour'));
   await fireEvent.press(screen.getByText('Effacer la copie enregistrée'));
   await waitFor(()=>expect(screen.queryByText('Ouvrir le CV enregistré')).toBeNull());
+});
+
+test('Un long CV sur iPhone est imprimé deux fois, la seconde avec des marges',async()=>{
+  const {Platform}=require('react-native');
+  const Print=require('expo-print'),Sharing=require('expo-sharing');
+  Sharing.isAvailableAsync.mockResolvedValue(true);
+  Print.printToFileAsync.mockResolvedValue({uri:'file:///autre/a.pdf',numberOfPages:2});
+  const before=Platform.OS;
+  try{
+    for(const [os,count] of [['ios',2],['android',1]]){
+      Platform.OS=os;Print.printToFileAsync.mockClear();
+      await AsyncStorage.clear();
+      await AsyncStorage.setItem(key,JSON.stringify({form:{nom:'Awa'},drafts:{cv:{text:'Awa\n\nVente',original:'',origin:'cv',context:''}},styles:{cv:'manjak'}}));
+      const view=await render(<Documents close={()=>{}}/>);
+      await fireEvent.press(await view.findByText('Reprendre mon CV'));
+      const alert=jest.spyOn(Alert,'alert').mockImplementation((_,__,buttons)=>buttons?.find(b=>b.text==='Partager cet aperçu')?.onPress());
+      await fireEvent.press(view.getByText('Partager ou enregistrer le PDF'));
+      await waitFor(()=>expect(Print.printToFileAsync).toHaveBeenCalledTimes(count));
+      expect(Print.printToFileAsync.mock.calls.at(-1)[0].margins).toEqual(os==='ios'?{top:40,bottom:40,left:0,right:0}:undefined);
+      await act(async()=>{});
+      alert.mockRestore();
+      await view.unmount();
+    }
+  }finally{Platform.OS=before;}
 });

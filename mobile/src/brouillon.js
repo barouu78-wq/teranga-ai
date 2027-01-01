@@ -1,5 +1,5 @@
 // Candidature en cours gardée sur le téléphone, sans la photo ni le fichier joint.
-const {templates,tones}=require('./documentModel');
+const {templateOf,tones}=require('./documentModel');
 const draftKey='teranga.candidature.v1';
 const modes=['cv','lettre'];
 const fields=['nom','contact','poste','entreprise','offre','parcours','corps','guide','motivation','exemple',
@@ -23,7 +23,7 @@ function readDraft(raw){
     });
     if(!Object.keys(form).length&&!drafts.cv&&!drafts.lettre)return null;
     return {form,drafts,
-      styles:both(mode=>Object.hasOwn(templates,value.styles?.[mode])?value.styles[mode]:'teranga'),
+      styles:both(mode=>templateOf(value.styles?.[mode])),
       colors:both(mode=>Object.hasOwn(tones,value.colors?.[mode])?value.colors[mode]:'')};
   }catch{return null;}
 }

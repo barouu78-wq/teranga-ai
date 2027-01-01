@@ -31,7 +31,7 @@ name: Candidature hors ligne
     direction: DOWN
 - tapOn: "Prévisualiser sans IA"
 - assertVisible: "Modèle du PDF"
-- tapOn: "Compact"
+- tapOn: "Manjak"
 - tapOn: "Voir la mise en page"
 - assertVisible: "Retour au texte"
 - tapOn: "Retour au texte"
