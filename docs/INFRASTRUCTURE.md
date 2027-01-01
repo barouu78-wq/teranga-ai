@@ -10,7 +10,7 @@ e-mails sont chez **OVH** ; le code est sur **GitHub**, et chaque fusion sur `ma
 | Élément | Où | Détail |
 |---|---|---|
 | Site `teranga-ai.fr` et `www` | Render, service `teranga-ai-1` | Offre Starter (0,5 processeur, 512 Mo), Francfort, 1 instance, mise en ligne automatique depuis `main`. Son adresse `onrender.com` est désactivée : tout le trafic passe par teranga-ai.fr. Démarrage `gunicorn app:app`, réglages lus dans `gunicorn.conf.py`. |
-| Redis `teranga-redis` | Render Key Value, gratuit, Francfort | Limites de débit, cache des réponses, compteurs. Sans persistance : vidé à chaque redémarrage, sans gravité. La production y est connectée (2 connexions, une par processus Gunicorn). |
+| Redis `teranga-redis` | Render Key Value, gratuit, Francfort | Limites de débit, cache des réponses, compteurs. Sans persistance : vidé à chaque redémarrage. Sans gravité pour les limites et le cache, **mais les demandes de partenaires et les avis y sont aussi** : régler la copie par e-mail (`SMTP_HOST`, `SMTP_USER`, `SMTP_PASSWORD`, voir `docs/MONETISATION.md`). La production y est connectée (2 connexions, une par processus Gunicorn). |
 | Service `teranga-ai` | Render, gratuit | Copie inutilisée : aucune requête depuis le 14 octobre, mais reconstruite à chaque fusion. À suspendre (décision du 21 octobre). ⚠️ Il est rangé dans le même environnement Render que `teranga-redis`. |
 | Domaine `teranga-ai.fr` | OVH | Enregistré, actif. Serveurs DNS `dns111.ovh.net` et `ns111.ovh.net`. |
 | E-mails `@teranga-ai.fr` | OVH (e-mails inclus avec le domaine) | Lignes MX, SPF, DKIM et autodiscover complètes. Pas de ligne DMARC. |

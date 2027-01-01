@@ -2,15 +2,19 @@
 
 Avec Redis, les demandes sont partagées entre les workers et gardées environ un
 an ; sans Redis, elles restent en mémoire (perdues au redémarrage). Seules les
-200 dernières sont conservées.
+200 dernières sont conservées. Redis lui-même est gratuit et sans sauvegarde :
+une copie part par e-mail quand il est réglé (services/courriel.py).
 """
 
 from __future__ import annotations
 
 import datetime as _dt
 import json
+import os
 import threading
 from collections import deque
+
+from . import courriel
 
 _KEY = "teranga:partner-requests"
 _KEEP = 200
@@ -26,9 +30,21 @@ KINDS = {
 }
 
 
+
+def not_saved_message() -> str:
+    """Ce que lit le visiteur quand son envoi n'a pas pu être gardé."""
+    email = os.getenv("CONTACT_EMAIL", "").strip()
+    return "L'enregistrement est en panne. " + (f"Écrivez-nous à {email}." if email else "Réessayez dans un moment.")
+
+
+_LABELS = {"kind_label": "Type", "name": "Nom", "city": "Ville", "contact": "Contact", "message": "Message",
+           "where": "Depuis", "at": "Reçu le"}
+
+
 class PartnerRequests:
-    def __init__(self, redis_client=None, logger=None, key: str = _KEY):
+    def __init__(self, redis_client=None, logger=None, key: str = _KEY, subject: str = "demande de partenariat"):
         self.redis = redis_client
+        self.subject = subject
         self.key = key  # liste Redis : les avis des utilisateurs (routes/avis.py) ont la leur
         self.logger = logger
         self._memory: deque = deque(maxlen=_KEEP)
@@ -43,10 +59,13 @@ class PartnerRequests:
             return False
         return (now - created).total_seconds() > _KEEP_SECONDS
 
-    def add(self, entry: dict, now: _dt.datetime | None = None) -> None:
+    def add(self, entry: dict, now: _dt.datetime | None = None) -> bool:
+        """Garde la demande. Faux si Redis est en panne et qu'aucun e-mail n'est parti : elle peut être perdue."""
         now = now or _dt.datetime.now(_dt.timezone.utc)
         item = {**entry, "at": now.strftime("%Y-%m-%d %H:%M UTC")}
         raw = json.dumps(item, ensure_ascii=False)
+        emailed = courriel.send("Teranga AI · " + self.subject,
+                                "\n".join(f"{label} : {item[field]}" for field, label in _LABELS.items() if item.get(field)))
         if self.redis is not None:
             try:
                 pipe = self.redis.pipeline(transaction=False)
@@ -64,7 +83,7 @@ class PartnerRequests:
                     if not oldest or not self._expired(oldest, now):
                         break
                     self.redis.rpop(self.key)
-                return
+                return True
             except Exception:
                 if self.logger is not None:
                     self.logger.warning("partner-requests redis indisponible, demande gardée en mémoire")
@@ -72,6 +91,7 @@ class PartnerRequests:
             self._memory.appendleft(item)
             while self._memory and self._expired(self._memory[-1], now):
                 self._memory.pop()
+        return emailed or self.redis is None
 
     def recent(self, limit: int = 50) -> list[dict]:
         items: list[dict] = []

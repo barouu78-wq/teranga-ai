@@ -11,6 +11,7 @@ from html import escape
 
 from flask import Response, jsonify, request
 
+from services.partner_requests import not_saved_message
 from services.site_layout import HEAD_ASSETS, asset_url, site_footer, site_header
 
 AVIS_KEY = "teranga:avis"
@@ -77,7 +78,8 @@ def register_avis_routes(app, store, rate_guard=None, require_json_post=None):
         if len(entry["message"]) < 5:
             return jsonify({"error": "Écrivez votre avis en quelques mots."}), 400
         entry["kind_label"] = AVIS_KINDS[entry["kind"]]
-        store.add(entry)
+        if not store.add(entry):
+            return jsonify({"error": not_saved_message()}), 503
         # Ni message ni contact dans les journaux : seulement de quoi savoir qu'un avis est arrivé.
         app.logger.warning("avis kind=%s where=%s", entry["kind"], entry["where"])
         return jsonify({"ok": True})
