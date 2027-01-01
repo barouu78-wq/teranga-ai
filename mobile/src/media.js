@@ -19,8 +19,16 @@ function pickerCopy(root,uri){
   const prefix=root.replace(/\/+$/,'')+'/DocumentPicker/';
   return uri.startsWith(prefix)&&/^[a-f0-9-]+\.(pdf|docx)$/i.test(uri.slice(prefix.length));
 }
+function cacheFile(root,uri){
+  if(!root?.startsWith('file:///')||typeof uri!=='string'||!uri.startsWith('file:///'))return false;
+  const prefix=root.replace(/\/+$/,'')+'/';
+  if(!uri.startsWith(prefix))return false;
+  let path;
+  try{path=decodeURIComponent(uri.slice(prefix.length));}catch{return false;}
+  return !!path&&!path.split('/').includes('..')&&!/[?#]/.test(path);
+}
 function expiredExport(name,now=Date.now()){
   const match=/^(?:CV|Lettre)-(\d{13})\.pdf$/.exec(name);
   return !!match&&now-Number(match[1])>=86400000;
 }
-module.exports={pickerCopy,expiredExport,piece,docx,limit,photoURL,dictation};
+module.exports={pickerCopy,cacheFile,expiredExport,piece,docx,limit,photoURL,dictation};

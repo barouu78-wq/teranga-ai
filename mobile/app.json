@@ -10,6 +10,10 @@
     "userInterfaceStyle": "light",
     "icon": "./src/icone.png",
     "android": {
+      "allowBackup": false,
+      "blockedPermissions": [
+        "android.permission.ACCESS_BACKGROUND_LOCATION"
+      ],
       "adaptiveIcon": {
         "foregroundImage": "./src/icone-android.png",
         "backgroundColor": "#0b0d10"
@@ -17,25 +21,40 @@
     },
     "plugins": [
       [
+        "expo-image-picker",
+        {
+          "photosPermission": "Choisis une photo à joindre à ta question.",
+          "cameraPermission": false
+        }
+      ],
+      [
         "expo-audio",
         {
           "microphonePermission": "Teranga utilise le micro pour transcrire ta question.",
+          "recordAudioAndroid": true,
           "enableBackgroundRecording": false,
           "enableBackgroundPlayback": false
         }
       ],
       [
-        "expo-image-picker",
+        "expo-location",
         {
-          "photosPermission": "Choisis une photo à joindre à ta question.",
-          "cameraPermission": false,
-          "microphonePermission": false
+          "locationWhenInUsePermission": "Teranga utilise ta position pour classer les lieux proches à ta demande.",
+          "locationAlwaysPermission": false,
+          "locationAlwaysAndWhenInUsePermission": false,
+          "motionUsagePermission": false,
+          "locationFullAccuracyPermission": false,
+          "isIosBackgroundLocationEnabled": false,
+          "isAndroidBackgroundLocationEnabled": false,
+          "isAndroidForegroundServiceEnabled": false,
+          "isAndroidMotionActivityEnabled": false
         }
       ],
       [
-        "expo-location",
+        "expo-secure-store",
         {
-          "locationWhenInUsePermission": "Teranga utilise ta position pour classer les lieux proches à ta demande."
+          "configureAndroidBackup": false,
+          "faceIDPermission": false
         }
       ],
       "expo-notifications",
@@ -47,6 +66,12 @@
           "backgroundColor": "#0b0d10"
         }
       ]
-    ]
+    ],
+    "extra": {
+      "eas": {
+        "projectId": "58b69205-cc77-4654-86bc-ef7e715268ec"
+      }
+    },
+    "owner": "starboylight"
   }
 }

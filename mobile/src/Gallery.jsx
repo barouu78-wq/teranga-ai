@@ -4,8 +4,9 @@ import {SafeAreaProvider,SafeAreaView} from 'react-native-safe-area-context';
 import {Image} from 'expo-image';
 import {useNetworkState} from 'expo-network';
 import AsyncStorage from '@react-native-async-storage/async-storage';
-const {snapshot,restorePhotos,offline}=require('./photoCache');
+const {chosen,illustrated,snapshot,restorePhotos,offline}=require('./photoCache');
 const {photoURL}=require('./media');
+import {external} from './Online';
 const {themed}=require('./theme');
 const useTheme=themed(()=>({}));
 
@@ -28,13 +29,26 @@ function Picture({photo,open}){
   </View>;
 }
 
+// Aucune photo vérifiée : la savane de l’accueil, annoncée comme une illustration.
+function Illustration(){
+  const {muted,dark}=useTheme();
+  return <View style={{gap:6}}>
+    <Image source={dark?require('./savane-mobile-nuit.webp'):require('./savane-mobile.webp')} accessible
+      accessibilityLabel="Illustration de savane avec des baobabs" contentFit="cover"
+      style={{width:'100%',aspectRatio:828/330,borderRadius:18}}/>
+    <Text style={{color:muted}}>Illustration · Pas encore de photo vérifiée de ce lieu.</Text>
+  </View>;
+}
+
 export default function Gallery({item}){
   const {accent,muted}=useTheme();
+  const neutral=illustrated(item.key);
   const [slide,select]=useState(null);
   const disconnected=offline(useNetworkState());
   const [attempt,retry]=useState(0);
   const [result,setResult]=useState(null);
   useEffect(()=>{
+    if(neutral)return;
     let live=true;
     const controller=new AbortController();
     const timer=setTimeout(()=>controller.abort(),15000);
@@ -43,7 +57,7 @@ export default function Gallery({item}){
       const raw=await AsyncStorage.getItem(key).catch(()=>null);
       if(!live)return;
       const cached=restorePhotos(raw,item.key);
-      const show=(images,note)=>{if(live)setResult({id:item.key,images,note});};
+      const show=(images,note,none=false)=>{if(live)setResult({id:item.key,images,note,none});};
       if(raw&&!cached.length)await AsyncStorage.removeItem(key).catch(()=>{});
       if(!live)return;
       if(disconnected){
@@ -58,15 +72,18 @@ export default function Gallery({item}){
       }
       show(null,'');
       try{
-        const url=photoURL(item);
-        if(!url)throw Error();
-        const response=await fetch(url,{signal:controller.signal});
-        if(!response.ok)throw Error();
-        const data=await response.json();
+        let found=chosen(item.key);
+        if(!found){
+          const url=photoURL(item);
+          if(!url)throw Error();
+          const response=await fetch(url,{signal:controller.signal});
+          if(!response.ok)throw Error();
+          found=(await response.json()).images;
+        }
         if(!live)return;
-        const saved=snapshot(item.key,data.images);
+        const saved=snapshot(item.key,found);
         const images=restorePhotos(saved,item.key);
-        if(!images.length){show(cached,'Aucune nouvelle photo disponible.');return;}
+        if(!images.length){show(cached,cached.length?'Aucune nouvelle photo disponible.':'',!cached.length);return;}
         show(images,'');
         AsyncStorage.setItem(key,saved).catch(()=>{});
       }catch{show(cached,'Chargement impossible. Vérifie ta connexion.');}
@@ -74,7 +91,8 @@ export default function Gallery({item}){
     }
     load();
     return ()=>{live=false;clearTimeout(timer);controller.abort();};
-  },[item,attempt,disconnected]);
+  },[item,attempt,disconnected,neutral]);
+  if(neutral)return <Illustration/>;
   if(result?.id!==item.key||!result.images)return <ActivityIndicator color={accent}/>;
   const photo=result.images[slide];
   function control(label,onPress){
@@ -87,12 +105,14 @@ export default function Gallery({item}){
         {control('Fermer',()=>select(null))}
         <Image source={{uri:photo.uri}} accessibilityLabel={photo.label} accessible contentFit="contain" cachePolicy="memory-disk" style={{flex:1}}/>
         <Text style={{color:'white',textAlign:'center'}}>{slide+1} / {result.images.length} · {photo.credit||photo.label}</Text>
-        <View style={{flexDirection:'row',justifyContent:'space-between'}}>
+        <View style={{flexDirection:'row',flexWrap:'wrap',justifyContent:'space-between'}}>
           {slide>0&&control('Précédente',()=>select(slide-1))}
+          {!!photo.page&&control('Source et licence',()=>external(photo.page))}
           {slide+1<result.images.length&&control('Suivante',()=>select(slide+1))}
         </View>
       </SafeAreaView></SafeAreaProvider>
     </Modal>}
+    {result.none&&<Illustration/>}
     {!!result.note&&<Text style={{color:muted}}>{result.note}</Text>}
     {!!result.images.length&&<ScrollView horizontal contentContainerStyle={{gap:10}}>
       {result.images.map((photo,i)=><Picture photo={photo} open={()=>select(i)} key={attempt+'-'+i+'-'+photo.uri}/>)}

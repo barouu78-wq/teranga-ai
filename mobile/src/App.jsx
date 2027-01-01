@@ -25,7 +25,8 @@ const {previous}=require('./practical');
 import TripScreen from './TripScreen';
 const {service}=require('./trip');
 import DirectoryScreen from './DirectoryScreen';
-import Documents from './Documents.jsx';
+import Documents,{cleanExports} from './Documents.jsx';
+import * as Coffre from './coffre';
 import Online from './Online';
 import Gallery from './Gallery';
 import Discussion from './Discussion';
@@ -135,31 +136,7 @@ function Detail({profile,item,close,saved,save,show,lang,trail}){
     </SafeAreaView>
   </Modal>;
 }
-function Appearance({family,isNight,select}){
-  const {s,accent}=useTheme();
-  return <View style={{gap:10}}>
-    <Text style={s.section} accessibilityRole="header">Apparence</Text>
-    <Text style={s.description}>Choisis tes couleurs. Le soleil et la lune permettent de changer de mode.</Text>
-    {Object.entries(families).map(([id,option])=>{
-      const active=family===id;
-      const colors=option[isNight?'night':'day'];
-      return <Pressable key={id} accessibilityRole="radio" accessibilityState={{checked:active}}
-        accessibilityLabel={'Thème '+option.label} onPress={()=>select(id)}
-        style={({pressed})=>[s.button,{minHeight:64,borderWidth:2,borderColor:active?accent:colors.line,
-          backgroundColor:colors.paper},pressed&&s.pressed]}>
-        <View style={{flexDirection:'row',alignItems:'center'}}>
-          {[colors.sea,colors.accent,colors.gold].map((color,index)=>
-            <View key={index} style={{width:24,height:24,borderRadius:12,marginLeft:index?-6:0,
-              backgroundColor:color,borderWidth:1,borderColor:colors.paper}}/>)}
-        </View>
-        <Text style={[s.action,{color:colors.ink}]}>{option.label}</Text>
-        {icon(active?'checkmark-circle':'ellipse-outline',colors.accent,22)}
-      </Pressable>;
-    })}
-  </View>;
-}
-
-function Teranga({family,isNight,selectTheme,toggleTheme}){
+function Teranga({isNight,toggleTheme}){
   const {s,accent,muted,gold,onGold}=useTheme();
   const [sessions,setSessions]=useState({});
   function ask(){
@@ -207,7 +184,6 @@ function Teranga({family,isNight,selectTheme,toggleTheme}){
   const [ready,setReady]=useState(false);
   const [warning,setWarning]=useState('');
   const list=useRef(null);
-  const saving=useRef(Promise.resolve());
   const current=stack[stack.length-1];
   const saved=ids.map(id=>items.find(x=>x.key===id)).filter(Boolean);
   const language=lang.toLowerCase();
@@ -216,13 +192,24 @@ function Teranga({family,isNight,selectTheme,toggleTheme}){
   function setDraft(draft){setSessions(old=>updateSession(old,slot,{draft}));}
   function remember(last){setSessions(old=>updateSession(old,slot,{last}));}
   const [copy,setCopy]=useState(null);
-  const copyQueue=useRef(Promise.resolve());
   const [revision,reloadCopy]=useState(0);
   const [initialized,setInitialized]=useState(false);
   useEffect(()=>{
+    cleanExports();
+    Coffre.migrate().catch(()=>Alert.alert('Protection des données incomplète','Certaines anciennes données n’ont pas pu être chiffrées. Relance l’application pour réessayer.'));
+  },[]);
+  function erasePersonal(){
+    Coffre.confirmErase(()=>{
+      setSessions({});setCopy(null);reloadCopy(n=>n+1);
+      latestIds.current=[];setIds([]);setWarning('');setReady(true);
+      setSearch('');
+      cleanExports(true);
+    });
+  }
+  useEffect(()=>{
     let live=true;
     setCopy(null);
-    copyQueue.current.then(()=>AsyncStorage.getItem(slot)).then(raw=>{
+    Coffre.getItem(slot).then(raw=>{
       if(!live)return;
       const messages=readArchive(raw,profile,language);
       setCopy(messages.length?{slot,messages}:null);
@@ -231,14 +218,12 @@ function Teranga({family,isNight,selectTheme,toggleTheme}){
   },[slot,profile,language,revision]);
   function saveCopy(history){
     Alert.alert('Garder une copie dans le carnet ?',
-      'Les 20 derniers échanges remplaceront la copie de ce profil dans cette langue. Texte non chiffré par Teranga, sans pièces jointes. Évite les informations sensibles.',[
+      'Les 20 derniers échanges remplaceront la copie de ce profil dans cette langue. Le texte sera chiffré sur cet appareil, sans pièces jointes. Les profils ne sont pas protégés par mot de passe.',[
         {text:'Annuler',style:'cancel'},
         {text:'Enregistrer',onPress:async()=>{
           try{
             const raw=archive(history,profile,language);
-            const write=copyQueue.current.then(()=>AsyncStorage.setItem(slot,raw));
-            copyQueue.current=write.catch(()=>{});
-            await write;
+            await Coffre.setItem(slot,raw);
             reloadCopy(n=>n+1);
             Alert.alert('Copie enregistrée dans le carnet.');
           }catch{Alert.alert('Enregistrement impossible. Vérifie la taille de la discussion et l’espace disponible.');}
@@ -250,9 +235,7 @@ function Teranga({family,isNight,selectTheme,toggleTheme}){
       {text:'Annuler',style:'cancel'},
       {text:'Supprimer',style:'destructive',onPress:async()=>{
         try{
-          const remove=copyQueue.current.then(()=>AsyncStorage.removeItem(slot));
-          copyQueue.current=remove.catch(()=>{});
-          await remove;
+          await Coffre.removeItem(slot);
           setCopy(old=>old?.slot===slot?null:old);
           reloadCopy(n=>n+1);
         }
@@ -271,7 +254,7 @@ function Teranga({family,isNight,selectTheme,toggleTheme}){
       setProfile(value.profile);
       setLang(value.lang);
     }).catch(()=>{}).finally(()=>{if(active)setInitialized(true);});
-    AsyncStorage.getItem(storageKey).then(value=>{
+    Coffre.getItem(storageKey).then(value=>{
       if(active){latestIds.current=restore(value);setIds(latestIds.current);setReady(true);}
     }).catch(()=>{if(active)setWarning('Lecture du carnet impossible. Relance l’application.');});
     return ()=>{active=false;};
@@ -281,7 +264,7 @@ function Teranga({family,isNight,selectTheme,toggleTheme}){
     const next=toggle(latestIds.current,key);
     latestIds.current=next;
     setIds(next);
-    saving.current=saving.current.then(()=>AsyncStorage.setItem(storageKey,JSON.stringify(next)))
+    Coffre.setItem(storageKey,JSON.stringify(next))
       .then(()=>setWarning('')).catch(()=>{
         setWarning('Les dernières modifications restent en mémoire uniquement.');
         Alert.alert('Sauvegarde impossible','Le carnet a changé pour cette session seulement.');
@@ -407,11 +390,12 @@ function Teranga({family,isNight,selectTheme,toggleTheme}){
     {tab===3 && <ScrollView ref={list} contentContainerStyle={s.space}>
       <Text accessibilityRole="header" style={s.title}>Services</Text>
       <Text style={s.description}>Ces outils restent dans Teranga. Une connexion est nécessaire pour les services en ligne.</Text>
-      <Appearance family={family} isNight={isNight} select={selectTheme}/>
       <Text style={s.section}>Tous les services</Text>
       <Button leading="cash-outline" label="Convertisseur EUR / FCFA" action={()=>setPage({kind:'money'})}/>
       <Button leading="library-outline" label="Tous les guides hors connexion" action={()=>setPage({guide:'/guides'})}/>
       {services.map(([name,path],i)=><Button leading={serviceIcons[i]+'-outline'} key={path} symbol="chevron-forward" label={name} action={()=>setPage(service(path))}/>)}
+      <Text style={s.section}>Confidentialité</Text>
+      <Button leading="trash-outline" label="Effacer mes données personnelles" action={erasePersonal}/>
       <Text style={s.section}>Version web intégrée</Text>
       <Text style={s.description}>Pour retrouver les options du site, ouvre une page en ligne. Les brouillons de l’application restent séparés.</Text>
       {[['Accueil du site','/'],['Planificateur complet','/trip-planner'],['CV en ligne','/cv'],['Lettre en ligne','/lettre-de-motivation'],['Explorer en ligne','/explorer'],['Opportunités en ligne','/opportunities']].map(([label,path])=>
@@ -471,7 +455,7 @@ export default function App(){
       .catch(()=>Alert.alert('Thème non sauvegardé'));
   }
   return <SafeAreaProvider><ReducedMotion.Provider value={reduced}><Theme.Provider value={families[family][isNight?'night':'day']}>
-    <Recovery><Teranga family={family} isNight={isNight} selectTheme={selectTheme} toggleTheme={()=>selectTheme(family,!isNight)}/></Recovery>
+    <Recovery><Teranga isNight={isNight} toggleTheme={()=>selectTheme(family,!isNight)}/></Recovery>
   </Theme.Provider></ReducedMotion.Provider></SafeAreaProvider>;
 }
 const useTheme=themed(({ink,accent,muted,card,soft,paper,primary,onPrimary,line,gold})=>StyleSheet.create({

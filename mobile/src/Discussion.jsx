@@ -1,19 +1,30 @@
 
 import React,{useEffect,useRef,useState} from 'react';
-import {ActivityIndicator,Alert,Image,Keyboard,KeyboardAvoidingView,Modal,Platform,Pressable,ScrollView,Share,StyleSheet,Text,TextInput,View} from 'react-native';
+import {ActivityIndicator,Alert,Keyboard,KeyboardAvoidingView,Modal,Platform,Pressable,ScrollView,Share,StyleSheet,Text,TextInput,View} from 'react-native';
 import Documents from './Documents.jsx';
 import MediaTools from './MediaTools';
 import Online,{external} from './Online';
 import Gallery from './Gallery';
+import ChatPhotos,{chatPictures} from './ChatPhotos';
 import {SafeAreaView} from 'react-native-safe-area-context';
 import * as Speech from 'expo-speech';
 const {dictation}=require('./media');
 import {WebView} from 'react-native-webview';
 const {ReducedMotion,themed}=require("./theme");
 import Ionicons from '@expo/vector-icons/Ionicons';
-const {session,request,photos,decode,transport}=require('./chat');
+const {session,request,visualQuery,photos,decode,transport}=require('./chat');
 const {showEnd,sections,anchor,resources,resumeMessages}=require('./reading');
 const source={uri:session};
+const {catalogue}=require('./guide');
+
+function failure(code){
+  if(code===429)return 'Trop de demandes. Réessaie dans quelques minutes.';
+  if(code===401||code===403||code==='session')return 'Session Teranga indisponible. Réessaie dans un instant.';
+  if(code==='network')return 'Connexion interrompue. Vérifie ton réseau puis renvoie ta question.';
+  if(code==='process')return 'La session a été interrompue par le téléphone. Réessaie.';
+  if(Number.isInteger(code)&&code>=400&&code<=599)return 'Service Teranga indisponible (HTTP '+code+'). Réessaie plus tard.';
+  return 'Réponse indisponible. Réessaie dans un instant.';
+}
 
 
 function PlaceSheet({place,close}){
@@ -42,7 +53,7 @@ function PlaceSheet({place,close}){
   </>;
 }
 
-function Bubble({item,onLayout,openSource}){
+function Bubble({item,onLayout,openSource,lang,profile}){
   const {s}=useTheme();
   const mine=item.role==='user';
   return <View onLayout={onLayout} style={[s.bubble,mine?s.mine:s.theirs]}>
@@ -52,10 +63,7 @@ function Bubble({item,onLayout,openSource}){
     </View>}
     <Text selectable style={[s.body,mine&&{color:'white'}]}>{mine?item.content:sections(item.content).map((part,i)=>i%2?<Text key={i} style={s.marker}>{part}</Text>:part)}</Text>
     {!!item.filename&&<Text style={{color:'white'}}>📎 {item.filename}</Text>}
-    {item.pictures?.map(({uri,label,credit},i)=><View key={i}>
-      <Image source={{uri}} accessibilityLabel={label} style={s.photo}/>
-      {!!credit&&<Text style={s.note}>{credit}</Text>}
-    </View>)}
+    {!!item.pictures&&<ChatPhotos key={item.photoId} item={item} lang={lang} profile={profile}/>}
     {item.places?.map(place=><Pressable key={place.key} style={s.place} accessibilityRole="button"
       accessibilityLabel={'Fiche de '+place.title} onPress={()=>openSource({place})}>
       <Ionicons name="location-outline" color={s.link.color} size={21}/>
@@ -126,14 +134,13 @@ export default function Discussion({onHomeDraft,saved=[],saveCopy,remember,initi
   const [job,setJob]=useState(null);
   const [partial,setPartial]=useState('');
   const [error,setError]=useState('');
+  const [localPlace,setLocalPlace]=useState(null);
   const pending=useRef(null);
   const resume=useRef(saved.length>0);
   const active=useRef(null),list=useRef(null),sequence=useRef(0);
+  const submitOnMount=useRef(submit),sendOnMount=useRef(null);
   useEffect(()=>()=>{speechID.current++;Speech.stop().catch(()=>{});clearTimeout(active.current?.timer);active.current=null;},[]);
-
-  // Seul le bouton d’envoi de l’accueil valide une question avant ouverture.
-  useEffect(()=>{if(submit)send();},[]);
-  function finish(task,reason){
+  function finish(task,reason,offerPlace=false){
     if(!task||active.current!==task)return;
     clearTimeout(task.timer);
     active.current=null;
@@ -144,12 +151,19 @@ export default function Discussion({onHomeDraft,saved=[],saveCopy,remember,initi
       return;
     }
     if(reason){
+      if(offerPlace&&task.subject)setLocalPlace(catalogue.Lieux.find(p=>p.title===task.subject.replace(/^plages de /,'')));
       setError(reason);
       setDraft(task.question);
     }else{
       onHomeDraft?.('');
       setAttachment(null);
       Object.assign(task.answer,resources(task.mentions,task.sources));
+      if(task.subject||task.images.length){
+        task.answer.subject=task.subject;
+        task.answer.pictures=chatPictures(task.images,task.subject,true);
+        task.answer.photoId=task.id;
+        if(!task.filename)task.answer.photoRequest=task.subject?'photos de '+task.subject:task.question;
+      }
       const next=[...history.slice(-38),{role:'user',content:task.question,filename:task.filename},task.answer];
       setHistory(next);
       remember?.({profile,lang,messages:resumeMessages(next)});
@@ -162,6 +176,7 @@ export default function Discussion({onHomeDraft,saved=[],saveCopy,remember,initi
   function transcribe(audio){
     if(active.current)return;
     const task={voice:true,id:++sequence.current,script:dictation(audio,lang)+';true;'};
+    setLocalPlace(null);
     active.current=task;arm(task);setError('');setMode(null);setJob(task);
   }
   function send(){
@@ -170,22 +185,37 @@ export default function Discussion({onHomeDraft,saved=[],saveCopy,remember,initi
     const body=request(draft,history,lang,profile,attachment);
     if(!body)return;
     Keyboard.dismiss();
-    const task={id:++sequence.current,question:body.message,filename:attachment?.nom,script:transport(body)+';true;',
+    const subject=attachment?'':visualQuery(body.message,history);
+    const payload=subject?{...body,message:'photos de '+subject}:body;
+    const task={id:++sequence.current,question:body.message,filename:attachment?.nom,subject,images:[],script:transport(payload)+';true;',
       answer:{role:'assistant',content:''}};
     pending.current=task.id;
     resume.current=false;
     active.current=task;
     arm(task);
+    setLocalPlace(null);
     setError('');
     // Conserver la saisie sur l’accueil jusqu’à la réponse complète.
     updateDraft('');
     setJob(task);
   }
+  sendOnMount.current=send;
+  // Seul le bouton d’envoi de l’accueil valide une question avant ouverture.
+  useEffect(()=>{
+    let current=true;
+    Promise.resolve().then(()=>{
+      if(current&&submitOnMount.current){
+        submitOnMount.current=false;
+        sendOnMount.current();
+      }
+    });
+    return()=>{current=false;};
+  },[]);
   function receive({nativeEvent}){
     if(!job||active.current!==job)return;
     const event=decode(nativeEvent.url,nativeEvent.data);
     if(!event)return;
-    if(event.error)return finish(job,event.error===429?'Trop de demandes. Réessaie dans quelques minutes.':'Réponse indisponible. Réessaie dans un instant.');
+    if(event.error)return finish(job,failure(event.error),true);
     if(job.voice){
       const text=typeof event.text==='string'?event.text.trim():'';
       if(!text)return finish(job,'Voix non reconnue. Réessaie.');
@@ -199,10 +229,13 @@ export default function Discussion({onHomeDraft,saved=[],saveCopy,remember,initi
       answer.content+=event.d;
       setPartial(answer.content);
     }
-    if(event.img)answer.pictures=photos(event.img);
+    if(event.img)job.images=job.images.concat(event.img).slice(0,40);
     if(Array.isArray(event.s))job.sources=event.s;
     if(Array.isArray(event.places))job.mentions=event.places;
-    if(event.done)finish(job,answer.content.trim()?null:'Réponse vide. Réessaie.');
+    if(event.done){
+      if(!answer.content.trim()&&photos(job.images).length)answer.content=job.subject||(lang==='wo'?'Nataal yi':'Photos');
+      finish(job,answer.content.trim()?null:'Réponse vide. Réessaie.');
+    }
   }
   function clear(){
     const reset=()=>{
@@ -213,7 +246,8 @@ export default function Discussion({onHomeDraft,saved=[],saveCopy,remember,initi
       {text:'Annuler',style:'cancel'},{text:'Effacer',style:'destructive',onPress:reset}
     ]);
   }
-  const offline=()=>finish(job,'Connexion interrompue. Vérifie ton réseau puis renvoie ta question.');
+  const offline=()=>finish(job,failure('network'),true);
+  const terminated=()=>finish(job,failure('process'),true);
   const disabled=!job&&!draft.trim();
   return <KeyboardAvoidingView style={s.root} behavior={Platform.OS==='ios'?'padding':undefined}>
     <View style={s.row}>
@@ -234,7 +268,7 @@ export default function Discussion({onHomeDraft,saved=[],saveCopy,remember,initi
         <Text style={s.heading}>Salaam aleekum !</Text>
         <Text style={[s.body,{color:'#fff7ea'}]}>{initial&&draft?'Tu peux modifier ta question avant de l’envoyer.':'Que veux-tu savoir sur le Sénégal ?'}</Text>
       </View>}
-      {history.map((item,i)=><Bubble key={i} item={item} openSource={openSource}/>)}
+      {history.map((item,i)=><Bubble key={i} item={item} openSource={openSource} lang={lang} profile={profile}/>)}
       {job&&!job.voice&&<Bubble key={'question-'+job.id} onLayout={e=>{
         const y=anchor(pending,job.id,e.nativeEvent.layout.y);
         if(y!==undefined)list.current?.scrollTo({y,animated:false});
@@ -242,6 +276,9 @@ export default function Discussion({onHomeDraft,saved=[],saveCopy,remember,initi
       {job&&(partial?<Bubble item={{role:'assistant',content:partial}}/>:
         <View style={s.wait}><ActivityIndicator color={accent}/><Text style={s.note}>{job?.voice?'Transcription…':'Teranga prépare ta réponse…'}</Text></View>)}
       {!!error&&<Text onLayout={()=>list.current?.scrollToEnd({animated:false})} accessibilityRole="alert" style={[s.body,{color:warning}]}>{error}</Text>}
+      {!!error&&localPlace&&<Pressable accessibilityRole="button" style={s.action} onPress={()=>setSheet({place:localPlace})}>
+        <Text style={s.link}>Consulter la fiche de {localPlace.title}</Text>
+      </Pressable>}
       {!!history.length&&!job&&!mode&&<Pressable accessibilityRole="button" onPress={listen} style={s.action}>
         <Text style={s.link}>{speaking?'Arrêter la lecture':'Écouter la dernière réponse'}</Text>
       </Pressable>}
@@ -278,7 +315,8 @@ export default function Discussion({onHomeDraft,saved=[],saveCopy,remember,initi
       <WebView key={job.id} source={source} originWhitelist={['*']} allowFileAccess={false} mixedContentMode="never"
         onShouldStartLoadWithRequest={r=>r.url===session} onOpenWindow={()=>{}}
         injectedJavaScript={job.script} injectedJavaScriptForMainFrameOnly
-        onMessage={receive} onError={offline} onHttpError={offline} onContentProcessDidTerminate={offline} onRenderProcessGone={offline}/>
+        onMessage={receive} onError={offline} onHttpError={({nativeEvent})=>finish(job,failure(nativeEvent.statusCode),true)}
+        onContentProcessDidTerminate={terminated} onRenderProcessGone={terminated}/>
     </View>}
     {sheet&&<Modal visible animationType={reduced?'none':'slide'} onRequestClose={()=>{
       if(sheet.documents&&documentBack.current)documentBack.current();
@@ -307,7 +345,7 @@ const useTheme=themed(({ink,accent,muted,paper,card,sea,line,gold,bubble})=>Styl
   bubble:{borderRadius:20,padding:15,maxWidth:'94%',gap:8},mine:{backgroundColor:bubble,alignSelf:'flex-end',borderBottomRightRadius:4},
   theirs:{backgroundColor:card,alignSelf:'flex-start',width:'94%',borderBottomLeftRadius:4},
   note:{color:muted,fontSize:14},wait:{flexDirection:'row',alignItems:'center',gap:10},
-  photo:{width:'100%',height:175,borderRadius:12},compose:{margin:12,marginTop:4,backgroundColor:card,borderRadius:26,
+  compose:{margin:12,marginTop:4,backgroundColor:card,borderRadius:26,
     flexDirection:'row',alignItems:'center',padding:6,borderColor:line,borderWidth:1},
   tool:{width:44,height:44,alignItems:'center',justifyContent:'center'},
   input:{flex:1,fontSize:17,color:ink,minHeight:46,maxHeight:145,padding:12},

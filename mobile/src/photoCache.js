@@ -1,15 +1,29 @@
-const {photos,uniqueImages}=require('./chat');
+const {photos,uniqueImages,creditLine,commonsPage}=require('./chat');
+// Contrôle des photos : mêmes choix que data/photos_lieux.json côté site.
+const {choisies,illustration,exclues}=require('./photosLieux.json');
+const version=2;
+function suits(key,image){
+  const page=commonsPage(image?.page_url);
+  if(!page||!Object.hasOwn(exclues,key))return true;
+  try{return !exclues[key].includes(decodeURIComponent(page.split('/wiki/File:')[1]).replace(/_/g,' '));}
+  catch{return false;}
+}
+// Photos déjà vérifiées pour ce lieu : pas de recherche sur le site.
+function chosen(key){return Object.hasOwn(choisies,key)?choisies[key]:null;}
+function illustrated(key){return illustration.includes(key);}
 function snapshot(key,images,at=Date.now()){
-  const items=uniqueImages(images).map(image=>({
+  const list=Array.isArray(images)?images:[images];
+  const items=uniqueImages(list.filter(image=>suits(key,image))).map(image=>({
     url:image.url,alt:typeof image.alt==='string'?image.alt.slice(0,300):'Photo',
-    credit:typeof image.credit==='string'?image.credit.slice(0,300):''
+    credit:creditLine(image),page_url:commonsPage(image.page_url)
   }));
-  return JSON.stringify({key,at,items});
+  return JSON.stringify({version,key,at,items});
 }
 function restorePhotos(raw,key,now=Date.now()){
   try{
     const entry=JSON.parse(raw);
-    if(!Array.isArray(entry.items)||entry.key!==key||!Number.isFinite(entry.at)||entry.at>now||now-entry.at>=86400000)return [];
+    // Les galeries gardées avant cette version n’ont ni auteur ni licence.
+    if(entry.version!==version||!Array.isArray(entry.items)||entry.key!==key||!Number.isFinite(entry.at)||entry.at>now||now-entry.at>=86400000)return [];
     return photos(entry.items);
   }catch{return [];}
 }
@@ -26,4 +40,4 @@ async function thumbnail(raw,key,lookup){
     return {uri:'file://'+path,credit:photo.credit};
   }catch{return null;}
 }
-module.exports={thumbnail,snapshot,restorePhotos,offline};
+module.exports={chosen,illustrated,thumbnail,snapshot,restorePhotos,offline};

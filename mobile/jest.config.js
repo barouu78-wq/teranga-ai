@@ -4,6 +4,7 @@
 module.exports={
   preset:'@react-native/jest-preset',
   testMatch:['<rootDir>/tests/ecrans/**/*.test.jsx'],
+  setupFilesAfterEnv:['<rootDir>/tests/ecrans/setup.js'],
   // Preset donné ici et non dans babel.config.js : Metro garde sa configuration.
   transform:{'\\.[jt]sx?$':['babel-jest',{presets:['babel-preset-expo']}]}
 };

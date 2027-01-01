@@ -45,6 +45,7 @@ Le dépôt contient maintenant le verrou et la configuration des icônes. Si le 
 
 - `npm run lint` analyse le code avec ESLint et les règles d’Expo. Les erreurs bloquent, les avertissements sont à relire.
 - `npm test` vérifie la logique. `npm run test:ecrans` affiche de vrais écrans avec Jest et Testing Library, sans téléphone.
+- Les composants React Native sont chargés dans la préparation Jest avant le premier test, pour que leur compilation sans cache ne consomme pas son délai de cinq secondes. Les interactions et les assertions restent testées dans ce délai.
 - GitHub lance ces contrôles, l’audit npm, Expo Doctor et les deux exports à chaque envoi qui touche `mobile/` (`.github/workflows/mobile.yml`).
 - Après un changement du logo, `python scripts/images_site.py` redessine aussi `icone.png` et `icone-android.png`.
 - Un nouveau paquet s’ajoute avec `npx expo install`, et `package-lock.json` est envoyé avec `package.json`.
@@ -75,7 +76,7 @@ npm.cmd run tunnel
 
 ## Fonctionnement
 
-- Dans Services → Apparence, Savane conserve la palette du site. Océan associe bleu profond et turquoise, Latérite combine prune et terracotta. Chaque palette possède un mode jour et nuit. Le choix reste local et ne change ni les PDF ni les pages web. Le logo baobab est une copie PNG du symbole sn-logo du site. Les illustrations de static sont copiées au démarrage. La lune et le soleil alternent entre thèmes clair et nuit. Ce choix reste sur le téléphone. Les pages web gardent leurs propres couleurs. Toucher le profil pour ouvrir les quatre choix. Les raccourcis du guide réinitialisent la recherche et la région.
+- Services affiche directement les outils, sans sélecteur de couleurs. La palette déjà enregistrée sur le téléphone est conservée. Le logo baobab est une copie PNG du symbole sn-logo du site. Les illustrations de static sont copiées au démarrage. La lune et le soleil alternent entre thèmes clair et nuit. Ce choix reste sur le téléphone. Les PDF et les pages web gardent leurs propres couleurs. Toucher le profil pour ouvrir les quatre choix. Les raccourcis du guide réinitialisent la recherche et la région.
 - L’accueil adapte deux questions à chaque profil. Le choix FR, EN ou WO concerne la langue de réponse dans la discussion. Le profil et la langue de réponse sont enregistrés localement. Le profil personnalise les suggestions mobiles.
 - La discussion utilise une interface React Native. Depuis l’accueil ou une fiche, la question est modifiable. La flèche d’accueil envoie le texte saisi directement. Les suggestions attendent une validation. Chaque combinaison de profil et de langue conserve en mémoire son brouillon d’accueil et jusqu’à 20 échanges. Reprendre la discussion restaure les textes et les fiches du guide, sans fichiers joints. Nouveau efface la discussion active en mémoire. Les profils ne sont pas des comptes privés. La fermeture de l’application termine la session. Les discussions ouvertes depuis les fiches sont indépendantes. Ces actions ne suppriment aucune donnée du serveur.
 - À chaque envoi, une WebView invisible ouvre /csrf sur teranga-ai.fr puis récupère le jeton et transmet à /chat le texte, le profil, la langue et au plus 12 messages précédents. Le flux est affiché progressivement. Aucun secret fournisseur embarqué. En cas de coupure, le brouillon est restauré sans nouvel envoi automatique. Arrêter interrompt la lecture côté téléphone, sans garantie d’annuler le traitement distant.
@@ -141,11 +142,19 @@ Le fichier src/services.json contient une copie hors ligne des fiches de service
 
 Après la mise à jour, lancer node installer.cjs depuis mobile pour installer aussi expo-print et expo-sharing. Préparer un CV et une lettre avec des données fictives, relire et partager le PDF. Vérifier également la recherche sans accents, les filtres des programmes, les fiches hors ligne et le retour depuis une question. Ne pas appeler les services de secours pour tester.
 
+## Confidentialité mobile
+
+Services → Confidentialité → Effacer mes données personnelles demande confirmation. Cette action vise les candidatures, les copies de discussions de tous les profils et langues, les favoris et les PDF temporaires de partage. Les réglages, les originaux et les documents déjà transmis ou exportés restent indépendants.
+
+Au démarrage, les anciens enregistrements JSON sont chiffrés sur place (AES-256-GCM, clé dans Expo SecureStore). Une panne peut laisser des anciens enregistrements en clair. Relancer pour reprendre la migration. Ne pas désinstaller ni effacer les données pour tenter une réparation : sans la clé de cet appareil, les copies chiffrées ne sont pas récupérables. Le chiffrement ne bloque pas la consultation dans l’application ouverte.
+
+Android : sauvegarde automatique désactivée dans la configuration native. Vérifier sur une nouvelle installation de test les refus de permissions et le partage avec des données fictives. Expo Go ne valide pas les permissions du binaire final.
+
 ## Calendrier et copie locale
 
 Dans le planificateur, essayer le calendrier et la saisie manuelle. Vérifier le retour entre 1 et 90 jours après le départ et le changement de mois.
 
-Depuis la discussion de l’accueil, enregistrer volontairement une copie du texte dans le carnet. Une seule copie par profil et langue, limitée à 20 échanges, sans les fichiers joints. AsyncStorage ne chiffre pas ces textes. Les profils ne sont pas des comptes protégés. Ne pas enregistrer de données sensibles. Vérifier la relecture après redémarrage, le changement de langue et la suppression dans Carnet. Nouveau ne supprime pas cette copie.
+Depuis la discussion de l’accueil, enregistrer volontairement une copie du texte dans le carnet. Une seule copie par profil et langue, limitée à 20 échanges, sans les fichiers joints. Le texte et les favoris sont chiffrés sur cet appareil avant écriture dans AsyncStorage. Les profils ne sont pas des comptes protégés. Ne pas enregistrer de données sensibles. Vérifier la relecture après redémarrage, le changement de langue et la suppression dans Carnet. Nouveau ne supprime pas cette copie.
 
 ## Essai interne séparé
 
@@ -179,7 +188,7 @@ La commande de préparation ne transmet aucun fichier. Les exports restent locau
 ### Vérifier le CV et la lettre de motivation
 
 - Depuis l’accueil, ouvrir chaque outil. Sans connexion, préparer un CV avec une formation seule, corriger l’aperçu puis revenir au formulaire. Écrire une lettre avec son propre texte. Reprendre le CV et vérifier que les corrections sont intactes.
-- Les champs communs alimentent les prochaines préparations. Les aperçus existants restent indépendants. Les champs, les aperçus et les choix de modèle sont gardés sur le téléphone sans chiffrement par Teranga et retrouvés si l’application se ferme. La photo et le fichier joint ne sont pas gardés. Quitter la candidature après confirmation efface ces brouillons. L’enregistrement volontaire conserve une copie du texte par type, son modèle et sa couleur dans AsyncStorage sans chiffrement applicatif. Les pièces jointes, le portrait et le formulaire sont exclus. Tester la reprise après redémarrage puis l’effacement de chaque copie. Les fichiers PDF partagés restent indépendants.
+- Les champs communs alimentent les prochaines préparations. Les aperçus existants restent indépendants. Les champs, les aperçus et les choix de modèle sont chiffrés sur le téléphone par Teranga et retrouvés si l’application se ferme. La photo et le fichier joint ne sont pas gardés. Quitter la candidature après confirmation efface ces brouillons. L’enregistrement volontaire conserve une copie du texte par type, son modèle et sa couleur sous forme chiffrée dans AsyncStorage. Les pièces jointes, le portrait et le formulaire sont exclus. Tester la reprise après redémarrage puis l’effacement de chaque copie. Les fichiers PDF partagés restent indépendants.
 - Avec des données fictives, vérifier qu’une lettre fournie avec le CV s’ouvre sans deuxième demande. Modifier la lettre, revenir au CV puis rouvrir la lettre. Annuler une nouvelle rédaction et vérifier que les deux textes restent disponibles.
 - Sur chaque plateforme, contrôler le retour depuis le sélecteur, le clavier et la dernière ligne d’un PDF de plusieurs pages. Vérifier que les remarques de relecture restent hors du PDF. Un fichier joint au CV est réservé à sa rédaction avec IA.
 - Comparer les 17 modèles sur un exemple fictif puis sur un aperçu corrigé dans « Voir la mise en page ». Le rendu continu ne prédit pas la pagination. Vérifier le PDF partagé après un changement de modèle, puis contrôler que chaque document garde son propre style.
@@ -203,7 +212,7 @@ Essayer sur Android et iOS avec des informations fictives. Les vérifications lo
 
 | Écran | Manipulation | Résultat attendu |
 |---|---|---|
-| Apparence | Choisir Océan, passer en mode nuit et relancer, puis recommencer avec Latérite | Le mode et la palette restent actifs sur l’accueil, le chat, le calendrier et le carnet |
+| Services et thème | Ouvrir Services, passer en mode nuit puis relancer | Les outils apparaissent directement ; le mode et la palette précédemment enregistrée sont conservés |
 | Accueil | Écrire un brouillon en Voyageur FR, passer à Diaspora puis WO et revenir | Chaque combinaison retrouve son propre texte |
 | Discussion | Couper la connexion pendant une réponse puis revenir | La question reste disponible, sans renvoi automatique |
 | Carnet | Copier un échange, changer de profil, revenir puis supprimer la copie et relancer | La copie reste limitée au profil et à la langue, puis disparaît après suppression |

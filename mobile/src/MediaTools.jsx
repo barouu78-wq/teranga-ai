@@ -6,7 +6,7 @@ import * as Picker from 'expo-image-picker';
 import {ImageManipulator,SaveFormat} from 'expo-image-manipulator';
 import {File,Paths} from 'expo-file-system';
 import * as Speech from 'expo-speech';
-const {pickerCopy,piece,docx,limit}=require('./media');
+const {pickerCopy,cacheFile,piece,docx,limit}=require('./media');
 const {themed}=require('./theme');
 const useTheme=themed(()=>({}));
 
@@ -14,15 +14,17 @@ export async function pickPortrait(){
   const result=await Picker.launchImageLibraryAsync({mediaTypes:['images'],allowsEditing:true,aspect:[1,1]});
   if(result.canceled)return;
   const {uri,width,height}=result.assets[0];
-  const size=Math.min(width,height);
-  const image=await ImageManipulator.manipulate(uri)
-    .crop({originX:Math.floor((width-size)/2),originY:Math.floor((height-size)/2),width:size,height:size})
-    .resize({width:320,height:320}).renderAsync();
-  const copy=await image.saveAsync({format:SaveFormat.JPEG,compress:0.82,base64:true});
+  let output;
   try{
+    const size=Math.min(width,height);
+    const image=await ImageManipulator.manipulate(uri)
+      .crop({originX:Math.floor((width-size)/2),originY:Math.floor((height-size)/2),width:size,height:size})
+      .resize({width:320,height:320}).renderAsync();
+    const copy=await image.saveAsync({format:SaveFormat.JPEG,compress:0.82,base64:true});
+    output=copy.uri;
     if(!copy.base64||copy.base64.length>500000)throw Error('photo');
     return copy.base64;
-  }finally{if(copy.uri!==uri)removeCache(copy.uri);}
+  }finally{if(output!==uri)removeCache(output);removeCache(uri);}
 }
 
 async function pick(photo){
@@ -30,12 +32,16 @@ async function pick(photo){
     const result=await Picker.launchImageLibraryAsync({mediaTypes:['images']});
     if(result.canceled)return;
     const {uri,width,height}=result.assets[0];
-    const context=ImageManipulator.manipulate(uri);
-    if(Math.max(width,height)>1568)context.resize(width>height?{width:1568}:{height:1568});
-    const image=await context.renderAsync();
-    const jpeg=await image.saveAsync({format:SaveFormat.JPEG,compress:0.82,base64:true});
-    try{return piece('photo.jpg','image/jpeg',jpeg.base64);}
-    finally{removeCache(jpeg.uri);}
+    let output;
+    try{
+      const context=ImageManipulator.manipulate(uri);
+      if(Math.max(width,height)>1568)context.resize(width>height?{width:1568}:{height:1568});
+      const image=await context.renderAsync();
+      const jpeg=await image.saveAsync({format:SaveFormat.JPEG,compress:0.82,base64:true});
+      output=jpeg.uri;
+      return piece('photo.jpg','image/jpeg',jpeg.base64);
+    }
+    finally{if(output!==uri)removeCache(output);removeCache(uri);}
   }
   const result=await Documents.getDocumentAsync({type:['application/pdf',docx],copyToCacheDirectory:true});
   if(result.canceled)return;
@@ -47,7 +53,7 @@ async function pick(photo){
   }finally{if(pickerCopy(Paths.cache.uri,file.uri))removeCache(file.uri);}
 }
 function removeCache(uri){
-  try{if(uri)new File(uri).delete();}catch{}
+  try{if(cacheFile(Paths.cache.uri,uri))new File(uri).delete();}catch{}
 }
 const resetMode=()=>setAudioModeAsync({allowsRecording:false}).catch(()=>{});
 
@@ -57,17 +63,20 @@ export default function MediaTools({mode,close,attach,transcribe,fileNotice}){
   const [phase,setPhase]=useState('ready');
   const [error,setError]=useState('');
   const live=useRef(true),timer=useRef(null),busy=useRef(false),recording=useRef(false);
+  const recorderRef=useRef(recorder),stopRef=useRef(null);
+  recorderRef.current=recorder;
   useEffect(()=>{
     live.current=true;
     const sub=AppState.addEventListener('change',state=>{
-      if(state!=='active'&&recording.current)stop(false);
+      if(state!=='active'&&recording.current)stopRef.current(false);
     });
     return ()=>{
       live.current=false;
       sub.remove();clearTimeout(timer.current);
       if(recording.current){
         recording.current=false;
-        recorder.stop().then(()=>removeCache(recorder.uri)).catch(()=>{}).finally(resetMode);
+        const current=recorderRef.current;
+        current.stop().then(()=>removeCache(current.uri)).catch(()=>{}).finally(resetMode);
       }
     };
   },[]);
@@ -114,6 +123,7 @@ export default function MediaTools({mode,close,attach,transcribe,fileNotice}){
     }catch{if(live.current){setError('Enregistrement impossible. Réessaie.');setPhase('ready');}}
     finally{removeCache(uri);await resetMode();}
   }
+  stopRef.current=stop;
   const clip=useRef(null);
   useEffect(()=>()=>removeCache(clip.current),[]);
   async function read(uri){

@@ -134,6 +134,26 @@ test('Flux découpé, accents, cookies, erreur et absence de double envoi',async
   assert.equal((await simulate(429)).events[0].error,429);
   assert.deepEqual((await simulate(200,'https://autre.fr')).calls,[]);
 });
+test('WebView : utilise le JSON initial de /csrf une seule fois et refuse les pages HTML',async()=>{
+  const run=new Function('location','window','document','fetch','return '+transport(request('photos de Saly',[],'fr','Voyageur')));
+  const calls=[],events=[];
+  const api=async(path,opt)=>{
+    calls.push(path);
+    assert.equal(opt.credentials,'same-origin');
+    assert.equal(opt.redirect,'error');
+    assert.equal(opt.headers['X-CSRF-Token'],'jeton');
+    return new Response(null,{status:503});
+  };
+  const simulate=(contentType,textContent)=>run({href:session},{
+    ReactNativeWebView:{postMessage:v=>events.push(JSON.parse(v))}
+  },{contentType,body:{textContent}},api);
+  await simulate('text/html','Service Suspended');
+  assert.deepEqual(calls,[]);
+  assert.equal(events.pop().error,'session');
+  await simulate('application/json','{"token":"jeton"}');
+  assert.deepEqual(calls,['/chat']);
+  assert.equal(events.pop().error,503);
+});
 test('Fin prématurée, jeton absent et réponse JSON complète',async()=>{
   async function simulate(token,data){
     const events=[];
@@ -219,6 +239,50 @@ test('Dates de voyage, limites et années bissextiles',()=>{
   assert.equal(dates('29/02/2028','01/03/2028').arrival,'2028-02-29');
   for(const pair of [['29/02/2027','01/03/2027'],['02/01/2027','01/01/2027'],['01/01/2027','02/04/2027']])
     assert.throws(()=>dates(...pair));
+});
+test('La date de retour reste cohérente quand le départ est saisi au clavier',()=>{
+  const {retainReturn}=require('../src/trip');
+  assert.equal(retainReturn('03/01/2027','02/01/2027'),'');
+  assert.equal(retainReturn('01/01/2027','02/01/2027'),'02/01/2027');
+  assert.equal(retainReturn('31/02/2027','02/01/2027'),'02/01/2027');
+  assert.equal(retainReturn('','02/01/2027'),'02/01/2027');
+});
+test('Demandes visuelles naturelles et plages du dernier lieu en français, anglais et wolof',()=>{
+  const {visualQuery}=require('../src/chat');
+  const past=[{role:'user',content:'Montre-moi Dakar'},{role:'assistant',content:'Dakar'},
+    {role:'user',content:'Montre-moi Saly'},{role:'assistant',content:'Saly'}];
+  for(const q of ['Montre-moi Dakar','Show me Dakar','Won ma Ndakaaru','Je rêve de voir Dakar'])
+    assert.equal(visualQuery(q,[]),'Dakar');
+  for(const q of ['Montre-moi Saly','Can I see Saly?','Won ma Saly'])
+    assert.equal(visualQuery(q,past),'Saly');
+  for(const q of ['Et ses plages ?','What about its beaches?','Te ay tefesam ?'])
+    assert.equal(visualQuery(q,past),'plages de Saly');
+  for(const q of ['Et ses plages ?','Montre-moi comment aller à Saly','Pas de photos de Dakar','Météo à Dakar','Montre-moi Dakar et Saly'])
+    assert.equal(visualQuery(q,[]),'');
+  assert.equal(visualQuery('Et ses plages ?',past.concat({role:'user',content:'Mon CV'})),'');
+  assert.equal(visualQuery('Te tefes yi ?',past),'plages de Saly');
+  assert.equal(visualQuery('Et ses plages ?',[
+    {role:'user',content:'Parle-moi de Saly'},{role:'assistant',content:'Voici',places:[{title:'Saly'}]}
+  ]),'plages de Saly');
+  assert.equal(visualQuery('Et ses plages ?',[
+    {role:'user',content:'Je veux découvrir Dakar et Saly'},{role:'assistant',content:'Voici',places:[{title:'Saly'},{title:'Dakar'}]}
+  ]),'');
+});
+
+test('Les dates du séjour suivent les jours affichés et restent identiques dans le PDF',()=>{
+  const {keepPlan,editPlan,travelHTML}=require('../src/trip');
+  const result=keepPlan(null,{plan:{summary:'Séjour',days:[{title:'Dakar'},{title:'Gorée'}]}},'31/12/2027','02/01/2028');
+  assert.match(result.text,/Jour 1 · 31\/12\/2027/);
+  assert.match(result.text,/Jour 2 · 01\/01\/2028/);
+  const extended=editPlan(result,1,'add');
+  assert.match(extended.text,/Jour 3 · date à définir/);
+  const pdf=travelHTML(extended);
+  assert.match(pdf,/31\/12\/2027 → 02\/01\/2028/);
+  assert.match(pdf,/Jour 3 · date à définir/);
+  const failed=keepPlan(result,{error:503},'10/02/2028','12/02/2028');
+  assert.equal(failed,result);
+  assert.match(travelHTML(failed),/31\/12\/2027 → 02\/01\/2028/);
+  assert.match(travelHTML(failed),/Jour 1 · 31\/12\/2027/);
 });
 test('Itinéraire transmis au serveur sans navigation ni HTML',async()=>{
   const results=[];
@@ -370,6 +434,7 @@ test('Le calendrier respecte les jours locaux, le 29 février et les 90 jours',(
   assert.equal(formatDay(range.max),'28/05/2028');
   assert.equal(formatDay(calendar('31/12/2027','10/01/2028').value),'10/01/2028');
   assert.equal(calendar('31/02/2028','').min,undefined);
+  assert.equal(formatDay(undefined),null);
 });
 test('Copie volontaire limitée à 20 échanges et isolée par profil et langue',()=>{
   const {archive,readArchive}=require('../src/archive');
@@ -428,6 +493,8 @@ test('Le dossier de test contient le guide et les images sans les fichiers du se
   const lock={lockfileVersion:3,packages:{'':{dependencies:pkg.dependencies}}};
   const dir=preparePreview(tmp,lock);
   const files=fs.readdirSync(dir,{recursive:true});
+  for(const name of ['ChatPhotos.jsx','PhotoViewer.jsx','photosLieux.json'])
+    assert.ok(fs.statSync(path.join(dir,'src',name)).isFile(),name);
   for(const name of ['src/catalogue.json','src/savane-mobile.webp','src/savane-mobile-nuit.webp','src/services.json','app.config.js','package-lock.json']){
     assert.ok(fs.statSync(path.join(dir,name)).isFile(),name);
   }
@@ -623,8 +690,8 @@ test('Séjours du site, édition, ordre des jours et carte limitée aux régions
   assert.equal(circuits.length,5);
   const a=keepPlan(null,{plan:{days:[{title:'Test',region:'Dakar'},{region:'Thiès'}]}},'01/01/2027','02/01/2027');
   const b=editPlan(a,1,'up');
-  assert.match(b.text,/Jour 1 · Thiès/);
-  assert.match(a.text,/Jour 1 · Test/);
+  assert.match(b.text,/Jour 1 · 01\/01\/2027 · Thiès/);
+  assert.match(a.text,/Jour 1 · 01\/01\/2027 · Test · Dakar/);
   assert.match(editPlan(b,0,'morning','Plage').text,/Matin · Plage/);
   assert.equal(mapSource(['inconnu']),null);
   assert.match(mapSource(['Thiès']),/^https:\/\/www.openstreetmap.org\/export\/embed.html\?/);

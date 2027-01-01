@@ -7,7 +7,7 @@ const {calendar,formatDay}=require('./calendar');
 import {WebView} from 'react-native-webview';
 const {session,request,decode}=require('./chat');
 const {catalogue}=require('./guide');
-const {travelHTML,circuits,circuitPlan,regions:regionCoords,mapSource,editPlan,dates,planScript,keepPlan}=require('./trip');
+const {travelHTML,circuits,circuitPlan,regions:regionCoords,mapSource,editPlan,dates,retainReturn,planScript,keepPlan}=require('./trip');
 const {themed}=require('./theme');
 const source={uri:session};
 const useTheme=themed(()=>({}));
@@ -21,10 +21,11 @@ export default function TripScreen({close,profile,lang,backRef}){
   }
   function applyDate(value){
     const formatted=formatDay(value);
+    if(!formatted){pick(null);return;}
     if(picker.returning)setEnd(formatted);
     else{
       setStart(formatted);
-      if(end&&formatDay(calendar(formatted,end).value)!==end)setEnd('');
+      setEnd(current=>retainReturn(formatted,current));
     }
     pick(null);
     setMessage('');
@@ -84,7 +85,9 @@ export default function TripScreen({close,profile,lang,backRef}){
         placeholderTextColor={muted} maxLength={date?10:2} style={{color:ink,backgroundColor:card,borderColor:line,borderWidth:1,borderRadius:14,minHeight:50,padding:10,fontSize:16}}
         onFocus={()=>pick(null)} onChangeText={raw=>{
           const digits=raw.replace(/\D/g,'').slice(0,date?8:2);
-          set(date?[digits.slice(0,2),digits.slice(2,4),digits.slice(4)].filter(Boolean).join('/'):digits);
+          const next=date?[digits.slice(0,2),digits.slice(2,4),digits.slice(4)].filter(Boolean).join('/'):digits;
+          set(next);
+          if(date&&set===setStart)setEnd(current=>retainReturn(next,current));
         }}/>
       {date&&button(value?'Modifier la date':'Calendrier',()=>openCalendar(set===setEnd))}
     </View>;
@@ -143,7 +146,9 @@ export default function TripScreen({close,profile,lang,backRef}){
             onMessage={({nativeEvent:e})=>finish(job,decode(e.url,e.data))}/>
         </View></>:viewing&&result?<><Text style={title}>{result.start} → {result.end}</Text>
           {days.length>0&&<>
-            <Text style={{color:muted}}>Choisis une journée pour la modifier. Les dates et le résumé d’origine ne sont pas recalculés.</Text>
+            <Text style={{color:muted}}>{result.start==='Circuit'
+              ?'Ce circuit hors connexion n’a pas de dates de séjour.'
+              :'Les dates du séjour restent inchangées. Les journées au-delà de la veille du retour sont marquées « date à définir ».'}</Text>
             <ScrollView horizontal keyboardShouldPersistTaps="handled" contentContainerStyle={{gap:6}}>
               {days.map((d,i)=>button('Jour '+(i+1),()=>{silence();showMap(false);selectDay(i);top();},day===i))}
             </ScrollView>

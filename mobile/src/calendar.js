@@ -1,5 +1,6 @@
 const pad=n=>String(n).padStart(2,'0');
 function formatDay(d){
+  if(!(d instanceof Date)||!Number.isFinite(d.getTime()))return null;
   return [pad(d.getDate()),pad(d.getMonth()+1),d.getFullYear()].join('/');
 }
 function parseDay(text){

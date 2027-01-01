@@ -1,46 +1,49 @@
 import React,{useEffect,useImperativeHandle,useRef,useState} from 'react';
-import {ActivityIndicator,Alert,AppState,Image,Keyboard,Pressable,ScrollView,Text,TextInput,View} from 'react-native';
-import AsyncStorage from '@react-native-async-storage/async-storage';
+import {ActivityIndicator,Alert,AppState,Image,Keyboard,Platform,Pressable,ScrollView,Text,TextInput,View} from 'react-native';
+import * as Coffre from './coffre';
 import MediaTools,{pickPortrait} from './MediaTools';
 import {WebView} from 'react-native-webview';
 import * as Print from 'expo-print';
 import * as Sharing from 'expo-sharing';
 const {session,decode}=require('./chat');
 import {File,Paths,Directory} from 'expo-file-system';
-const {expiredExport}=require('./media');
+const {expiredExport,cacheFile}=require('./media');
 const {storedDraft,tones,fileOnly,saveDraft,applicationContext,templates,documentScript,draft,documentHTML,documentResult,documentError,validateForm}=require('./documentModel');
 const {draftKey,packDraft,readDraft}=require('./brouillon');
 const {themed}=require('./theme');
 const source={uri:session};
 const useTheme=themed(()=>({}));
 
-// File commune à toutes les ouvertures de l’écran, une lecture suit toujours l’effacement demandé avant elle.
-let storage=Promise.resolve();
-function store(action){
-  const result=storage.then(action);
-  storage=result.catch(()=>{});
-  return result;
-}
-
 // Seuls les PDF de partage de Teranga sont placés ici.
-function cleanExports(){
+export function cleanExports(all=false){
+  let failed=false;
   try{
     const dir=new Directory(Paths.cache,'TerangaPartage');
     if(dir.exists)for(const entry of dir.list()){
-      if(entry instanceof File&&expiredExport(entry.name)){
-        try{entry.delete();}catch{}
+      if(entry instanceof File&&expiredExport(entry.name,all?Infinity:Date.now())){
+        try{entry.delete();}catch{failed=true;}
       }
     }
-  }catch{}
+  }catch{failed=true;}
+  if(all&&failed)throw Error('Nettoyage incomplet');
 }
-async function sharingURI(uri,cv){
+async function shareExport(uri,cv){
+  if(!cacheFile(Paths.cache.uri,uri))throw Error('PDF hors du cache');
   const dir=new Directory(Paths.cache,'TerangaPartage');
   const target=new File(dir,(cv?'CV-':'Lettre-')+Date.now()+'.pdf');
+  const file=new File(uri);
+  let shared=false;
+  const remove=()=>{try{if(file.exists)file.delete();}catch{}};
   try{
     dir.create({idempotent:true,intermediates:true});
-    await new File(uri).move(target);
-    return target.uri;
-  }catch{return uri;}
+    await file.move(target);
+    await Sharing.shareAsync(target.uri,{mimeType:'application/pdf',UTI:'com.adobe.pdf'});
+    shared=true;
+  }finally{
+    // Android peut fermer le sélecteur avant que le destinataire ait lu le PDF.
+    if(shared&&Platform.OS==='android')setTimeout(remove,600000);
+    else remove();
+  }
 }
 export default function Documents({close,initialMode='cv',backRef}){
   const {ink,paper,accent,muted,card,primary,onPrimary,line,error}=useTheme();
@@ -67,37 +70,57 @@ export default function Documents({close,initialMode='cv',backRef}){
   const options={tone,portrait:cv?portrait:null};
   useEffect(()=>{cleanExports();},[]);
   const [ready,setReady]=useState(false),[unsaved,setUnsaved]=useState(false);
+  const [readError,setReadError]=useState(false),[readAttempt,setReadAttempt]=useState(0);
+  const leaving=useRef(false);
+  const firstLoad=useRef(true);
   const flush=useRef(()=>{});
   useEffect(()=>{
     let live=true;
-    store(()=>AsyncStorage.getItem(draftKey)).then(raw=>{
+    Coffre.getItem(draftKey).then(raw=>{
       const old=readDraft(raw);
-      if(!live||!old)return;
-      setForm(form=>({...form,...old.form}));
-      setDrafts(old.drafts);setStyles(old.styles);setColors(old.colors);
-      setMessage('Brouillon retrouvé. Ajoute à nouveau la photo ou le fichier joint si besoin.');
-    }).catch(()=>{}).finally(()=>{if(live)setReady(true);});
+      if(!live)return;
+      if(raw!==null&&!old){setReadError('illisible');return;}
+      if(old){
+        setForm(form=>({...form,...old.form}));
+        setDrafts(old.drafts);setStyles(old.styles);setColors(old.colors);
+        setMessage('Brouillon retrouvé. Ajoute à nouveau la photo ou le fichier joint si besoin.');
+      }
+      setReady(true);
+    }).catch(()=>{if(live)setReadError(true);});
+    return ()=>{live=false;};
+  },[readAttempt]);
+  useEffect(()=>{
     const sub=AppState.addEventListener('change',state=>{if(state!=='active')flush.current();});
-    return ()=>{live=false;sub.remove();flush.current();};
+    return ()=>{sub.remove();flush.current();};
   },[]);
   // Une écriture après une courte pause, ou aussitôt quand l’application passe en arrière-plan.
   useEffect(()=>{
     if(!ready)return;
+    // Ouvrir un ancien brouillon ne doit pas réécrire ses champs avant la première modification.
+    if(firstLoad.current){firstLoad.current=false;return;}
     const raw=packDraft({form,drafts,styles,colors});
     const save=()=>{
-      clearTimeout(timer);flush.current=()=>{};
-      store(()=>raw?AsyncStorage.setItem(draftKey,raw):AsyncStorage.removeItem(draftKey))
-        .then(()=>setUnsaved(false),()=>setUnsaved(true));
+      if(leaving.current)return;
+      clearTimeout(timer);
+      (raw?Coffre.setItem(draftKey,raw):Coffre.removeItem(draftKey))
+        .then(()=>{
+          if(flush.current===save)flush.current=()=>{};
+          setUnsaved(false);
+        },()=>setUnsaved(true));
     };
     const timer=setTimeout(save,500);
     flush.current=save;
     return ()=>clearTimeout(timer);
   },[ready,form,drafts,styles,colors]);
   function quit(){
-    flush.current=()=>{};
-    store(()=>AsyncStorage.removeItem(draftKey))
-      .catch(()=>Alert.alert('Brouillon non effacé','Rouvre la candidature puis quitte-la à nouveau pour l’effacer.'));
-    close();
+    if(leaving.current)return;
+    leaving.current=true;
+    Coffre.removeItem(draftKey)
+      .then(()=>{flush.current=()=>{};close();})
+      .catch(()=>{
+        leaving.current=false;
+        Alert.alert('Brouillon non effacé','La candidature reste ouverte. Réessaie de la quitter pour l’effacer.');
+      });
   }
   async function choosePortrait(){
     if(choosing.current||exporting.current)return;
@@ -130,6 +153,7 @@ export default function Documents({close,initialMode='cv',backRef}){
     Keyboard.dismiss();scroll.current?.scrollTo({y:0,animated:false});setMessage('');
   }
   function back(){
+    if(readError){close();return;}
     if(exporting.current||!ready)return;
     top();
     if(layout){setLayout(false);return;}
@@ -200,7 +224,7 @@ export default function Documents({close,initialMode='cv',backRef}){
       const html=documentHTML(preview.text,mode,template,false,options);
       if(!await Sharing.isAvailableAsync()){await Print.printAsync({html});return;}
       const {uri}=await Print.printToFileAsync({html,width:595,height:842});
-      await Sharing.shareAsync(await sharingURI(uri,cv),{mimeType:'application/pdf',UTI:'com.adobe.pdf'});
+      await shareExport(uri,cv);
     }catch{setMessage('Export interrompu. Ton texte reste disponible ici.');}
     finally{exporting.current=false;setPrinting(false);}
   }
@@ -208,7 +232,7 @@ export default function Documents({close,initialMode='cv',backRef}){
   const [saved,setSaved]=useState({});
   useEffect(()=>{
     let live=true;
-    store(()=>AsyncStorage.multiGet(['teranga.document.v1.cv','teranga.document.v1.lettre'])).then(rows=>{
+    Coffre.multiGet(['teranga.document.v1.cv','teranga.document.v1.lettre']).then(rows=>{
       if(live)setSaved(Object.fromEntries(rows.map(([key,value])=>[key,value])));
     }).catch(()=>{if(live)Alert.alert('Lecture des copies impossible');});
     return ()=>{live=false;};
@@ -217,13 +241,13 @@ export default function Documents({close,initialMode='cv',backRef}){
     const value=remove?null:storedDraft({text:preview.text,style:template,tone});
     if(!remove&&!value)return Alert.alert('Vérifie la longueur du texte','Entre 1 et 100 000 caractères.');
     Alert.alert(remove?'Effacer la copie enregistrée ?':'Enregistrer sur cet appareil ?',
-      remove?'Le document ouvert restera affiché.':'Le texte, le modèle et la couleur seront conservés sans chiffrement dans l’application. Toute copie précédente de ce document sera remplacée. La photo et les pièces jointes sont exclues.',[
+      remove?'Le document ouvert restera affiché.':'Le texte, le modèle et la couleur seront chiffrés dans l’application. Toute copie précédente de ce document sera remplacée. La photo et les pièces jointes sont exclues.',[
       {text:'Annuler',style:'cancel'},
       {text:remove?'Effacer':'Enregistrer',style:remove?'destructive':'default',onPress:async()=>{
         try{
           const raw=remove?null:JSON.stringify(value);
-          if(remove)await store(()=>AsyncStorage.removeItem(storageKey));
-          else await store(()=>AsyncStorage.setItem(storageKey,raw));
+          if(remove)await Coffre.removeItem(storageKey);
+          else await Coffre.setItem(storageKey,raw);
           setSaved(old=>({...old,[storageKey]:raw}));
           Alert.alert(remove?'Copie effacée':'Copie enregistrée');
         }catch{Alert.alert('Stockage indisponible');}
@@ -295,7 +319,22 @@ export default function Documents({close,initialMode='cv',backRef}){
       </>}
     </View>;
   }
-  if(!ready)return <View style={{flex:1,justifyContent:'center',backgroundColor:paper}}><ActivityIndicator color={accent}/></View>;
+  if(!ready)return <View style={{flex:1,justifyContent:'center',padding:16,gap:12,backgroundColor:paper}}>
+    {readError?<>
+      <Text accessibilityRole="alert" style={{color:error}}>Lecture du brouillon impossible. Il reste sur ce téléphone sans être remplacé.</Text>
+      {button('Réessayer la lecture',()=>{setReadError(false);setReadAttempt(n=>n+1);})}
+      {readError==='illisible'&&button('Effacer le brouillon illisible',()=>Alert.alert(
+        'Effacer le brouillon illisible ?','Les champs, le CV et la lettre en cours seront perdus. Les copies enregistrées et les PDF resteront disponibles.',[
+          {text:'Annuler',style:'cancel'},
+          {text:'Effacer',style:'destructive',onPress:async()=>{
+            setReadError(false);
+            try{await Coffre.removeItem(draftKey);setReady(true);}
+            catch{setReadError('illisible');Alert.alert('Brouillon non effacé');}
+          }}
+        ]))}
+      {button('Retour',close)}
+    </>:<ActivityIndicator color={accent}/>}
+  </View>;
   const sample=layout==='example';
   const example=sample?draft(mode,{nom:'Awa Exemple',contact:'Dakar',poste:'Conseillère de vente',
     parcours:'Stage en boutique · Accueil des clients et gestion des retours.',formation:'BTS Commerce',
@@ -360,7 +399,7 @@ export default function Documents({close,initialMode='cv',backRef}){
         {!cv&&!preview&&!!drafts.cv?.letter&&button('Ouvrir la lettre jointe au CV',openLetter)}
         {models()}
         {button('Voir un exemple fictif',()=>{top();setLayout('example');})}
-        <Text style={help}>Le CV et la lettre partagent tes informations. Leurs modèles et corrections restent indépendants. Le brouillon est enregistré automatiquement sur cet appareil sans chiffrement, sans photo ni fichier joint. Quitter la candidature efface ce brouillon.</Text>
+        <Text style={help}>Le CV et la lettre partagent tes informations. Leurs modèles et corrections restent indépendants. Le brouillon est enregistré automatiquement et chiffré sur cet appareil, sans photo ni fichier joint. Quitter la candidature efface ce brouillon.</Text>
         {field('nom','Prénom et nom',80)}
         {field('contact','Coordonnées (facultatif)',250,'Ville, téléphone, e-mail')}
         {field('poste','Poste visé',120,'Ex. conseiller de vente')}
