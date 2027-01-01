@@ -248,7 +248,7 @@ def test_rm_recursif_dans_un_dossier_de_travail_passe(tmp_path):
 def _depot(dossier, branche):
     subprocess.run(["git", "init", "-q", "-b", "main", str(dossier)], check=True)
     subprocess.run(["git", "-C", str(dossier), "symbolic-ref", "HEAD", f"refs/heads/{branche}"], check=True)
-    return str(dossier)
+    return dossier.as_posix()  # Bash efface les antislashs d'un chemin Windows sans guillemets
 
 
 @pytest.mark.parametrize("commande", [
@@ -308,7 +308,7 @@ def test_le_garde_fou_est_declare_avant_chaque_commande_et_outil_github():
     reglages = json.loads((ROOT / ".claude" / "settings.json").read_text(encoding="utf-8"))
     avant = reglages["hooks"]["PreToolUse"]
     assert len(avant) == 1
-    assert set(avant[0]["matcher"].split("|")) == {"Bash", "mcp__github__push_files",
+    assert set(avant[0]["matcher"].split("|")) == {"Bash", "PowerShell", "Monitor", "mcp__github__push_files",
                                                    "mcp__github__create_or_update_file", "mcp__github__delete_file"}
     # python3 s'il démarre vraiment (Linux, CI, Render), sinon python : sous Windows, « python3 » est un raccourci du
     # Microsoft Store qui ne lance rien, et le garde-fou échouait sans rien bloquer (PC du propriétaire, 29/11/2026).
@@ -329,10 +329,11 @@ def test_la_commande_du_garde_fou_bloque_vraiment_par_le_shell():
     reglages = json.loads((ROOT / ".claude" / "settings.json").read_text(encoding="utf-8"))
     commande = reglages["hooks"]["PreToolUse"][0]["hooks"][0]["command"]
     env = {**os.environ, "CLAUDE_PROJECT_DIR": str(ROOT).replace("\\", "/")}
-    for essai, attendu in (("git push origin main", 2), ("git status", 0)):
-        entree = json.dumps({"tool_name": "Bash", "tool_input": {"command": essai}, "cwd": str(ROOT)})
-        fini = subprocess.run([bash, "-c", commande], input=entree, capture_output=True, text=True, env=env, timeout=60)  # nosec B603
-        assert fini.returncode == attendu, (essai, fini.returncode, fini.stderr)
+    for outil in ("Bash", "PowerShell"):
+        for essai, attendu in (("git push origin main", 2), ("git status", 0)):
+            entree = json.dumps({"tool_name": outil, "tool_input": {"command": essai}, "cwd": str(ROOT)})
+            fini = subprocess.run([bash, "-c", commande], input=entree, capture_output=True, text=True, env=env, timeout=60)  # nosec B603
+            assert fini.returncode == attendu, (outil, essai, fini.returncode, fini.stderr)
 
 
 def test_agents_md_presente_le_garde_fou():
@@ -368,3 +369,83 @@ def test_windows_laisse_supprimer_un_sous_dossier(monkeypatch):
                                                                 getcwd=lambda: projet))
     for commande in ("rm -rf build", "rm -rf /c/Users/visiteur/teranga-ai/build", "rm -rf C:/Temp/essai"):
         assert garde_fou.motif("Bash", {"command": commande}, projet, projet, maison) is None, commande
+
+
+# Audit du 1er janvier 2027 : ces commandes passaient (ligne de commentaire devant, if, boucle, accolades).
+@pytest.mark.parametrize("commande", [
+    "# envoyer\ngit push origin main",
+    "# l'envoi\ngit push origin main",
+    "git status  # l'état\ngit push origin main",
+    "if true; then git push origin main; fi",
+    "if ! git push origin main; then echo non; fi",
+    "for i in 1 2; do git push origin main; done",
+    "{ git push origin main; }",
+    "git.exe push origin main",
+    "powershell.exe -NoProfile -Command 'git push origin main'",
+    "cmd //c 'git push origin main'",
+])
+def test_commentaires_blocs_et_autres_shells_ne_cachent_pas_la_commande(commande):
+    assert motif(commande)
+
+
+def test_un_commentaire_ou_un_diese_dans_un_mot_ne_bloque_rien():
+    for commande in ("git status  # jamais git push origin main", "git commit -m 'corrige #12 ; git push origin main'",
+                     "echo a#b"):
+        assert motif(commande) is None, commande
+
+
+def ps(commande, cwd=PROJET, outil="PowerShell"):
+    return garde_fou.motif(outil, {"command": commande}, cwd, PROJET, MAISON)
+
+
+# L'outil PowerShell de Claude Code (PC Windows du propriétaire) n'était pas surveillé : tout passait.
+@pytest.mark.parametrize("commande", [
+    "git push origin main",
+    "git status; if ($?) { git push origin main }",
+    "& git push origin main",
+    '& "C:\\Program Files\\Git\\cmd\\git.exe" push origin main',
+    "$sortie = git push origin main",
+    "$null=git push origin main",
+    "$cible = 'main'; git push origin $cible",
+    "git push `\n  origin main",
+    "Set-Location C:\\autre\\\ngit push origin main",
+    "# l'envoi\ngit push origin main",
+    "<# deux\nlignes #>\ngit push origin main",
+    "1..2 | ForEach-Object { git push origin main }",
+    "Invoke-Expression 'git push origin main'",
+    "powershell -Command \"git push origin main\"",
+    "bash -c 'git push origin main'",
+    "git push --force origin outils/x",
+    "git reset --hard",
+    "Remove-Item -Recurse -Force /srv/teranga",
+    "Remove-Item -Force -rec -Path '/srv/teranga'",
+    "ri -r /srv/teranga/.git",
+    "rm -Recurse $HOME",
+    'Remove-Item "$env:USERPROFILE" -Recurse',
+    "Remove-Item /srv/teranga/build,/srv/teranga -Recurse",
+    "Set-Location /srv/teranga; Remove-Item * -Recurse",
+    "cmd /c rd /s /q /srv/teranga",
+])
+def test_powershell_est_surveille_comme_bash(commande):
+    assert ps(commande), commande
+
+
+@pytest.mark.parametrize("commande", [
+    "git status",
+    "git push -u origin claude/essai",
+    "git push --force-with-lease origin claude/essai",
+    "git commit -m @'\nNe jamais faire git push origin main\nni l'inverse\n'@",
+    'git commit -m "sans git push origin main ; promis"',
+    "Write-Output 'git push origin main'",
+    "Get-ChildItem C:\\Users | Where-Object { $_.Name -like 'a*' }",
+    "Remove-Item -Recurse -Force build",
+    "Remove-Item $fichier -Force -ErrorAction SilentlyContinue",
+    "Remove-Item -Recurse build -Exclude .git",
+    "Set-Location mobile; npm test",
+])
+def test_powershell_laisse_passer_le_travail_normal(commande):
+    assert ps(commande) is None, commande
+
+
+def test_la_surveillance_en_continu_est_lue_comme_bash():
+    assert ps("git push origin main", outil="Monitor") and ps("git status", outil="Monitor") is None

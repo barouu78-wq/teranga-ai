@@ -148,7 +148,7 @@ seulement) et les règles de `revue-interface` de vercel-labs/web-interface-guid
   `static/google-ads-consent.js`), allumée par `GOOGLE_ADS_TAG_ID`, chargée seulement après un « Accepter » du visiteur,
   jamais sur les pages privées ; ses origines Google n'entrent dans la CSP que si elle est allumée.
 - **Garde-fou des agents.** Avant chaque commande de Claude Code, `.claude/hooks/garde_fou.py` (déclaré
-  dans `.claude/settings.json`) bloque : pousser sur `main`, une poussée forcée (`--force-with-lease`
+  dans `.claude/settings.json` pour Bash, PowerShell et la surveillance) bloque : pousser sur `main`, une poussée forcée (`--force-with-lease`
   reste permis), `git reset --hard`, `rm -r` sur la racine, le dossier personnel ou le projet, et
   l'écriture directe sur `main` par les outils GitHub. Ne jamais le retirer ni le contourner : un
   blocage à tort se corrige dans le script, avec un test (`tests/test_garde_fou.py`).

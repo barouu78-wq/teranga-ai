@@ -1,6 +1,6 @@
 """Garde-fou des agents Claude Code de Teranga AI (hook PreToolUse, déclaré dans .claude/settings.json).
 
-Avant chaque commande Bash et chaque écriture par les outils GitHub, il bloque ce qui casse sans retour :
+Avant chaque commande (Bash, PowerShell, surveillance) et chaque écriture par les outils GitHub, il bloque ce qui casse sans retour :
 - pousser sur main (règle du propriétaire : « ne jamais pousser directement sur main » ; main ne change que par une
   fusion de PR) ;
 - une poussée forcée qui écrase l'historique distant (--force, -f, +branche ; --force-with-lease reste permis) ;
@@ -35,6 +35,21 @@ PREFIXES = {
     "command": (set(), 0), "builtin": (set(), 0), "nohup": (set(), 0),
 }
 COQUILLES = {"bash", "sh", "zsh", "dash"}
+# Mots du shell placés devant une commande sans la changer : « if git push… », « then git push… », « { git push… ».
+MOTS_DU_SHELL = {"if", "then", "elif", "else", "while", "until", "do", "!", "{"}
+# Mêmes commandes sous leurs noms PowerShell et cmd.
+SYNONYMES = {
+    "set-location": "cd", "sl": "cd", "chdir": "cd", "push-location": "cd",
+    "remove-item": "rm", "ri": "rm", "rd": "rm", "rmdir": "rm", "del": "rm", "erase": "rm",
+    "invoke-expression": "eval", "iex": "eval",
+}
+OPTIONS_PS_AVEC_VALEUR = {"-include", "-exclude", "-filter", "-erroraction", "-ea"}
+PS_COMMENTAIRE = re.compile(r"<#.*?#>", re.S)
+PS_TEXTE_LONG = re.compile(r"@(['\"])[ \t]*\r?\n(.*?)\r?\n\1@", re.S)  # @'…'@ : un message, un fichier
+PS_APOSTROPHES = re.compile(r"'((?:[^']|'')*)'")
+PS_GUILLEMETS = re.compile(r'"((?:[^"`]|`.|"")*)"', re.S)
+PS_AFFECTATION = re.compile(r"(?:\$\{[^}]*\}|\$(?:\w+:)?\w+)\s*\+?=(?!=)\s*")
+PS_VARIABLE = re.compile(r"\$(?:env:(\w+)|(home|pwd)\b(?:\.path)?)", re.I)
 HEREDOC = re.compile(r"(?<!<)<<-?(?!<)\s*(['\"]?)([A-Za-z_][A-Za-z0-9_]*)\1")
 LECTEUR = re.compile(r"(?:^|[\s;&|(])(?:bash|sh|zsh|dash|eval)(?=[\s;&|)]|$)")  # bash <<EOF, … | sh
 AFFECTATION = re.compile(r"^[A-Za-z_][A-Za-z0-9_]*=")
@@ -75,6 +90,7 @@ class _Lieu:
         self.projet = os.path.normpath(projet)
         self.maison = os.path.normpath(maison)
         self.variables = {"HOME": self.maison, "CLAUDE_PROJECT_DIR": self.projet}
+        self.powershell = False  # options de PowerShell (-Recurse, -Path…) au lieu de celles de Bash
         self.inconnu = False  # après cd "$(…)", cd $INCONNUE ou cd - : on ne sait plus quel est le dossier
 
     def developpe(self, texte):
@@ -115,9 +131,70 @@ def motif(outil, entree, cwd, projet, maison):
     if outil in OUTILS_GITHUB:
         branche = _court(str(entree.get("branch") or "").strip())
         return GITHUB if branche in ("", PROTEGEE) else None  # sans branche, GitHub écrit sur main
-    if outil == "Bash":
+    if outil in ("Bash", "Monitor"):
         return _commande(str(entree.get("command") or ""), _Lieu(cwd, projet, maison))
+    if outil == "PowerShell":
+        return _powershell(str(entree.get("command") or ""), _Lieu(cwd, projet, maison))
     return None
+
+
+def _powershell(texte, lieu):
+    lieu.powershell = True
+    return _commande(_vers_bash(texte), lieu)
+
+
+def _variables_ps(texte):
+    """$env:USERPROFILE et $HOME deviennent ${HOME}, $env:NOM devient ${NOM}, $PWD le dossier courant."""
+    def nom(trouve):
+        variable = trouve.group(1) or trouve.group(2)
+        if variable.lower() == "pwd":
+            return "."
+        return "${HOME}" if variable.lower() in ("home", "userprofile") else "${" + variable + "}"
+    return PS_VARIABLE.sub(nom, texte)
+
+
+def _vers_bash(texte):
+    """Réécrit une commande PowerShell avec les guillemets de Bash, pour la faire lire par le même examen. Les blocs
+    { … } et les affectations ($x = …) deviennent des séparateurs : la commande qu'ils contiennent est examinée."""
+    texte, sortie, i = PS_COMMENTAIRE.sub(" ", texte).replace("\r\n", "\n"), [], 0
+    while i < len(texte):
+        c = texte[i]
+        long = PS_TEXTE_LONG.match(texte, i)
+        simple = PS_APOSTROPHES.match(texte, i)
+        double = PS_GUILLEMETS.match(texte, i)
+        affectation = PS_AFFECTATION.match(texte, i)
+        variable = PS_VARIABLE.match(texte, i)
+        if long:
+            sortie.append(shlex.quote(long.group(2)))
+            i = long.end()
+        elif simple:
+            sortie.append(shlex.quote(simple.group(1).replace("''", "'").replace("\\", "/")))
+            i = simple.end()
+        elif double:
+            interieur = re.sub(r"`(.)", r"\1", double.group(1).replace('""', '`"').replace("\\", "/"), flags=re.S)
+            sortie.append('"' + _variables_ps(interieur).replace('"', '\\"') + '"')
+            i = double.end()
+        elif affectation:
+            sortie.append(" ; ")
+            i = affectation.end()
+        elif variable:
+            sortie.append(_variables_ps(variable.group(0)))
+            i = variable.end()
+        elif c == "#" and (i == 0 or texte[i - 1] in " \t\n;&|(){}"):
+            fin = texte.find("\n", i)
+            i = len(texte) if fin < 0 else fin
+        elif c == "`":  # coupure de ligne, ou caractère protégé
+            sortie.append(" " if texte[i + 1:i + 2] == "\n" else "\\" + texte[i + 1:i + 2])
+            i += 2
+        elif texte.startswith("${", i):
+            fin = texte.find("}", i)
+            fin = len(texte) if fin < 0 else fin + 1
+            sortie.append(texte[i:fin])
+            i = fin
+        else:
+            sortie.append({"\\": "/", "{": " ; ", "}": " ; "}.get(c, c))
+            i += 1
+    return "".join(sortie)
 
 
 def _court(ref):
@@ -151,6 +228,15 @@ def _guillemets(texte, guillemet=""):
     return etats, guillemet
 
 
+def _sans_commentaire(ligne, guillemet):
+    """Ligne sans son commentaire « # … » : son texte n'est pas lancé, et son apostrophe n'ouvre rien."""
+    etats, _ = _guillemets(ligne, guillemet)
+    for i, c in enumerate(ligne):
+        if c == "#" and not etats[i] and (i == 0 or ligne[i - 1] in " \t;&|("):
+            return ligne[:i]
+    return ligne
+
+
 def _heredocs(texte):
     """Retire le corps des « << EOF », hors guillemets. Ce corps est du texte (message, fichier), sauf quand un
     shell le lit (bash <<EOF, … | sh) : il est alors rendu comme commandes à examiner. Sans apostrophes autour de
@@ -172,6 +258,7 @@ def _heredocs(texte):
             else:
                 ouvert[3].append(ligne)
             continue
+        ligne = _sans_commentaire(ligne, guillemet)
         gardees.append(ligne)
         etats, suite = _guillemets(ligne, guillemet)
         for trouve in HEREDOC.finditer(ligne):
@@ -271,14 +358,16 @@ def _segment(mots, lieu):
     if mots[0] == "export":
         mots = mots[1:]
     i = 0
-    while i < len(mots) and AFFECTATION.match(mots[i]):
+    while i < len(mots) and (AFFECTATION.match(mots[i]) or mots[i] in MOTS_DU_SHELL):
         i += 1
     if i >= len(mots):  # « DEST=main » seul : la variable vaut pour la suite de la commande
-        for mot in mots:
+        for mot in filter(AFFECTATION.match, mots):
             nom, _, valeur = mot.partition("=")
             lieu.variables[nom] = lieu.developpe(valeur)
         return None
-    nom, args = os.path.basename(mots[i]), mots[i + 1:]
+    # /usr/bin/git, C:/…/git.exe et Git désignent la même commande.
+    nom, args = re.sub(r"\.exe$", "", re.split(r"[\\/]", mots[i])[-1].lower()), mots[i + 1:]
+    nom = SYNONYMES.get(nom, nom)
     if nom in PREFIXES:  # sudo -u root rm…, env A=1 git…, timeout -s KILL 30 git… : la vraie commande suit
         valeurs, a_sauter = PREFIXES[nom]
         k = 0
@@ -298,8 +387,22 @@ def _segment(mots, lieu):
     if nom in COQUILLES:
         for k, mot in enumerate(args[:-1]):
             if re.fullmatch(r"-[A-Za-z]*c[A-Za-z]*", mot):
-                return _commande(args[k + 1], lieu.enfant())  # bash -c : un sous-shell
+                sous_shell = lieu.enfant()  # bash -c
+                sous_shell.powershell = False
+                return _commande(args[k + 1], sous_shell)
         return None
+    if nom in ("powershell", "pwsh"):
+        debut = next((k + 1 for k, mot in enumerate(args) if re.fullmatch(r"-c(o(m(m(a(nd?)?)?)?)?)?", mot.lower())), None)
+        # Sans -Command, le texte suit les options : powershell -NoProfile "git push…".
+        reste = args[debut:] if debut else [mot for mot in args if not mot.startswith("-")]
+        return _powershell(" ".join(reste), lieu.enfant())
+    if nom == "cmd":
+        debut = next((k + 1 for k, mot in enumerate(args) if re.fullmatch(r"//?[ck]", mot.lower())), len(args))
+        options = {"/s": "-r", "//s": "-r", "/q": "", "//q": ""}  # rd /s /q
+        sous_shell = lieu.enfant()
+        sous_shell.powershell = False
+        return _commande(" ".join(options.get(mot.lower(), mot) for mot in " ".join(args[debut:]).replace("\\", "/").split()),
+                         sous_shell)
     if nom == "eval":
         return _commande(" ".join(args), lieu)
     if nom == "git":
@@ -387,9 +490,25 @@ def _branche(dossier):
     return sortie.stdout.strip()
 
 
+def _options_ps(args):
+    """Options de Remove-Item traduites : -Recurse (ou -r, -rec…) devient -r ; les listes « a,b » sont séparées."""
+    sortie, sauter = [], False
+    for mot in args:
+        option = mot.lower().split(":")[0]
+        if sauter:
+            sauter = False
+        elif option in OPTIONS_PS_AVEC_VALEUR:
+            sauter = True
+        elif len(option) > 1 and "-recurse".startswith(option):
+            sortie.append("-r")
+        elif not mot.startswith("-"):
+            sortie += [cible for cible in mot.split(",") if cible]
+    return sortie
+
+
 def _rm(args, lieu):
     recursif, cibles, options = False, [], True
-    for mot in args:
+    for mot in _options_ps(args) if lieu.powershell else args:
         if options and mot == "--":
             options = False
         elif options and mot.startswith("--"):
