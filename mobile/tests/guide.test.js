@@ -113,6 +113,12 @@ test('L’aperçu d’une photo demande une vignette de 500 px, jamais un agrand
   const [large]=photos({url:host+file+'1280px-Dakar_2025.jpg'});
   assert.equal(seen(large.uri),host+file+'1280px-Dakar_2025.jpg');
   assert.equal(seen(large.thumb),host+file+'500px-Dakar_2025.jpg');
+  const [flickr]=photos({url:'https://live.staticflickr.com/3547/3335656148_ea8ab97a53_b.jpg',
+    page_url:'https://www.flickr.com/photos/attawayjl/3335656148'});
+  assert.equal(seen(flickr.thumb),'https://live.staticflickr.com/3547/3335656148_ea8ab97a53.jpg');
+  assert.equal(flickr.page,'https://www.flickr.com/photos/attawayjl/3335656148');
+  for(const page_url of ['https://www.flickr.com.evil.fr/photos/a/1','https://www.flickr.com/photos/a/1?x=1','https://www.flickr.com/signin'])
+    assert.equal(photos({url:'https://a.fr/a.jpg',page_url})[0].page,'');
   for(const url of [host+file+'330px-Dakar_2025.jpg','https://upload.wikimedia.org/wikipedia/commons/e/e2/Dakar.jpg']){
     const [photo]=photos({url});
     assert.equal(photo.thumb,photo.uri);
@@ -626,11 +632,11 @@ test('Une réponse JSON de secours conserve les lieux du guide',async()=>{
     async path=>Response.json(path==='/csrf'?{token:'ok'}:{reply:'Visite',places:[{id:'saly'}]}));
   assert.deepEqual(events,[{d:'Visite',places:[{id:'saly'}],done:true}]);
 });
-test('Les quatre photos sont uniques même après lecture du cache',()=>{
+test('Les huit photos d’une galerie sont uniques même après lecture du cache',()=>{
   const {snapshot,restorePhotos}=require('../src/photoCache');
-  const images=['a','a','a','a','b','c','d','e'].map(id=>({url:'https://example.org/'+id,credit:id}));
+  const images=[...'aaaabcdefghij'].map(id=>({url:'https://example.org/'+id,credit:id}));
   for(const list of [photos(images),restorePhotos(snapshot('saly',images),'saly')]){
-    assert.deepEqual(list.map(i=>i.credit),['a','b','c','d']);
+    assert.deepEqual(list.map(i=>i.credit),[...'abcdefgh']);
   }
   assert.deepEqual(restorePhotos(JSON.stringify({key:'saly',at:Date.now(),items:images[0]}),'saly'),[]);
 });

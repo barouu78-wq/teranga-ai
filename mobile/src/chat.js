@@ -66,7 +66,7 @@ function uniqueImages(value){
     if(shocking(image))continue;
     seen.add(url);
     result.push(image);
-    if(result.length===4)break;
+    if(result.length===8)break;
   }
   return result;
 }
@@ -76,14 +76,15 @@ function creditLine({credit,artist,license}){
     .map(x=>x.replace(/\s+/g,' ').trim()).filter(Boolean);
   return [...new Set(parts)].join(' · ').slice(0,300);
 }
-// Fiche d’origine de la photo, avec le texte complet de la licence.
+// Fiche d’origine de la photo, avec son auteur et sa licence : Wikimedia Commons ou Flickr.
 function commonsPage(value){
-  return typeof value==='string'&&value.length<2000&&/^https:\/\/commons\.wikimedia\.org\/wiki\/File:[^\s\\]+$/.test(value)?value:'';
+  return typeof value==='string'&&value.length<2000&&
+    /^https:\/\/(?:commons\.wikimedia\.org\/wiki\/File:[^\s\\]+|www\.flickr\.com\/photos\/[\w@-]+\/\d+)$/.test(value)?value:'';
 }
 const proxy=url=>'https://teranga-ai.fr/image-proxy?url='+encodeURIComponent(url);
 // Même photo en 500 px : environ cinq fois moins lourde pour un aperçu de 240 points. Jamais agrandie.
 function smaller(url){
-  return url.replace(/(\/thumb\/[^?#]+\/)(\d+)px-([^/?#]+)$/,(all,folder,width,name)=>Number(width)>500?folder+'500px-'+name:all);
+  return url.replace(/^(https:\/\/live\.staticflickr\.com\/\d+\/\d+_[0-9a-f]+)_b\.jpg$/,'$1.jpg').replace(/(\/thumb\/[^?#]+\/)(\d+)px-([^/?#]+)$/,(all,folder,width,name)=>Number(width)>500?folder+'500px-'+name:all);
 }
 function photos(value){
   return uniqueImages(value).map(p=>({
