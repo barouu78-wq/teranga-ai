@@ -119,6 +119,27 @@ def test_wolof_names_of_touba_and_saint_louis_bring_their_facts(language, questi
     assert f"- {region}:" in context
 
 
+@pytest.mark.parametrize("language,question,city,region", [
+    ("fr", "Et à Ndar ?", "saint-louis", "Saint-Louis"),
+    ("fr", "Et à Tubaa ?", "touba", "Diourbel"),
+    ("en", "And in Tuubaa?", "touba", "Diourbel"),
+    ("en", "And in Ndakaaru?", "dakar", "Dakar"),
+])
+def test_followup_changes_city_without_mixing_facts(language, question, city, region):
+    previous = ["Que visiter à Kaolack ?"]
+    payload = _payload(question, language, previous)
+    assert infer_senegal_context([], question)["place"] == city
+    assert "kaolack" not in payload["contextual_query"]
+    assert f"- {region}:" in payload["instructions"]
+    assert "Que visiter à Kaolack ?" in payload["input_text"]
+
+
+def test_followup_with_two_cities_keeps_the_route():
+    payload = _payload("Et à Ndar depuis Dakar ?", "fr", ["Quel est le prix du trajet depuis Dakar ?"])
+    assert "prix du trajet" in payload["contextual_query"]
+    assert "ndar depuis dakar" in payload["contextual_query"]
+
+
 def test_tuubaa_is_not_dakar():
     assert _payload("Ana yoonu Tubaa ?")["intent_context"]["location"] != "dakar"
     assert _payload("Lan laa mën a seet ci Ndar ?")["intent_context"]["location"] == "saint-louis"

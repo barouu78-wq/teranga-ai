@@ -14,7 +14,7 @@ from .language_quality import language_instruction
 from .model_params import openai_model
 from .orchestrator import build_action_request, build_agent_plan as build_orchestrator_plan
 from .action_executor import prepare_action
-from .intelligence import is_acknowledgement, starts_new_subject
+from .intelligence import is_acknowledgement, is_place_followup, starts_new_subject
 from .practical_facts import matching_topics
 from .text import fold_text
 from .senegal_knowledge import names_own_subject
@@ -437,7 +437,7 @@ def build_chat_payload(data, *, sanitize, normalize_chat_input, max_message_leng
         if starts_new_subject(message, own_subject=_has_own_subject(message, senegal_knowledge, own_context)):
             enriched_context = own_context["query"]
             intents_shown = own_context.get("intents", [])
-        elif own_context.get("place") and fold_text(message).strip(" .!?") == "et a " + fold_text(own_context["place"]):
+        elif is_place_followup(message, own_context.get("place", "")):
             # « Et à Saint-Louis ? » garde l'intention et la conversation, mais change de fiches.
             # Une comparaison ou un trajet entre deux lieux continue de garder les deux.
             enriched_context = own_context["query"]
