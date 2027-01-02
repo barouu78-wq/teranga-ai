@@ -349,18 +349,25 @@ let lastActivity=Date.now();
 // Logo Teranga (même dessin que l'en-tête) à la place de l'émoji 🌴.
 const AVATAR_SVG='<svg viewBox="0 0 100 100" aria-hidden="true"><use href="#sn-logo"/></svg>'; // logo (baobab doré) dessiné une fois dans home.html (#sn-logo)
 function cleanReply(text){
+  // Conserver le code tel quel, y compris pendant la réception d'un bloc incomplet.
+  const literals=[];
   return String(text||'')
-    .replace(/```[\s\S]*?```/g,m=>m.replace(/```/g,''))
-    .replace(/`([^`]+)`/g,'$1')
+    .replace(/\x00/g,'')
+    .replace(/```([\s\S]*?)(?:```|$)|`([^`\n]+)`|https?:\/\/[^\s<>()\[\]]+/g,(match,block,inline)=>{
+      const value=block===undefined?(inline??match):block.replace(/^[a-zA-Z0-9_+#.-]*[ \t]*\r?\n/,'').replace(/\r?\n$/,'');
+      literals.push(value);
+      return '\x00'+(literals.length-1)+'\x00';
+    })
     .replace(/\*\*([^*]+)\*\*/g,'$1')
     .replace(/__([^_]+)__/g,'$1')
-    .replace(/(^|\s)\*([^*\n]+)\*(?=\s|$|[.,;!?])/g,'$1$2')
+    .replace(/(^|\s)\*(?!\s)([^*\n]*[^\s*])\*(?=\s|$|[.,;!?])/g,'$1$2')
     .replace(/\*\*/g,'')
     .replace(/__/g,'')
     .replace(/^#{1,6}\s+/gm,'')
     .replace(/^\s*[-*•]\s+/gm,'• ')
     .replace(/\n{3,}/g,'\n\n')
-    .trim();
+    .trim()
+    .replace(/\x00(\d+)\x00/g,(_,index)=>literals[Number(index)]);
 }
 function cookie(name){
   const m=document.cookie.match(new RegExp('(?:^|; )'+name+'=([^;]*)'));
@@ -1282,6 +1289,10 @@ function answerExtras(item){
     return JSON.stringify(extras).length<6000?extras:(extras.map?{map:extras.map}:{});
   }catch(_){return {}}
 }
+// Conserver la question et la réponse affichées, y compris les retraits du premier bloc.
+function historyContent(item){
+  return String(item.content||'').slice(0,item.role==='assistant'?8000:2000);
+}
 function persist(){
   lastActivity=Date.now();
   clearTimeout(persistTimer);
@@ -1289,7 +1300,7 @@ function persist(){
     try{
       const safeHistory=history.slice(-12).map(item=>({
         role:item&&item.role==='assistant'?'assistant':'user',
-        content:String(item&&item.content||'').replace(/[ \t]+/g,' ').trim().slice(0,1200),
+        content:historyContent(item),
         // Lien de partage signé : conservé pour repartager après un rechargement.
         ...(item&&item.role==='assistant'&&typeof item.share==='string'&&item.share.length<12000?{share:item.share}:{}),
         // Photos, carte et sources : retrouvées après un rechargement (taille bornée).
@@ -1312,7 +1323,7 @@ function restore(){
     // ?lang=… (widget partenaire, pages anglaises) prime sur la langue de la conversation enregistrée.
     if(data.lang&&T[data.lang]&&!T[urlParams.get('lang')])lang=data.lang;
     if(Array.isArray(data.history)&&data.history.length){
-      const restored=data.history.slice(-12).filter(item=>item && (item.role==='user'||item.role==='assistant') && typeof item.content==='string' && item.content.trim()).map(item=>({role:item.role,content:item.content.replace(/[ \t]+/g,' ').trim().slice(0,1200),...(typeof item.share==='string'&&item.share.length<12000?{share:item.share}:{}),...(item.role==='assistant'?answerExtras(item):{})})).filter(item=>item.content);
+      const restored=data.history.slice(-12).filter(item=>item && (item.role==='user'||item.role==='assistant') && typeof item.content==='string' && item.content.trim()).map(item=>({role:item.role,content:historyContent(item),...(typeof item.share==='string'&&item.share.length<12000?{share:item.share}:{}),...(item.role==='assistant'?answerExtras(item):{})})).filter(item=>item.content);
       if(!restored.length){
         SS.removeItem('teranga-history');
         LS.removeItem('teranga-history');
@@ -1330,7 +1341,7 @@ function restore(){
         }
         const col=document.createElement('div');col.className='col';
         const b=document.createElement('div');b.className='bubble';
-        b.textContent=cleanReply(item.content||'');
+        b.textContent=item.content||'';
         col.appendChild(b);
         if(item.role==='user'&&!isMoreDetails(item.content))lastAsked=item.content;
         if(item.role==='assistant'){
@@ -1441,16 +1452,20 @@ async function ask(preset,fromVoice=false,isRetry=false,retryPiece=null){
   if(inflight){send.classList.remove('nudge');void send.offsetWidth;send.classList.add('nudge');return;}
   hideHero();
   clearFollowups();  // nouvelle question : les suggestions de la réponse précédente ne servent plus
-  if(!isRetry){
-    // Conversion Google Ads « question » : ne part qu'après « Accepter » (static/google-ads-consent.js).
-    if(window.terangaAdsConversion)window.terangaAdsConversion('question');
+  const last=history[history.length-1];
+  // Après un autre échange, replacer la question juste avant sa nouvelle réponse.
+  if(!isRetry||last?.role!=='user'||last.content!==text){
     const sent=addMsg('user',text,{animate:true});
     if(sending)addPieceLine(sent.b,sending.nom);
     history.push({role:'user',content:text});
     persist();
-    if(sending){piece=null;renderPiece();}
   }
-  input.value='';input.style.height='';$('count').textContent='0 / 2000';
+  if(!isRetry){
+    // Conversion Google Ads « question » : ne part qu'après « Accepter » (static/google-ads-consent.js).
+    if(window.terangaAdsConversion)window.terangaAdsConversion('question');
+    if(sending){piece=null;renderPiece();}
+    input.value='';input.style.height='';$('count').textContent='0 / 2000';
+  }
   send.disabled=false;sendLabel(T[lang].stop);
   send.dataset.mode='stop';
   const wait=addMsg('assistant','',{animate:true});
@@ -1531,6 +1546,12 @@ async function ask(preset,fromVoice=false,isRetry=false,retryPiece=null){
       if(Array.isArray(ev.places))places=ev.places;
       if(ev.ux&&typeof ev.ux==='object')ux=ev.ux;
     };
+    const readLine=line=>{
+      if(!line.trim())return;
+      let event;
+      try{event=JSON.parse(line);}catch{throw new Error(T[lang].err);}
+      applyEvent(event);
+    };
     reader=res.body.getReader();
     const dec=new TextDecoder();
     let buf='';
@@ -1541,16 +1562,10 @@ async function ask(preset,fromVoice=false,isRetry=false,retryPiece=null){
       buf+=dec.decode(value,{stream:true});
       const parts=buf.split('\n');buf=parts.pop();
       for(let i=0;i<parts.length;i++){
-        const line=parts[i];
-        if(!line)continue;
-        let ev;try{ev=JSON.parse(line);}catch{continue;}
-        applyEvent(ev);
+        readLine(parts[i]);
       }
     }
-    if(buf.trim()){
-      let ev=null;try{ev=JSON.parse(buf);}catch(_){}
-      if(ev)applyEvent(ev);
-    }
+    readLine(buf+dec.decode());
     if(paint){cancelAnimationFrame(paint);flush();}
     reply=live.trim();
     if(!reply){
@@ -1617,7 +1632,7 @@ async function ask(preset,fromVoice=false,isRetry=false,retryPiece=null){
     if(cursor.parentNode)cursor.remove();
     wait.b.classList.remove('live');
     // Le texte déjà reçu (et lu) reste ; l'erreur s'ajoute dessous au lieu de le remplacer.
-    const partial=cleanReply(live+pending).trim();
+    const partial=cleanReply(live+pending);
     node.nodeValue=partial?partial+'\n\n'+msg:msg;
     if(offline){
       const link=document.createElement('a');link.href='/offline';link.className='speak';
@@ -1629,6 +1644,7 @@ async function ask(preset,fromVoice=false,isRetry=false,retryPiece=null){
       const retry=document.createElement('button');
       retry.className='speak';retry.type='button';retry.textContent=T[lang].retry;
       retry.onclick=()=>{
+        if(inflight||send.disabled)return;
         if(wait.row.parentNode)wait.row.remove();
         ask(text,fromVoice,true,sending);
       };
@@ -1674,6 +1690,9 @@ $('cards').onclick=e=>{const b=e.target.closest('button');if(b)ask(b.dataset.q);
 // au même circuit que la barre du bas (ask), puis la conversation prend le relais.
 $('heroChips')?.addEventListener('click',e=>{const b=e.target.closest('button');if(!b)return;if(b.dataset.topic)toggleThemeQs(b);else ask(b.dataset.q);});
 $('themeQsList')?.addEventListener('click',e=>{const b=e.target.closest('button');if(b)ask(b.dataset.q);});
+$('heroInput')?.addEventListener('keydown',e=>{
+  if(e.key==='Enter'&&!e.shiftKey&&!e.isComposing){e.preventDefault();$('heroAsk').requestSubmit();}
+});
 $('heroAsk')?.addEventListener('submit',e=>{
   e.preventDefault();
   const q=$('heroInput').value.trim();

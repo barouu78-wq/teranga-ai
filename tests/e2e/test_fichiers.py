@@ -108,3 +108,4 @@ def test_reessayer_une_ancienne_question_renvoie_son_propre_fichier(page, base_u
     reessayer.click()
     page.get_by_text("Réponse 3.").wait_for()
     assert envois[-1]["message"] == "Question A" and envois[-1]["fichier"]["nom"] == "a.pdf"
+    assert envois[-1]["history"][-1] == {"role": "user", "content": "Question A"}

@@ -15,9 +15,20 @@ def normalize(value: object) -> str:
     return "".join(ch for ch in value if not unicodedata.combining(ch)).lower().strip()
 
 
+def _without_controls(text: object) -> str:
+    value = ZERO_WIDTH_CHARS.sub("", CONTROL_CHARS.sub("", str(text or "")))
+    return value.replace("\r\n", "\n").replace("\r", "\n")
+
+
 def sanitize_text(text: object, max_len: int) -> str:
     """Remove control characters and normalize whitespace safely."""
-    value = ZERO_WIDTH_CHARS.sub("", CONTROL_CHARS.sub("", str(text or "")))
-    value = value.replace("\r\n", "\n").replace("\r", "\n")
-    value = re.sub(r"[ \t]{2,}", " ", value)
+    value = re.sub(r"[ \t]{2,}", " ", _without_controls(text))
+    return value.strip()[:max_len]
+
+
+def sanitize_chat_text(text: object, max_len: int) -> str:
+    """Conserver les retraits du code sans relâcher les limites du chat."""
+    value = _without_controls(text)
+    if "\n" not in value and "`" not in value:
+        value = re.sub(r"[ \t]{2,}", " ", value)
     return value.strip()[:max_len]

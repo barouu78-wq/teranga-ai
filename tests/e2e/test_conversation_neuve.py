@@ -11,6 +11,8 @@ import datetime
 import json
 import time
 
+import pytest
+
 
 def stream(*events):
     return "\n".join(json.dumps(e) for e in events) + "\n"
@@ -54,6 +56,42 @@ def test_la_conversation_n_est_plus_gardee_dans_le_telephone(page, base_url):
     assert page.evaluate("localStorage.getItem('teranga-history')") is None
     assert "Réponse du jour." in page.evaluate("sessionStorage.getItem('teranga-history')")
     assert page.errors == []
+
+
+@pytest.mark.parametrize("largeur", [390, 1280])
+def test_le_code_reste_copiable_apres_rechargement(page, base_url, largeur):
+    page.set_viewport_size({"width": largeur, "height": 844})
+    code = "def carre(x):\n" + "    # commentaire\n" * 85 + "    return x ** 2"
+    demande = "Corrige ceci\n" + code
+    flux = stream({"d": "```python\n"}, {"d": code}, {"d": "\n```"})
+    page.route(f"{base_url}/chat", lambda r: r.fulfill(body=flux, content_type="application/x-ndjson"))
+    page.add_init_script("Object.defineProperty(navigator,'clipboard',{value:{writeText:async t=>{window.copie=t}}})")
+    page.goto(base_url + "/?lang=fr")
+    if largeur == 390:
+        page.fill("#heroInput", demande)
+        page.press("#heroInput", "Enter")
+    else:
+        ask(page, demande)
+    page.wait_for_function("() => JSON.parse(sessionStorage.getItem('teranga-history'))?.history?.length === 2")
+    for tour in range(2):
+        if tour:
+            page.reload()
+        assert page.locator("#messages .user .bubble").text_content() == demande
+        assert page.locator("#messages .assistant .bubble").text_content() == code
+        page.get_by_role("button", name="Copier", exact=True).click()
+        assert page.evaluate("window.copie") == code
+        assert not page.errors
+
+
+def test_le_partage_garde_la_syntaxe_et_les_retraits(page, base_url):
+    code = "def carre(x):\n    return x ** 2"
+    page.route(f"{base_url}/api/share/open", lambda r: r.fulfill(json={
+        "language": "fr", "question": "Corrige ceci", "answer": "```python\n" + code + "\n```",
+    }))
+    page.goto(base_url + "/partage#exemple")
+    reponse = page.locator(".shared-a")
+    assert reponse.inner_text() == code
+    assert not page.errors
 
 
 def test_un_rechargement_pendant_la_visite_garde_la_conversation(page, base_url):

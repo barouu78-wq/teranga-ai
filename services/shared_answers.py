@@ -157,9 +157,10 @@ def render_share_page(site_url: str, nonce: str, lang: str = "fr") -> str:
         "const el=(tag,cls,txt)=>{const n=document.createElement(tag);if(cls)n.className=cls;if(txt!=null)n.textContent=txt;return n};"
         "box.appendChild(el('div','kicker',t.kicker));"
         "if(d.question){box.appendChild(el('h2','',t.question));box.appendChild(el('blockquote','shared-q',d.question))}"
-        "box.appendChild(el('h2','',t.answer));const a=el('div','shared-a');"
-        "d.answer.split(/\\n{2,}/).forEach(par=>{const p=el('p');par.split('\\n').forEach((line,i)=>{if(i)p.appendChild(document.createElement('br'));"
-        "p.appendChild(document.createTextNode(line.replace(/\\*\\*/g,'')))});a.appendChild(p)});box.appendChild(a);"
+        "box.appendChild(el('h2','',t.answer));"
+        r"const answer=d.answer.replace(/```([\s\S]*?)(?:```|$)|`([^`\n]+)`/g,(_,block,inline)=>"
+        r"block===undefined?inline:block.replace(/^[a-zA-Z0-9_+#.-]*[ \t]*\r?\n/,'').replace(/\r?\n$/,''));"
+        "box.appendChild(el('div','shared-a',answer));"
         "if(d.sources&&d.sources.length){box.appendChild(el('h2','',t.sources));const ul=el('ul');"
         "d.sources.forEach(s=>{const li=el('li');const l=el('a','',s.title);l.href=s.url;l.target='_blank';l.rel='noopener noreferrer nofollow';li.appendChild(l);ul.appendChild(li)});box.appendChild(ul)}"
         "if(d.created_at){box.appendChild(el('p','muted',t.date+' '+new Date(d.created_at*1000).toLocaleDateString(d.language==='en'?'en-GB':'fr-FR',{day:'numeric',month:'long',year:'numeric'})))}"
@@ -175,7 +176,7 @@ def render_share_page(site_url: str, nonce: str, lang: str = "fr") -> str:
         f'<meta property="og:image" content="{escape(site_url.rstrip("/"))}/og.png"><meta name="twitter:card" content="summary_large_image">'
         f"<title>{escape(t['title'])}</title>{HEAD_ASSETS}"
         "<style>.shared-q{margin:0;padding:12px 16px;border-left:3px solid var(--accent);background:var(--surface-2);border-radius:8px}"
-        ".shared-a p{line-height:1.65}</style></head>"
+        ".shared-a,.shared-q{white-space:pre-wrap;overflow-wrap:anywhere;line-height:1.65}</style></head>"
         "<body>" + site_header("", ui)
         + f'<main><article id="shared" aria-live="polite"><p class="muted">{escape(t["loading"])}</p></article></main>'
         + site_footer(ui)

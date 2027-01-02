@@ -74,7 +74,11 @@ def cache_key(payload: dict[str, Any], raw: dict[str, Any] | None, *, model: str
         or (payload.get("action_request") or {}).get("enabled")
     ):
         return None
-    message = _normalize_message(payload.get("message", ""))
+    # La clé normalisée confondrait deux programmes dont seuls les retraits ou la casse diffèrent.
+    question = str(payload.get("message") or "")
+    if any(c in question for c in "\r\n`"):
+        return None
+    message = _normalize_message(question)
     if not message or len(message) > MAX_MESSAGE_CHARS:
         return None
     parts = (
