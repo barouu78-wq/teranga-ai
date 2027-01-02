@@ -81,3 +81,13 @@ def _fresh_answer_cache():
     yield
     if cache is not None:
         cache._memory.clear()
+
+
+@pytest.fixture
+def sans_galeries(monkeypatch):
+    """Pour les tests de la recherche de photos, qui prennent souvent Dakar ou Gorée en exemple : ces lieux ont une
+    galerie préparée (data/galeries.json) qui la remplace. La recherche répond toujours pour les autres."""
+    from services.place_photos import GALERIES
+
+    for group in GALERIES:
+        monkeypatch.setitem(GALERIES, group, {})

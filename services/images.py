@@ -8,6 +8,7 @@ import unicodedata
 import time
 
 from .photo_search import normalize_place_query, relevant_image_evidence, term_position
+from .place_photos import gallery_photo
 from urllib.parse import quote, unquote, urlencode
 from urllib.request import HTTPRedirectHandler, Request, build_opener, urlopen
 
@@ -404,7 +405,7 @@ def wiki_summary(lang: str, title: str) -> dict:
     with urlopen(req, timeout=2) as resp:  # nosec B310
         return json.loads(resp.read().decode("utf-8"))
 
-ALLOWED_IMAGE_HOSTS = {"upload.wikimedia.org", "thumb.wikimedia.org"}
+ALLOWED_IMAGE_HOSTS = {"upload.wikimedia.org", "thumb.wikimedia.org", "live.staticflickr.com"}
 # Formats matriciels uniquement : un SVG servi depuis notre origine pourrait
 # embarquer du script actif.
 ALLOWED_IMAGE_TYPES = frozenset({"image/jpeg", "image/png", "image/gif", "image/webp", "image/avif"})
@@ -425,15 +426,25 @@ def usable_wiki_image(src: object) -> str:
     return src
 
 
+def usable_image(src: object) -> str:
+    """Adresse servie par le relais : une photo de Wikimedia, ou une photo Flickr choisie dans nos galeries."""
+    return usable_wiki_image(src) or gallery_photo(src)
+
+
 # Largeurs de vignette que Wikimedia sert sans calcul supplémentaire (paliers standard). Une carte de l'accueil
 # (170 px, écran ×3) n'a pas besoin des 1 280 px de la fiche du lieu (tests/test_vignettes_legeres.py).
 THUMB_STEPS = (330, 500, 960)
 _THUMB_PATH = re.compile(r"(/thumb/[^?#]+/)(\d+)px-([^/?#]+)$")
+# Flickr nomme ses tailles : « _b » 1 024 px, sans lettre 500 px, « _n » 320 px.
+_FLICKR_LARGE = re.compile(r"_b\.jpg$")
+_FLICKR_STEPS = {330: "_n.jpg", 500: ".jpg"}
 
 
 def smaller_thumb(src: object, width: int) -> str:
-    """Même photo Wikimedia en vignette plus étroite ; jamais agrandie, et seulement une vignette du relais."""
+    """Même photo en vignette plus étroite ; jamais agrandie, et seulement une vignette du relais."""
     src = str(src or "")
+    if width in _FLICKR_STEPS and gallery_photo(src):
+        return _FLICKR_LARGE.sub(_FLICKR_STEPS[width], src)
     match = _THUMB_PATH.search(src)
     if width not in THUMB_STEPS or not match or not allowed_image_url(src) or int(match.group(2)) <= width:
         return src
@@ -441,7 +452,7 @@ def smaller_thumb(src: object, width: int) -> str:
 
 
 def image_proxy_url(src: object) -> str:
-    src = usable_wiki_image(src)
+    src = usable_image(src)
     return f"/image-proxy?url={quote(src, safe='')}" if src else ""
 
 

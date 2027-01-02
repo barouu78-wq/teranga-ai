@@ -18,6 +18,9 @@ from services.images import image_proxy_url, usable_wiki_image
 from services.photo_search import _normalize
 from services.senegal_knowledge import load_senegal_knowledge
 
+# La recherche, sans les galeries préparées qui la remplacent pour Dakar, Gorée… (tests/test_galeries.py les vérifie).
+pytestmark = pytest.mark.usefixtures("sans_galeries")
+
 DATA = json.loads((Path(__file__).resolve().parents[1] / "data" / "photos_lieux.json").read_text(encoding="utf-8"))
 KNOWLEDGE = load_senegal_knowledge()
 PLACES = {place["id"]: place for place in KNOWLEDGE["places"]}
@@ -145,4 +148,4 @@ def test_the_place_page_credits_each_photo_and_keeps_the_illustration_out_of_the
     html = render_place_page(PLACES["goree"], KNOWLEDGE["places"], "https://teranga-ai.fr")
     assert "x.artist,x.license" in html and "ligne.href=x.page_url" in html
     assert "hero&&!list[0].illustration" in html
-    assert r"/^https:\/\/commons\.wikimedia\.org\/wiki\/File:/" in html
+    assert r"/^https:\/\/(commons\.wikimedia\.org\/wiki\/File:|www\.flickr\.com\/photos\/)/" in html

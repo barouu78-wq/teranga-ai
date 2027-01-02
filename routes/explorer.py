@@ -12,7 +12,7 @@ from flask import Response, jsonify, request
 
 from services.explorer import render_explorer_page
 from services.images import THUMB_STEPS, _normalize, smaller_thumb
-from services.place_photos import curated_images, without_excluded
+from services.place_photos import curated_images, gallery, without_excluded
 
 IMAGE_CACHE_TTL = 6 * 60 * 60
 EMPTY_CACHE_TTL = 15 * 60
@@ -231,6 +231,9 @@ def register_explorer_routes(app, knowledge, fetch_commons_images, image_proxy_u
             images = reserve_images(query, title)
             if images:
                 ttl = EMPTY_CACHE_TTL  # Wikimedia souffle un quart d'heure, puis on réessaie.
+        # Une ou deux photos choisies pour ce lieu : elles passent devant celles de la recherche.
+        chosen = gallery(places_by_name.get(title.casefold(), {}).get("id"))
+        images = [dict(item, display_url=image_proxy_url(item["url"])) for item in chosen] + images
         store_images(cache_name, images, ttl)
         return jsonify({"images": sized(images)})
 

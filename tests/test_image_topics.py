@@ -1,4 +1,9 @@
+import pytest
+
 from services.images import topic_wikipedia_titles
+
+# La recherche, sans les galeries préparées qui la remplacent pour Dakar, Gorée… (tests/test_galeries.py les vérifie).
+pytestmark = pytest.mark.usefixtures("sans_galeries")
 
 
 def test_topic_wikipedia_titles_resolves_known_places():

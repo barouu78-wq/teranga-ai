@@ -5,6 +5,9 @@ import os
 
 import pytest
 
+# La recherche, sans les galeries préparées qui la remplacent pour Dakar, Gorée… (tests/test_galeries.py les vérifie).
+pytestmark = pytest.mark.usefixtures("sans_galeries")
+
 os.environ.setdefault("OPENAI_API_KEY", "test-key")
 
 

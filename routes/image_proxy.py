@@ -15,7 +15,7 @@ def register_image_proxy_route(app, deps):
     image_request_log = deps["image_request_log"]
     IMAGE_RATE_LIMIT = deps["IMAGE_RATE_LIMIT"]
     IMAGE_RATE_WINDOW = deps["IMAGE_RATE_WINDOW"]
-    usable_wiki_image = deps["usable_wiki_image"]
+    usable_image = deps["usable_image"]
     allowed_image_url = deps["allowed_image_url"]
     safe_image_fetch = deps["safe_image_fetch"]
     MAX_IMAGE_BYTES = deps["MAX_IMAGE_BYTES"]
@@ -57,7 +57,7 @@ def register_image_proxy_route(app, deps):
                 headers={"Retry-After": "10"},
             )
 
-        src = usable_wiki_image(request.args.get("url", ""))
+        src = usable_image(request.args.get("url", ""))
         if not src:
             return Response("Image invalide", status=400, mimetype="text/plain")
         if not allowed_image_url(src):

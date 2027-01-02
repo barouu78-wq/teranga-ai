@@ -1,0 +1,323 @@
+{
+ "note": "Photos Flickr libres (CC BY, CC BY-SA, CC0) trouvées avec Openverse et choisies à l'œil le 2 janvier 2027 ; auteur et licence vérifiés ce jour-là auprès de Flickr. « lieux » : identifiants de la base ; « sujets » : région, plat ou thème, en minuscules sans accents ; « sujets » d'une photo : ce qu'on y voit (plage, pirogue, baobab, mosquee, phare).",
+ "lieux": {
+  "goree": [
+   {"url": "https://live.staticflickr.com/65535/49333167647_028c384915_b.jpg", "alt": "Maison rouge et arbres sur l'île de Gorée", "credit": "Flickr", "artist": "Dr. Alexey Yakovlev", "license": "CC BY-SA 2.0", "page_url": "https://www.flickr.com/photos/30628571@N04/49333167647"},
+   {"url": "https://live.staticflickr.com/370/18645285576_80de9fc8bd_b.jpg", "alt": "L'île de Gorée vue de la mer", "credit": "Flickr", "artist": "antonin_remond", "license": "CC BY 2.0", "page_url": "https://www.flickr.com/photos/27607461@N04/18645285576"},
+   {"url": "https://live.staticflickr.com/291/18485913639_683f741cd4_b.jpg", "alt": "Ruelle en escalier à Gorée", "credit": "Flickr", "artist": "antonin_remond", "license": "CC BY 2.0", "page_url": "https://www.flickr.com/photos/27607461@N04/18485913639"},
+   {"url": "https://live.staticflickr.com/3106/2563871477_d50682fb9c_b.jpg", "alt": "Maison des Esclaves, à Gorée", "credit": "Flickr", "artist": "Moises.on", "license": "CC BY 2.0", "page_url": "https://www.flickr.com/photos/75177528@N00/2563871477"},
+   {"url": "https://live.staticflickr.com/3089/2564699230_3c33a54992_b.jpg", "alt": "Intérieur de la Maison des Esclaves, à Gorée", "credit": "Flickr", "artist": "Moises.on", "license": "CC BY 2.0", "page_url": "https://www.flickr.com/photos/75177528@N00/2564699230"},
+   {"url": "https://live.staticflickr.com/3855/14339829354_819270a239_b.jpg", "alt": "Grand baobab à Gorée", "credit": "Flickr", "artist": "rezendi", "license": "CC BY 2.0", "page_url": "https://www.flickr.com/photos/12601730@N00/14339829354", "sujets": ["baobab"]},
+   {"url": "https://live.staticflickr.com/65535/53887084952_9946435e3f_b.jpg", "alt": "Statue de la Libération de l'esclavage, à Gorée", "credit": "Flickr", "artist": "UltraPanavision", "license": "CC BY-SA 2.0", "page_url": "https://www.flickr.com/photos/52376059@N02/53887084952"},
+   {"url": "https://live.staticflickr.com/503/18484244388_13a6c5ed96_b.jpg", "alt": "Toits de Gorée et la mer", "credit": "Flickr", "artist": "antonin_remond", "license": "CC BY 2.0", "page_url": "https://www.flickr.com/photos/27607461@N04/18484244388"}
+  ],
+  "saint-louis": [
+   {"url": "https://live.staticflickr.com/673/31494927244_025009baab_b.jpg", "alt": "Le pont Faidherbe, à Saint-Louis", "credit": "Flickr", "artist": "adrienblanc", "license": "CC BY 2.0", "page_url": "https://www.flickr.com/photos/49457879@N07/31494927244"},
+   {"url": "https://live.staticflickr.com/446/31716919395_cd20da3e2c_b.jpg", "alt": "Quais de Saint-Louis", "credit": "Flickr", "artist": "Climate Cities", "license": "CC0 1.0", "page_url": "https://www.flickr.com/photos/150224989@N08/31716919395"},
+   {"url": "https://live.staticflickr.com/446/31679565336_095948e04e_b.jpg", "alt": "Pirogues à Saint-Louis", "credit": "Flickr", "artist": "Climate Cities", "license": "CC0 1.0", "page_url": "https://www.flickr.com/photos/150224989@N08/31679565336", "sujets": ["pirogue"]},
+   {"url": "https://live.staticflickr.com/694/31679486686_19ccb9240b_b.jpg", "alt": "Pirogues au bord de l'eau, à Saint-Louis", "credit": "Flickr", "artist": "Climate Cities", "license": "CC0 1.0", "page_url": "https://www.flickr.com/photos/150224989@N08/31679486686", "sujets": ["pirogue"]},
+   {"url": "https://live.staticflickr.com/2893/9336915534_9730fc6356_b.jpg", "alt": "Le pont Faidherbe la nuit", "credit": "Flickr", "artist": "Mickaël T.", "license": "CC BY 2.0", "page_url": "https://www.flickr.com/photos/31712587@N04/9336915534"},
+   {"url": "https://live.staticflickr.com/382/30875096214_57f7b0973e_b.jpg", "alt": "Plage de Saint-Louis", "credit": "Flickr", "artist": "Climate Cities", "license": "CC0 1.0", "page_url": "https://www.flickr.com/photos/150224989@N08/30875096214", "sujets": ["plage"]},
+   {"url": "https://live.staticflickr.com/7372/13568235295_1dbc169d21_b.jpg", "alt": "Pirogues et drapeaux à Saint-Louis", "credit": "Flickr", "artist": "rezendi", "license": "CC BY 2.0", "page_url": "https://www.flickr.com/photos/12601730@N00/13568235295", "sujets": ["pirogue"]},
+   {"url": "https://live.staticflickr.com/767/20285824953_2522119a4c_b.jpg", "alt": "Vue sur Saint-Louis", "credit": "Flickr", "artist": "theupstreamalliance", "license": "CC BY-SA 2.0", "page_url": "https://www.flickr.com/photos/133566468@N05/20285824953"}
+  ],
+  "djoudj": [
+   {"url": "https://live.staticflickr.com/5322/9204260232_30afaa3ce4_b.jpg", "alt": "Colonie de pélicans au parc du Djoudj", "credit": "Flickr", "artist": "Marten van der Kamp", "license": "CC BY 2.0", "page_url": "https://www.flickr.com/photos/7806773@N03/9204260232"},
+   {"url": "https://live.staticflickr.com/3758/9204254572_5199c9e25b_b.jpg", "alt": "Pélicans sur l'eau, parc du Djoudj", "credit": "Flickr", "artist": "Marten van der Kamp", "license": "CC BY 2.0", "page_url": "https://www.flickr.com/photos/7806773@N03/9204254572"},
+   {"url": "https://live.staticflickr.com/4750/39760144892_9151a7cc0f_b.jpg", "alt": "Envol de pélicans au Djoudj", "credit": "Flickr", "artist": "tjabeljan", "license": "CC BY 2.0", "page_url": "https://www.flickr.com/photos/16502785@N00/39760144892"},
+   {"url": "https://live.staticflickr.com/4722/39791877101_4fe10aa18a_b.jpg", "alt": "Pélicans en vol au Djoudj", "credit": "Flickr", "artist": "tjabeljan", "license": "CC BY 2.0", "page_url": "https://www.flickr.com/photos/16502785@N00/39791877101"},
+   {"url": "https://live.staticflickr.com/7345/9201474315_a3f6798bed_b.jpg", "alt": "Pélicans au parc du Djoudj", "credit": "Flickr", "artist": "Marten van der Kamp", "license": "CC BY 2.0", "page_url": "https://www.flickr.com/photos/7806773@N03/9201474315"},
+   {"url": "https://live.staticflickr.com/4748/28013474889_a889829751_b.jpg", "alt": "Groupe de pélicans au Djoudj", "credit": "Flickr", "artist": "tjabeljan", "license": "CC BY 2.0", "page_url": "https://www.flickr.com/photos/16502785@N00/28013474889"},
+   {"url": "https://live.staticflickr.com/5524/9201477763_1a4759eff2_b.jpg", "alt": "Oiseaux dans un arbre, parc du Djoudj", "credit": "Flickr", "artist": "Marten van der Kamp", "license": "CC BY 2.0", "page_url": "https://www.flickr.com/photos/7806773@N03/9201477763"},
+   {"url": "https://live.staticflickr.com/7351/9201476411_fc42769e54_b.jpg", "alt": "Oiseaux en vol au-dessus du Djoudj", "credit": "Flickr", "artist": "Marten van der Kamp", "license": "CC BY 2.0", "page_url": "https://www.flickr.com/photos/7806773@N03/9201476411"}
+  ],
+  "touba": [
+   {"url": "https://live.staticflickr.com/2095/1601523161_1fa26d6cb9_b.jpg", "alt": "Grande Mosquée de Touba", "credit": "Flickr", "artist": "qiv", "license": "CC BY-SA 2.0", "page_url": "https://www.flickr.com/photos/14196341@N08/1601523161", "sujets": ["mosquee"]},
+   {"url": "https://live.staticflickr.com/84/276138414_d34fef866f_b.jpg", "alt": "Minarets de la Grande Mosquée de Touba", "credit": "Flickr", "artist": "The Neddomancer", "license": "CC BY-SA 2.0", "page_url": "https://www.flickr.com/photos/65783195@N00/276138414", "sujets": ["mosquee"]},
+   {"url": "https://live.staticflickr.com/2403/1601504341_8feedaf64b_b.jpg", "alt": "Façade de la Grande Mosquée de Touba", "credit": "Flickr", "artist": "qiv", "license": "CC BY-SA 2.0", "page_url": "https://www.flickr.com/photos/14196341@N08/1601504341", "sujets": ["mosquee"]},
+   {"url": "https://live.staticflickr.com/2306/1601516411_0db327c5e6_b.jpg", "alt": "Salle de prière de la Grande Mosquée de Touba", "credit": "Flickr", "artist": "qiv", "license": "CC BY-SA 2.0", "page_url": "https://www.flickr.com/photos/14196341@N08/1601516411", "sujets": ["mosquee"]}
+  ],
+  "cap-skirring": [
+   {"url": "https://live.staticflickr.com/65535/54411122441_edcd8f3103_b.jpg", "alt": "Pirogues colorées à Cap Skirring", "credit": "Flickr", "artist": "GRIDArendal", "license": "CC BY-SA 2.0", "page_url": "https://www.flickr.com/photos/148768555@N05/54411122441", "sujets": ["pirogue", "plage"]},
+   {"url": "https://live.staticflickr.com/65535/54411501935_d0f2478667_b.jpg", "alt": "Vaches sur la plage de Cap Skirring", "credit": "Flickr", "artist": "GRIDArendal", "license": "CC BY-SA 2.0", "page_url": "https://www.flickr.com/photos/148768555@N05/54411501935", "sujets": ["plage"]},
+   {"url": "https://live.staticflickr.com/65535/54411368538_63827f3a19_b.jpg", "alt": "Pirogues sur la plage de Cap Skirring", "credit": "Flickr", "artist": "GRIDArendal", "license": "CC BY-SA 2.0", "page_url": "https://www.flickr.com/photos/148768555@N05/54411368538", "sujets": ["pirogue", "plage"]},
+   {"url": "https://live.staticflickr.com/65535/54410249832_359c23e845_b.jpg", "alt": "Retour de pêche à Cap Skirring", "credit": "Flickr", "artist": "GRIDArendal", "license": "CC BY-SA 2.0", "page_url": "https://www.flickr.com/photos/148768555@N05/54410249832", "sujets": ["pirogue", "plage"]},
+   {"url": "https://live.staticflickr.com/65535/54411122931_a81eefc226_b.jpg", "alt": "Pirogues de pêche à Cap Skirring", "credit": "Flickr", "artist": "GRIDArendal", "license": "CC BY-SA 2.0", "page_url": "https://www.flickr.com/photos/148768555@N05/54411122931", "sujets": ["pirogue"]},
+   {"url": "https://live.staticflickr.com/65535/54411369428_62a51acbef_b.jpg", "alt": "Plage de Cap Skirring à marée basse", "credit": "Flickr", "artist": "GRIDArendal", "license": "CC BY-SA 2.0", "page_url": "https://www.flickr.com/photos/148768555@N05/54411369428", "sujets": ["plage"]}
+  ],
+  "dakar-renaissance": [
+   {"url": "https://live.staticflickr.com/5215/5503209541_474e01e952_b.jpg", "alt": "Monument de la Renaissance africaine vu du ciel, à Dakar", "credit": "Flickr", "artist": "Jeff Attaway", "license": "CC BY 2.0", "page_url": "https://www.flickr.com/photos/33398364@N08/5503209541"},
+   {"url": "https://live.staticflickr.com/65535/49333168042_d5783758a5_b.jpg", "alt": "Monument de la Renaissance africaine, à Dakar", "credit": "Flickr", "artist": "Dr. Alexey Yakovlev", "license": "CC BY-SA 2.0", "page_url": "https://www.flickr.com/photos/30628571@N04/49333168042"},
+   {"url": "https://live.staticflickr.com/4022/4584262617_c4c7acc969_b.jpg", "alt": "Football au pied du Monument de la Renaissance africaine", "credit": "Flickr", "artist": "Jeff Attaway", "license": "CC BY 2.0", "page_url": "https://www.flickr.com/photos/33398364@N08/4584262617"}
+  ],
+  "lac-rose": [
+   {"url": "https://live.staticflickr.com/6131/5990890819_db14b3bde4_b.jpg", "alt": "Récolte du sel au lac Rose, vue du ciel", "credit": "Flickr", "artist": "Jeff Attaway", "license": "CC BY 2.0", "page_url": "https://www.flickr.com/photos/33398364@N08/5990890819"},
+   {"url": "https://live.staticflickr.com/8208/8221549279_89e058b98a_b.jpg", "alt": "Barque et sel au bord du lac Rose", "credit": "Flickr", "artist": "Rick McCharles", "license": "CC BY 2.0", "page_url": "https://www.flickr.com/photos/71035721@N00/8221549279"},
+   {"url": "https://live.staticflickr.com/8480/8221549811_d8a8d456c0_b.jpg", "alt": "Barque à sel sur la rive du lac Rose", "credit": "Flickr", "artist": "Rick McCharles", "license": "CC BY 2.0", "page_url": "https://www.flickr.com/photos/71035721@N00/8221549811"},
+   {"url": "https://live.staticflickr.com/8063/8221548229_a004c319e2_b.jpg", "alt": "Tas de sel au lac Rose", "credit": "Flickr", "artist": "Rick McCharles", "license": "CC BY 2.0", "page_url": "https://www.flickr.com/photos/71035721@N00/8221548229"},
+   {"url": "https://live.staticflickr.com/8481/8221547783_ef53447f8b_b.jpg", "alt": "Panier de récolte du sel, lac Rose", "credit": "Flickr", "artist": "Rick McCharles", "license": "CC BY 2.0", "page_url": "https://www.flickr.com/photos/71035721@N00/8221547783"},
+   {"url": "https://live.staticflickr.com/8347/8221549537_a208884b27_b.jpg", "alt": "Les eaux du lac Rose", "credit": "Flickr", "artist": "Rick McCharles", "license": "CC BY 2.0", "page_url": "https://www.flickr.com/photos/71035721@N00/8221549537"}
+  ],
+  "mbour": [
+   {"url": "https://live.staticflickr.com/3123/3171118372_8023e1c3b3_b.jpg", "alt": "Pirogues de pêche à Mbour", "credit": "Flickr", "artist": "slosada", "license": "CC BY-SA 2.0", "page_url": "https://www.flickr.com/photos/22162338@N07/3171118372", "sujets": ["pirogue"]},
+   {"url": "https://live.staticflickr.com/3110/3171180538_4ccd5c9666_b.jpg", "alt": "Arrivée d'une pirogue à Mbour", "credit": "Flickr", "artist": "slosada", "license": "CC BY-SA 2.0", "page_url": "https://www.flickr.com/photos/22162338@N07/3171180538", "sujets": ["pirogue", "plage"]},
+   {"url": "https://live.staticflickr.com/65535/15862597034_2798fcd42f_b.jpg", "alt": "Cheval et charrette devant les pirogues, à Mbour", "credit": "Flickr", "artist": "Mark Fischer", "license": "CC BY-SA 2.0", "page_url": "https://www.flickr.com/photos/80854685@N08/15862597034", "sujets": ["pirogue"]},
+   {"url": "https://live.staticflickr.com/1037/3170328629_30f379630a_b.jpg", "alt": "Pirogue près de la plage de Mbour", "credit": "Flickr", "artist": "slosada", "license": "CC BY-SA 2.0", "page_url": "https://www.flickr.com/photos/22162338@N07/3170328629", "sujets": ["pirogue", "plage"]},
+   {"url": "https://live.staticflickr.com/1107/3170404963_92b0e6989a_b.jpg", "alt": "Pirogues au mouillage à Mbour", "credit": "Flickr", "artist": "slosada", "license": "CC BY-SA 2.0", "page_url": "https://www.flickr.com/photos/22162338@N07/3170404963", "sujets": ["pirogue"]},
+   {"url": "https://live.staticflickr.com/3189/3171126204_b565652e1a_b.jpg", "alt": "Retour de pêche à Mbour", "credit": "Flickr", "artist": "slosada", "license": "CC BY-SA 2.0", "page_url": "https://www.flickr.com/photos/22162338@N07/3171126204", "sujets": ["pirogue"]}
+  ],
+  "palmarin": [
+   {"url": "https://live.staticflickr.com/4027/4418539183_39bcf966c3_b.jpg", "alt": "Baobab à Palmarin", "credit": "Flickr", "artist": "khalifayokohamien", "license": "CC BY 2.0", "page_url": "https://www.flickr.com/photos/43558943@N03/4418539183", "sujets": ["baobab"]},
+   {"url": "https://live.staticflickr.com/2754/4419304558_75c4aa4992_b.jpg", "alt": "Église Sainte-Cécile de Palmarin au crépuscule", "credit": "Flickr", "artist": "khalifayokohamien", "license": "CC BY 2.0", "page_url": "https://www.flickr.com/photos/43558943@N03/4419304558"},
+   {"url": "https://live.staticflickr.com/4029/4418539303_6f8a939181_b.jpg", "alt": "Palmarin pendant la saison des pluies", "credit": "Flickr", "artist": "khalifayokohamien", "license": "CC BY 2.0", "page_url": "https://www.flickr.com/photos/43558943@N03/4418539303"}
+  ],
+  "bandafassi": [
+   {"url": "https://live.staticflickr.com/1400/964887524_84d1f73720_b.jpg", "alt": "Collines entre Ibel et Bandafassi", "credit": "Flickr", "artist": "gbaku", "license": "CC BY-SA 2.0", "page_url": "https://www.flickr.com/photos/72105154@N00/964887524"},
+   {"url": "https://live.staticflickr.com/1179/955856471_f09c7aa01f_b.jpg", "alt": "Paysage entre Ibel et Bandafassi", "credit": "Flickr", "artist": "gbaku", "license": "CC BY-SA 2.0", "page_url": "https://www.flickr.com/photos/72105154@N00/955856471"}
+  ],
+  "bassari": [
+   {"url": "https://live.staticflickr.com/250/462983188_869e5736bd_b.jpg", "alt": "Village bédik d'Iwol, au sud-est du Sénégal", "credit": "Flickr", "artist": "gbaku", "license": "CC BY-SA 2.0", "page_url": "https://www.flickr.com/photos/72105154@N00/462983188"},
+   {"url": "https://live.staticflickr.com/2733/4231572359_ca00903ed2_b.jpg", "alt": "Cases d'un village bédik", "credit": "Flickr", "artist": "gbaku", "license": "CC BY-SA 2.0", "page_url": "https://www.flickr.com/photos/72105154@N00/4231572359"},
+   {"url": "https://live.staticflickr.com/253/445064471_782efb0675_b.jpg", "alt": "Grands arbres au bord d'un village bédik", "credit": "Flickr", "artist": "gbaku", "license": "CC BY-SA 2.0", "page_url": "https://www.flickr.com/photos/72105154@N00/445064471"},
+   {"url": "https://live.staticflickr.com/208/440836542_de0557b17a_b.jpg", "alt": "Village bédik, au sud-est du Sénégal", "credit": "Flickr", "artist": "gbaku", "license": "CC BY-SA 2.0", "page_url": "https://www.flickr.com/photos/72105154@N00/440836542"}
+  ],
+  "niokolo-koba": [
+   {"url": "https://live.staticflickr.com/2344/2088026075_c9eb5e5212_b.jpg", "alt": "Piste dans le parc du Niokolo-Koba", "credit": "Flickr", "artist": "300td.org", "license": "CC BY 2.0", "page_url": "https://www.flickr.com/photos/18832004@N07/2088026075"}
+  ],
+  "oussouye": [
+   {"url": "https://live.staticflickr.com/65535/54411371078_18c36eeec5_b.jpg", "alt": "Rond-point d'Oussouye", "credit": "Flickr", "artist": "GRIDArendal", "license": "CC BY-SA 2.0", "page_url": "https://www.flickr.com/photos/148768555@N05/54411371078"},
+   {"url": "https://live.staticflickr.com/65535/54411123971_49664e7543_b.jpg", "alt": "Champs à Oussouye", "credit": "Flickr", "artist": "GRIDArendal", "license": "CC BY-SA 2.0", "page_url": "https://www.flickr.com/photos/148768555@N05/54411123971"}
+  ],
+  "ziguinchor": [
+   {"url": "https://live.staticflickr.com/7222/13757875353_08e255759b_b.jpg", "alt": "Mangroves vues d'avion, près de Ziguinchor", "credit": "Flickr", "artist": "rezendi", "license": "CC BY 2.0", "page_url": "https://www.flickr.com/photos/12601730@N00/13757875353"},
+   {"url": "https://live.staticflickr.com/7033/13736534403_f12fbe9845_b.jpg", "alt": "Ancienne maison coloniale à Ziguinchor", "credit": "Flickr", "artist": "rezendi", "license": "CC BY 2.0", "page_url": "https://www.flickr.com/photos/12601730@N00/13736534403"},
+   {"url": "https://live.staticflickr.com/2831/13736479885_21c59a5a04_b.jpg", "alt": "Mangroves à Ziguinchor", "credit": "Flickr", "artist": "rezendi", "license": "CC BY 2.0", "page_url": "https://www.flickr.com/photos/12601730@N00/13736479885"},
+   {"url": "https://live.staticflickr.com/7160/13736435175_d883f8a586_b.jpg", "alt": "Grand arbre à Ziguinchor", "credit": "Flickr", "artist": "rezendi", "license": "CC BY 2.0", "page_url": "https://www.flickr.com/photos/12601730@N00/13736435175"}
+  ],
+  "saly": [
+   {"url": "https://live.staticflickr.com/3547/3335656148_ea8ab97a53_b.jpg", "alt": "Plage de Saly", "credit": "Flickr", "artist": "Jeff Attaway", "license": "CC BY 2.0", "page_url": "https://www.flickr.com/photos/33398364@N08/3335656148", "sujets": ["plage"]},
+   {"url": "https://live.staticflickr.com/8061/8221741991_886ba81015_b.jpg", "alt": "Rivage de Saly au coucher du soleil", "credit": "Flickr", "artist": "Rick McCharles", "license": "CC BY 2.0", "page_url": "https://www.flickr.com/photos/71035721@N00/8221741991", "sujets": ["plage"]},
+   {"url": "https://live.staticflickr.com/8208/8221743103_02e46f3763_b.jpg", "alt": "Bord de mer et paillotes à Saly", "credit": "Flickr", "artist": "Rick McCharles", "license": "CC BY 2.0", "page_url": "https://www.flickr.com/photos/71035721@N00/8221743103"},
+   {"url": "https://live.staticflickr.com/8347/8221741709_c5ee55c1e6_b.jpg", "alt": "Ponton et mer à Saly", "credit": "Flickr", "artist": "Rick McCharles", "license": "CC BY 2.0", "page_url": "https://www.flickr.com/photos/71035721@N00/8221741709", "sujets": ["plage"]},
+   {"url": "https://live.staticflickr.com/8063/8222816828_889aeab6dc_b.jpg", "alt": "Jardin fleuri près de la mer, à Saly", "credit": "Flickr", "artist": "Rick McCharles", "license": "CC BY 2.0", "page_url": "https://www.flickr.com/photos/71035721@N00/8222816828"},
+   {"url": "https://live.staticflickr.com/8070/8222817046_50e9b297ed_b.jpg", "alt": "Bougainvilliers et palmiers à Saly", "credit": "Flickr", "artist": "Rick McCharles", "license": "CC BY 2.0", "page_url": "https://www.flickr.com/photos/71035721@N00/8222817046"},
+   {"url": "https://live.staticflickr.com/8210/8222818246_98ea3b80e7_b.jpg", "alt": "Saly vue de la mer", "credit": "Flickr", "artist": "Rick McCharles", "license": "CC BY 2.0", "page_url": "https://www.flickr.com/photos/71035721@N00/8222818246"}
+  ],
+  "desert-de-lompoul": [
+   {"url": "https://live.staticflickr.com/5305/5664463646_237bf51c24_b.jpg", "alt": "Dunes du désert de Lompoul", "credit": "Flickr", "artist": "liesvanrompaey", "license": "CC BY 2.0", "page_url": "https://www.flickr.com/photos/27583456@N06/5664463646"},
+   {"url": "https://live.staticflickr.com/5269/5663876745_0451854ab4_b.jpg", "alt": "Rides de sable à Lompoul", "credit": "Flickr", "artist": "liesvanrompaey", "license": "CC BY 2.0", "page_url": "https://www.flickr.com/photos/27583456@N06/5663876745"},
+   {"url": "https://live.staticflickr.com/5267/5663892603_d525261b7d_b.jpg", "alt": "Jeunes pousses dans le sable de Lompoul", "credit": "Flickr", "artist": "liesvanrompaey", "license": "CC BY 2.0", "page_url": "https://www.flickr.com/photos/27583456@N06/5663892603"},
+   {"url": "https://live.staticflickr.com/7004/6816450465_9aeec84976_b.jpg", "alt": "Bois et sable à Lompoul", "credit": "Flickr", "artist": "liesvanrompaey", "license": "CC BY 2.0", "page_url": "https://www.flickr.com/photos/27583456@N06/6816450465"}
+  ],
+  "reserve-de-bandia": [
+   {"url": "https://live.staticflickr.com/37/99580312_728a8ceefc_b.jpg", "alt": "Rhinocéros à la réserve de Bandia", "credit": "Flickr", "artist": "kumar303", "license": "CC BY-SA 2.0", "page_url": "https://www.flickr.com/photos/86812298@N00/99580312"},
+   {"url": "https://live.staticflickr.com/5148/5679970930_e11a6d2c82_b.jpg", "alt": "Zèbres à la réserve de Bandia", "credit": "Flickr", "artist": "liesvanrompaey", "license": "CC BY 2.0", "page_url": "https://www.flickr.com/photos/27583456@N06/5679970930"},
+   {"url": "https://live.staticflickr.com/4707/28016272989_ff63a98904_b.jpg", "alt": "Baobab à la réserve de Bandia", "credit": "Flickr", "artist": "tjabeljan", "license": "CC BY 2.0", "page_url": "https://www.flickr.com/photos/16502785@N00/28016272989", "sujets": ["baobab"]},
+   {"url": "https://live.staticflickr.com/2290/1708115922_1df73816fd_b.jpg", "alt": "Tortue à la réserve de Bandia", "credit": "Flickr", "artist": "yosoyjulito", "license": "CC BY 2.0", "page_url": "https://www.flickr.com/photos/37224161@N00/1708115922"},
+   {"url": "https://live.staticflickr.com/19/99580314_d99c4a5c73_b.jpg", "alt": "Point d'eau à la réserve de Bandia", "credit": "Flickr", "artist": "kumar303", "license": "CC BY-SA 2.0", "page_url": "https://www.flickr.com/photos/86812298@N00/99580314"},
+   {"url": "https://live.staticflickr.com/5026/5679394639_0f6409461a_b.jpg", "alt": "Zèbre à la réserve de Bandia", "credit": "Flickr", "artist": "liesvanrompaey", "license": "CC BY 2.0", "page_url": "https://www.flickr.com/photos/27583456@N06/5679394639"},
+   {"url": "https://live.staticflickr.com/4712/38895883695_6fe6775bfe_b.jpg", "alt": "Oiseau bleu à la réserve de Bandia", "credit": "Flickr", "artist": "tjabeljan", "license": "CC BY 2.0", "page_url": "https://www.flickr.com/photos/16502785@N00/38895883695"}
+  ],
+  "kaolack": [
+   {"url": "https://live.staticflickr.com/7154/13610055705_cd23af22a9_b.jpg", "alt": "Marché à Kaolack", "credit": "Flickr", "artist": "rezendi", "license": "CC BY 2.0", "page_url": "https://www.flickr.com/photos/12601730@N00/13610055705"},
+   {"url": "https://live.staticflickr.com/2823/13610214573_9b8dcd2440_b.jpg", "alt": "Camions chargés à Kaolack, en fin de journée", "credit": "Flickr", "artist": "rezendi", "license": "CC BY 2.0", "page_url": "https://www.flickr.com/photos/12601730@N00/13610214573"},
+   {"url": "https://live.staticflickr.com/3751/13722186135_3a053b659a_b.jpg", "alt": "Gare routière de Kaolack", "credit": "Flickr", "artist": "rezendi", "license": "CC BY 2.0", "page_url": "https://www.flickr.com/photos/12601730@N00/13722186135"},
+   {"url": "https://live.staticflickr.com/2871/13610462554_0f7c83deb8_b.jpg", "alt": "Camion chargé de sacs à Kaolack", "credit": "Flickr", "artist": "rezendi", "license": "CC BY 2.0", "page_url": "https://www.flickr.com/photos/12601730@N00/13610462554"}
+  ],
+  "reserve-de-fathala": [
+   {"url": "https://live.staticflickr.com/3698/11884888955_e9bbc34160_b.jpg", "alt": "Rhinocéros blanc à la réserve de Fathala", "credit": "Flickr", "artist": "tjabeljan", "license": "CC BY 2.0", "page_url": "https://www.flickr.com/photos/16502785@N00/11884888955"},
+   {"url": "https://live.staticflickr.com/2878/11885113033_1e5bcb5284_b.jpg", "alt": "Zèbres à la réserve de Fathala", "credit": "Flickr", "artist": "tjabeljan", "license": "CC BY 2.0", "page_url": "https://www.flickr.com/photos/16502785@N00/11885113033"},
+   {"url": "https://live.staticflickr.com/3738/11885193423_c93c9b5b02_b.jpg", "alt": "Girafe à la réserve de Fathala", "credit": "Flickr", "artist": "tjabeljan", "license": "CC BY 2.0", "page_url": "https://www.flickr.com/photos/16502785@N00/11885193423"},
+   {"url": "https://live.staticflickr.com/3736/11885142103_f5bf878570_b.jpg", "alt": "Buffles à la réserve de Fathala", "credit": "Flickr", "artist": "tjabeljan", "license": "CC BY 2.0", "page_url": "https://www.flickr.com/photos/16502785@N00/11885142103"},
+   {"url": "https://live.staticflickr.com/3775/11884863365_6726b67875_b.jpg", "alt": "Zèbre à la réserve de Fathala", "credit": "Flickr", "artist": "tjabeljan", "license": "CC BY 2.0", "page_url": "https://www.flickr.com/photos/16502785@N00/11884863365"},
+   {"url": "https://live.staticflickr.com/3827/11885074733_88e0b95316_b.jpg", "alt": "Panneau de la réserve de Fathala", "credit": "Flickr", "artist": "tjabeljan", "license": "CC BY 2.0", "page_url": "https://www.flickr.com/photos/16502785@N00/11885074733"}
+  ],
+  "kafountine": [
+   {"url": "https://live.staticflickr.com/3752/13722493105_f592ba8dc4_b.jpg", "alt": "Plage et pirogues à Kafountine", "credit": "Flickr", "artist": "rezendi", "license": "CC BY 2.0", "page_url": "https://www.flickr.com/photos/12601730@N00/13722493105", "sujets": ["pirogue", "plage"]},
+   {"url": "https://live.staticflickr.com/3765/13722612333_34d703a0be_b.jpg", "alt": "Pirogues au large de Kafountine", "credit": "Flickr", "artist": "rezendi", "license": "CC BY 2.0", "page_url": "https://www.flickr.com/photos/12601730@N00/13722612333", "sujets": ["pirogue", "plage"]},
+   {"url": "https://live.staticflickr.com/3756/13735234605_1b9652956a_b.jpg", "alt": "Coucher de soleil à Kafountine", "credit": "Flickr", "artist": "rezendi", "license": "CC BY 2.0", "page_url": "https://www.flickr.com/photos/12601730@N00/13735234605", "sujets": ["plage"]},
+   {"url": "https://live.staticflickr.com/3669/13722978484_fe71601033_b.jpg", "alt": "Retour de pêche sur la plage de Kafountine", "credit": "Flickr", "artist": "rezendi", "license": "CC BY 2.0", "page_url": "https://www.flickr.com/photos/12601730@N00/13722978484", "sujets": ["pirogue", "plage"]},
+   {"url": "https://live.staticflickr.com/7327/13735246333_19a85a342b_b.jpg", "alt": "Plage de Kafountine", "credit": "Flickr", "artist": "rezendi", "license": "CC BY 2.0", "page_url": "https://www.flickr.com/photos/12601730@N00/13735246333", "sujets": ["plage"]},
+   {"url": "https://live.staticflickr.com/3745/13722902135_c2882a834c_b.jpg", "alt": "Baobab à Kafountine", "credit": "Flickr", "artist": "rezendi", "license": "CC BY 2.0", "page_url": "https://www.flickr.com/photos/12601730@N00/13722902135", "sujets": ["baobab"]},
+   {"url": "https://live.staticflickr.com/7433/13735194155_88db31f23c_b.jpg", "alt": "Soleil couchant sur la plage, à Kafountine", "credit": "Flickr", "artist": "rezendi", "license": "CC BY 2.0", "page_url": "https://www.flickr.com/photos/12601730@N00/13735194155", "sujets": ["plage"]}
+  ],
+  "phare-des-mamelles": [
+   {"url": "https://live.staticflickr.com/5028/5625723390_7251e2f532_b.jpg", "alt": "Phare des Mamelles au coucher du soleil, à Dakar", "credit": "Flickr", "artist": "Jeff Attaway", "license": "CC BY 2.0", "page_url": "https://www.flickr.com/photos/33398364@N08/5625723390", "sujets": ["phare"]},
+   {"url": "https://live.staticflickr.com/2711/5854474262_31c949d349_b.jpg", "alt": "Phare des Mamelles sur sa colline, à Dakar", "credit": "Flickr", "artist": "Jeff Attaway", "license": "CC BY 2.0", "page_url": "https://www.flickr.com/photos/33398364@N08/5854474262", "sujets": ["phare"]},
+   {"url": "https://live.staticflickr.com/1337/5109477229_625c127272_b.jpg", "alt": "Phare des Mamelles vu du ciel, à Dakar", "credit": "Flickr", "artist": "Jeff Attaway", "license": "CC BY 2.0", "page_url": "https://www.flickr.com/photos/33398364@N08/5109477229", "sujets": ["phare"]}
+  ],
+  "pointe-des-almadies": [
+   {"url": "https://live.staticflickr.com/5162/5306889795_7b011eff13_b.jpg", "alt": "Route vers la Pointe des Almadies, à Dakar", "credit": "Flickr", "artist": "Jeff Attaway", "license": "CC BY 2.0", "page_url": "https://www.flickr.com/photos/33398364@N08/5306889795"},
+   {"url": "https://live.staticflickr.com/3699/9286510048_18697236bc_b.jpg", "alt": "Pélican à la Pointe des Almadies, à Dakar", "credit": "Flickr", "artist": "erh1103", "license": "CC BY-SA 2.0", "page_url": "https://www.flickr.com/photos/70869248@N00/9286510048"}
+  ],
+  "kayar": [
+   {"url": "https://live.staticflickr.com/4659/38881663465_663f1b353e_b.jpg", "alt": "Pirogues peintes à Kayar", "credit": "Flickr", "artist": "tjabeljan", "license": "CC BY 2.0", "page_url": "https://www.flickr.com/photos/16502785@N00/38881663465", "sujets": ["pirogue"]},
+   {"url": "https://live.staticflickr.com/4719/25908101158_074edd0ded_b.jpg", "alt": "Mise à l'eau d'une pirogue à Kayar", "credit": "Flickr", "artist": "tjabeljan", "license": "CC BY 2.0", "page_url": "https://www.flickr.com/photos/16502785@N00/25908101158", "sujets": ["pirogue", "plage"]},
+   {"url": "https://live.staticflickr.com/4770/25908104338_9d2e091f13_b.jpg", "alt": "Pirogue et pêcheurs à Kayar", "credit": "Flickr", "artist": "tjabeljan", "license": "CC BY 2.0", "page_url": "https://www.flickr.com/photos/16502785@N00/25908104338", "sujets": ["pirogue", "plage"]},
+   {"url": "https://live.staticflickr.com/4742/24910510817_63777d001e_b.jpg", "alt": "Plage de Kayar", "credit": "Flickr", "artist": "tjabeljan", "license": "CC BY 2.0", "page_url": "https://www.flickr.com/photos/16502785@N00/24910510817", "sujets": ["plage"]},
+   {"url": "https://live.staticflickr.com/4617/25908109948_84cae45d01_b.jpg", "alt": "Pirogue dans les vagues à Kayar", "credit": "Flickr", "artist": "tjabeljan", "license": "CC BY 2.0", "page_url": "https://www.flickr.com/photos/16502785@N00/25908109948", "sujets": ["pirogue"]},
+   {"url": "https://live.staticflickr.com/4657/38881661605_212745bb98_b.jpg", "alt": "Poissons à Kayar", "credit": "Flickr", "artist": "tjabeljan", "license": "CC BY 2.0", "page_url": "https://www.flickr.com/photos/16502785@N00/38881661605"}
+  ],
+  "thies": [
+   {"url": "https://live.staticflickr.com/8066/8208205308_95fa6c486d_b.jpg", "alt": "Statue équestre devant l'hôtel Lat-Dior, à Thiès", "credit": "Flickr", "artist": "Rick McCharles", "license": "CC BY 2.0", "page_url": "https://www.flickr.com/photos/71035721@N00/8208205308"},
+   {"url": "https://live.staticflickr.com/8543/8608338497_87dbdc4439_b.jpg", "alt": "Monument au globe, à Thiès", "credit": "Flickr", "artist": "Rick McCharles", "license": "CC BY 2.0", "page_url": "https://www.flickr.com/photos/71035721@N00/8608338497"},
+   {"url": "https://live.staticflickr.com/8534/8609442552_1aeef1633e_b.jpg", "alt": "Entrée du stade Lat-Dior, à Thiès", "credit": "Flickr", "artist": "Rick McCharles", "license": "CC BY 2.0", "page_url": "https://www.flickr.com/photos/71035721@N00/8609442552"}
+  ],
+  "tambacounda": [
+   {"url": "https://live.staticflickr.com/3364/3517596063_00eaac27c4_b.jpg", "alt": "Rue commerçante à Tambacounda", "credit": "Flickr", "artist": "300td.org", "license": "CC BY 2.0", "page_url": "https://www.flickr.com/photos/18832004@N07/3517596063"},
+   {"url": "https://live.staticflickr.com/3627/3517592079_28ef6876dc_b.jpg", "alt": "Sur la route de Tambacounda", "credit": "Flickr", "artist": "300td.org", "license": "CC BY 2.0", "page_url": "https://www.flickr.com/photos/18832004@N07/3517592079"}
+  ],
+  "kedougou": [
+   {"url": "https://live.staticflickr.com/7433/9204357982_23edd17d47_b.jpg", "alt": "Cases et palmiers à Kédougou", "credit": "Flickr", "artist": "Marten van der Kamp", "license": "CC BY 2.0", "page_url": "https://www.flickr.com/photos/7806773@N03/9204357982"},
+   {"url": "https://live.staticflickr.com/1348/582241807_dfabb88062_b.jpg", "alt": "Légumes au marché de Kédougou", "credit": "Flickr", "artist": "gbaku", "license": "CC BY-SA 2.0", "page_url": "https://www.flickr.com/photos/72105154@N00/582241807"},
+   {"url": "https://live.staticflickr.com/153/431422795_bce592e2be_b.jpg", "alt": "Concession à Ibel, près de Kédougou", "credit": "Flickr", "artist": "gbaku", "license": "CC BY-SA 2.0", "page_url": "https://www.flickr.com/photos/72105154@N00/431422795"}
+  ],
+  "fadiouth": [
+   {"url": "https://live.staticflickr.com/1015/1187611575_1780d8e78e_b.jpg", "alt": "Cimetière sur l'île aux coquillages, près de Fadiouth", "credit": "Flickr", "artist": "gbaku", "license": "CC BY-SA 2.0", "page_url": "https://www.flickr.com/photos/72105154@N00/1187611575"}
+  ],
+  "saloum": [
+   {"url": "https://live.staticflickr.com/4891/39668766013_8d82a6ca51_b.jpg", "alt": "Héron dans la mangrove du delta du Saloum", "credit": "Flickr", "artist": "Crane in Prague", "license": "CC BY 2.0", "page_url": "https://www.flickr.com/photos/34244311@N08/39668766013"},
+   {"url": "https://live.staticflickr.com/2786/4419315969_590df6ea55_b.jpg", "alt": "Pirogue dans le Sine-Saloum", "credit": "Flickr", "artist": "Mickaël T.", "license": "CC BY 2.0", "page_url": "https://www.flickr.com/photos/31712587@N04/4419315969", "sujets": ["pirogue"]},
+   {"url": "https://live.staticflickr.com/7872/39668758883_14ec596122_b.jpg", "alt": "Mangrove du delta du Saloum", "credit": "Flickr", "artist": "Crane in Prague", "license": "CC BY 2.0", "page_url": "https://www.flickr.com/photos/34244311@N08/39668758883"},
+   {"url": "https://live.staticflickr.com/7885/32759272528_a031d57d44_b.jpg", "alt": "Oiseaux dans le delta du Saloum", "credit": "Flickr", "artist": "Crane in Prague", "license": "CC BY 2.0", "page_url": "https://www.flickr.com/photos/34244311@N08/32759272528"},
+   {"url": "https://live.staticflickr.com/7914/32759381768_d91af45125_b.jpg", "alt": "Grand arbre dans le delta du Saloum", "credit": "Flickr", "artist": "Crane in Prague", "license": "CC BY 2.0", "page_url": "https://www.flickr.com/photos/34244311@N08/32759381768"},
+   {"url": "https://live.staticflickr.com/4879/39668761393_f120d839a1_b.jpg", "alt": "Oiseau vert dans le delta du Saloum", "credit": "Flickr", "artist": "Crane in Prague", "license": "CC BY 2.0", "page_url": "https://www.flickr.com/photos/34244311@N08/39668761393"},
+   {"url": "https://live.staticflickr.com/7904/39668750643_c37b6e2a72_b.jpg", "alt": "Arbre de village dans le delta du Saloum", "credit": "Flickr", "artist": "Crane in Prague", "license": "CC BY 2.0", "page_url": "https://www.flickr.com/photos/34244311@N08/39668750643"}
+  ],
+  "langue-de-barbarie": [
+   {"url": "https://live.staticflickr.com/7911/46633543361_2362f60f33_b.jpg", "alt": "Oiseaux sur un banc de sable, Langue de Barbarie", "credit": "Flickr", "artist": "Crane in Prague", "license": "CC BY 2.0", "page_url": "https://www.flickr.com/photos/34244311@N08/46633543361"},
+   {"url": "https://live.staticflickr.com/7842/31692273777_82fbb08c24_b.jpg", "alt": "Pélican à la Langue de Barbarie", "credit": "Flickr", "artist": "Crane in Prague", "license": "CC BY 2.0", "page_url": "https://www.flickr.com/photos/34244311@N08/31692273777"},
+   {"url": "https://live.staticflickr.com/2790/4420139088_be35bbfde8_b.jpg", "alt": "Pirogue devant la Langue de Barbarie", "credit": "Flickr", "artist": "Mickaël T.", "license": "CC BY 2.0", "page_url": "https://www.flickr.com/photos/31712587@N04/4420139088", "sujets": ["pirogue"]},
+   {"url": "https://live.staticflickr.com/4838/46633555971_228a9a747b_b.jpg", "alt": "Oiseau bleu à la Langue de Barbarie", "credit": "Flickr", "artist": "Crane in Prague", "license": "CC BY 2.0", "page_url": "https://www.flickr.com/photos/34244311@N08/46633555971"}
+  ],
+  "ile-de-ngor": [
+   {"url": "https://live.staticflickr.com/5108/5661846081_1de62fdb25_b.jpg", "alt": "L'île et la baie de Ngor vues du ciel, à Dakar", "credit": "Flickr", "artist": "Jeff Attaway", "license": "CC BY 2.0", "page_url": "https://www.flickr.com/photos/33398364@N08/5661846081", "sujets": ["plage"]},
+   {"url": "https://live.staticflickr.com/5223/5662409796_3c91f9317d_b.jpg", "alt": "Baie de Ngor, à Dakar", "credit": "Flickr", "artist": "Jeff Attaway", "license": "CC BY 2.0", "page_url": "https://www.flickr.com/photos/33398364@N08/5662409796", "sujets": ["plage"]},
+   {"url": "https://live.staticflickr.com/4103/5066980469_a635417350_b.jpg", "alt": "Dakar vue depuis Ngor", "credit": "Flickr", "artist": "Jeff Attaway", "license": "CC BY 2.0", "page_url": "https://www.flickr.com/photos/33398364@N08/5066980469"},
+   {"url": "https://live.staticflickr.com/5153/14424923449_e0980a3248_b.jpg", "alt": "Ngor et la pointe de Dakar", "credit": "Flickr", "artist": "myurcho", "license": "CC BY 2.0", "page_url": "https://www.flickr.com/photos/60861615@N02/14424923449"},
+   {"url": "https://live.staticflickr.com/5587/14608277961_ba3101fd71_b.jpg", "alt": "Maisons au bord de l'eau, à Ngor", "credit": "Flickr", "artist": "myurcho", "license": "CC BY 2.0", "page_url": "https://www.flickr.com/photos/60861615@N02/14608277961"},
+   {"url": "https://live.staticflickr.com/140/407836678_c0e4fa7fe0_b.jpg", "alt": "Mur peint sur l'île de Ngor", "credit": "Flickr", "artist": "nilshammar", "license": "CC BY 2.0", "page_url": "https://www.flickr.com/photos/22263277@N00/407836678"}
+  ],
+  "popenguine": [
+   {"url": "https://live.staticflickr.com/34/99558047_320fba38f5_b.jpg", "alt": "Plage de Popenguine", "credit": "Flickr", "artist": "kumar303", "license": "CC BY-SA 2.0", "page_url": "https://www.flickr.com/photos/86812298@N00/99558047", "sujets": ["plage"]},
+   {"url": "https://live.staticflickr.com/30/99559130_19501face5_b.jpg", "alt": "Falaise rouge de Popenguine", "credit": "Flickr", "artist": "kumar303", "license": "CC BY-SA 2.0", "page_url": "https://www.flickr.com/photos/86812298@N00/99559130"},
+   {"url": "https://live.staticflickr.com/19/99557932_b83cca8e2f_b.jpg", "alt": "Pirogue sur la plage de Popenguine", "credit": "Flickr", "artist": "kumar303", "license": "CC BY-SA 2.0", "page_url": "https://www.flickr.com/photos/86812298@N00/99557932", "sujets": ["pirogue", "plage"]},
+   {"url": "https://live.staticflickr.com/24/99582343_6b2b47127f_b.jpg", "alt": "Coucher de soleil à Popenguine", "credit": "Flickr", "artist": "kumar303", "license": "CC BY-SA 2.0", "page_url": "https://www.flickr.com/photos/86812298@N00/99582343", "sujets": ["plage"]},
+   {"url": "https://live.staticflickr.com/42/99558287_d3be0addfb_b.jpg", "alt": "Plage et falaises de Popenguine", "credit": "Flickr", "artist": "kumar303", "license": "CC BY-SA 2.0", "page_url": "https://www.flickr.com/photos/86812298@N00/99558287", "sujets": ["plage"]},
+   {"url": "https://live.staticflickr.com/34/99558680_04bc907940_b.jpg", "alt": "Oiseau sur la plage de Popenguine", "credit": "Flickr", "artist": "kumar303", "license": "CC BY-SA 2.0", "page_url": "https://www.flickr.com/photos/86812298@N00/99558680", "sujets": ["plage"]}
+  ],
+  "mosquee-divinite": [
+   {"url": "https://live.staticflickr.com/2801/4349358741_f27b74cb99_b.jpg", "alt": "Mosquée de la Divinité, à Ouakam (Dakar)", "credit": "Flickr", "artist": "Jeff Attaway", "license": "CC BY 2.0", "page_url": "https://www.flickr.com/photos/33398364@N08/4349358741", "sujets": ["mosquee"]},
+   {"url": "https://live.staticflickr.com/4133/5073181840_e9811c3faa_b.jpg", "alt": "Mosquée de la Divinité et pirogues vues du ciel, à Ouakam", "credit": "Flickr", "artist": "Jeff Attaway", "license": "CC BY 2.0", "page_url": "https://www.flickr.com/photos/33398364@N08/5073181840", "sujets": ["mosquee"]},
+   {"url": "https://live.staticflickr.com/3544/3326541058_9995a6bd50_b.jpg", "alt": "Mosquée de la Divinité au bord de l'océan, à Ouakam", "credit": "Flickr", "artist": "Jeff Attaway", "license": "CC BY 2.0", "page_url": "https://www.flickr.com/photos/33398364@N08/3326541058", "sujets": ["mosquee"]},
+   {"url": "https://live.staticflickr.com/4084/5109515329_ba505caab3_b.jpg", "alt": "Minarets de la Mosquée de la Divinité, à Ouakam", "credit": "Flickr", "artist": "Jeff Attaway", "license": "CC BY 2.0", "page_url": "https://www.flickr.com/photos/33398364@N08/5109515329", "sujets": ["mosquee"]},
+   {"url": "https://live.staticflickr.com/2738/4350091658_b5091ce13f_b.jpg", "alt": "Mosquée de la Divinité en noir et blanc", "credit": "Flickr", "artist": "Jeff Attaway", "license": "CC BY 2.0", "page_url": "https://www.flickr.com/photos/33398364@N08/4350091658", "sujets": ["mosquee"]}
+  ],
+  "grande-mosquee-dakar": [
+   {"url": "https://live.staticflickr.com/81/245294454_f8967dd719_b.jpg", "alt": "Grande Mosquée de Dakar", "credit": "Flickr", "artist": "Ixtla", "license": "CC BY-SA 2.0", "page_url": "https://www.flickr.com/photos/16961805@N00/245294454", "sujets": ["mosquee"]},
+   {"url": "https://live.staticflickr.com/3640/3430479709_9a264219ff_b.jpg", "alt": "Minaret de la Grande Mosquée, centre-ville de Dakar", "credit": "Flickr", "artist": "Serigne Diagne", "license": "CC BY 2.0", "page_url": "https://www.flickr.com/photos/21937151@N08/3430479709", "sujets": ["mosquee"]}
+  ],
+  "soumbedioune": [
+   {"url": "https://live.staticflickr.com/5137/5405595088_bfcd9530ec_b.jpg", "alt": "Pirogues de Soumbédioune vues du ciel, à Dakar", "credit": "Flickr", "artist": "Jeff Attaway", "license": "CC BY 2.0", "page_url": "https://www.flickr.com/photos/33398364@N08/5405595088", "sujets": ["pirogue", "plage"]}
+  ],
+  "dakar-corniche": [
+   {"url": "https://live.staticflickr.com/5245/5274001591_8f0d4d7173_b.jpg", "alt": "Corniche Est de Dakar", "credit": "Flickr", "artist": "Jeff Attaway", "license": "CC BY 2.0", "page_url": "https://www.flickr.com/photos/33398364@N08/5274001591"}
+  ]
+ },
+ "sujets": {
+  "dakar": [
+   {"url": "https://live.staticflickr.com/5003/5274051599_b9ce92234c_b.jpg", "alt": "Dakar et sa côte vues du ciel", "credit": "Flickr", "artist": "Jeff Attaway", "license": "CC BY 2.0", "page_url": "https://www.flickr.com/photos/33398364@N08/5274051599", "sujets": ["plage"]},
+   {"url": "https://live.staticflickr.com/5245/5274001591_8f0d4d7173_b.jpg", "alt": "Corniche Est de Dakar", "credit": "Flickr", "artist": "Jeff Attaway", "license": "CC BY 2.0", "page_url": "https://www.flickr.com/photos/33398364@N08/5274001591"},
+   {"url": "https://live.staticflickr.com/5215/5503209541_474e01e952_b.jpg", "alt": "Monument de la Renaissance africaine vu du ciel, à Dakar", "credit": "Flickr", "artist": "Jeff Attaway", "license": "CC BY 2.0", "page_url": "https://www.flickr.com/photos/33398364@N08/5503209541"},
+   {"url": "https://live.staticflickr.com/3188/2638033728_8c0ec80911_b.jpg", "alt": "Place de l'Indépendance, à Dakar", "credit": "Flickr", "artist": "Serigne Diagne", "license": "CC BY-SA 2.0", "page_url": "https://www.flickr.com/photos/21937151@N08/2638033728"},
+   {"url": "https://live.staticflickr.com/2801/4349358741_f27b74cb99_b.jpg", "alt": "Mosquée de la Divinité, à Ouakam (Dakar)", "credit": "Flickr", "artist": "Jeff Attaway", "license": "CC BY 2.0", "page_url": "https://www.flickr.com/photos/33398364@N08/4349358741", "sujets": ["mosquee"]},
+   {"url": "https://live.staticflickr.com/2678/5728181002_c20807e0ac_b.jpg", "alt": "Plage et quartiers de Dakar vus du ciel", "credit": "Flickr", "artist": "Jeff Attaway", "license": "CC BY 2.0", "page_url": "https://www.flickr.com/photos/33398364@N08/5728181002", "sujets": ["plage"]},
+   {"url": "https://live.staticflickr.com/3060/2565782385_e6c0a91000_b.jpg", "alt": "Vue sur Dakar", "credit": "Flickr", "artist": "Serigne Diagne", "license": "CC BY-SA 2.0", "page_url": "https://www.flickr.com/photos/21937151@N08/2565782385"},
+   {"url": "https://live.staticflickr.com/5189/5628450220_b18800ae16_b.jpg", "alt": "Pirogue à l'aube devant Dakar", "credit": "Flickr", "artist": "ambabheg", "license": "CC BY 2.0", "page_url": "https://www.flickr.com/photos/31518985@N04/5628450220", "sujets": ["pirogue"]},
+   {"url": "https://live.staticflickr.com/5030/5651584098_bc20a11df2_b.jpg", "alt": "Toits de Dakar et l'océan", "credit": "Flickr", "artist": "Jeff Attaway", "license": "CC BY 2.0", "page_url": "https://www.flickr.com/photos/33398364@N08/5651584098", "sujets": ["plage"]},
+   {"url": "https://live.staticflickr.com/5108/5661846081_1de62fdb25_b.jpg", "alt": "L'île et la baie de Ngor vues du ciel, à Dakar", "credit": "Flickr", "artist": "Jeff Attaway", "license": "CC BY 2.0", "page_url": "https://www.flickr.com/photos/33398364@N08/5661846081", "sujets": ["plage"]},
+   {"url": "https://live.staticflickr.com/5137/5405595088_bfcd9530ec_b.jpg", "alt": "Pirogues de Soumbédioune vues du ciel, à Dakar", "credit": "Flickr", "artist": "Jeff Attaway", "license": "CC BY 2.0", "page_url": "https://www.flickr.com/photos/33398364@N08/5405595088", "sujets": ["pirogue", "plage"]},
+   {"url": "https://live.staticflickr.com/5304/5627872663_8ac0016efd_b.jpg", "alt": "Baobab au milieu d'une route, à Dakar", "credit": "Flickr", "artist": "ambabheg", "license": "CC BY 2.0", "page_url": "https://www.flickr.com/photos/31518985@N04/5627872663", "sujets": ["baobab"]}
+  ],
+  "senegal": [
+   {"url": "https://live.staticflickr.com/65535/49333167647_028c384915_b.jpg", "alt": "Maison rouge et arbres sur l'île de Gorée", "credit": "Flickr", "artist": "Dr. Alexey Yakovlev", "license": "CC BY-SA 2.0", "page_url": "https://www.flickr.com/photos/30628571@N04/49333167647"},
+   {"url": "https://live.staticflickr.com/5322/9204260232_30afaa3ce4_b.jpg", "alt": "Colonie de pélicans au parc du Djoudj", "credit": "Flickr", "artist": "Marten van der Kamp", "license": "CC BY 2.0", "page_url": "https://www.flickr.com/photos/7806773@N03/9204260232"},
+   {"url": "https://live.staticflickr.com/5305/5664463646_237bf51c24_b.jpg", "alt": "Dunes du désert de Lompoul", "credit": "Flickr", "artist": "liesvanrompaey", "license": "CC BY 2.0", "page_url": "https://www.flickr.com/photos/27583456@N06/5664463646"},
+   {"url": "https://live.staticflickr.com/673/31494927244_025009baab_b.jpg", "alt": "Le pont Faidherbe, à Saint-Louis", "credit": "Flickr", "artist": "adrienblanc", "license": "CC BY 2.0", "page_url": "https://www.flickr.com/photos/49457879@N07/31494927244"},
+   {"url": "https://live.staticflickr.com/5003/5274051599_b9ce92234c_b.jpg", "alt": "Dakar et sa côte vues du ciel", "credit": "Flickr", "artist": "Jeff Attaway", "license": "CC BY 2.0", "page_url": "https://www.flickr.com/photos/33398364@N08/5274051599", "sujets": ["plage"]},
+   {"url": "https://live.staticflickr.com/65535/54411122441_edcd8f3103_b.jpg", "alt": "Pirogues colorées à Cap Skirring", "credit": "Flickr", "artist": "GRIDArendal", "license": "CC BY-SA 2.0", "page_url": "https://www.flickr.com/photos/148768555@N05/54411122441", "sujets": ["pirogue", "plage"]},
+   {"url": "https://live.staticflickr.com/6131/5990890819_db14b3bde4_b.jpg", "alt": "Récolte du sel au lac Rose, vue du ciel", "credit": "Flickr", "artist": "Jeff Attaway", "license": "CC BY 2.0", "page_url": "https://www.flickr.com/photos/33398364@N08/5990890819"},
+   {"url": "https://live.staticflickr.com/37/99580312_728a8ceefc_b.jpg", "alt": "Rhinocéros à la réserve de Bandia", "credit": "Flickr", "artist": "kumar303", "license": "CC BY-SA 2.0", "page_url": "https://www.flickr.com/photos/86812298@N00/99580312"},
+   {"url": "https://live.staticflickr.com/2095/1601523161_1fa26d6cb9_b.jpg", "alt": "Grande Mosquée de Touba", "credit": "Flickr", "artist": "qiv", "license": "CC BY-SA 2.0", "page_url": "https://www.flickr.com/photos/14196341@N08/1601523161", "sujets": ["mosquee"]},
+   {"url": "https://live.staticflickr.com/250/462983188_869e5736bd_b.jpg", "alt": "Village bédik d'Iwol, au sud-est du Sénégal", "credit": "Flickr", "artist": "gbaku", "license": "CC BY-SA 2.0", "page_url": "https://www.flickr.com/photos/72105154@N00/462983188"},
+   {"url": "https://live.staticflickr.com/4891/39668766013_8d82a6ca51_b.jpg", "alt": "Héron dans la mangrove du delta du Saloum", "credit": "Flickr", "artist": "Crane in Prague", "license": "CC BY 2.0", "page_url": "https://www.flickr.com/photos/34244311@N08/39668766013"},
+   {"url": "https://live.staticflickr.com/34/99558047_320fba38f5_b.jpg", "alt": "Plage de Popenguine", "credit": "Flickr", "artist": "kumar303", "license": "CC BY-SA 2.0", "page_url": "https://www.flickr.com/photos/86812298@N00/99558047", "sujets": ["plage"]}
+  ],
+  "pirogue": [
+   {"url": "https://live.staticflickr.com/4659/38881663465_663f1b353e_b.jpg", "alt": "Pirogues peintes à Kayar", "credit": "Flickr", "artist": "tjabeljan", "license": "CC BY 2.0", "page_url": "https://www.flickr.com/photos/16502785@N00/38881663465", "sujets": ["pirogue"]},
+   {"url": "https://live.staticflickr.com/5137/5405595088_bfcd9530ec_b.jpg", "alt": "Pirogues de Soumbédioune vues du ciel, à Dakar", "credit": "Flickr", "artist": "Jeff Attaway", "license": "CC BY 2.0", "page_url": "https://www.flickr.com/photos/33398364@N08/5405595088", "sujets": ["pirogue", "plage"]},
+   {"url": "https://live.staticflickr.com/65535/54411122441_edcd8f3103_b.jpg", "alt": "Pirogues colorées à Cap Skirring", "credit": "Flickr", "artist": "GRIDArendal", "license": "CC BY-SA 2.0", "page_url": "https://www.flickr.com/photos/148768555@N05/54411122441", "sujets": ["pirogue", "plage"]},
+   {"url": "https://live.staticflickr.com/360/31960111130_2785290746_b.jpg", "alt": "Pirogue sur une plage du Sénégal", "credit": "Flickr", "artist": "adrienblanc", "license": "CC BY 2.0", "page_url": "https://www.flickr.com/photos/49457879@N07/31960111130", "sujets": ["pirogue", "plage"]},
+   {"url": "https://live.staticflickr.com/446/31679565336_095948e04e_b.jpg", "alt": "Pirogues à Saint-Louis", "credit": "Flickr", "artist": "Climate Cities", "license": "CC0 1.0", "page_url": "https://www.flickr.com/photos/150224989@N08/31679565336", "sujets": ["pirogue"]},
+   {"url": "https://live.staticflickr.com/413/32217287571_9201354041_b.jpg", "alt": "Pirogue en mer, au Sénégal", "credit": "Flickr", "artist": "adrienblanc", "license": "CC BY 2.0", "page_url": "https://www.flickr.com/photos/49457879@N07/32217287571", "sujets": ["pirogue"]},
+   {"url": "https://live.staticflickr.com/3123/3171118372_8023e1c3b3_b.jpg", "alt": "Pirogues de pêche à Mbour", "credit": "Flickr", "artist": "slosada", "license": "CC BY-SA 2.0", "page_url": "https://www.flickr.com/photos/22162338@N07/3171118372", "sujets": ["pirogue"]}
+  ],
+  "baobab": [
+   {"url": "https://live.staticflickr.com/35/99585528_69f0dca4d9_b.jpg", "alt": "Baobab au Sénégal", "credit": "Flickr", "artist": "kumar303", "license": "CC BY-SA 2.0", "page_url": "https://www.flickr.com/photos/86812298@N00/99585528", "sujets": ["baobab"]},
+   {"url": "https://live.staticflickr.com/92/224299307_a088d43526_b.jpg", "alt": "Baobabs dans la savane, au Sénégal", "credit": "Flickr", "artist": "ho visto nina volare", "license": "CC BY-SA 2.0", "page_url": "https://www.flickr.com/photos/41099823@N00/224299307", "sujets": ["baobab"]},
+   {"url": "https://live.staticflickr.com/4027/4418539183_39bcf966c3_b.jpg", "alt": "Baobab à Palmarin", "credit": "Flickr", "artist": "khalifayokohamien", "license": "CC BY 2.0", "page_url": "https://www.flickr.com/photos/43558943@N03/4418539183", "sujets": ["baobab"]},
+   {"url": "https://live.staticflickr.com/4707/28016272989_ff63a98904_b.jpg", "alt": "Baobab à la réserve de Bandia", "credit": "Flickr", "artist": "tjabeljan", "license": "CC BY 2.0", "page_url": "https://www.flickr.com/photos/16502785@N00/28016272989", "sujets": ["baobab"]},
+   {"url": "https://live.staticflickr.com/4267/34919467402_a67f30f8b6_b.jpg", "alt": "Baobab en feuilles, au Sénégal", "credit": "Flickr", "artist": "Leocadio Sebastian", "license": "CC BY 2.0", "page_url": "https://www.flickr.com/photos/137269534@N06/34919467402", "sujets": ["baobab"]},
+   {"url": "https://live.staticflickr.com/4035/4584229343_e05ee71c60_b.jpg", "alt": "Grand baobab, Dakar", "credit": "Flickr", "artist": "Jeff Attaway", "license": "CC BY 2.0", "page_url": "https://www.flickr.com/photos/33398364@N08/4584229343", "sujets": ["baobab"]},
+   {"url": "https://live.staticflickr.com/3855/14339829354_819270a239_b.jpg", "alt": "Grand baobab à Gorée", "credit": "Flickr", "artist": "rezendi", "license": "CC BY 2.0", "page_url": "https://www.flickr.com/photos/12601730@N00/14339829354", "sujets": ["baobab"]}
+  ],
+  "plage": [
+   {"url": "https://live.staticflickr.com/5223/5662409796_3c91f9317d_b.jpg", "alt": "Baie de Ngor, à Dakar", "credit": "Flickr", "artist": "Jeff Attaway", "license": "CC BY 2.0", "page_url": "https://www.flickr.com/photos/33398364@N08/5662409796", "sujets": ["plage"]},
+   {"url": "https://live.staticflickr.com/3547/3335656148_ea8ab97a53_b.jpg", "alt": "Plage de Saly", "credit": "Flickr", "artist": "Jeff Attaway", "license": "CC BY 2.0", "page_url": "https://www.flickr.com/photos/33398364@N08/3335656148", "sujets": ["plage"]},
+   {"url": "https://live.staticflickr.com/34/99558047_320fba38f5_b.jpg", "alt": "Plage de Popenguine", "credit": "Flickr", "artist": "kumar303", "license": "CC BY-SA 2.0", "page_url": "https://www.flickr.com/photos/86812298@N00/99558047", "sujets": ["plage"]},
+   {"url": "https://live.staticflickr.com/65535/54411501935_d0f2478667_b.jpg", "alt": "Vaches sur la plage de Cap Skirring", "credit": "Flickr", "artist": "GRIDArendal", "license": "CC BY-SA 2.0", "page_url": "https://www.flickr.com/photos/148768555@N05/54411501935", "sujets": ["plage"]},
+   {"url": "https://live.staticflickr.com/3752/13722493105_f592ba8dc4_b.jpg", "alt": "Plage et pirogues à Kafountine", "credit": "Flickr", "artist": "rezendi", "license": "CC BY 2.0", "page_url": "https://www.flickr.com/photos/12601730@N00/13722493105", "sujets": ["pirogue", "plage"]},
+   {"url": "https://live.staticflickr.com/47/107291423_10a1a5729a_b.jpg", "alt": "Plage au Sénégal", "credit": "Flickr", "artist": "nextdrop", "license": "CC BY-SA 2.0", "page_url": "https://www.flickr.com/photos/55938841@N00/107291423", "sujets": ["plage"]},
+   {"url": "https://live.staticflickr.com/5003/5274051599_b9ce92234c_b.jpg", "alt": "Dakar et sa côte vues du ciel", "credit": "Flickr", "artist": "Jeff Attaway", "license": "CC BY 2.0", "page_url": "https://www.flickr.com/photos/33398364@N08/5274051599", "sujets": ["plage"]},
+   {"url": "https://live.staticflickr.com/5225/5662403084_37b9af1929_b.jpg", "alt": "Plage et paillotes vues du ciel, à Ngor", "credit": "Flickr", "artist": "Jeff Attaway", "license": "CC BY 2.0", "page_url": "https://www.flickr.com/photos/33398364@N08/5662403084", "sujets": ["plage"]}
+  ],
+  "mosquee": [
+   {"url": "https://live.staticflickr.com/2095/1601523161_1fa26d6cb9_b.jpg", "alt": "Grande Mosquée de Touba", "credit": "Flickr", "artist": "qiv", "license": "CC BY-SA 2.0", "page_url": "https://www.flickr.com/photos/14196341@N08/1601523161", "sujets": ["mosquee"]},
+   {"url": "https://live.staticflickr.com/2801/4349358741_f27b74cb99_b.jpg", "alt": "Mosquée de la Divinité, à Ouakam (Dakar)", "credit": "Flickr", "artist": "Jeff Attaway", "license": "CC BY 2.0", "page_url": "https://www.flickr.com/photos/33398364@N08/4349358741", "sujets": ["mosquee"]},
+   {"url": "https://live.staticflickr.com/81/245294454_f8967dd719_b.jpg", "alt": "Grande Mosquée de Dakar", "credit": "Flickr", "artist": "Ixtla", "license": "CC BY-SA 2.0", "page_url": "https://www.flickr.com/photos/16961805@N00/245294454", "sujets": ["mosquee"]},
+   {"url": "https://live.staticflickr.com/84/276138414_d34fef866f_b.jpg", "alt": "Minarets de la Grande Mosquée de Touba", "credit": "Flickr", "artist": "The Neddomancer", "license": "CC BY-SA 2.0", "page_url": "https://www.flickr.com/photos/65783195@N00/276138414", "sujets": ["mosquee"]},
+   {"url": "https://live.staticflickr.com/4133/5073181840_e9811c3faa_b.jpg", "alt": "Mosquée de la Divinité et pirogues vues du ciel, à Ouakam", "credit": "Flickr", "artist": "Jeff Attaway", "license": "CC BY 2.0", "page_url": "https://www.flickr.com/photos/33398364@N08/5073181840", "sujets": ["mosquee"]},
+   {"url": "https://live.staticflickr.com/2306/1601516411_0db327c5e6_b.jpg", "alt": "Salle de prière de la Grande Mosquée de Touba", "credit": "Flickr", "artist": "qiv", "license": "CC BY-SA 2.0", "page_url": "https://www.flickr.com/photos/14196341@N08/1601516411", "sujets": ["mosquee"]}
+  ],
+  "phare": [
+   {"url": "https://live.staticflickr.com/5028/5625723390_7251e2f532_b.jpg", "alt": "Phare des Mamelles au coucher du soleil, à Dakar", "credit": "Flickr", "artist": "Jeff Attaway", "license": "CC BY 2.0", "page_url": "https://www.flickr.com/photos/33398364@N08/5625723390", "sujets": ["phare"]},
+   {"url": "https://live.staticflickr.com/2711/5854474262_31c949d349_b.jpg", "alt": "Phare des Mamelles sur sa colline, à Dakar", "credit": "Flickr", "artist": "Jeff Attaway", "license": "CC BY 2.0", "page_url": "https://www.flickr.com/photos/33398364@N08/5854474262", "sujets": ["phare"]},
+   {"url": "https://live.staticflickr.com/1337/5109477229_625c127272_b.jpg", "alt": "Phare des Mamelles vu du ciel, à Dakar", "credit": "Flickr", "artist": "Jeff Attaway", "license": "CC BY 2.0", "page_url": "https://www.flickr.com/photos/33398364@N08/5109477229", "sujets": ["phare"]}
+  ],
+  "marche": [
+   {"url": "https://live.staticflickr.com/4277/34921898634_b7ba506476_b.jpg", "alt": "Fruits au marché, à Dakar", "credit": "Flickr", "artist": "mmmavocado", "license": "CC BY 2.0", "page_url": "https://www.flickr.com/photos/10239508@N07/34921898634"},
+   {"url": "https://live.staticflickr.com/3619/3475876226_74b9242069_b.jpg", "alt": "Vannerie et poteries au marché", "credit": "Flickr", "artist": "Jeff Attaway", "license": "CC BY 2.0", "page_url": "https://www.flickr.com/photos/33398364@N08/3475876226"},
+   {"url": "https://live.staticflickr.com/7154/13610055705_cd23af22a9_b.jpg", "alt": "Marché à Kaolack", "credit": "Flickr", "artist": "rezendi", "license": "CC BY 2.0", "page_url": "https://www.flickr.com/photos/12601730@N00/13610055705"},
+   {"url": "https://live.staticflickr.com/1390/535274253_6f99717393_b.jpg", "alt": "Aubergines africaines au marché de Kédougou", "credit": "Flickr", "artist": "gbaku", "license": "CC BY-SA 2.0", "page_url": "https://www.flickr.com/photos/72105154@N00/535274253"}
+  ],
+  "lutte senegalaise": [
+   {"url": "https://live.staticflickr.com/526/32298115386_54e4e95c06_b.jpg", "alt": "Soirée de lutte sénégalaise", "credit": "Flickr", "artist": "adrienblanc", "license": "CC BY 2.0", "page_url": "https://www.flickr.com/photos/49457879@N07/32298115386"}
+  ],
+  "pont faidherbe": [
+   {"url": "https://live.staticflickr.com/673/31494927244_025009baab_b.jpg", "alt": "Le pont Faidherbe, à Saint-Louis", "credit": "Flickr", "artist": "adrienblanc", "license": "CC BY 2.0", "page_url": "https://www.flickr.com/photos/49457879@N07/31494927244"},
+   {"url": "https://live.staticflickr.com/2893/9336915534_9730fc6356_b.jpg", "alt": "Le pont Faidherbe la nuit", "credit": "Flickr", "artist": "Mickaël T.", "license": "CC BY 2.0", "page_url": "https://www.flickr.com/photos/31712587@N04/9336915534"}
+  ],
+  "ceebu yapp": [
+   {"url": "https://live.staticflickr.com/111/291483915_6d8b19bebc_b.jpg", "alt": "Ceebu yapp, riz à la viande", "credit": "Flickr", "artist": "Jon Stammers", "license": "CC BY 2.0", "page_url": "https://www.flickr.com/photos/62611896@N00/291483915"}
+  ],
+  "bissap": [
+   {"url": "https://live.staticflickr.com/7125/7558541174_70dcfc468b_b.jpg", "alt": "Bissap (rouge) et jus de gingembre", "credit": "Flickr", "artist": "jenarrr", "license": "CC BY-SA 2.0", "page_url": "https://www.flickr.com/photos/66961498@N05/7558541174"}
+  ],
+  "jus de gingembre": [
+   {"url": "https://live.staticflickr.com/7125/7558541174_70dcfc468b_b.jpg", "alt": "Bissap (rouge) et jus de gingembre", "credit": "Flickr", "artist": "jenarrr", "license": "CC BY-SA 2.0", "page_url": "https://www.flickr.com/photos/66961498@N05/7558541174"}
+  ],
+  "lutte": [
+   {"url": "https://live.staticflickr.com/526/32298115386_54e4e95c06_b.jpg", "alt": "Soirée de lutte sénégalaise", "credit": "Flickr", "artist": "adrienblanc", "license": "CC BY 2.0", "page_url": "https://www.flickr.com/photos/49457879@N07/32298115386"}
+  ]
+ }
+}

@@ -65,7 +65,7 @@ def test_place_page_shows_how_to_get_there():
     assert "Comment y aller" in html and "gare maritime" in html
 
 
-def test_place_aliases_find_the_place_and_its_photos(monkeypatch):
+def test_place_aliases_find_the_place_and_its_photos(monkeypatch, sans_galeries):
     import app as app_module
     from services.senegal_knowledge import format_senegal_knowledge
 
