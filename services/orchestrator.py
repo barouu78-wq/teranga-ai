@@ -96,7 +96,8 @@ def build_agent_plan(payload: dict[str, Any], *, model: str, complex_model: str 
     deep_reasoning = bool(payload.get("deep_reasoning"))
     use_web = bool(payload.get("use_web"))
     intent_context = payload.get("intent_context") or {}
-    use_images = bool(intent_context.get("needs_images")) and not planner
+    # Un itinéraire n'a de galerie que si la personne demande des photos.
+    use_images = bool(intent_context.get("needs_images")) and (not planner or bool(intent_context.get("photos_asked")))
     use_map = _needs_map(payload)
     has_local_context = bool(payload.get("senegal_knowledge") or intent_context.get("location") or intent_context.get("has_context"))
     if use_web and has_local_context:
