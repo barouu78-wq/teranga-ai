@@ -5,6 +5,9 @@ import pytest
 import app as serveur
 from services import image_topics, images
 
+# La recherche, sans les galeries préparées qui la remplacent pour Dakar, Gorée… (tests/test_galeries.py les vérifie).
+pytestmark = pytest.mark.usefixtures("sans_galeries")
+
 
 def test_retrait_du_client_et_du_diagnostic_google():
     assert not hasattr(images, "fetch_google_images")

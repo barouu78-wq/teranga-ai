@@ -589,7 +589,17 @@ function addCityImage(col,image){
       img.dataset.directFallback='1';
       img.src=item.url;
     };
-    box.append(img);gallery.appendChild(box);
+    box.append(img);
+    // Auteur et licence, exigés par les licences CC BY et CC BY-SA, avec la fiche d'origine de la photo.
+    const nom=[...new Set([item.credit,item.artist,item.license].filter(Boolean))].join(' · ');
+    if(nom){
+      const page=/^https:\/\/(commons\.wikimedia\.org\/wiki\/File:|www\.flickr\.com\/photos\/)/.test(item.page_url||'');
+      const legende=document.createElement('figcaption'),ligne=document.createElement(page?'a':'span');
+      ligne.textContent=nom;
+      if(page){ligne.href=item.page_url;ligne.target='_blank';ligne.rel='noopener noreferrer'}
+      legende.append(ligne);box.append(legende);
+    }
+    gallery.appendChild(box);
   });
   if(gallery.children.length)col.appendChild(gallery);
 }

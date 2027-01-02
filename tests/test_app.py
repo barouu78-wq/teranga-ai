@@ -271,7 +271,7 @@ def test_commons_image_lookup_returns_real_wikimedia_url(monkeypatch):
     assert result["alt"] == "Vue de Dakar"
 
 
-def test_photo_request_prefers_wikipedia_and_returns_multiple(monkeypatch):
+def test_photo_request_prefers_wikipedia_and_returns_multiple(monkeypatch, sans_galeries):
     import app as app_module
 
     from services import image_topics
@@ -297,7 +297,7 @@ def test_photo_request_prefers_wikipedia_and_returns_multiple(monkeypatch):
     assert all(item["credit"] == "Wikimédia Commons" for item in images)
 
 
-def test_photo_request_routes_to_wikimedia_image(monkeypatch):
+def test_photo_request_routes_to_wikimedia_image(monkeypatch, sans_galeries):
     import app as app_module
     from services import image_topics
 
@@ -325,7 +325,7 @@ def test_photo_request_routes_to_wikimedia_image(monkeypatch):
     assert "Dakar" in calls[0]
 
 
-def test_photo_request_prioritizes_exact_place_commons_search(monkeypatch):
+def test_photo_request_prioritizes_exact_place_commons_search(monkeypatch, sans_galeries):
     import app as app_module
 
     calls = []
@@ -519,7 +519,7 @@ def test_image_proxy_url_is_same_origin():
     assert image_proxy_url("https://upload.wikimedia.org/wikipedia/commons/d/d1/Dakar.jpg").startswith("/image-proxy?url=")
 
 
-def test_photo_request_continues_after_wikimedia_lookup_error(monkeypatch):
+def test_photo_request_continues_after_wikimedia_lookup_error(monkeypatch, sans_galeries):
     import app as app_module
     from services import image_topics
 

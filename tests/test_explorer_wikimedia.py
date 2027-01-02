@@ -1,8 +1,13 @@
+import pytest
+
 from pathlib import Path
 
 from flask import Flask
 
 from routes.explorer import register_explorer_routes
+
+# La recherche, sans les galeries préparées qui la remplacent pour Dakar, Gorée… (tests/test_galeries.py les vérifie).
+pytestmark = pytest.mark.usefixtures("sans_galeries")
 
 
 def test_explorer_returns_article_images_without_fallback():

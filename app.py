@@ -77,6 +77,7 @@ from services.long_requests import LongRequestSlots, default_limit as _long_requ
 from services import serper_images
 from services.images import (
     image_proxy_url,
+    usable_image,
     usable_wiki_image,
     allowed_image_url,
     SafeImageRedirectHandler,
@@ -699,7 +700,7 @@ register_image_proxy_route(app, {
     "image_request_log": image_request_log,
     "IMAGE_RATE_LIMIT": IMAGE_RATE_LIMIT,
     "IMAGE_RATE_WINDOW": IMAGE_RATE_WINDOW,
-    "usable_wiki_image": usable_wiki_image,
+    "usable_image": usable_image,
     "allowed_image_url": _allowed_image_url,
     "safe_image_fetch": _safe_image_fetch,
     "MAX_IMAGE_BYTES": MAX_IMAGE_BYTES,

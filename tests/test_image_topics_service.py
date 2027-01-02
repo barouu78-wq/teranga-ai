@@ -1,4 +1,9 @@
+import pytest
+
 from services.image_topics import fetch_topic_images, knowledge_image_titles
+
+# La recherche, sans les galeries préparées qui la remplacent pour Dakar, Gorée… (tests/test_galeries.py les vérifie).
+pytestmark = pytest.mark.usefixtures("sans_galeries")
 
 
 def test_knowledge_image_titles_uses_region_and_place_queries():

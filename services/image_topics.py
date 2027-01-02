@@ -9,7 +9,7 @@ from collections.abc import Callable, Mapping, Sequence
 
 from . import serper_images
 from .photo_search import photo_subjects, term_position
-from .place_photos import curated_images, without_excluded
+from .place_photos import COMPLETE, curated_images, gallery, without_excluded
 
 
 # Clé : requête principale, titres cherchés, nombre de photos, page, fournisseurs.
@@ -310,6 +310,26 @@ def _specific_place_titles(
     return [title for _position, _order, queries in sorted(hits, key=lambda hit: hit[:2]) for title in queries]
 
 
+def _place_galleries(text: object, knowledge: Mapping[str, object]) -> tuple[list[tuple[str, list[dict]]], bool]:
+    """Galeries préparées des lieux nommés dans `text`, dans l'ordre de la phrase, et vrai si chaque lieu nommé a la sienne."""
+    hits, all_covered = [], True
+    for order, place in enumerate(knowledge.get("places", []) or []):
+        if not isinstance(place, Mapping):
+            continue
+        name = str(place.get("name", ""))
+        full = [part.strip() for part in name.split("/")] + [str(alias) for alias in place.get("aliases") or []]
+        # « Parc national des oiseaux du Djoudj » → « oiseaux du Djoudj » → « Djoudj » ; « Corniche de Dakar » n'est pas « Dakar ».
+        short = _short_place_name(name)
+        shorter = [s for s in (short, _short_place_name(short)) if s and not gallery(title=s)]
+        photos = gallery(str(place.get("id") or ""))
+        found = [p for p in (term_position(text, n) for n in (full + shorter if photos else full) if n) if p is not None]
+        if found and photos:
+            hits.append((min(found), order, name.split("/")[0].strip(), photos))
+        elif found:
+            all_covered = False
+    return [(name, photos) for _position, _order, name, photos in sorted(hits, key=lambda hit: hit[:2])], all_covered
+
+
 def fetch_topic_images(
     message: object,
     knowledge: Mapping[str, object],
@@ -364,6 +384,7 @@ def fetch_topic_images(
     specific_titles, discovered_titles = resolve(focus)
     if not specific_titles and not discovered_titles and focus != " ".join(str(message or "").split()):
         specific_titles, discovered_titles = resolve(message)
+        focus = " ".join(str(message or "").split())
 
     primary_title = _build_primary_query(message, specific_titles, discovered_titles, normalize)
     titles = list(specific_titles or discovered_titles or [primary_title])
@@ -390,7 +411,7 @@ def fetch_topic_images(
 
     def decided_images(title):
         """Photos déjà choisies. Un sujet précis (« les pirogues de… ») garde la recherche, sauf lieu sans photo vérifiée."""
-        images = curated_images(place_id(title))
+        images = curated_images(place_id(title), with_gallery=False)
         return None if images and subjects and not images[0].get("illustration") else images
 
     photos: list[dict] = []
@@ -426,6 +447,22 @@ def fetch_topic_images(
             _store_topic_images(cache_key, photos)
             return [dict(photo) for photo in photos]
         return None
+
+    # Galeries Flickr préparées (data/galeries.json) : celles des lieux nommés, sinon du sujet entier de la demande
+    # (« Dakar », « pirogues », « Sénégal »). « La plage de Popenguine » n'en garde que les photos de plage.
+    prepared, covered = _place_galleries(focus, knowledge)
+    if not prepared and not specific_titles:
+        bare = " ".join(w for w in primary_title.split() if not photo_subjects(w) and normalize(w) not in {"la", "le", "les", "the"})
+        region = gallery(title=bare) if normalize(bare) not in ("", "senegal") else []
+        prepared = [(primary_title, region or gallery(title=subjects[0] if subjects and not region and normalize(bare) in ("", "senegal") else primary_title))]
+    chosen = [(name, [p for p in found if set(subjects) <= set(p.get("sujets") or [])]) for name, found in prepared]
+    # « Saly et Mbour » : une photo de chaque lieu à tour de rôle.
+    for rank in range(max((len(found) for _name, found in chosen), default=0)):
+        for name, found in chosen:
+            add(found[rank:rank + 1], name)
+    # Une galerie courte passe devant la recherche ; une galerie complète la remplace, tant qu'elle a encore des photos.
+    if photos and covered and all(len(found) >= COMPLETE for _name, found in chosen):
+        return finish()
 
     decided = {title: decided_images(title) for title in titles}
     for title in titles:

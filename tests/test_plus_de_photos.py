@@ -16,6 +16,9 @@ os.environ.setdefault("OPENAI_API_KEY", "test-key")
 
 from services.chat_payload_service import photo_page, photo_request  # noqa: E402
 
+# La recherche, sans les galeries préparées qui la remplacent pour Dakar, Gorée… (tests/test_galeries.py les vérifie).
+pytestmark = pytest.mark.usefixtures("sans_galeries")
+
 GOREE = [
     {"role": "user", "content": "Montre-moi des photos de Gorée"},
     {"role": "assistant", "content": "Voici quelques photos pour « Île de Gorée »."},
