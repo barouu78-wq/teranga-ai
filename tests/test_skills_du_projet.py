@@ -106,6 +106,11 @@ REPRISES = {
     "LICENCE-humanizer.txt": ("blader/humanizer", ("humanizer",)),
     # 23 novembre 2026 (« Go », propriétaire) : vitesse et accessibilité, texte seulement.
     "LICENCE-web-quality-skills.txt": ("addyosmani/web-quality-skills", ("core-web-vitals", "performance", "accessibility")),
+    # 20 décembre 2026 (« ok installer », propriétaire) : cinq skills Google Play d'Eronred/aso-skills, texte seulement.
+    "LICENCE-aso-skills.txt": ("Eronred/aso-skills", ("android-aso", "review-management", "rating-prompt-strategy",
+                                                      "ab-test-store-listing", "screenshot-optimization")),
+    # Même jour : skill-security-auditor d'alirezarezvani/claude-skills, sans son script Python.
+    "LICENCE-claude-skills.txt": ("alirezarezvani/claude-skills", ("skill-security-auditor",)),
 }
 
 
@@ -279,3 +284,22 @@ def test_annuaires_et_schema_gardent_les_regles_du_projet():
     assert "agent-registry-files.md" not in fichiers and not any(f.endswith(".csv") for f in fichiers)
     schema = (SKILLS / "schema" / "SKILL.md").read_text(encoding="utf-8").split("# Schema Markup", 1)[0]
     assert "Ne décrire que ce que la page montre" in schema and "audit_seo.py" in schema
+
+
+def test_la_demande_d_avis_n_est_jamais_filtree():
+    """20 décembre 2026 : rating-prompt-strategy (aso-skills) conseille de ne demander l'avis qu'aux gens contents
+    (« review gating »), interdit par Google Play et par AGENTS.md. La section porte l'avertissement du projet."""
+    texte = (SKILLS / "rating-prompt-strategy" / "SKILL.md").read_text(encoding="utf-8")
+    section = texte.split("## Pre-Prompt Survey", 1)[1].split("\n## ", 1)[0]
+    assert "ne pas appliquer" in section and "review gating" in section
+
+
+def test_l_auditeur_de_skills_ne_lance_aucun_script():
+    """20 décembre 2026 : le script d'origine n'est pas repris ; chaque section qui cite `python3 scripts/` le rappelle."""
+    dossier = SKILLS / "skill-security-auditor"
+    assert not (dossier / "scripts").exists()
+    texte = (dossier / "SKILL.md").read_text(encoding="utf-8")
+    assert "n'est pas repris" in texte.split("# Skill Security Auditor", 1)[0]
+    for section in re.split(r"\n## ", texte.split("# Skill Security Auditor", 1)[1]):
+        if "python3 scripts/" in section:
+            assert "Projet Teranga AI" in section, section.splitlines()[0]
