@@ -34,6 +34,24 @@ def test_unknown_audio_keeps_a_safe_default_and_never_uses_a_hostile_name():
     assert audio_filename(b"") == "voice.webm"
 
 
+def test_truncated_audio_skips_budget_and_provider(monkeypatch):
+    calls = []
+    monkeypatch.setattr(app_module.AI_BUDGET, "take", lambda: calls.append("budget") or True)
+    monkeypatch.setattr(app_module.client.audio.transcriptions, "create",
+                        lambda **kw: calls.append("provider") or SimpleNamespace(text="bonjour"))
+    client = app_module.app.test_client()
+    token = client.get("/csrf").get_json()["token"]
+    for raw, status in ((b"x", 400), (WEBM, 200)):
+        response = client.post(
+            "/stt",
+            data={"audio": (io.BytesIO(raw), "voice.webm")},
+            headers={"Origin": app_module.SITE_URL, "X-CSRF-Token": token},
+            environ_base={"REMOTE_ADDR": "203.0.113.191"},
+        )
+        assert calls == ([] if status == 400 else ["budget", "provider"])
+        assert response.status_code == status
+
+
 def test_stt_route_sends_the_corrected_name_to_the_provider(monkeypatch):
     seen = {}
 

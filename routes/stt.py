@@ -90,6 +90,9 @@ def register_stt_route(app, deps):
         raw = upload.read(3 * 1024 * 1024 + 1)
         if not raw:
             return jsonify({"error": "Audio vide."}), 400
+        # Même un en-tête de trame MP3 nécessite quatre octets.
+        if len(raw) < 4:
+            return jsonify({"error": "Audio incomplet. Réessaie de parler."}), 400
         if len(raw) > 3 * 1024 * 1024:
             return jsonify({"error": "Enregistrement trop long."}), 413
         language = str(request.form.get("language", "fr")).lower()[:8]

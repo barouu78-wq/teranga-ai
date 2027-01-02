@@ -56,6 +56,30 @@ def test_la_conversation_n_est_plus_gardee_dans_le_telephone(page, base_url):
     assert page.errors == []
 
 
+def test_langue_choisie_apres_la_reponse_survit_au_rechargement(page, base_url):
+    page.route(f"{base_url}/chat", lambda r: r.fulfill(body=stream({"d": "Dakar."}),
+                                                       content_type="application/x-ndjson"))
+    page.goto(base_url + "/")
+    page.click('#langs [data-lang="wo"]')
+    saved = json.dumps({"version": 2, "lang": "wo", "updatedAt": int(time.time() * 1000), "history": [
+        {"role": "user", "content": "Ana Ndakaaru ?"},
+        {"role": "assistant", "content": "Dakar."},
+    ]})
+    page.evaluate("(d) => sessionStorage.setItem('teranga-history', d)", saved)
+    page.reload()
+    assert page.get_attribute("html", "lang") == "wo"
+    page.click('#langs [data-lang="en"]')
+    page.reload()
+    assert page.get_attribute("html", "lang") == "en"
+    assert page.evaluate("sessionStorage.getItem('teranga-history')") == saved
+    with page.expect_request(f"{base_url}/chat") as sent:
+        ask(page, "And in Thiès?")
+    assert sent.value.post_data_json["language"] == "en"
+    assert sent.value.post_data_json["history"][:2] == json.loads(saved)["history"]
+    page.goto(base_url + "/?lang=fr")
+    assert page.get_attribute("html", "lang") == "fr"
+
+
 def test_un_rechargement_pendant_la_visite_garde_la_conversation(page, base_url):
     page.goto(base_url + "/")
     _enregistree(page, minutes=5)
