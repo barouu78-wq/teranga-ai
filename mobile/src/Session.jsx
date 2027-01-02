@@ -1,4 +1,4 @@
-import React from 'react';
+import React,{useRef,useState} from 'react';
 import {View} from 'react-native';
 import {WebView} from 'react-native-webview';
 const {session,decode}=require('./chat');
@@ -17,4 +17,17 @@ export default function Session({script,receive,fail}){
       onHttpError={({nativeEvent:e})=>fail(e.statusCode)}
       onContentProcessDidTerminate={stopped} onRenderProcessGone={stopped}/>
   </View>;
+}
+
+// La connexion au site s’ouvre quand la personne touche la zone de saisie : sa question part ensuite sans cette attente.
+// Seule la page /csrf est chargée, sans aucun texte, et au plus une fois toutes les quatre minutes.
+export function useConnection(){
+  const [round,setRound]=useState(0);
+  const last=useRef(0);
+  function prepare(){
+    if(Date.now()-last.current<240000)return;
+    last.current=Date.now();
+    setRound(n=>n+1);
+  }
+  return [prepare,round>0&&<Session key={'connexion-'+round} receive={()=>{}} fail={()=>{last.current=0;}}/>];
 }

@@ -30,6 +30,7 @@ import * as Coffre from './coffre';
 import Online from './Online';
 import Gallery from './Gallery';
 import Discussion from './Discussion';
+import {useConnection} from './Session';
 const selectionKey='teranga.preferences.v1';
 const services=[
   ['Itinéraire','/trip-planner'],['Météo du Sénégal','/meteo-dakar'],['Transports','/transport-senegal'],
@@ -140,6 +141,7 @@ function Detail({profile,item,close,saved,save,show,lang,trail}){
 function Teranga({isNight,toggleTheme}){
   const {s,accent,muted,gold,onGold}=useTheme();
   const [sessions,setSessions]=useState({});
+  const [prepare,connection]=useConnection();
   function ask(){
     if(!draft.trim())return;
     Keyboard.dismiss();
@@ -317,7 +319,7 @@ function Teranga({isNight,toggleTheme}){
       </View>
       <View style={s.ask}>
         <TextInput accessibilityLabel={tr('Question d’accueil')} placeholder={tr('Pose ta question…')} placeholderTextColor={muted}
-          style={s.draft} multiline maxLength={1500} value={draft} onChangeText={setDraft}/>
+          style={s.draft} multiline maxLength={1500} value={draft} onChangeText={setDraft} onFocus={prepare}/>
         <View style={s.tools}>
           <Pressable accessibilityRole="button" onPress={()=>setChoosing(!choosing)} accessibilityState={{expanded:choosing}}
             accessibilityLabel={tr('Profil ')+tr(profile)} style={s.profile}>
@@ -414,6 +416,7 @@ function Teranga({isNight,toggleTheme}){
         {icon(i===tab?icons[i].replace('-outline',''):icons[i],i===tab?accent:muted,22)}
         <Text style={[s.navText,i===tab&&{color:accent,fontWeight:'800'}]}>{tr(name)}</Text>
       </Pressable>)}</View>
+    {connection}
     {page&&<Modal visible animationType={reduced?'none':'slide'} onRequestClose={()=>{
       if(page.documents&&documentBack.current)documentBack.current();
       else if(page.trip&&tripBack.current)tripBack.current();

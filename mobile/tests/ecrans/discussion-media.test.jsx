@@ -67,7 +67,7 @@ test('Saly : refus HTTP de la WebView, brouillon intact et nouvel envoi manuel',
   await act(async()=>first.onHttpError({nativeEvent:{url,statusCode:503}}));
   expect(screen.getByText(/Teranga.*indisponible.*503/)).toBeTruthy();
   expect(screen.getByLabelText('Ta question').props.value).toBe('Montre moi saly');
-  expect(screen.queryByTestId('chat-webview')).toBeNull();
+  expect(screen.queryByTestId('chat-webview',{includeHiddenElements:true})).toBeNull();
   await fireEvent.press(screen.getByText('Consulter la fiche de Saly'));
   await fireEvent.press(screen.getByText('Retour à la discussion'));
   await fireEvent.press(screen.getByLabelText('Envoyer'));
@@ -182,12 +182,66 @@ test('Une coupure garde à l’écran le texte déjà reçu, jusqu’au prochain
   expect(screen.queryByText('Réponse incomplète')).toBeNull();
 });
 
+test('Toucher la zone de saisie ouvre la connexion une seule fois, sans rien envoyer',async()=>{
+  const {WebView}=require('react-native-webview');
+  await render(<Discussion initial="" profile="Voyageur" lang="fr" close={()=>{}}/>);
+  expect(WebView).not.toHaveBeenCalled();
+  const input=screen.getByLabelText('Ta question');
+  await act(async()=>input.props.onFocus());
+  expect(screen.getAllByTestId('chat-webview',{includeHiddenElements:true})).toHaveLength(1);
+  expect(view().source.uri).toBe(csrf);
+  expect(view().injectedJavaScript).toBeUndefined();
+  await act(async()=>screen.getByLabelText('Ta question').props.onFocus());
+  expect(screen.getAllByTestId('chat-webview',{includeHiddenElements:true})).toHaveLength(1);
+  // Sans réseau, rien n’est annoncé avant l’envoi.
+  await act(async()=>view().onError({nativeEvent:{url:csrf}}));
+  expect(screen.queryByRole('alert')).toBeNull();
+  await fireEvent.changeText(screen.getByLabelText('Ta question'),'Parle-moi du TER');
+  await fireEvent.press(screen.getByLabelText('Envoyer'));
+  expect(view().injectedJavaScript).toContain('TER');
+});
+
+test('L’attente dit ce que fait Teranga : recherche web ou photos',async()=>{
+  await render(<Discussion initial="Prix du TER ?" submit profile="Voyageur" lang="fr" close={()=>{}}/>);
+  await waitFor(()=>expect(view().injectedJavaScript).toContain('TER'));
+  expect(screen.getByText('Teranga prépare ta réponse…')).toBeTruthy();
+  await answer({st:'web'});
+  await answer({st:'wait'});
+  expect(screen.getByText('Je cherche des informations à jour…')).toBeTruthy();
+  await answer({d:'Le billet coûte…',done:true});
+  await fireEvent.changeText(screen.getByLabelText('Ta question'),'Montre-moi Saly');
+  await fireEvent.press(screen.getByLabelText('Envoyer'));
+  expect(screen.getByText('Je cherche les photos…')).toBeTruthy();
+});
+
+test('Un flux rapide regroupe l’affichage sans perdre de texte',async()=>{
+  await render(<Discussion initial="Parle-moi du TER" submit profile="Voyageur" lang="fr" close={()=>{}}/>);
+  await waitFor(()=>expect(view().injectedJavaScript).toContain('TER'));
+  await act(async()=>{
+    for(const d of ['Le ','TER ','relie ','Dakar.'])view().onMessage({nativeEvent:{url:csrf,data:JSON.stringify({d})}});
+  });
+  expect(await screen.findByText('Le TER relie Dakar.')).toBeTruthy();
+});
+
+test('L’aperçu charge la vignette, puis la photo entière si la vignette manque',async()=>{
+  const {default:ChatPhotos}=require('../../src/ChatPhotos');
+  const base='https://upload.wikimedia.org/wikipedia/commons/thumb/a/ab/Saly.jpg/';
+  const pictures=require('../../src/chat').photos({url:base+'1280px-Saly.jpg',alt:'Saly',credit:'Auteur'});
+  await render(<ChatPhotos item={{pictures}} lang="fr" profile="Voyageur"/>);
+  const image=()=>screen.getByLabelText('Agrandir · Saly').children[0];
+  expect(image().props.source.uri).toContain('500px-Saly');
+  await act(async()=>image().props.onError());
+  expect(image().props.source.uri).toContain('1280px-Saly');
+  await act(async()=>image().props.onError());
+  expect(screen.getByText(/Chargement impossible/)).toBeTruthy();
+});
+
 test('Une réponse se signale après confirmation, une seule fois',async()=>{
   const alert=jest.spyOn(Alert,'alert').mockImplementation(()=>{});
   const saved=[{role:'user',content:'Où est Gorée ?'},{role:'assistant',content:'À Paris.'}];
   await render(<Discussion initial="" saved={saved} profile="Voyageur" lang="fr" close={()=>{}}/>);
   await fireEvent.press(screen.getByText('Signaler cette réponse'));
-  expect(screen.queryByTestId('chat-webview')).toBeNull();
+  expect(screen.queryByTestId('chat-webview',{includeHiddenElements:true})).toBeNull();
   expect(alert.mock.calls[0][1]).toMatch(/question et cette réponse/);
   await act(async()=>alert.mock.calls[0][2].find(b=>b.text==='Elle est fausse').onPress());
   expect(view().injectedJavaScript).toContain('/api/report');

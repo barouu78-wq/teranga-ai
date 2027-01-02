@@ -35,7 +35,8 @@ async function thumbnail(raw,key,lookup){
   const photo=restorePhotos(raw,key)[0];
   if(!photo)return null;
   try{
-    const path=await lookup(photo.uri);
+    // La galerie affiche la vignette : c’est elle qui est gardée sur l’appareil.
+    const path=await lookup(photo.thumb)||await lookup(photo.uri);
     if(typeof path!=='string'||!path.startsWith('/')||path.startsWith('//'))return null;
     return {uri:'file://'+path,credit:photo.credit};
   }catch{return null;}

@@ -107,6 +107,17 @@ test('Session limitée à Teranga et photos via le relais du site',()=>{
   assert.deepEqual(photos([{url:'file:///etc'},{url:'https://a.fr',credit:'Google Images'}]),[]);
   assert.ok(photos({url:'https://a.fr/a.jpg'})[0].uri.startsWith('https://teranga-ai.fr/image-proxy?'));
 });
+test('L’aperçu d’une photo demande une vignette de 500 px, jamais un agrandissement',()=>{
+  const file='/wikipedia/commons/thumb/e/e2/Dakar_2025.jpg/',host='https://thumb.wikimedia.org';
+  const seen=uri=>new URL(uri).searchParams.get('url');
+  const [large]=photos({url:host+file+'1280px-Dakar_2025.jpg'});
+  assert.equal(seen(large.uri),host+file+'1280px-Dakar_2025.jpg');
+  assert.equal(seen(large.thumb),host+file+'500px-Dakar_2025.jpg');
+  for(const url of [host+file+'330px-Dakar_2025.jpg','https://upload.wikimedia.org/wikipedia/commons/e/e2/Dakar.jpg']){
+    const [photo]=photos({url});
+    assert.equal(photo.thumb,photo.uri);
+  }
+});
 test('Flux découpé, accents, cookies, erreur et absence de double envoi',async()=>{
   const body=request("AIBD ? ');throw Error()//",[],'en','Diaspora');
   async function simulate(status,href=session){
@@ -731,6 +742,10 @@ test('Les vignettes utilisent seulement les photos de la bonne fiche déjà en c
   assert.equal(await thumbnail(raw,'goree',lookup),null);
   assert.equal(hits.length,0);
   assert.deepEqual(await thumbnail(raw,'saly',lookup),{uri:'file:///cache/illustration.jpg',credit:'Auteur'});
+  // La galerie garde la vignette sur l’appareil : c’est elle que la liste du guide retrouve.
+  const large='https://upload.wikimedia.org/wikipedia/commons/thumb/a/ab/Saly.jpg/1280px-Saly.jpg';
+  await thumbnail(snapshot('saly',[{url:large,credit:'Auteur'}]),'saly',lookup);
+  assert.ok(decodeURIComponent(hits.at(-1)).endsWith('/500px-Saly.jpg'));
   assert.equal(await thumbnail(raw,'saly',async()=>null),null);
   assert.equal(await thumbnail(raw,'saly',async()=>{throw Error()}),null);
   assert.equal(await thumbnail(raw,'saly',async()=>'https://example.org/image'),null);

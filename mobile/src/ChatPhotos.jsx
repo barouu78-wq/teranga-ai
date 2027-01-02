@@ -38,8 +38,12 @@ function Preview({photo,open,words}){
       style={{height:165,justifyContent:'center',alignItems:'center'}}
       onPress={()=>{if(state!=='error')return open();setState('loading');retry(n=>n+1);}}>
       {state==='error'?<Text style={{color:accent}}>{words[3]} {words[1]}</Text>:
-        <Image key={attempt} source={{uri:photo.uri}} style={{width:242,height:165,borderRadius:14}}
-          onLoad={()=>setState('ready')} onError={()=>setState('error')}/>}
+        <Image key={attempt} source={{uri:attempt?photo.uri:photo.thumb||photo.uri}} style={{width:242,height:165,borderRadius:14}}
+          onLoad={()=>setState('ready')} onError={()=>{
+            // Vignette absente : la photo entière, avant d’annoncer un échec.
+            if(!attempt&&photo.thumb&&photo.thumb!==photo.uri)retry(1);
+            else setState('error');
+          }}/>}
       {state==='loading'&&<ActivityIndicator style={{position:'absolute'}} color={accent} accessibilityLabel={words[5]}/>}
     </Pressable>
     <Text selectable style={{color:muted}}>{photo.credit||photo.label}</Text>

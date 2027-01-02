@@ -31,7 +31,7 @@ function Button({label,onPress,disabled=false}){
   </Pressable>;
 }
 
-function ZoomImage({uri,label,onError,onLoad,resetLabel}){
+function ZoomImage({uri,thumb,label,onError,onLoad,resetLabel}){
   const [zoom,setZoom]=useState({scale:1,x:0,y:0});
   const current=useRef(zoom);
   current.current=zoom;
@@ -63,7 +63,7 @@ function ZoomImage({uri,label,onError,onLoad,resetLabel}){
   }),[]);
   return <View style={{flex:1,justifyContent:'center',alignItems:'center',overflow:'hidden'}}>
     <View testID="photo-zoom-surface" style={{width:'100%',height:'100%',justifyContent:'center',alignItems:'center'}} {...pan.panHandlers}>
-      <Image source={{uri}} accessible accessibilityLabel={label||'Photo'} contentFit="contain" cachePolicy="memory-disk"
+      <Image source={{uri}} placeholder={thumb?{uri:thumb}:undefined} placeholderContentFit="contain" accessible accessibilityLabel={label||'Photo'} contentFit="contain" cachePolicy="memory-disk"
         onError={onError} onLoad={onLoad} style={{width:'100%',height:'100%',transform:[{translateX:zoom.x},{translateY:zoom.y},{scale:zoom.scale}]}}/>
     </View>
     {zoom.scale>1&&<View style={{position:'absolute',bottom:8,right:8}}><Button label={resetLabel} onPress={()=>{const next={scale:1,x:0,y:0};current.current=next;base.current=next;setZoom(next);}}/></View>}
@@ -126,7 +126,7 @@ export default function PhotoViewer({images=[],index,onClose,lang='fr'}){
             const imageUri=photoURL(image?.uri);
             return <View key={image?.uri||String(i)} style={{width:pageWidth,height:'100%'}}>
               {!imageUri?<View style={{flex:1,justifyContent:'center',alignItems:'center'}}><Text style={{color:'white'}}>{text.failed}</Text></View>:
-                <ZoomImage key={(image?.uri||i)+'-'+(attempts[image.uri]||0)} uri={imageUri} label={image.label} resetLabel={text.reset}
+                <ZoomImage key={(image?.uri||i)+'-'+(attempts[image.uri]||0)} uri={imageUri} thumb={photoURL(image?.thumb)} label={image.label} resetLabel={text.reset}
                   onLoad={()=>setStatuses(old=>({...old,[image.uri]:'ready'}))}
                   onError={()=>setStatuses(old=>({...old,[image.uri]:'error'}))}/>}
               {i===validIndex&&status==='loading'&&<View pointerEvents="none" style={{position:'absolute',inset:0,alignItems:'center',justifyContent:'center'}}>

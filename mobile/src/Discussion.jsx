@@ -9,7 +9,7 @@ import ChatPhotos,{chatPictures} from './ChatPhotos';
 import {SafeAreaView} from 'react-native-safe-area-context';
 import * as Speech from 'expo-speech';
 const {dictation}=require('./media');
-import Session from './Session';
+import Session,{useConnection} from './Session';
 const {ReducedMotion,themed}=require("./theme");
 import Ionicons from '@expo/vector-icons/Ionicons';
 const {request,visualQuery,photos,transport,postScript}=require('./chat');
@@ -53,7 +53,9 @@ function PlaceSheet({place,close,lang}){
   </>;
 }
 
-function Bubble({item,onLayout,openSource,lang,profile,report,reported}){
+// Les bulles déjà écrites ne sont pas recalculées à chaque morceau de la réponse en cours.
+const unchanged=(a,b)=>a.item===b.item&&a.lang===b.lang&&a.profile===b.profile&&!a.report===!b.report&&a.reported===b.reported;
+const Bubble=React.memo(function Bubble({item,onLayout,openSource,lang,profile,report,reported}){
   const {s}=useTheme();
   const mine=item.role==='user';
   return <View onLayout={onLayout} style={[s.bubble,mine?s.mine:s.theirs]}>
@@ -79,7 +81,7 @@ function Bubble({item,onLayout,openSource,lang,profile,report,reported}){
       <Ionicons name="flag-outline" color={s.note.color} size={15}/><Text style={s.note}>{tr('Signaler cette réponse')}</Text>
     </Pressable>}
   </View>;
-}
+},unchanged);
 
 export default function Discussion({onHomeDraft,saved=[],saveCopy,remember,initial,submit,tool,profile,lang,close}){
   const {s,muted,accent,onGold,error:warning}=useTheme();
@@ -136,6 +138,8 @@ export default function Discussion({onHomeDraft,saved=[],saveCopy,remember,initi
   const [history,setHistory]=useState(saved);
   const [job,setJob]=useState(null);
   const [partial,setPartial]=useState('');
+  const [searching,setSearching]=useState(false);
+  const [prepare,connection]=useConnection();
   const [error,setError]=useState('');
   // Réponse interrompue : gardée à l’écran jusqu’au prochain envoi, jamais enregistrée ni renvoyée à l’IA.
   const [cut,setCut]=useState(null);
@@ -172,13 +176,13 @@ export default function Discussion({onHomeDraft,saved=[],saveCopy,remember,initi
   const resume=useRef(saved.length>0);
   const active=useRef(null),list=useRef(null),sequence=useRef(0);
   const submitOnMount=useRef(submit),sendOnMount=useRef(null);
-  useEffect(()=>()=>{speechID.current++;Speech.stop().catch(()=>{});clearTimeout(active.current?.timer);active.current=null;},[]);
+  useEffect(()=>()=>{speechID.current++;Speech.stop().catch(()=>{});clearTimeout(active.current?.timer);clearTimeout(active.current?.paint);active.current=null;},[]);
   function finish(task,reason,offerPlace=false){
     if(!task||active.current!==task)return;
-    clearTimeout(task.timer);
+    clearTimeout(task.timer);clearTimeout(task.paint);
     active.current=null;
     setJob(null);
-    setPartial('');
+    setPartial('');setSearching(false);
     if(task.voice){
       if(reason)setError(reason);
       return;
@@ -259,8 +263,13 @@ export default function Discussion({onHomeDraft,saved=[],saveCopy,remember,initi
     const answer=job.answer;
     if(typeof event.d==='string'){
       answer.content+=event.d;
-      setPartial(answer.content);
+      // Premier mot tout de suite, puis un affichage toutes les 60 ms : le téléphone reste fluide.
+      if(!job.paint){
+        setPartial(answer.content);
+        job.paint=setTimeout(()=>{job.paint=null;if(active.current===job)setPartial(answer.content);},60);
+      }
     }
+    if(event.st==='web')setSearching(true);
     if(event.img)job.images=job.images.concat(event.img).slice(0,40);
     if(Array.isArray(event.s))job.sources=event.s;
     if(Array.isArray(event.places))job.mentions=event.places;
@@ -310,7 +319,8 @@ export default function Discussion({onHomeDraft,saved=[],saveCopy,remember,initi
         if(y!==undefined)list.current?.scrollTo({y,animated:false});
       }} item={{role:'user',content:job.question,filename:job.filename}}/>}
       {job&&(partial?<Bubble item={{role:'assistant',content:partial}}/>:
-        <View style={s.wait}><ActivityIndicator color={accent}/><Text style={s.note}>{job?.voice?tr('Transcription…'):tr('Teranga prépare ta réponse…')}</Text></View>)}
+        <View style={s.wait}><ActivityIndicator color={accent}/><Text style={s.note}>{job.voice?tr('Transcription…'):searching?tr('Je cherche des informations à jour…'):
+          job.subject?tr('Je cherche les photos…'):tr('Teranga prépare ta réponse…')}</Text></View>)}
       {!!error&&<Text onLayout={()=>list.current?.scrollToEnd({animated:false})} accessibilityRole="alert" style={[s.body,{color:warning}]}>{error}</Text>}
       {!!error&&localPlace&&<Pressable accessibilityRole="button" style={s.action} onPress={()=>setSheet({place:localPlace})}>
         <Text style={s.link}>{tr('Consulter la fiche de')} {localPlace.title}</Text>
@@ -339,7 +349,7 @@ export default function Discussion({onHomeDraft,saved=[],saveCopy,remember,initi
         accessibilityLabel={t==='mic'?tr('Dicter'):tr('Joindre')} onPress={()=>{silence();Keyboard.dismiss();setMode(t);}}>
         <Ionicons name={t==='mic'?'mic-outline':'attach-outline'} color={accent} size={23}/>
       </Pressable>)}
-      <TextInput value={draft} onChangeText={setDraft} multiline maxLength={1500} editable={!job}
+      <TextInput value={draft} onChangeText={setDraft} onFocus={prepare} multiline maxLength={1500} editable={!job}
         accessibilityLabel={tr('Ta question')} placeholder={job?tr('Réponse en cours…'):tr('Écris ta question…')} placeholderTextColor={muted} style={s.input}/>
       <Pressable accessibilityRole="button" accessibilityLabel={job?tr('Arrêter'):tr('Envoyer')} disabled={disabled}
         onPress={job?()=>finish(job,tr('Réponse interrompue.')):send} style={[s.send,disabled&&{opacity:0.4}]}>
@@ -347,6 +357,7 @@ export default function Discussion({onHomeDraft,saved=[],saveCopy,remember,initi
       </Pressable>
     </View>
     </>}
+    {connection}
     {job&&<Session key={job.id} script={job.script} receive={receive} fail={code=>finish(job,failure(code),true)}/>}
     {flag&&<Session script={flag.script} receive={event=>{if(event)reportDone.current(event.ok===true);}} fail={()=>reportDone.current(false)}/>}
     {sheet&&<Modal visible animationType={reduced?'none':'slide'} onRequestClose={()=>{

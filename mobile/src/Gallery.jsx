@@ -14,6 +14,7 @@ function Picture({photo,open}){
   const {muted}=useTheme();
   const opacity=useRef(new Animated.Value(0)).current;
   const [failed,setFailed]=useState(false);
+  const [full,setFull]=useState(!photo.thumb||photo.thumb===photo.uri);
   async function reveal(){
     const reduced=await AccessibilityInfo.isReduceMotionEnabled().catch(()=>true);
     if(reduced)opacity.setValue(1);
@@ -22,9 +23,9 @@ function Picture({photo,open}){
   return <View style={{width:260,gap:6}}>
     {failed?<Text style={{color:muted}}>{tr('Photo indisponible')}</Text>:
       <Pressable accessibilityRole="button" accessibilityLabel={tr('Agrandir · ')+photo.label} onPress={open}><Animated.View style={{opacity}}>
-        <Image source={{uri:photo.uri}} accessible accessibilityLabel={photo.label} cachePolicy="memory-disk"
+        <Image source={{uri:full?photo.uri:photo.thumb}} accessible accessibilityLabel={photo.label} cachePolicy="memory-disk"
           contentFit="cover" style={{width:260,height:175,borderRadius:18}}
-        onLoad={reveal} onError={()=>setFailed(true)}/></Animated.View></Pressable>}
+        onLoad={reveal} onError={()=>full?setFailed(true):setFull(true)}/></Animated.View></Pressable>}
     <Text style={{color:muted}}>{photo.credit||photo.label}</Text>
   </View>;
 }

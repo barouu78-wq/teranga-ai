@@ -80,9 +80,15 @@ function creditLine({credit,artist,license}){
 function commonsPage(value){
   return typeof value==='string'&&value.length<2000&&/^https:\/\/commons\.wikimedia\.org\/wiki\/File:[^\s\\]+$/.test(value)?value:'';
 }
+const proxy=url=>'https://teranga-ai.fr/image-proxy?url='+encodeURIComponent(url);
+// Même photo en 500 px : environ cinq fois moins lourde pour un aperçu de 240 points. Jamais agrandie.
+function smaller(url){
+  return url.replace(/(\/thumb\/[^?#]+\/)(\d+)px-([^/?#]+)$/,(all,folder,width,name)=>Number(width)>500?folder+'500px-'+name:all);
+}
 function photos(value){
   return uniqueImages(value).map(p=>({
-      uri:'https://teranga-ai.fr/image-proxy?url='+encodeURIComponent(p.url),
+      uri:proxy(p.url),
+      thumb:proxy(smaller(p.url)),
       label:typeof p.alt==='string'?p.alt:'Photo',
       credit:creditLine(p),
       page:commonsPage(p.page_url)
